@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../icon-192.png?v=crown-hero-1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lesen mit Memories">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tree-rewards.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../setting-tiles.css"><link rel="stylesheet" href="tree-rewards.css">
 <link rel="stylesheet" href="../button-schilder.css"><link rel="stylesheet" href="../collection-navigation.css"><link rel="stylesheet" href="../collection-session.css"><link rel="stylesheet" href="../app-info.css"><link rel="stylesheet" href="../play-instructions.css"></head>
 <body><script src="../profile-store.js"></script><script src="../progress-store.js"></script><script src="../collection-session.js"></script><nav style="padding:16px;text-align:center"><a href="../index.html?menu=1" style="font:700 20px system-ui;color:#173c2a">← Zurück zum Spielmenü</a></nav>
 <div class="wrap">
@@ -40,12 +40,35 @@
         <label>Spieler 1 <input id="player1Name" maxlength="20" value="Spieler 1" autocomplete="off"></label>
         <label>Spieler 2 <input id="player2Name" maxlength="20" value="Spieler 2" autocomplete="off"></label>
       </div>
-      <h2 class="pairs-heading">Mit wie vielen Paaren möchtest du spielen?</h2>
-      <div class="controls">
-        <button class="count primary" data-count="6">6 Paare · 12 Karten</button>
-        <button class="count primary" data-count="8">8 Paare · 16 Karten</button>
-        <button class="count primary" data-count="10">10 Paare · 20 Karten</button>
-        <button class="count primary" data-count="12">12 Paare · 24 Karten</button>
+      <div id="wordSettings">
+        <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
+          <button id="wordPairsToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="wordPairsSetup" aria-describedby="selectedPairs">
+            <img src="../assets/menu/word-pairs.webp" alt="Wie viele Paare?" width="1000" height="1000">
+            <span class="setting-tile-label" aria-hidden="true"><span id="selectedPairs"></span></span>
+          </button>
+          <button id="wordTreesToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="treeChoice" hidden>
+            <img src="../assets/menu/word-trees.webp" alt="Deine Bäume" width="1000" height="1000">
+            <span class="setting-tile-label" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div id="wordPairsSetup" class="setting-panel" role="group" aria-labelledby="wordPairsToggle" hidden>
+          <div class="setting-options">
+            <button type="button" class="count" data-count="6" aria-pressed="false"><strong>6 Paare</strong><small>12 Karten</small></button>
+            <button type="button" class="count" data-count="8" aria-pressed="false"><strong>8 Paare</strong><small>16 Karten</small></button>
+            <button type="button" class="count" data-count="10" aria-pressed="false"><strong>10 Paare</strong><small>20 Karten</small></button>
+            <button type="button" class="count" data-count="12" aria-pressed="false"><strong>12 Paare</strong><small>24 Karten</small></button>
+          </div>
+        </div>
+        <section id="treeChoice" class="setting-panel" aria-labelledby="wordTreesToggle" hidden>
+          <div class="setting-options">
+            <button type="button" id="treeRandom">Zufälliger Baum</button>
+            <button type="button" id="treeResume">Baum fortsetzen</button>
+            <button type="button" id="treeChoose">Meinen Baum wählen</button>
+            <button type="button" id="treeGallery">Meine Bäume ansehen</button>
+          </div>
+          <p id="treeSelected" role="status"></p>
+          <div id="treeChoices" class="setting-options tree-choices" hidden></div>
+        </section>
       </div>
       <div class="controls start-action">
         <button id="startWordMemory" type="button" class="banner-button banner-paper" disabled><span class="banner-label">Spiel starten</span></button>
