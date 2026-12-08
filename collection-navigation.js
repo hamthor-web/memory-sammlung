@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  function start(){
- const nested=/\/(wortmemory|synonymmemory|verrueckt-gesucht)\//.test(location.pathname);
+ const nested=/\/(wortmemory|synonymmemory)\//.test(location.pathname);
  const home=new URL(nested?'../index.html?menu=1':'index.html?menu=1',location.href);
  if(location.pathname===home.pathname)return;
  const key='collectionNavV2';let current=null,muted=false,moving=false,leaving=false,reopen=null,queued=false;

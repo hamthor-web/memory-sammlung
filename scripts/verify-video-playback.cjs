@@ -11,7 +11,7 @@ const clips=[
  'assets/animations/Memory_Jubel_Zwei_Woerter_Eine_Bedeutung.mp4',
  'assets/animations/Wuerstchen_Jubel_Birne_Gluehbirne.mp4',
  'assets/intro/fuehlmemory.mp4','assets/intro/wortmemory.mp4',
- 'assets/intro/synonymmemory.mp4','assets/intro/verrueckt-gesucht.mp4'
+ 'assets/intro/synonymmemory.mp4'
 ];
 let bytes=0;
 for(const file of clips){

@@ -1,6 +1,6 @@
-# Lesen mit Memories – vier Lernspiele
+# Lesen mit Memories – drei Lernspiele
 
-Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit gemeinsamer Namensauswahl und vier Spielen:
+Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit gemeinsamer Namensauswahl und drei Spielen:
 
 | Spiel | Einstieg | Umfang |
 |---|---|---|
@@ -8,13 +8,14 @@ Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit
 | **Ein Wort, zwei Bilder** | [wortmemory/index.html](wortmemory/index.html) | 20 Wortpaare mit 40 Bildbedeutungen und 80 Fragesätzen; Auswahl von 6/8/10/12 Paaren |
 
 | **Zwei Wörter, eine Sache** | [synonymmemory/index.html](synonymmemory/index.html) | Wortpaare mit ergänzendem Bildvergleich |
-| **Verrückt gesucht!** | [verrueckt-gesucht/index.html](verrueckt-gesucht/index.html) | 10 Leseaufgaben pro Runde; persönliche Fortschrittsbilder |
 
 Die aktualisierten Regeln für Profile, Wiederaufnahme, Altbildzuordnung und Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen werden dadurch ergänzt.
 
 Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen abgeglichen. Die aktuelle Oberfläche und das Manifest nennen die Sammlung **Lesen mit Memories**. Die eigenständige Android-App verwendet `de.heikeamthor.memoriesammlung`; die Testfassung verwendet `de.heikeamthor.memoriesammlung.test`.
 
 ## Namen und Pflegeorte
+
+[„Verrückt gesucht!“](https://hamthor-web.github.io/Verruecktes_lesen_und_finden/) läuft als Einzelspiel. Alte Runden und Bilder bleiben im Speicher und in den Sicherungen der bisherigen Sammlung. Das Einzelspiel liest diese Daten nicht automatisch.
 
 **Fühlmemory / Fuehlmemory** ist eine ältere Bezeichnung des Eigenschaften-Spiels und des Repositorys. Einige Seitentitel und interne Speicher-/Cache-Namen verwenden diesen Namen weiterhin. Sie wurden bei dieser Dokumentationskorrektur nicht geändert.
 
@@ -47,9 +48,9 @@ Zwei Bildbedeutungen desselben Wortes bilden ein Paar. Nach einem Treffer liest 
 
 ## Lokale Profile und Speicherung
 
-Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ und „Einstellungen“ führen in jedem Spiel zum selben Ziel. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
+Auf dem Handy stehen die drei Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ und „Einstellungen“ führen in jedem Spiel zum selben Ziel. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
 
-Alle vier Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und die Fortschrittsbilder von „Verrückt gesucht!“ werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
+Alle drei Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
 
 Bisher gemeinsam gespeicherte Fortschrittsbilder werden erst nach ausdrücklicher Auswahl einem Kind zugeordnet. Die ursprünglichen Daten bleiben als Sicherung erhalten. Profile sind lokale Einstellungen und keine geschützten Benutzerkonten; es gibt keine automatische Cloud-Synchronisierung. Schreibfehler im lokalen Speicher werden sichtbar gemeldet.
 
@@ -59,7 +60,7 @@ Zu zweit gilt in allen Memory-Spielen: Ein Treffer gibt einen Punkt und einen we
 
 ## Installation und Offlinebetrieb
 
-Alle vier Spiele, Kartenbilder und Animationen sind im gemeinsamen Offline-Paket vorgesehen. Die Startseite online öffnen und warten, bis **Offline bereit** erscheint. Danach Installation und erneutes Öffnen ohne Netz auf dem vorgesehenen Gerät prüfen.
+Alle drei Spiele, Kartenbilder und Animationen sind im gemeinsamen Offline-Paket vorgesehen. Die Startseite online öffnen und warten, bis **Offline bereit** erscheint. Danach Installation und erneutes Öffnen ohne Netz auf dem vorgesehenen Gerät prüfen.
 
 - Android und unterstützte Desktopbrowser: die angebotene **App installieren**-Funktion oder die Installationsfunktion des Browsers verwenden.
 - iPhone/iPad: Safari → **Teilen → Zum Home-Bildschirm**.

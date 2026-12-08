@@ -2,7 +2,9 @@
 
 ## Verhalten
 
-Alle vier Spiele verwenden die feste ID des im Menü ausgewählten Kinderprofils.
+„Verrückt gesucht!“ ist als Einzelspiel ausgegliedert. Hinweise zu seinen alten Speicherständen gelten für vorhandene Sicherungen.
+
+Alle drei Spiele verwenden die feste ID des im Menü ausgewählten Kinderprofils.
 Eine Runde gehört zu diesem Profil, auch im Zweispielermodus. Die beiden
 Teilnehmernamen einer Zweispielerrunde dienen der Punkteanzeige; sie erzeugen
 keine weiteren Profile. „Verrückt gesucht!“ bleibt ein Einzelspiel.
@@ -102,7 +104,7 @@ Sie sichern unter dem bisherigen Besitzer und laden die neue Auswahl.
 
 ## Offline und Aktualisierungen
 
-Ein gemeinsamer Service Worker verwaltet alle vier Spiele, Karten,
+Ein gemeinsamer Service Worker verwaltet alle drei Spiele, Karten,
 Fortschrittsgeschichten, Eingangsvideos und Jubelanimationen. Die frühere
 Unterregistrierung von „Verrückt gesucht!“ wird beim Laden des neuen Clients
 abgemeldet. Alte Nutzerdaten und Kinderprofile werden dabei nicht gelöscht.
@@ -119,17 +121,10 @@ Diesen Befehl nach jeder Änderung an Anwendungsdateien ausführen und
 Cache. Scheitert eine Datei, wird nur der unvollständige neue Cache verworfen.
 Die bisherige Version bleibt erhalten. Eine wartende Version wird nur über den
 Aktualisierungsbutton im Menü aktiviert, nicht mitten in einer Runde.
-„Offline bereit – alle vier Spiele“ setzt die Prüfung aller Dateieinträge voraus.
+„Offline bereit – alle drei Spiele“ setzt die Prüfung aller Dateieinträge voraus.
 Videos unterstützen Byte-Range-Anfragen auch aus dem Offline-Cache.
 
-Beim Übergang aus einer älteren gespeicherten Spielseite ergänzt der Spielcode
-fehlende Galerieelemente vor dem Registrieren der Klickaktionen. Dadurch kann
-auch altes HTML zusammen mit dem aktuellen Galeriecode starten. Neue Seiten
-verwenden die gepflegte Datei `app.js`; frühere Skriptadressen bleiben als kleine Kompatibilitätsdateien erhalten.
-Der Regressionstest `tests/browser-cached-gallery.cjs` stellt die zuvor
-beobachtete Kombination aus altem HTML und neuem JavaScript gezielt nach.
-
-Das Produktionspaket umfasst nach der Bereinigung etwa 113 MB unkomprimierte Dateien (zuvor etwa 199 MB).
+Das Produktionspaket umfasst nach der Bereinigung etwa 74 MB unkomprimierte Dateien.
 Der erste Download und Updates können deshalb dauern und freien Speicher
 benötigen. Für eine spätere Android-App sollen diese Dateien lokal mitgeliefert
 werden; ein Android-Projekt/AAB ist nicht Teil dieser Änderung. Der Befehl
@@ -146,16 +141,14 @@ node verify-pwa.cjs
 node tests/progress-store.cjs
 node tests/reward-history.cjs
 node tests/service-worker-update.cjs
-CHROME_BIN=/usr/bin/chromium node tests/browser-memory-four-games.cjs
+CHROME_BIN=/usr/bin/chromium node tests/browser-memory-games.cjs
 CHROME_BIN=/usr/bin/chromium node tests/browser-navigation.cjs
 CHROME_BIN=/usr/bin/chromium node tests/browser-reading-back.cjs
 CHROME_BIN=/usr/bin/chromium node tests/browser-progress.cjs
 CHROME_BIN=/usr/bin/chromium node tests/browser-offline.cjs
-CHROME_BIN=/usr/bin/chromium node tests/browser-reward-resume.cjs
-CHROME_BIN=/usr/bin/chromium node tests/browser-reward-history.cjs
 ```
 
 Die Browsertests prüfen Profiltrennung und die ausdrückliche Altbildzuordnung,
 Übergabe und Wiederaufnahme, offene Leseaufgaben, vollständige Runden und den
-allerersten Aufruf aller vier Spiele ohne Netzwerk. Das ersetzt keinen Test auf
+allerersten Aufruf aller drei Spiele ohne Netzwerk. Das ersetzt keinen Test auf
 einem physischen Android-Gerät oder einen Beobachtungstest mit Kindern.

@@ -8,7 +8,6 @@ on:
       - '**.html'
       - '**.css'
       - 'assets/**'
-      - 'verrueckt-gesucht/assets/**'
       - '.github/workflows/test-profile-offline.yml'
   workflow_dispatch:
 permissions:
@@ -51,7 +50,7 @@ jobs:
       - name: Require the checked-in offline manifest to match the application
         run: |
           node scripts/build-offline.cjs
-          git diff --exit-code -- sw.js offline-files.js collection-session.js verrueckt-gesucht/app-release-*.js verrueckt-gesucht/style-release-*.css
+          git diff --exit-code -- sw.js offline-files.js collection-session.js
       - name: Start local app
         run: |
           python3 -m http.server 8765 --directory dist --bind 127.0.0.1 > /tmp/memory-profile-server.log 2>&1 &
@@ -77,7 +76,7 @@ jobs:
           node tests/browser-knurpsel-migration.cjs
           node tests/browser-puzzle-assembly.cjs
       - name: Check all menu transitions
-        run: node tests/browser-memory-four-games.cjs
+        run: node tests/browser-memory-games.cjs
       - name: Check consistent mobile navigation and reading windows
         run: |
           node tests/browser-navigation.cjs
@@ -87,13 +86,7 @@ jobs:
           node tests/browser-reading-back.cjs
       - name: Check profiles, rules, handovers and round recovery
         run: node tests/browser-progress.cjs
-      - name: Start with cached old HTML and current game code
-        run: node tests/browser-cached-gallery.cjs
-      - name: Check saved artwork versions and repeat counts
-        run: node tests/browser-reward-history.cjs
-      - name: Recover all eleven reward stories
-        run: node tests/browser-reward-resume.cjs
       - name: Check external artwork and legacy image references
         run: node tests/browser-production-assets.cjs
-      - name: First-ever offline start of all four games
+      - name: First-ever offline start of all three games
         run: node tests/browser-offline.cjs

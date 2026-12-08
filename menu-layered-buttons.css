@@ -1,10 +1,9 @@
 /* Verbindliche Zweiebenen-Gestaltung (07.11.2026).
-   NUR die zwei rechten Spielstart-Schilder. Die linke Spalte bleibt unveraendert.
+   Gestaltung für das Spielstart-Schild „Ein Wort, zwei Bilder“.
    Die Hoehe der Papierflaeche orientiert sich am sichtbaren Papier der linken
    Originalschilder, NICHT an den darueberliegenden Dekomotiven. */
 
-.games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button,
-.games .game-verrueckt > a.two-layer-crazy.play-verrueckt {
+.games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button {
   position:relative!important;
   isolation:isolate!important;
   display:flex!important;
@@ -27,8 +26,7 @@
   text-decoration:none!important;
 }
 /* Das Papier ist eine eigene, duennere Ebene innerhalb der grossen Tippflaeche. */
-.games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button::before,
-.games .game-verrueckt > a.two-layer-crazy.play-verrueckt::before {
+.games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button::before {
   content:""!important;
   display:block!important;
   position:absolute!important;
@@ -48,19 +46,11 @@
   pointer-events:none!important;
   z-index:0!important;
 }
-.games .game-verrueckt > a.two-layer-crazy.play-verrueckt::before {
-  border-color:#bdb69a!important;
-}
-.games .game-verrueckt > a.two-layer-crazy.play-verrueckt::after {
-  content:none!important;
-  display:none!important;
-}
 
 /* Die Dekorationen liegen ueber dem Papier und duerfen es oben/unten
    ueberragen. Sie bestimmen niemals die Hoehe der Papierflaeche.
    background-size:contain erhaelt die Proportionen. */
-.games .game > a.two-layer-word .button-art,
-.games .game > a.two-layer-crazy .button-art {
+.games .game > a.two-layer-word .button-art {
   position:absolute!important;
   display:block!important;
   top:50%!important;
@@ -83,19 +73,8 @@
   height:var(--card-deco)!important;
   background-image:url("assets/buttons/cards-overlay-standalone.svg")!important;
 }
-.games .game-verrueckt > a.two-layer-crazy.play-verrueckt {
-  --sausage-deco:91px;
-  padding-left:56px!important;
-  padding-right:8px!important;
-}
-.games .game > a.two-layer-crazy .crazy-art-left {
-  left:4px!important;
-  width:48px!important;
-  height:var(--sausage-deco)!important;
-  background-image:url("assets/buttons/wuerstchen-overlay-standalone.svg")!important;
-}
-.games .game > a.two-layer-word .banner-label,
-.games .game > a.two-layer-crazy .verrueckt-button-label {
+
+.games .game > a.two-layer-word .banner-label {
   position:relative!important;
   display:block!important;
   z-index:2!important;
@@ -116,8 +95,7 @@
 /* Die Papierhoehe sinkt im Zweispalten-Handyformat auf die sichtbare
    Papierhoehe der linken Originalschilder; Tippflaeche bleibt gross. */
 @media(max-width:700px){
-  .games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button::before,
-  .games .game-verrueckt > a.two-layer-crazy.play-verrueckt::before {
+  .games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button::before {
     height:56px!important;
   }
   .games .game-paper:not(.game-synonyms) > a.two-layer-word.banner-button {
@@ -125,16 +103,8 @@
     padding-left:5px!important;
     padding-right:68px!important;
   }
-  .games .game-verrueckt > a.two-layer-crazy.play-verrueckt {
-    --sausage-deco:78px;
-    padding-left:45px!important;
-    padding-right:5px!important;
-  }
-  .games .game > a.two-layer-crazy .crazy-art-left {
-    width:40px!important;
-  }
-  .games .game > a.two-layer-word .banner-label,
-  .games .game > a.two-layer-crazy .verrueckt-button-label {
+
+  .games .game > a.two-layer-word .banner-label {
     font-size:clamp(17px,4.3vw,22px)!important;
   }
 }
@@ -143,12 +113,8 @@
     --card-deco:55px;
     padding-right:58px!important;
   }
-  .games .game-verrueckt > a.two-layer-crazy.play-verrueckt {
-    --sausage-deco:73px;
-    padding-left:43px!important;
-  }
-  .games .game > a.two-layer-word .banner-label,
-  .games .game > a.two-layer-crazy .verrueckt-button-label {
+
+  .games .game > a.two-layer-word .banner-label {
     font-size:17px!important;
   }
 }
@@ -159,8 +125,5 @@
     --card-deco:76px;
     padding-right:86px!important;
   }
-  .games .game-verrueckt > a.two-layer-crazy.play-verrueckt {
-    --sausage-deco:87px;
-    padding-left:54px!important;
-  }
+
 }

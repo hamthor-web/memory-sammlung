@@ -2,9 +2,10 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cryp
 const {root,productionFiles}=require('../scripts/production-files.cjs'),files=productionFiles(),hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const report=JSON.parse(fs.readFileSync(path.join(root,'production-assets.json'),'utf8'));let saved=0;
 for(const image of report.images){assert.equal(hash(fs.readFileSync(path.join(root,image.target))),image.targetSha256);assert(!fs.existsSync(path.join(root,image.source)));assert.equal(report.aliases[image.source],image.target);assert(image.decoded.width>0&&image.decoded.height>0);saved+=image.beforeBytes-image.afterBytes;}
-assert(report.images.length>=80);assert(saved>20e6);
+assert(report.images.length>=30);assert(saved>0);
 for(const item of report.removed)assert(!fs.existsSync(path.join(root,item.path)),item.path+' must remain outside the runtime inventory');
 assert(files.every(file=>!file.startsWith('tests/')&&!file.startsWith('docs/')&&!file.startsWith('scripts/')&&!file.includes('.git/')));
+assert.deepEqual(files.filter(file=>file.startsWith('verrueckt-gesucht/')),['verrueckt-gesucht/index.html']);
 assert(files.includes('wortmemory/index.html')&&files.includes('wortmemory/app.js')&&files.includes('wortmemory/data.js')&&files.includes('wortmemory/style.css'));
 assert(!fs.readFileSync(path.join(root,'wortmemory/index.html'),'utf8').includes('data:image/'));
 assert(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('href="wortmemory/index.html"'));
