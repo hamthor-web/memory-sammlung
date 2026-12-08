@@ -1,11 +1,45 @@
 <!doctype html>
-<html lang="de"><head><script src="../native-shell.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6efd9"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png?v=crown-hero-1"><link rel="apple-touch-icon" href="../icon-192.png?v=crown-hero-1"><link rel="stylesheet" href="style.css"><title>Zwei Wörter, ein Ding</title><link rel="stylesheet" href="success.css"><link rel="stylesheet" href="../collection-navigation.css"><link rel="stylesheet" href="../collection-session.css"><link rel="stylesheet" href="../app-info.css"><link rel="stylesheet" href="../play-instructions.css"></head>
+<html lang="de"><head><script src="../native-shell.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6efd9"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icon-192.png?v=crown-hero-1"><link rel="apple-touch-icon" href="../icon-192.png?v=crown-hero-1"><link rel="stylesheet" href="style.css"><title>Zwei Wörter, ein Ding</title><link rel="stylesheet" href="../setting-tiles.css"><link rel="stylesheet" href="success.css"><link rel="stylesheet" href="../collection-navigation.css"><link rel="stylesheet" href="../collection-session.css"><link rel="stylesheet" href="../app-info.css"><link rel="stylesheet" href="../play-instructions.css"></head>
 <body><script src="../profile-store.js"></script><script src="../progress-store.js"></script><script src="../collection-session.js"></script><main id="synonym-demo">
 <header id="syn-heading"><nav class="collection-nav"><a href="../index.html?menu=1">Einstellungen</a></nav><p class="eyebrow">Lesen mit Memories</p><h1>Zwei Wörter, ein Ding</h1></header>
 <section id="syn-setup"><p>Verschiedene Wörter können dieselbe Sache meinen. Finde die passenden Wörter!</p><div class="thumbs" id="syn-thumbs" aria-hidden="true"></div>
 <fieldset><legend>Wie möchtest du spielen?</legend><div class="row mode"><button data-mode="1" aria-pressed="false">Allein spielen</button><button data-mode="2" aria-pressed="false">Zu zweit spielen</button></div><div class="names" id="syn-names" hidden><label>Erstes Kind<input id="syn-name1" type="text" maxlength="24" placeholder="Spieler 1" autocomplete="off"></label><label>Zweites Kind<input id="syn-name2" type="text" maxlength="24" placeholder="Spieler 2" autocomplete="off"></label></div></fieldset>
-<fieldset><legend>Wie viele Paare?</legend><div class="row counts"><button data-count="6" aria-pressed="false">6 Paare · 12 Karten</button><button data-count="8" aria-pressed="false">8 Paare · 16 Karten</button><button data-count="10" aria-pressed="false">10 Paare · 20 Karten</button><button data-count="12" aria-pressed="false">12 Paare · 24 Karten</button></div></fieldset>
-<section id="syn-success-setup"><h2>Dein Erfolgsbild</h2><div class="row"><button id="syn-success-random" type="button">Zufälliges Erfolgsbild</button><button id="syn-success-manual" type="button">Ich wähle selbst</button><button id="syn-success-resume" type="button" disabled>Angefangenes Bild fertigstellen</button></div><p id="syn-success-current" role="status"></p><button id="syn-view-house" type="button">Mein Märchenhaus ansehen</button></section><button id="syn-start" class="primary start" disabled>Spiel starten</button><p id="syn-start-hint">Wähle Spielmodus und Paarzahl aus.</p><button id="syn-setup-size">Schrift und Karten</button><button id="syn-view-clearing" type="button">Meine Lichtung ansehen</button>
+<div id="syn-start-options">
+  <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
+    <button id="syn-pairs-toggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="syn-pairs-setup" aria-describedby="syn-selected-pairs">
+      <img src="../assets/menu/word-pairs.webp" alt="Wie viele Paare?" width="1000" height="1000">
+      <span class="setting-tile-label" aria-hidden="true"><span id="syn-selected-pairs"></span></span>
+    </button>
+    <button id="syn-success-toggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="syn-success-setup">
+      <img src="../assets/menu/synonym-rewards.webp" alt="Deine Bilder" width="480" height="480">
+      <span class="setting-tile-label" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="syn-pairs-setup" class="setting-panel" role="group" aria-labelledby="syn-pairs-toggle" hidden>
+    <div class="setting-options">
+      <button type="button" data-count="6" aria-pressed="false"><strong>6 Paare</strong><small>12 Karten</small></button>
+      <button type="button" data-count="8" aria-pressed="false"><strong>8 Paare</strong><small>16 Karten</small></button>
+      <button type="button" data-count="10" aria-pressed="false"><strong>10 Paare</strong><small>20 Karten</small></button>
+      <button type="button" data-count="12" aria-pressed="false"><strong>12 Paare</strong><small>24 Karten</small></button>
+    </div>
+  </div>
+  <section id="syn-success-setup" class="setting-panel" aria-labelledby="syn-success-toggle" hidden>
+    <div id="syn-success-options">
+      <div class="setting-options">
+        <button id="syn-success-random" type="button">Zufälliges Erfolgsbild</button>
+        <button id="syn-success-manual" type="button">Ich wähle selbst</button>
+        <button id="syn-success-resume" type="button" disabled>Angefangenes Bild fertigstellen</button>
+      </div>
+      <p id="syn-success-current" role="status"></p>
+    </div>
+    <div class="setting-options">
+      <button id="syn-view-house" type="button">Mein Märchenhaus ansehen</button>
+      <button id="syn-view-clearing" type="button">Meine Lichtung ansehen</button>
+    </div>
+    <p id="syn-success-message" role="status"></p>
+  </section>
+</div>
+<button id="syn-start" class="primary start" disabled>Spiel starten</button><p id="syn-start-hint">Wähle Spielmodus und Paarzahl aus.</p><button id="syn-setup-size">Schrift und Karten</button>
 <details class="play-instructions"><summary>So wird gespielt</summary><p>Decke eine Karte auf und lies das große Wort. Tippe auf „Zweite Karte“ und wähle eine weitere Karte. Lies beide Wörter: Meinen sie dieselbe Sache? Entscheide mit Ja oder Nein. Danach siehst du die Bilder. Mit „Weiter“ geht es zurück zu den Karten. Bei zwei unterschiedlichen Wörtern bestimmt ihr mit „Ich bin bereit“ selbst, wann das andere Kind übernimmt.</p><p>Zu zweit: Ein gefundenes Paar gibt einen Punkt und einen weiteren Zug. Bei unterschiedlichen Wörtern ist anschließend das andere Kind dran.</p></details></section>
 <section id="syn-game" hidden><div id="syn-topline"><button id="syn-back" class="compact-control">Auswahl</button><div id="syn-progress" aria-live="polite"></div><button id="syn-size" class="compact-control">Größe</button></div><div id="syn-round-status" aria-live="polite"><strong id="syn-turn"></strong><div id="syn-score"></div></div><p id="syn-instruction" aria-live="polite">Decke eine Karte auf.</p><div class="board" id="syn-board" aria-label="Memorykarten"></div></section>
 <dialog id="syn-modal" aria-labelledby="syn-modal-title"><h2 id="syn-modal-title"></h2>

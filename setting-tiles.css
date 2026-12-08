@@ -6,7 +6,7 @@
  justify-content:center;
  gap:var(--tile-gap);
 }
-:is(#start,#selection) .setting-tile {
+:is(#start,#selection,#syn-start-options) .setting-tile {
  flex:0 0 min(100%,calc(var(--tile-width) * var(--menu-size,1)));
  min-width:0;
  display:flex;
@@ -43,7 +43,7 @@
  border-width:0 2px 2px 0;
  transform:translateY(-.1em) rotate(45deg);
 }
-:is(#start,#selection) .setting-tile[aria-expanded="true"] {
+:is(#start,#selection,#syn-start-options) .setting-tile[aria-expanded="true"] {
  background:#d6f3e8;
  border-color:#116e62;
 }
@@ -61,7 +61,7 @@
  display:grid;
  gap:8px;
 }
-:is(#start,#selection) .setting-options button {
+:is(#start,#selection,#syn-start-options) .setting-options button {
  display:grid;
  gap:.25em;
  width:100%;

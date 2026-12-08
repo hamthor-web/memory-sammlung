@@ -4,7 +4,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  const ctx=await browser.newContext({viewport:{width:393,height:700},serviceWorkers:'block'});await ctx.addInitScript(()=>{localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'zoom-child',name:'Bildtest',level:1,count:6}],activeId:'zoom-child'}));localStorage.setItem('memory-progress-v1:zoom-child',JSON.stringify({synonymSuccess:{version:1,selected:'house',strategy:'choose',house:{version:1,count:5,roundIds:['1','2','3','4','5'],introduced:true}}}));});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  for(const integrated of [false,true]){
- await page.goto(base+(integrated?'synonymmemory/index.html':'synonymmemory/fairy-house/index.html'));if(integrated)await page.locator('#syn-view-house').click();const frame=integrated?page.frameLocator('#syn-house-frame'):page;
+ await page.goto(base+(integrated?'synonymmemory/index.html':'synonymmemory/fairy-house/index.html'));if(integrated){await page.locator('#syn-success-toggle').click();await page.locator('#syn-view-house').click();}const frame=integrated?page.frameLocator('#syn-house-frame'):page;
  await frame.locator('#window5').click();await frame.getByRole('button',{name:'Pause',exact:true}).click();
  for(const viewport of [{width:393,height:700},{width:852,height:393},{width:768,height:1024},{width:1024,height:768},{width:320,height:568},{width:360,height:640}]){
   await page.setViewportSize(viewport);

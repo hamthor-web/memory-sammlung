@@ -13,9 +13,55 @@ function wonderState(){return wonderStore&&roundOwner?wonderStore.load(roundOwne
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const show=(e,yes)=>{e.hidden=!yes};
-function selection(){$('start').disabled=!(mode&&count);$('start-hint').textContent=mode&&count?'Bereit? Tippe auf „Spiel starten“.':'Wähle Spielmodus und Paarzahl aus.'}
-root.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.mode;root.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));show($('names'),mode===2);show($('success-setup'),mode!==2);selection()}));
-root.querySelectorAll('[data-count]').forEach(b=>b.addEventListener('click',()=>{count=+b.dataset.count;root.querySelectorAll('[data-count]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));selection();$('start').scrollIntoView({behavior:'smooth',block:'nearest'})}));
+const setupToggles = Array.from($('start-options').querySelectorAll('.setting-tile'));
+function showSetupPanel(active) {
+  for (const toggle of setupToggles) {
+    const expanded = toggle === active;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !expanded;
+  }
+}
+for (const toggle of setupToggles) {
+  toggle.addEventListener('click', () => {
+    showSetupPanel(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+  });
+}
+$('start-options').addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const expanded = setupToggles.find(toggle => toggle.getAttribute('aria-expanded') === 'true');
+  if (!expanded) return;
+  event.preventDefault();
+  showSetupPanel(null);
+  expanded.focus();
+});
+function selection() {
+  $('start').disabled = !(mode && count);
+  $('start-hint').textContent = mode && count ? 'Bereit? Tippe auf „Spiel starten“.' : 'Wähle Spielmodus und Paarzahl aus.';
+  $('selected-pairs').textContent = count ? count + ' Paare' : '';
+  show($('success-options'), mode !== 2);
+  show($('view-house'), mode !== 2);
+}
+const modeButtons = root.querySelectorAll('[data-mode]');
+for (const button of modeButtons) {
+  button.addEventListener('click', () => {
+    mode = Number(button.dataset.mode);
+    modeButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    show($('names'), mode === 2);
+    selection();
+  });
+}
+const pairButtons = root.querySelectorAll('[data-count]');
+for (const button of pairButtons) {
+  button.addEventListener('click', () => {
+    count = Number(button.dataset.count);
+    pairButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    selection();
+    showSetupPanel(null);
+    const target = mode ? $('start') : $('pairs-toggle');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
+  });
+}
 for(const i of [2,36,37]){const img=document.createElement('img');img.src=DATA[i].image;img.alt='';$('thumbs').append(img)}
 function scheduleLayout(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(fitBoard)}
 function fitBoard(){if(phase==='setup'||phase==='house'||phase==='clearing'||!deck.length)return;const board=$('board'),viewportH=window.visualViewport?window.visualViewport.height:innerHeight;const width=$('game').clientWidth;const top=board.getBoundingClientRect().top+window.scrollY;const room=Math.max(150,viewportH-top-10);const gap=6;let best=null;for(let cols=2;cols<=Math.min(12,deck.length);cols++){let rows=Math.ceil(deck.length/cols),cw=(width-gap*(cols-1))/cols,ch=(room-gap*(rows-1))/rows;if(cw<48||ch<40)continue;const empty=cols*rows-deck.length;let penalty=Math.abs(Math.log((cw/ch)/1.35))+.04*empty;if(!best||penalty<best.penalty)best={cols,rows,cw,ch,penalty}}if(!best){const cols=Math.max(2,Math.floor(width/64));best={cols,rows:Math.ceil(deck.length/cols),ch:44}}
@@ -44,13 +90,13 @@ function showHouse(state,fresh,fromResult){$('modal').close();show($('setup'),fa
 function showClearing(state,fresh,fromResult){$('modal').close();show($('setup'),false);show($('game'),false);phase='clearing';root.classList.add('playing');SynonymWonder.open(state,{fresh,ownerName:CollectionSession.profile().name,onClose:()=>{if(fromResult){afterStory=true;show($('game'),true);showEnd();}else back();}});checkpoint();}
 function claimWonder(){if(phase!=='done'||mode!==1)return;$('wonder-error').textContent='';if(!wonderStore||!roundOwner||roundOwner.id!==CollectionSession.profile()?.id){$('wonder-error').textContent='Bitte wähle dein Kindprofil erneut aus.';return;}const receipt=SynonymSuccess.store.award(roundOwner.id,{world:roundReward,roundId,complete:found.size===count&&count>0});const result={...receipt,state:roundReward==='house'?receipt.house:receipt.clearing};if(!result.ok){$('wonder-error').textContent='Dein Erfolgsbild konnte nicht gespeichert werden. Bitte halte das Spiel geöffnet und versuche es noch einmal.';return;}if(roundReward==='house')showHouse(result.state,result.added,true);else showClearing(result.state,result.added,true);}
 $('wonder-see').addEventListener('click',claimWonder);
-$('view-house').addEventListener('click',()=>{const v=SynonymSuccess.store.load(CollectionSession.profile().id);if(!v.ok){$('start-hint').textContent='Dein Haus konnte nicht gelesen werden.';return;}if(!v.house.count){$('start-hint').textContent='Spiele eine Runde mit dem Märchenhaus als Erfolgsbild. Dann erscheint dein Haus.';return;}roundOwner=CollectionSession.profile();showHouse(v.house,false,false);});
-$('view-clearing').addEventListener('click',()=>{const owner=CollectionSession.profile(),result=wonderStore?.load(owner.id);if(result?.ok)showClearing(result.state,false,false);else $('start-hint').textContent='Deine Lichtung konnte nicht gelesen werden. Bitte lass dir helfen.';});
+$('view-house').addEventListener('click',()=>{const v=SynonymSuccess.store.load(CollectionSession.profile().id);if(!v.ok){$('success-message').textContent='Dein Haus konnte nicht gelesen werden.';return;}if(!v.house.count){$('success-message').textContent='Spiele eine Runde mit dem Märchenhaus als Erfolgsbild. Dann erscheint dein Haus.';return;}roundOwner=CollectionSession.profile();showHouse(v.house,false,false);});
+$('view-clearing').addEventListener('click',()=>{const owner=CollectionSession.profile(),result=wonderStore?.load(owner.id);if(result?.ok)showClearing(result.state,false,false);else $('success-message').textContent='Deine Lichtung konnte nicht gelesen werden. Bitte lass dir helfen.';});
 function showCelebration(){phase='celebrating';render();modalSection('celebration','Geschafft!');const video=$('jubel');video.pause();if(video.readyState>0)video.currentTime=0;video.loop=false;video.style.visibility='hidden';video.controls=false;clearTimeout(jubelWatchdog);jubelWatchdog=setTimeout(showFinalResult,20000);video.onplaying=()=>{if(phase!=='celebrating')return;video.style.visibility='visible';clearTimeout(jubelWatchdog);const d=video.duration;jubelWatchdog=setTimeout(showFinalResult,Number.isFinite(d)&&d>0?d*1000+5000:20000);};if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){showFinalResult();return}const promise=video.play();if(promise&&typeof promise.catch==='function')promise.catch(()=>{if(phase==='celebrating')showFinalResult()})}
 $('jubel').addEventListener('ended',showFinalResult);
 $('jubel').addEventListener('error',()=>{if(phase==='celebrating')showFinalResult()});
 $('skip-jubel').addEventListener('click',showFinalResult);
-function back(){checkpoint();SynonymWonder.stop();SynonymHouse.stop();SynonymSuccess.refresh();if(count&&found.size===count)CollectionSession.clear('synonymmemory');roundId='';if(phase==='celebrating'){$('jubel').pause();clearTimeout(jubelWatchdog);$('jubel').onplaying=null;$('jubel').style.visibility='hidden';}if($('modal').open)$('modal').close();phase='setup';mode=0;count=0;root.classList.remove('playing');show($('setup'),true);show($('game'),false);show($('names'),false);show($('success-setup'),true);root.querySelectorAll('[data-mode],[data-count]').forEach(b=>b.setAttribute('aria-pressed','false'));selection();window.scrollTo(0,0)}
+function back(){$('success-message').textContent='';checkpoint();SynonymWonder.stop();SynonymHouse.stop();SynonymSuccess.refresh();if(count&&found.size===count)CollectionSession.clear('synonymmemory');roundId='';if(phase==='celebrating'){$('jubel').pause();clearTimeout(jubelWatchdog);$('jubel').onplaying=null;$('jubel').style.visibility='hidden';}if($('modal').open)$('modal').close();phase='setup';mode=0;count=0;root.classList.remove('playing');show($('setup'),true);show($('game'),false);show($('names'),false);showSetupPanel(null);root.querySelectorAll('[data-mode],[data-count]').forEach(b=>b.setAttribute('aria-pressed','false'));selection();window.scrollTo(0,0)}
 $('modal').addEventListener('cancel',e=>{e.preventDefault();if(phase==='preview')second()});
 function settings(){$('settings').showModal()}$('settings').addEventListener('close',scheduleLayout);
 $('start').addEventListener('click',()=>{if(CollectionSession.offerResume('synonymmemory',restore))return;CollectionSession.clear('synonymmemory');start()});$('second').addEventListener('click',second);$('yes').addEventListener('click',()=>answer(true));$('no').addEventListener('click',()=>answer(false));$('next').addEventListener('click',next);$('back').addEventListener('click',back);$('again').addEventListener('click',back);$('size').addEventListener('click',settings);$('setup-size').addEventListener('click',settings);$('settings-done').addEventListener('click',()=>{$('settings').close();scheduleLayout()});
