@@ -11,7 +11,7 @@
  const partial=s=>catalog.filter(p=>count(s,p.id)>0&&!assembled(s,p.id));
  function random(s){const choices=catalog.filter(p=>count(s,p.id)<6);return choices[Math.floor(Math.random()*choices.length)]?.id||s.selected||catalog[0].id;}
  const assembled=(s,id)=>count(s,id)===6&&s.layouts?.[id]?.slice(0,6).filter(p=>p.placed).length===6;
- function picture(id,n,freshFrom=6,interactive=false){
+ function picture(id,n,freshFrom=6,interactive=false,showZoom=true){
   const p=byId(id),ns='http://www.w3.org/2000/svg',prefix='puzzle'+(++serial)+'-',child=owner();
   function el(tag,attributes={}){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attributes))e.setAttribute(k,v);return e;}
   const wrap=document.createElement('div');wrap.className='puzzle-table';
@@ -25,7 +25,21 @@
   const status=document.createElement('p');status.className='puzzle-placement-status';status.setAttribute('role','status');
   function announce(){const placed=positions.filter(q=>q.placed).length;status.textContent=placed===6?'Dein Bild ist fertig!':`${placed} von ${n} gesammelten Teilen gelegt.`;}
   function save(){if(child!==owner())return;store.layout(child,id,positions,p.layoutVersion||1);announce();}
-  if(interactive){const hint=document.createElement('p');hint.textContent='Schiebe die Teile zusammen. Du kannst ein Teil auch antippen und danach auf die gewünschte Stelle tippen.';wrap.prepend(hint);const controls=document.createElement('div');controls.className='zoom-controls';const label=document.createElement('strong');label.textContent='Spielfeldgröße';controls.append(label);for(const [text,delta]of [['−',-.1],['+',.1]]){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',delta<0?'Puzzle verkleinern':'Puzzle vergrößern');b.onclick=()=>zoom(size+delta);controls.append(b);}wrap.prepend(controls);wrap.append(status);announce();}
+  if(interactive){
+   const hint=document.createElement('p');hint.textContent='Schiebe die Teile zusammen. Du kannst ein Teil auch antippen und danach auf die gewünschte Stelle tippen.';wrap.prepend(hint);
+   if(showZoom){
+    let size=1;
+    const controls=document.createElement('div');controls.className='zoom-controls';
+    const label=document.createElement('strong');label.textContent='Bildgröße';controls.append(label);
+    for(const [text,delta]of [['−',-.1],['+',.1]]){
+     const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',delta<0?'Puzzle verkleinern':'Puzzle vergrößern');
+     b.onclick=()=>{size=Math.min(2,Math.max(.8,Math.round((size+delta)*10)/10));wrap.style.setProperty('--field-zoom',size);};
+     controls.append(b);
+    }
+    wrap.prepend(controls);
+   }
+   wrap.append(status);announce();
+  }
   let selected=null,drag=null;
   const nodes=[];
   function paint(i){const q=positions[i],b=nodes[i].box;nodes[i].g.setAttribute('transform',`translate(${q.x-b.x} ${q.y-b.y})`);nodes[i].g.classList.toggle('puzzle-placed',q.placed);}
@@ -117,7 +131,7 @@
   const receipt=store.award(owner(),{...run,complete:true});if(!receipt){mount.textContent='Deine neuen Teile konnten noch nicht gespeichert werden. Bitte halte das Spiel geöffnet.';return false;}
   title.textContent=['Prima!','Klasse gemacht!','Alles gefunden!'][Math.floor(Math.random()*3)];
   const intro=document.createElement('h3');intro.textContent=receipt.total===1?'Dein neues Puzzle-Teil:':`Deine ${receipt.total} neuen Puzzle-Teile:`;mount.append(intro);
-  for(const g of receipt.grants){const figure=document.createElement('figure'),caption=document.createElement('figcaption');figure.append(picture(g.id,g.after,g.before,true));caption.textContent=`${byId(g.id).title} · ${g.after} von 6 Teilen${g.after===6?' · Alle Teile gesammelt!':''}`;figure.append(caption);mount.append(figure);}
+  for(const g of receipt.grants){const figure=document.createElement('figure'),caption=document.createElement('figcaption');figure.append(picture(g.id,g.after,g.before,true,false));caption.textContent=`${byId(g.id).title} · ${g.after} von 6 Teilen${g.after===6?' · Alle Teile gesammelt!':''}`;figure.append(caption);mount.append(figure);}
   const prompt=document.createElement('p');prompt.textContent=!receipt.total?'Du hast schon alle Puzzleteile gesammelt! Noch ein Spiel?':receipt.grants.at(-1)?.after===6?'Alle Teile sind da. Jetzt kannst du dein Bild zusammensetzen!':'Setze deine Teile zusammen! Noch ein Spiel?';mount.append(prompt);
   const confetti=$('puzzleConfetti');confetti.replaceChildren();for(let i=0;i<26;i++){const bit=document.createElement('i');bit.style.setProperty('--x',Math.random()*100+'%');bit.style.setProperty('--delay',Math.random()*.7+'s');bit.style.setProperty('--color',['#c2dd8f','#dd97c6','#97c6dd','#efc568'][i%4]);confetti.append(bit);}
   refresh();return true;
@@ -127,7 +141,5 @@
  $('puzzleResume').onclick=()=>{mode='resume';refresh();open('resume');};
  $('puzzleGallery').onclick=()=>open('gallery');$('puzzleDialogClose').onclick=()=>$('puzzleDialog').close();$('puzzleImageClose').onclick=()=>{$('puzzleImageDialog').close();refresh();if($('puzzleDialog').open)open(view);};
  $('puzzleMenu').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};
- let size=1;function zoom(v){size=Math.min(2,Math.max(.8,Math.round(v*10)/10));document.documentElement.style.setProperty('--field-zoom',size);$('fieldZoomValue').textContent=Math.round(size*100)+' %';}
- $('fieldZoomOut').onclick=()=>zoom(size-.1);$('fieldZoomIn').onclick=()=>zoom(size+.1);$('fieldZoomValue').onclick=()=>zoom(1);
  window.PropertyPuzzles={refresh,begin,complete,picture};refresh();
 })();

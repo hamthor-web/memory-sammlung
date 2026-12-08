@@ -85,6 +85,7 @@ footer {font-size:clamp(1rem,2.6vw,1.2rem)}
 .profile-panel p,.profile-panel label {font-size:clamp(1.15rem,3vw,1.35rem)}
 .mode-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px;margin:14px auto}
 .mode-picker button{font-weight:800;min-height:62px}
+#start .mode-picker button{min-height:calc(3.875rem * var(--menu-size,1)) !important}
 .mode-picker .mode-selected{background:#d5f0e4;border:3px solid #24776b}
 .duo-names{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:12px auto}
 .duo-names label{font-size:clamp(1.15rem,3vw,1.4rem);font-weight:700}
@@ -145,27 +146,64 @@ button.primary {font-size:calc(1.35rem * var(--read-scale))!important}
  text-align:center;
  font-size:calc(1.05rem * var(--read-scale));
 }
-#start .setup-size {
- display:flex;
- justify-content:center;
- margin:12px auto;
+#start,#game,#finish,#cardPreview,#successReading {
+ --read-scale:var(--button-zoom,1);
 }
-#propertySetupSize {font-weight:750}
+.property-size {
+ width:min(100%,42rem);
+ margin:12px auto;
+ padding:0 10px;
+ border:1px solid #8da99e;
+ border-radius:14px;
+ background:#fffdf6;
+}
+.property-size summary {
+ min-height:44px;
+ padding:10px 0;
+ cursor:pointer;
+ font-weight:750;
+}
+.property-size-controls {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:8px 16px;
+ padding:0 0 10px;
+}
+.property-size-row {
+ flex:1 1 14rem;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:4px;
+ text-align:center;
+}
+.property-size-row strong {grid-column:1 / -1}
+.property-size-row button {
+ min-height:44px !important;
+ padding:4px !important;
+ font-size:1rem !important;
+ font-variant-numeric:tabular-nums;
+}
+.property-size-row button:disabled {opacity:.55}
 #propertySettings {
  max-width:42rem;
  margin:16px auto 0;
 }
 .setting-tiles {
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:clamp(7px,2vw,14px);
+ --tile-gap:clamp(7px,2vw,14px);
+ --tile-width:calc((100% - 2 * var(--tile-gap)) / 3);
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:var(--tile-gap);
 }
 .setting-tiles:has(#puzzleToggle[hidden]) {
- grid-template-columns:repeat(2,minmax(0,1fr));
+ --tile-width:calc((100% - var(--tile-gap)) / 2);
  max-width:28rem;
  margin-inline:auto;
 }
 #start .setting-tile {
+ flex:0 0 min(100%,calc(var(--tile-width) * var(--menu-size,1)));
  min-width:0;
  display:flex;
  flex-direction:column;
@@ -226,6 +264,8 @@ button.primary {font-size:calc(1.35rem * var(--read-scale))!important}
  min-width:0;
  text-align:left;
  line-height:1.3;
+ min-height:calc(3.25rem * var(--menu-size,1)) !important;
+ padding-block:calc(.7rem * var(--menu-size,1)) !important;
  overflow-wrap:anywhere;
 }
 .setting-options small {
@@ -250,7 +290,7 @@ button.primary {font-size:calc(1.35rem * var(--read-scale))!important}
 #puzzlePreview:empty {display:none}
 
 /* Auswahl und Spielablauf bewusst getrennt: Vor dem Start keine Bildkarten. */
-#start .start-action{display:flex;justify-content:center;margin:22px auto 10px}
+#start .start-action{display:flex;justify-content:center;width:min(100%,calc(20rem * var(--menu-size,1)));margin:22px auto 10px}
 #startGame {
  display:block;min-width:min(100%,300px);
  background:#24776b;color:#fff;border:3px solid #135c52;

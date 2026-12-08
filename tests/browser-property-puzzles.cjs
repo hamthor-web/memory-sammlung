@@ -9,18 +9,31 @@ try{
   const tile=page.locator('#'+id+'Toggle');
   if(await tile.getAttribute('aria-expanded')==='false')await tile.click();
  }
- const sizeButton=page.locator('#propertySetupSize'),sizeDialog=page.locator('#collectionFontDialog');
+ const menuSizing=page.locator('#start .property-size'),gameSizing=page.locator('#game .property-size');
+ const row=(panel,kind)=>panel.locator(`[data-size-control="${kind}"]`);
+ const adjust=(panel,kind,step)=>row(panel,kind).locator(`button[data-size-step="${step}"]`).click();
+ const value=(panel,kind)=>row(panel,kind).locator('[data-size-step="0"]').innerText();
  for(const [width,height]of [[393,852],[852,393],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});
-  await sizeButton.click();
-  await sizeDialog.locator('#buttonZoomIn').click();
-  await sizeDialog.locator('#fieldZoomIn').click();
-  assert.equal(await sizeDialog.locator('#buttonZoomValue').innerText(),'110 %');
-  assert.equal(await sizeDialog.locator('#fieldZoomValue').innerText(),'110 %');
-  await sizeDialog.locator('#buttonZoomValue').click();
-  await sizeDialog.locator('#fieldZoomValue').click();
-  await sizeDialog.getByRole('button',{name:'Fertig',exact:true}).click();
-  assert(await sizeButton.isVisible());
+  await menuSizing.locator('summary').click();
+  const tile=page.locator('#levelToggle'),start=page.locator('#startGame');
+  const before=await tile.boundingBox(),beforeStart=await start.boundingBox();
+  const fontBefore=await start.evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+  await adjust(menuSizing,'font',1);
+  await adjust(menuSizing,'field',1);
+  assert.equal(await value(menuSizing,'font'),'110 %');
+  assert.equal(await value(menuSizing,'field'),'110 %');
+  assert.equal(await value(gameSizing,'field'),'100 %','menu size must not change the playing field');
+  assert((await tile.boundingBox()).width>before.width);
+  assert((await start.boundingBox()).width>beforeStart.width);
+  assert(await start.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>fontBefore);
+  const panelBox=await menuSizing.boundingBox(),tileBox=await tile.boundingBox();
+  assert(panelBox.y+panelBox.height<tileBox.y,'the controls push the content down rather than covering it');
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await adjust(menuSizing,'font',0);
+  await adjust(menuSizing,'field',0);
+  await menuSizing.locator('summary').click();
  }
  await page.setViewportSize({width:393,height:852});
  assert.equal(await page.locator('.setting-panel:visible').count(),0);
@@ -68,20 +81,26 @@ try{
  await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-menu.png`,fullPage:true});
  await page.locator('#startGame').click();
  const initialWidth=(await page.locator('#cards .card').first().boundingBox()).width;
- await page.locator('#collectionFont').click();await page.locator('#fieldZoomIn').click();await page.locator('#collectionFontDialog').getByRole('button',{name:'Fertig',exact:true}).click();
+ await page.locator('#collectionFont').click();
+ assert(await gameSizing.evaluate(panel=>panel.open));
+ await adjust(gameSizing,'field',1);
  const enlargedWidth=(await page.locator('#cards .card').first().boundingBox()).width;assert(enlargedWidth>initialWidth+1,'field zoom enlarges cards');
- await page.locator('#collectionFont').click();await page.locator('#buttonZoomIn').click();await page.locator('#collectionFontDialog').getByRole('button',{name:'Fertig',exact:true}).click();
+ await adjust(gameSizing,'font',1);
  assert(Math.abs((await page.locator('#cards .card').first().boundingBox()).width-enlargedWidth)<1,'font zoom preserves card size');
+ assert.equal(await value(menuSizing,'field'),'100 %','playing field size must not change the menu');
+ const gamePanelBox=await gameSizing.boundingBox(),cardBox=await page.locator('#cards .card').first().boundingBox();
+ assert(gamePanelBox.y+gamePanelBox.height<cardBox.y,'game size controls remain above the cards');
+ assert.equal(await page.locator('dialog[open]').count(),0);
  await page.locator('#reset').click();
 
  for(const [width,height]of [[393,852],[852,393],[768,1024],[1024,768]]){
-  await page.setViewportSize({width,height});await page.evaluate(()=>{document.documentElement.style.setProperty('--button-zoom','2');document.getElementById('fieldZoomIn').click();});
+  await page.setViewportSize({width,height});await page.evaluate(()=>{document.getElementById('start').style.setProperty('--button-zoom','2');});
   await openSettings('puzzle');await page.locator('#puzzleManual').click();await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-qa-${width}.png`,fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`no page overflow ${width}`);
   assert(await page.evaluate(()=>[...document.querySelectorAll('#puzzleChoices button')].every(b=>b.getBoundingClientRect().width>=44)));
   await page.locator('#puzzleDialogClose').click();
  }
- await page.setViewportSize({width:393,height:852});await page.evaluate(()=>document.getElementById('buttonZoomValue').click());
+ await page.setViewportSize({width:393,height:852});await page.evaluate(()=>document.getElementById('start').style.setProperty('--button-zoom','1'));
  await openSettings('puzzle');await page.locator('#puzzleManual').click();await page.locator('#puzzleChoices button').filter({hasText:'Knurpsel'}).click();
  await complete(3);assert.match(await page.locator('#puzzleReward').innerText(),/Knurpsel.*3 von 6/);
  await page.waitForTimeout(1700);await page.locator('#puzzleReward').screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-knurpsel.png`});
