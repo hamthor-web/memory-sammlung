@@ -5,11 +5,9 @@
  const owner=CollectionSession.profile()?.id;if(!owner)return;
  let lastQuestion=-1,dialog=null,frame=null,frameInit=null,onExit=null;
  const store=WordTreeStore.createStore(localStorage,()=>{if(document.querySelector('.tree-storage-warning'))return;const p=document.createElement('p');p.className='tree-storage-warning';p.setAttribute('role','alert');p.textContent='Dein Baum konnte gerade nicht gespeichert werden. Bitte lass diese Seite offen und versuche es noch einmal.';document.body.prepend(p);});
- const area=document.createElement('section');area.id='treeChoice';area.innerHTML='<h2>Welcher Baum soll wachsen?</h2><p>Nach jeder Runde kommt eine Überraschung dazu.</p><div class="tree-options"><button type="button" id="treeRandom">Zufälliger Baum</button><button type="button" id="treeResume">Baum fortsetzen</button><button type="button" id="treeChoose">Meinen Baum wählen</button><button type="button" id="treeGallery">Meine Bäume ansehen</button></div><p id="treeSelected" role="status"></p><div id="treeChoices" class="tree-choices" hidden></div>';
- document.querySelector('#selection .pairs-heading').before(area);
  const state=()=>store.load(owner);
  function render(){
-  area.hidden=playerMode===2;const s=state();document.getElementById('treeResume').disabled=!catalog.some(([id])=>store.count(s,id)>0&&store.count(s,id)<10);
+  const s=state();document.getElementById('treeResume').disabled=!catalog.some(([id])=>store.count(s,id)>0&&store.count(s,id)<10);
   const name=catalog.find(c=>c[0]===s.selected)?.[1];document.getElementById('treeSelected').textContent=catalog.every(([id])=>store.count(s,id)===10)?'Alle vier Bäume sind vollständig! Du kannst sie jederzeit ansehen und weiterspielen.':name?`${name}: ${store.count(s,s.selected)} von 10 Überraschungen`:'Wähle deinen Baum oder lass dich überraschen.';
  }
  function choose(id){if(!store.select(owner,id))return;document.getElementById('treeChoices').hidden=true;render();}
@@ -22,7 +20,6 @@
  }
  document.getElementById('treeRandom').onclick=()=>{const s=state(),available=catalog.filter(([id])=>store.count(s,id)<10);if(available.length)choose(available[Math.floor(Math.random()*available.length)][0]);else choices(false,true);};
  document.getElementById('treeResume').onclick=()=>choices(true);document.getElementById('treeChoose').onclick=()=>choices();document.getElementById('treeGallery').onclick=()=>choices(false,true);
- document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',render));
  function prepare(saved){
   if(saved?.playerMode===2)return null;
   if(saved?.treeRun)return saved.treeRun;

@@ -201,14 +201,6 @@ body.choosing-pairs #selection .controls {
   margin: 0 auto;
   gap: 14px;
 }
-body.choosing-pairs #selection .count {
-  width: 100%;
-  min-height: 78px;
-  padding: 16px 12px;
-  font-size: clamp(1.25rem, 4.7vw, 1.6rem);
-  line-height: 1.2;
-  border-radius: 18px;
-}
 @media (max-width: 420px) {
   body.choosing-pairs .logo {
     width: 112px;
@@ -217,9 +209,6 @@ body.choosing-pairs #selection .count {
   body.choosing-pairs .title-row h1 {
     font-size: 2rem;
   }
-  body.choosing-pairs #selection .count {
-    min-height: 76px;
-  }
 }
 @media (max-height: 690px) and (max-width: 760px) {
   body.choosing-pairs .top { padding: 16px; }
@@ -227,7 +216,6 @@ body.choosing-pairs #selection .count {
   body.choosing-pairs .title-row h1 { font-size: 1.8rem; }
   body.choosing-pairs #selection { margin-top: 18px; }
   body.choosing-pairs #selection h2 { margin-bottom: 12px; }
-  body.choosing-pairs #selection .count { min-height: 66px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .logo, .title-row h1, .title-row .sub, .top {
@@ -277,11 +265,6 @@ button:not(.card):not(.compare-card):not(.choice) {
  white-space:normal;
  overflow-wrap:anywhere;
 }
-body.choosing-pairs #selection .count {
- font-size:calc(1.38rem * var(--control-zoom)) !important;
- min-height:calc(4.55rem * var(--control-zoom)) !important;
- padding:calc(.85rem * var(--control-zoom)) !important;
-}
 .mode-picker button {font-size:calc(1.17rem * var(--control-zoom)) !important}
 .collection-actions button{font-size:calc(1.13rem * var(--control-zoom)) !important}
 #interfaceZoom button{min-width:calc(2.85rem * var(--control-zoom));font-variant-numeric:tabular-nums}
@@ -290,8 +273,7 @@ body.choosing-pairs #selection .count {
   body.choosing-pairs #selection .controls {gap:9px}
 }
 
-/* Statt verzierter Altbuttons gelten die einheitlichen Schilderregeln
-   aus ../button-schilder.css. Paarzahlen immer als volle Zeile. */
+/* Einspaltige Anordnung der Startaktionen. */
 body.choosing-pairs #selection .controls {
  grid-template-columns:minmax(0,1fr)!important;
  max-width:680px!important;
@@ -304,3 +286,30 @@ body.choosing-pairs #selection .controls {
 #startWordMemory.banner-button{width:100%!important;height:calc(124px * var(--control-zoom,1))!important;min-height:calc(124px * var(--control-zoom,1))!important}
 #startWordMemory:disabled{opacity:.55!important;filter:grayscale(.25)!important;cursor:not-allowed!important}
 #selection .start-action{position:relative;z-index:2;min-height:calc(124px * var(--control-zoom,1))}
+
+#wordSettings {
+  --read-scale:var(--control-zoom);
+  --menu-size:var(--control-zoom);
+  max-width:42rem;
+  margin:16px auto 0;
+  color:#244b46;
+}
+#wordSettings .setting-tiles {
+  --tile-width:calc((100% - var(--tile-gap)) / 2);
+  width:min(100%,calc(28rem * var(--menu-size)));
+  margin-inline:auto;
+}
+#selection #wordSettings .setting-tile {
+  flex-basis:var(--tile-width);
+}
+#wordSettings .setting-options button {
+  border:1px solid #b6cdc4;
+  color:inherit;
+}
+#wordSettings .setting-options button[aria-pressed="true"] {border-color:#116e62}
+#wordSettings .setting-options button:disabled {border-color:#afb5b1;color:#5d645e}
+#wordSettings button:focus-visible {outline:3px solid #b56f27;outline-offset:3px}
+#treeSelected {
+  margin:.6em 0 0;
+  font-size:calc(1rem * var(--control-zoom));
+}

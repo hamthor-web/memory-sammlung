@@ -13,7 +13,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  await page.goto(base+'eigenschaften.html');await page.locator('#startGame').click();await page.waitForFunction(()=>window.history.state?.view==='round');await page.evaluate(()=>nativeListeners.appStateChange({isActive:false}));assert(await page.evaluate(()=>CollectionSession.progress.loadRound('anna','eigenschaften')));await page.evaluate(()=>nativeListeners.backButton());await page.waitForFunction(()=>window.history.state?.view==='settings');
  for(const game of ['wortmemory','synonymmemory','verrueckt-gesucht']){
   await page.goto(base+game+'/index.html');
-  if(game==='wortmemory'){await page.locator('.count[data-count="6"]').click();await page.locator('#startWordMemory').click();}
+  if(game==='wortmemory'){await page.locator('#wordPairsToggle').click();await page.locator('.count[data-count="6"]').click();await page.locator('#startWordMemory').click();}
   else if(game==='synonymmemory'){await page.locator('[data-mode="1"]').click();await page.locator('[data-count="6"]').click();await page.locator('#syn-start').click();}
   else{assert(await page.locator('#downloadMatrix').isHidden());await page.locator('#start').click();}
   await page.waitForFunction(()=>window.history.state?.view==='round');await page.evaluate(()=>nativeListeners.appStateChange({isActive:false}));assert(await page.evaluate(id=>CollectionSession.progress.loadRound('anna',id),game));await page.evaluate(()=>nativeListeners.backButton());await page.waitForFunction(()=>window.history.state?.view==='settings');

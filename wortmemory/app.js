@@ -55,6 +55,35 @@ function resetRound() {
   const tray=document.getElementById('compareTray');
   if(tray) { tray.innerHTML=''; tray.classList.remove('show'); }
 }
+const wordSettings = document.getElementById('wordSettings');
+const wordSettingToggles = Array.from(wordSettings.querySelectorAll('.setting-tile'));
+const wordTreesToggle = document.getElementById('wordTreesToggle');
+function showWordSetting(active) {
+  for (const toggle of wordSettingToggles) {
+    const expanded = toggle === active;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !expanded;
+  }
+}
+for (const toggle of wordSettingToggles) {
+  toggle.addEventListener('click', () => {
+    showWordSetting(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+  });
+}
+wordSettings.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const expanded = wordSettingToggles.find(toggle => toggle.getAttribute('aria-expanded') === 'true');
+  if (!expanded) return;
+  event.preventDefault();
+  showWordSetting(null);
+  expanded.focus();
+});
+function updateWordTreesToggle() {
+  wordTreesToggle.hidden = playerMode === 2 || !window.WordTrees;
+  if (wordTreesToggle.hidden && wordTreesToggle.getAttribute('aria-expanded') === 'true') {
+    showWordSetting(null);
+  }
+}
 function showSelection() {
   if(typeof currentPairs!=='undefined'&&currentPairs.length)wordCheckpoint();
   document.body.classList.add('choosing-pairs');
@@ -62,7 +91,10 @@ function showSelection() {
   document.getElementById('grid').innerHTML='';
   document.getElementById('selection').hidden=false;
   document.getElementById('startWordMemory').disabled=true;
-  document.querySelectorAll('#selection .count').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false');});
+  document.querySelectorAll('#selection .count').forEach(button => button.setAttribute('aria-pressed', 'false'));
+  document.getElementById('selectedPairs').textContent = '';
+  showWordSetting(null);
+  updateWordTreesToggle();
   ['grid','status','game-controls'].forEach(id=>document.getElementById(id).hidden=true);
   document.getElementById('twoPlayerScore').hidden=true;
   window.WordTrees?.render();
@@ -422,14 +454,16 @@ document.querySelectorAll('.mode').forEach(btn=>btn.onclick=()=>{
   playerMode=Number(btn.dataset.mode);
   document.querySelectorAll('.mode').forEach(b=>{const on=b===btn;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
   document.getElementById('playerNames').hidden=playerMode!==2;
+  updateWordTreesToggle();
 });
 document.querySelectorAll('.count').forEach(btn=>btn.onclick=()=>{
-  document.querySelectorAll('.count').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
   document.querySelectorAll('#selection .count').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
   desiredCount=Number(btn.dataset.count);
+  document.getElementById('selectedPairs').textContent = desiredCount + ' Paare';
+  showWordSetting(null);
   const startButton=document.getElementById('startWordMemory');
   startButton.disabled=false;
+  startButton.focus({preventScroll:true});
   startButton.scrollIntoView({behavior:'smooth',block:'center'});
 });
 
