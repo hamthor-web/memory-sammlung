@@ -47,7 +47,6 @@
 .banner-button:active{filter:brightness(.93)}
 /* Aktive Auswahl klar BLAU markieren, niemals grün oder gelb.
    Ein Häkchen und ein kräftiger hellblauer Außenring ergänzen die Farbe. */
-#start .setting-buttons .banner-button.chosen,
 #start .mode-picker .banner-button.mode-selected,
 #start .mode-picker .banner-button[aria-pressed="true"],
 .mode-picker .banner-button[aria-pressed="true"],
@@ -57,7 +56,6 @@
  box-shadow:0 0 0 9px #78cfff,0 5px 10px #183e683d!important;
  filter:brightness(.76) saturate(1.32)!important;
 }
-#start .setting-buttons .banner-button.chosen .banner-label::after,
 #start .mode-picker .banner-button.mode-selected .banner-label::after,
 #start .mode-picker .banner-button[aria-pressed="true"] .banner-label::after,
 .mode-picker .banner-button[aria-pressed="true"] .banner-label::after,
@@ -65,7 +63,6 @@
  content:" ✓";color:#fff;font-weight:1000;
  text-shadow:0 2px 3px #0a386a;
 }
-#start .setting-buttons .banner-button:not(.chosen),
 #start .mode-picker .banner-button[aria-pressed="false"]{
  filter:none!important;outline:none!important;
  box-shadow:none!important;
@@ -88,7 +85,6 @@
 /* Versteckte Aktionsschaltflächen müssen auch mit display:flex!important verborgen bleiben. */
 .banner-button[hidden]{display:none!important;}
 /* Vollbreite für Kartenzahl und Paarzahlen – keine zerbrochenen Wörter. */
-#start .count-buttons .banner-button,
 body.choosing-pairs #selection .count.banner-button{
  width:100%!important;min-width:0!important;max-width:100%!important;
  white-space:normal!important;word-break:normal!important;
@@ -100,8 +96,6 @@ body.choosing-pairs #selection .controls{grid-template-columns:minmax(0,1fr)!imp
    Alle Auswahlbuttons bleiben gleich hoch, selbst bei zweizeiligem Text.
    Die gemeinsame Höhe wächst mit dem unabhängigen Schriftzoom. */
 #start .mode-picker .banner-button,
-#start #levelButtons .banner-button,
-#start #countButtons .banner-button,
 #start #startGame.banner-button,
 body.choosing-pairs #selection .mode-picker .banner-button,
 body.choosing-pairs #selection .controls .count.banner-button {
@@ -112,8 +106,6 @@ body.choosing-pairs #selection .controls .count.banner-button {
   align-items:center!important;
   justify-content:center!important;
 }
-#start #levelButtons .banner-button .banner-label,
-#start #countButtons .banner-button .banner-label,
 body.choosing-pairs #selection .banner-button .banner-label {
   word-break:normal!important;
   overflow-wrap:normal!important;
@@ -142,7 +134,6 @@ body.choosing-pairs #selection .banner-button .banner-label {
 .banner-button.banner-synonyms{border-image-source:url("assets/buttons/synonymmemory-paper.webp");color:#18352e;text-shadow:none}.banner-synonyms .banner-label{color:#18352e}
 
 /* Helles Efeuschild: dunkle Schrift und ruhige, weiterhin blaue Auswahl. */
-#start .setting-buttons .banner-blue.chosen,
 #start .mode-picker .banner-blue.mode-selected,
 #start .mode-picker .banner-blue[aria-pressed="true"] {
  outline:3px solid #1453a0!important;
@@ -150,15 +141,12 @@ body.choosing-pairs #selection .banner-button .banner-label {
  box-shadow:none!important;
  filter:none!important;
 }
-#start .setting-buttons .banner-blue.chosen .banner-label::after,
 #start .mode-picker .banner-blue.mode-selected .banner-label::after,
 #start .mode-picker .banner-blue[aria-pressed="true"] .banner-label::after {
  color:#1453a0;
  text-shadow:0 1px 2px #fff;
 }
 /* Lange Beschriftungen duerfen bei grosser Schrift die Schildhoehe erweitern. */
-#start #levelButtons .banner-blue,
-#start #countButtons .banner-blue,
 #start .mode-picker .banner-blue,
 #start #startGame.banner-blue {height:auto!important;}
 /* Text tiefer in die freie Pergamentmitte setzen, auch bei zwei Zeilen.

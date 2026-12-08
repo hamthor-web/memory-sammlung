@@ -21,6 +21,7 @@ function setMode(isTwo){
  $('modeSolo').setAttribute('aria-pressed',String(!duo));
  $('modeTwo').setAttribute('aria-pressed',String(duo));
  $('duoNames').hidden=!duo;
+ if (duo && !$('puzzleSetup').hidden) showSetting(null);
  reset();
 }
 let field=[],found=new Set(),used=new Set(),history=new Set(),question=null,stage='study',level=1,totalQuestions=8,wrongId=null,correctId=null,epoch=0,lastAnimation=-1,rewardTimer=null,successTimer=null,installPrompt=null,queuedReward=null;
@@ -38,17 +39,41 @@ function queueReward(){
  }
  return queuedReward;
 }
+const settingToggles = Array.from(document.querySelectorAll('.setting-tile'));
+function showSetting(active) {
+ for (const toggle of settingToggles) {
+  const expanded = toggle === active;
+  toggle.setAttribute('aria-expanded', String(expanded));
+  $(toggle.getAttribute('aria-controls')).hidden = !expanded;
+ }
+ if (active === $('puzzleToggle')) window.PropertyPuzzles?.refresh();
+}
+for (const toggle of settingToggles) {
+ toggle.addEventListener('click', () => {
+  showSetting(toggle.getAttribute('aria-expanded') === 'true' ? null : toggle);
+ });
+}
+$('propertySettings').addEventListener('keydown', event => {
+ const expanded = settingToggles.find(toggle => toggle.getAttribute('aria-expanded') === 'true');
+ if (event.key !== 'Escape' || !expanded) return;
+ event.preventDefault();
+ showSetting(null);
+ expanded.focus();
+});
+
 function syncBigSettings(){
+ $('selectedLevel').textContent = $('levelButtons').querySelector(`[data-value="${$('level').value}"] strong`)?.textContent ?? '';
+ $('selectedCount').textContent = `${$('count').value} Karten`;
  for(const [control,group] of [['level','levelButtons'],['count','countButtons']]){
   const select=$(control);
   document.querySelectorAll('#'+group+' button').forEach(b=>{
    const option=Array.from(select.options).find(o=>o.value===b.dataset.value);
    const chosen=select.value===b.dataset.value;
-   b.classList.toggle('chosen',chosen);
    b.setAttribute('aria-pressed',String(chosen));
    b.disabled=!!option?.disabled;
   });
  }
+ $('cardCountHint').hidden = !$('countButtons').querySelector('[data-value="18"]').disabled;
 }
 for(const [control,group] of [['level','levelButtons'],['count','countButtons']]){
  document.querySelectorAll('#'+group+' button').forEach(b=>b.onclick=()=>{
@@ -72,7 +97,6 @@ function reset(){
  for(const option of $('count').options)option.disabled=+option.value>eligible.length;
  if(wanted>eligible.length){wanted=eligible.length>=12?12:6;$('count').value=String(wanted);}
  field=E.selectRound(pool,wanted,level);found=new Set();used=new Set();history=new Set();question=null;wrongId=null;correctId=null;totalQuestions=field.length+2;stage='study';
- $('levelHint').textContent=level===1?'Suche ein Bild mit einer passenden Eigenschaft.':level===2?'Suche ein Bild, zu dem beide Hinweise passen.':'Lies alle Hinweise. Achte auch auf „nicht“. Hier kannst du 6 oder 12 Bilder wählen.';
  $('message').textContent='Schau dir die Bilder an. Du hast so viel Zeit, wie du möchtest.';syncBigSettings();render();showDuo();
  window.PropertyPuzzles?.refresh();
 }
@@ -165,6 +189,7 @@ $('startGame').onclick=()=>{
  if(!$('game').hidden)return;
  names=[$('duoName0').value.trim()||'Spieler 1',$('duoName1').value.trim()||'Spieler 2'];
  puzzleRun=window.PropertyPuzzles?.begin()||null;
+ showSetting(null);
  document.body.classList.remove('start-layout');
  $('start').hidden=true;
  $('game').hidden=false;

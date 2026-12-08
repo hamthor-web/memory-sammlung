@@ -81,11 +81,11 @@
  }
  function openAssembly(id){$('puzzleImageTitle').textContent=byId(id).title;$('puzzleImageMount').replaceChildren(picture(id,count(state(),id),6,true));$('puzzleImageDialog').showModal();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
  function refresh(){
-  const s=state(),id=s.selected,active=byId(id);$('puzzleSetup').hidden=duo;
+  const s=state(),id=s.selected,active=byId(id);$('puzzleToggle').hidden=duo;
   $('puzzleResume').disabled=!partial(s).length;
   const chosen=active?active:null;
   $('puzzleCurrent').textContent=chosen?`Dein Puzzle: ${chosen.title} · ${count(s,id)} von 6 Teilen`:'Wähle dein Puzzle oder lass dich überraschen.';
-  $('puzzlePreview').replaceChildren();if(chosen){$('puzzlePreview').append(picture(id,count(s,id)));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
+  $('puzzlePreview').replaceChildren();if(chosen&&!$('puzzleSetup').hidden){$('puzzlePreview').append(picture(id,count(s,id)));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
   for(const [button,value]of [['puzzleManual','choose'],['puzzleRandom','random'],['puzzleResume','resume']])$(button).setAttribute('aria-pressed',String(mode===value));
  }
  function choose(id){if(!owner()||!store.select(owner(),id))return;mode='resume';$('puzzleDialog').close();refresh();}
