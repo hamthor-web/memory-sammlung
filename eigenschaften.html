@@ -12,27 +12,53 @@
 <button id="modeSolo" class="mode-selected" type="button" aria-pressed="true">Allein spielen</button>
 <button id="modeTwo" type="button" aria-pressed="false">Zu zweit spielen</button>
 </div>
-<p>Zu zweit: Richtig gefunden? Du darfst noch einmal. Bei einem Fehler ist das andere Kind dran.</p><div id="duoNames" class="duo-names" hidden>
+<div id="duoNames" class="duo-names" hidden>
+<p>Richtig gefunden? Du darfst noch einmal. Bei einem Fehler ist das andere Kind dran.</p>
 <label>Spieler 1 <input id="duoName0" maxlength="20" value="Spieler 1"></label>
 <label>Spieler 2 <input id="duoName1" maxlength="20" value="Spieler 2"></label>
 </div>
-<div class="settings">
-  <fieldset class="big-setting"><legend>Schwierigkeit wählen</legend><div class="setting-buttons" id="levelButtons">
-    <button type="button" data-value="1">1 · Leicht<small>Eine Eigenschaft</small></button>
-    <button type="button" data-value="2">2 · Knifflig<small>Zwei Eigenschaften</small></button>
-    <button type="button" data-value="3">3 · Sehr knifflig<small>Drei Hinweise</small></button>
-  </div></fieldset>
-  <fieldset class="big-setting"><legend>Wie viele Bildkarten?</legend><div class="setting-buttons count-buttons" id="countButtons">
-    <button type="button" data-value="6">6 Karten</button>
-    <button type="button" data-value="12">12 Karten</button>
-    <button type="button" data-value="18">18 Karten</button>
-  </div></fieldset>
-</div><div class="native-settings" hidden aria-hidden="true"><label>Schwierigkeit <select id="level" aria-label="Schwierigkeit"><option value="1">1 · Eine Eigenschaft</option><option value="2">2 · Zwei Eigenschaften</option><option value="3">3 · Kombination & Ausschluss</option></select></label><label>Bildkarten <select id="count" aria-label="Bildkarten"><option value="6">6 Karten</option><option value="12">12 Karten</option><option value="18">18 Karten</option></select></label></div><p id="levelHint" class="hint"></p>
-<section id="puzzleSetup" aria-labelledby="puzzleSetupTitle"><h2 id="puzzleSetupTitle">Dein Puzzle</h2><div class="puzzle-modes" role="group" aria-label="Puzzle auswählen">
-<button id="puzzleManual" type="button" aria-pressed="false"><span aria-hidden="true">🧩</span>Puzzle selbst wählen</button>
-<button id="puzzleRandom" type="button" aria-pressed="false"><span aria-hidden="true">🎲</span>Zufallspuzzle</button>
-<button id="puzzleResume" type="button" aria-pressed="false" disabled><span aria-hidden="true">🖼</span>Puzzle fertigstellen</button></div>
-<p id="puzzleCurrent" role="status"></p><div id="puzzlePreview"></div><button id="puzzleGallery" type="button">Meine Puzzle ansehen</button></section>
+<div id="propertySettings">
+  <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
+    <button id="levelToggle" class="setting-tile" aria-label="Wie schwer?" type="button" aria-expanded="false" aria-controls="levelSetup" aria-describedby="selectedLevel">
+      <img src="assets/menu/properties-level.webp" alt="" width="480" height="480">
+      <span class="setting-tile-label"><span id="selectedLevel"></span></span>
+    </button>
+    <button id="countToggle" class="setting-tile" aria-label="Wie viele Karten?" type="button" aria-expanded="false" aria-controls="countSetup" aria-describedby="selectedCount">
+      <img src="assets/menu/properties-count.webp" alt="" width="480" height="480">
+      <span class="setting-tile-label"><span id="selectedCount"></span></span>
+    </button>
+    <button id="puzzleToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="puzzleSetup">
+      <img src="assets/menu/properties-puzzles.webp" alt="Deine Puzzle" width="480" height="480">
+      <span class="setting-tile-label" aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="levelSetup" class="setting-panel setting-buttons" role="group" aria-labelledby="levelToggle" hidden>
+    <div id="levelButtons" class="setting-options">
+      <button type="button" data-value="1"><strong>Leicht</strong><small>Finde ein Bild mit einer passenden Eigenschaft.</small></button>
+      <button type="button" data-value="2"><strong>Knifflig</strong><small>Finde ein Bild, zu dem zwei Eigenschaften passen.</small></button>
+      <button type="button" data-value="3"><strong>Sehr knifflig</strong><small>Lies alle Hinweise und achte auch auf „nicht“.</small></button>
+    </div>
+  </div>
+  <div id="countSetup" class="setting-panel setting-buttons" role="group" aria-labelledby="countToggle" hidden>
+    <div id="countButtons" class="setting-options">
+      <button type="button" data-value="6"><strong>6 Karten</strong><small>Merke dir 6 Bilder. Das ist die kürzeste Runde.</small></button>
+      <button type="button" data-value="12"><strong>12 Karten</strong><small>Merke dir 12 Bilder und finde sie wieder.</small></button>
+      <button type="button" data-value="18"><strong>18 Karten</strong><small>Merke dir 18 Bilder. Das ist die längste Runde.</small></button>
+    </div>
+    <p id="cardCountHint" hidden>Für diese Stufe kannst du 6 oder 12 Karten wählen.</p>
+  </div>
+  <section id="puzzleSetup" class="setting-panel setting-buttons" aria-labelledby="puzzleToggle" hidden>
+    <div class="setting-options">
+      <button id="puzzleManual" type="button" aria-pressed="false"><strong>Puzzle selbst wählen</strong><small>Such dir ein Bild aus. Beim Spielen sammelst du Teile dafür.</small></button>
+      <button id="puzzleRandom" type="button" aria-pressed="false"><strong>Zufallspuzzle</strong><small>Das Spiel sucht ein Puzzle für dich aus.</small></button>
+      <button id="puzzleResume" type="button" aria-pressed="false" disabled><strong>Puzzle fertigstellen</strong><small>Lege mit deinen gesammelten Teilen weiter.</small></button>
+      <button id="puzzleGallery" type="button"><strong>Meine Puzzle ansehen</strong><small>Schau nach, für welche Bilder du schon Teile gesammelt hast.</small></button>
+    </div>
+    <p id="puzzleCurrent" role="status"></p>
+    <div id="puzzlePreview"></div>
+  </section>
+</div>
+<div class="native-settings" hidden aria-hidden="true"><label>Schwierigkeit <select id="level" aria-label="Schwierigkeit"><option value="1">1 · Eine Eigenschaft</option><option value="2">2 · Zwei Eigenschaften</option><option value="3">3 · Kombination & Ausschluss</option></select></label><label>Bildkarten <select id="count" aria-label="Bildkarten"><option value="6">6 Karten</option><option value="12">12 Karten</option><option value="18">18 Karten</option></select></label></div>
 <p id="puzzleSaveWarning" role="alert" hidden></p><div class="start-action"><button type="button" id="startGame" class="primary">Spiel starten</button></div>
 <details class="play-instructions"><summary>So wird gespielt</summary><p>Schau dir die Bilder in Ruhe an und merke dir, wo sie liegen. Du kannst ein Bild antippen, um es groß zu lesen. Tippe dann auf „Ich bin bereit!“. Die Bilder werden verdeckt.</p><p>Wähle eine Fragekarte und lies die Hinweise. Tippe auf die Bildkarte, die dazu passt. Lies nach einem Treffer den Text auf der gefundenen Karte. Mit „Weiter“ geht es weiter.</p><p>Zu zweit: Wer richtig liegt, darf noch einmal. Bei einem Fehler ist das andere Kind dran.</p></details>
 </section>

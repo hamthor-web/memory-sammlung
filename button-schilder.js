@@ -22,9 +22,7 @@
    });
   }
   if(properties){
-   ['startGame','ready','again','modeSolo','modeTwo','successReadNext'].forEach(id=>skin(document.getElementById(id),'blue'));
-   document.querySelectorAll('#levelButtons button,#countButtons button').forEach(el=>skin(el,'blue'));
-
+   ['startGame','ready','again','successReadNext'].forEach(id=>skin(document.getElementById(id),'blue'));
   }
   if(word){
    document.querySelectorAll('#again,#back,#galleryBack,.mode-picker .mode,#selection button.count,.collection-actions button').forEach(el=>skin(el,'paper'));

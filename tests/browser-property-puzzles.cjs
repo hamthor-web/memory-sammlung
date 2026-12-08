@@ -5,11 +5,31 @@ try{
  await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}],activeId:'anna'}));});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/eigenschaften.html');
+ async function openSettings(id) {
+  const tile=page.locator('#'+id+'Toggle');
+  if(await tile.getAttribute('aria-expanded')==='false')await tile.click();
+ }
+ assert.equal(await page.locator('.setting-panel:visible').count(),0);
+ assert(await page.locator('.setting-tile img').evaluateAll(imgs=>imgs.length===3&&imgs.every(img=>img.complete&&img.naturalWidth>0)));
+ await page.locator('#levelToggle').press('Enter');
+ assert(await page.locator('#levelSetup').isVisible());
+ await page.locator('#levelButtons button[data-value="3"]').click();
+ await openSettings('count');
+ assert(await page.locator('#levelSetup').isHidden());
+ assert(await page.locator('#countButtons button[data-value="18"]').isDisabled());
+ assert(await page.locator('#cardCountHint').isVisible());
+ await page.locator('#countButtons button[data-value="12"]').click();
+ assert.equal(await page.locator('#selectedCount').innerText(),'12 Karten');
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('.setting-panel:visible').count(),0);
+ assert(await page.locator('#countToggle').evaluate(button=>button===document.activeElement));
+ await openSettings('count');
+ await page.locator('#countButtons button[data-value="6"]').click();
  assert(await page.locator('#puzzleResume').isDisabled());
- await page.locator('#puzzleManual').click();assert.equal(await page.locator('#puzzleChoices button').count(),8);await page.locator('#puzzleChoices button').first().click();
+ await openSettings('puzzle');await page.locator('#puzzleManual').click();assert.equal(await page.locator('#puzzleChoices button').count(),8);await page.locator('#puzzleChoices button').first().click();
  const id=await page.evaluate(()=>CollectionSession.progress&&JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.selected);
  async function complete(level){
-  await page.locator(`#levelButtons button[data-value="${level}"]`).click();await page.locator('#startGame').click();await page.locator('#ready').click();
+  await openSettings('level');await page.locator(`#levelButtons button[data-value="${level}"]`).click();await page.locator('#startGame').click();await page.locator('#ready').click();
   while(await page.evaluate(()=>found.size<field.length)){
    await page.locator('#fan button').last().click();const correct=await page.evaluate(()=>field.find(c=>!found.has(c.id)&&E.matches(c,question)).id);
    await page.locator(`#cards [data-id="${correct}"]`).click();await page.locator('#successReadNext').click();await page.evaluate(()=>{if(stage==='reward')document.getElementById('rewardVideo').onended?.();});
@@ -24,12 +44,12 @@ try{
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.pieces[PROPERTY_PUZZLES[0].id]),1,'aborted round adds nothing');
  await page.evaluate(()=>reset());await complete(2);assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),2);await page.locator('#puzzleMenu').click();
  await complete(3);assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),3);await page.locator('#puzzleMenu').click();
- await page.locator('#puzzleGallery').click();assert.equal(await page.locator('#puzzleChoices button:enabled').count(),1);await page.locator('#puzzleChoices button:enabled').click();await page.locator('#puzzleImageDialog').waitFor({state:'visible'});await page.locator('#puzzleImageClose').click();await page.locator('#puzzleDialogClose').click();
+ await openSettings('puzzle');await page.locator('#puzzleGallery').click();assert.equal(await page.locator('#puzzleChoices button:enabled').count(),1);await page.locator('#puzzleChoices button:enabled').click();await page.locator('#puzzleImageDialog').waitFor({state:'visible'});await page.locator('#puzzleImageClose').click();await page.locator('#puzzleDialogClose').click();
  // A persisted last-card checkpoint finishes exactly once after a reload.
- await page.locator('#puzzleRandom').click();await page.locator('#startGame').click();await page.locator('#ready').click();
+ await openSettings('puzzle');await page.locator('#puzzleRandom').click();await page.locator('#startGame').click();await page.locator('#ready').click();
  await page.evaluate(()=>{found=new Set(field.map(c=>c.id));correctId=field.at(-1).id;stage='success';checkpoint();});await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.equal(await page.locator('#puzzleReward .puzzle-picture').count(),0,'last reading interruption earns nothing');await page.locator('#successReadNext').click();await page.evaluate(()=>document.getElementById('rewardVideo').onended?.());await page.locator('#puzzleReward .puzzle-picture').waitFor();
  const completed=await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.receipts).length);await page.reload();assert.equal(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.receipts).length),completed);
- await page.locator('#modeTwo').click();assert(await page.locator('#puzzleSetup').isHidden());await complete(1);assert.match(await page.locator('#duoFinish').innerText(),/Anna: 6 Karten/);assert.equal(await page.locator('#puzzleReward .puzzle-picture').count(),0);assert.equal(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.receipts).length),completed);
+ await page.locator('#modeTwo').click();assert(await page.locator('#puzzleToggle').isHidden());await complete(1);assert.match(await page.locator('#duoFinish').innerText(),/Anna: 6 Karten/);assert.equal(await page.locator('#puzzleReward .puzzle-picture').count(),0);assert.equal(await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.receipts).length),completed);
  await page.evaluate(()=>{CollectionSession.flush();const p=MemoryProfiles.createStore(localStorage).select('ben');applyProfile(p);});assert(await page.locator('#puzzleResume').isDisabled());await page.locator('#modeSolo').click();assert(await page.locator('#puzzleResume').isDisabled());
  await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-menu.png`,fullPage:true});
  await page.locator('#startGame').click();
@@ -42,13 +62,13 @@ try{
 
  for(const [width,height]of [[393,852],[852,393],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});await page.evaluate(()=>{document.documentElement.style.setProperty('--button-zoom','2');document.getElementById('fieldZoomIn').click();});
-  await page.locator('#puzzleManual').click();await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-qa-${width}.png`,fullPage:true});
+  await openSettings('puzzle');await page.locator('#puzzleManual').click();await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-qa-${width}.png`,fullPage:true});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`no page overflow ${width}`);
   assert(await page.evaluate(()=>[...document.querySelectorAll('#puzzleChoices button')].every(b=>b.getBoundingClientRect().width>=44)));
   await page.locator('#puzzleDialogClose').click();
  }
  await page.setViewportSize({width:393,height:852});await page.evaluate(()=>document.getElementById('buttonZoomValue').click());
- await page.locator('#puzzleManual').click();await page.locator('#puzzleChoices button').filter({hasText:'Knurpsel'}).click();
+ await openSettings('puzzle');await page.locator('#puzzleManual').click();await page.locator('#puzzleChoices button').filter({hasText:'Knurpsel'}).click();
  await complete(3);assert.match(await page.locator('#puzzleReward').innerText(),/Knurpsel.*3 von 6/);
  await page.waitForTimeout(1700);await page.locator('#puzzleReward').screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-knurpsel.png`});
  await page.locator('#puzzleMenu').click();await complete(3);assert.match(await page.locator('#puzzleReward').innerText(),/Knurpsel.*6 von 6/);
