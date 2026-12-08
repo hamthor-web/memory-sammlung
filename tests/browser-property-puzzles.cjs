@@ -9,6 +9,20 @@ try{
   const tile=page.locator('#'+id+'Toggle');
   if(await tile.getAttribute('aria-expanded')==='false')await tile.click();
  }
+ const sizeButton=page.locator('#propertySetupSize'),sizeDialog=page.locator('#collectionFontDialog');
+ for(const [width,height]of [[393,852],[852,393],[768,1024],[1024,768]]){
+  await page.setViewportSize({width,height});
+  await sizeButton.click();
+  await sizeDialog.locator('#buttonZoomIn').click();
+  await sizeDialog.locator('#fieldZoomIn').click();
+  assert.equal(await sizeDialog.locator('#buttonZoomValue').innerText(),'110 %');
+  assert.equal(await sizeDialog.locator('#fieldZoomValue').innerText(),'110 %');
+  await sizeDialog.locator('#buttonZoomValue').click();
+  await sizeDialog.locator('#fieldZoomValue').click();
+  await sizeDialog.getByRole('button',{name:'Fertig',exact:true}).click();
+  assert(await sizeButton.isVisible());
+ }
+ await page.setViewportSize({width:393,height:852});
  assert.equal(await page.locator('.setting-panel:visible').count(),0);
  assert(await page.locator('.setting-tile img').evaluateAll(imgs=>imgs.length===3&&imgs.every(img=>img.complete&&img.naturalWidth>0)));
  await page.locator('#levelToggle').press('Enter');

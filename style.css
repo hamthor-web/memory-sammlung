@@ -145,6 +145,12 @@ button.primary {font-size:calc(1.35rem * var(--read-scale))!important}
  text-align:center;
  font-size:calc(1.05rem * var(--read-scale));
 }
+#start .setup-size {
+ display:flex;
+ justify-content:center;
+ margin:12px auto;
+}
+#propertySetupSize {font-weight:750}
 #propertySettings {
  max-width:42rem;
  margin:16px auto 0;
