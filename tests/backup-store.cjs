@@ -2,8 +2,8 @@ const assert=require('node:assert/strict'),Backup=require('../backup-store.js'),
 function memory(initial=[]){const data=new Map(initial);return {data,getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};}
 let serial=0;const options={sanitizeHTML:value=>value,makeId:()=>('00000000-0000-4000-8000-'+String(++serial).padStart(12,'0'))};
 const profile=(id,name)=>({id,name,level:1,count:6});
-require('../verrueckt-gesucht/engine.js');require('../verrueckt-gesucht/tree.js');require('../verrueckt-gesucht/pfau.js');
-const completion=(id,runId)=>({runId,progress:10,date:'2026-11-08T12:00:00Z',model:{id,round:id==='pfau'?PeacockReward.plan(PFAU_ART):id==='baum'?TreeReward.plan(TREE_ART):Array.from({length:10},(_,stage)=>({stage:stage+1})),pictureClass:id==='pfau'?'reward-picture pfau-picture':'reward-picture'}});
+const legacyModels=require('./fixtures/legacy-search-models.json');
+const completion=(id,runId)=>({runId,progress:10,date:'2026-11-08T12:00:00Z',model:{id,round:legacyModels[id]?.round||Array.from({length:10},(_,stage)=>({stage:stage+1})),pictureClass:id==='pfau'?'reward-picture pfau-picture':'reward-picture'}});
 (async()=>{
  const source=memory([[Backup.PROFILE_KEY,JSON.stringify({profiles:[profile('anna','Anna'),profile('ben','Ben')],activeId:'ben'})]]),store=Progress.createStore(source);
  for(const id of ['pfau','baum','knurpsel','rakete','blumenwiese','wundereiche','kinderzimmer','marsmission','baumhaus','unterwasserwelt','matschwiese'])for(let n=0;n<2;n++)assert(store.completeReward('anna',id,completion(id,id+n)));

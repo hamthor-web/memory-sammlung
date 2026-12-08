@@ -1,0 +1,314 @@
+{
+  "pfau": {
+    "id": "pfau",
+    "round": [
+      {
+        "si": 12,
+        "id": "rollschuhe",
+        "slot": {
+          "id": "feet",
+          "si": 12,
+          "asset": "rollschuhe",
+          "x": 50,
+          "y": 98,
+          "scale": 0.2308579981290926,
+          "rot": 0,
+          "pivot": [
+            0.516347687400319,
+            0.8452950558213717
+          ],
+          "pair": false
+        }
+      },
+      {
+        "si": 5,
+        "id": "feder_auge_violett",
+        "slot": {
+          "id": "f5",
+          "si": 5,
+          "asset": "feder_auge_violett",
+          "x": 57,
+          "y": 64,
+          "scale": 0.41895000000000004,
+          "rot": 36,
+          "pivot": [
+            0.1404,
+            0.9777
+          ]
+        }
+      },
+      {
+        "si": 8,
+        "id": "feder_gestreift",
+        "slot": {
+          "id": "f8",
+          "si": 8,
+          "asset": "feder_gestreift",
+          "x": 57,
+          "y": 67,
+          "scale": 0.474075,
+          "rot": 17,
+          "pivot": [
+            0.1994,
+            0.9649
+          ]
+        }
+      },
+      {
+        "si": 1,
+        "id": "feder_neu_01",
+        "slot": {
+          "si": 1,
+          "asset": "feder_neu_01",
+          "x": 43,
+          "y": 70,
+          "scale": 0.34546821337769673,
+          "rot": 253.98102923003216,
+          "pivot": [
+            0.49,
+            0.98
+          ]
+        }
+      },
+      {
+        "si": 3,
+        "id": "feder_neu_03",
+        "slot": {
+          "si": 3,
+          "asset": "feder_neu_03",
+          "x": 45,
+          "y": 59,
+          "scale": 0.3544089055349917,
+          "rot": 16.816854290184548,
+          "pivot": [
+            0.96,
+            0.98
+          ]
+        }
+      },
+      {
+        "si": 7,
+        "id": "feder_neu_07",
+        "slot": {
+          "si": 7,
+          "asset": "feder_neu_07",
+          "x": 58,
+          "y": 71,
+          "scale": 0.2879678750865331,
+          "rot": 57.45684191574756,
+          "pivot": [
+            0.02,
+            0.8
+          ]
+        }
+      },
+      {
+        "si": 11,
+        "id": "schleife_hals",
+        "slot": {
+          "id": "chest",
+          "si": 11,
+          "asset": "schleife_hals",
+          "x": 48.5,
+          "y": 55.3,
+          "scale": 0.21,
+          "rot": 0
+        }
+      },
+      {
+        "si": 9,
+        "id": "zipfelmuetze",
+        "slot": {
+          "id": "head",
+          "si": 9,
+          "asset": "zipfelmuetze",
+          "x": 52,
+          "y": 23.5,
+          "scale": 0.23932011331444758,
+          "rot": 0,
+          "pivot": [
+            0.5,
+            0.8528645833333334
+          ]
+        }
+      },
+      {
+        "si": 2,
+        "id": "feder_gold",
+        "slot": {
+          "id": "f2",
+          "si": 2,
+          "asset": "feder_gold",
+          "x": 42,
+          "y": 65,
+          "scale": 0.474075,
+          "rot": -83,
+          "pivot": [
+            0.3405,
+            0.9872
+          ]
+        }
+      },
+      {
+        "si": 6,
+        "id": "feder_neu_12",
+        "slot": {
+          "si": 6,
+          "asset": "feder_neu_12",
+          "x": 56,
+          "y": 59,
+          "scale": 0.3795397216789802,
+          "rot": 64.57656144709453,
+          "pivot": [
+            0.77,
+            0.95
+          ]
+        }
+      }
+    ],
+    "pictureClass": "reward-picture pfau-picture"
+  },
+  "baum": {
+    "id": "baum",
+    "round": [
+      {
+        "si": 2,
+        "id": "spiralfrucht",
+        "slot": {
+          "x": 83,
+          "y": 11,
+          "w": 18,
+          "cats": [
+            "himmel",
+            "frucht",
+            "objekt"
+          ],
+          "shape": "round"
+        }
+      },
+      {
+        "si": 0,
+        "id": "sternfrucht",
+        "slot": {
+          "x": 24,
+          "y": 27,
+          "w": 19,
+          "cats": [
+            "frucht"
+          ],
+          "shape": "leaf"
+        }
+      },
+      {
+        "si": 9,
+        "id": "regenschirm",
+        "slot": {
+          "x": 70,
+          "y": 72,
+          "w": 16,
+          "cats": [
+            "objekt",
+            "stamm"
+          ],
+          "shape": "window"
+        }
+      },
+      {
+        "si": 6,
+        "id": "viereckiger_apfel",
+        "slot": {
+          "x": 49,
+          "y": 43,
+          "w": 18,
+          "cats": [
+            "frucht"
+          ],
+          "shape": "round"
+        }
+      },
+      {
+        "si": 7,
+        "id": "kariertes_papier",
+        "slot": {
+          "x": 74,
+          "y": 56,
+          "w": 17,
+          "cats": [
+            "frucht",
+            "objekt"
+          ],
+          "shape": "round"
+        }
+      },
+      {
+        "si": 1,
+        "id": "kariertes_blatt",
+        "slot": {
+          "x": 44,
+          "y": 16,
+          "w": 18,
+          "cats": [
+            "frucht"
+          ],
+          "shape": "round"
+        }
+      },
+      {
+        "si": 4,
+        "id": "stachelfrucht",
+        "slot": {
+          "x": 86,
+          "y": 40,
+          "w": 18,
+          "cats": [
+            "objekt",
+            "frucht"
+          ],
+          "shape": "round"
+        }
+      },
+      {
+        "si": 11,
+        "id": "kopfueber_vogel",
+        "slot": {
+          "x": 80,
+          "y": 87,
+          "w": 22,
+          "cats": [
+            "figur",
+            "boden",
+            "objekt"
+          ],
+          "shape": "ground"
+        }
+      },
+      {
+        "si": 10,
+        "id": "schnecke",
+        "slot": {
+          "x": 24,
+          "y": 87,
+          "w": 18,
+          "cats": [
+            "boden"
+          ],
+          "shape": "ground"
+        }
+      },
+      {
+        "si": 8,
+        "id": "stammfenster",
+        "slot": {
+          "x": 48,
+          "y": 65,
+          "w": 18,
+          "cats": [
+            "stamm"
+          ],
+          "shape": "window"
+        }
+      }
+    ],
+    "pictureClass": "reward-picture"
+  }
+}

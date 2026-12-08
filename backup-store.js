@@ -1,7 +1,7 @@
 /* Portable, additive backups. Existing profile/progress keys are never overwritten. */
 (function(root,factory){const api=factory(root,root.MemoryProgress||(typeof require==='function'?require('./progress-store.js'):null));root.MemoryBackup=api;if(typeof module!=='undefined')module.exports=api;})(globalThis,function(root,Progress){
  'use strict';
- if(typeof module!=='undefined'&&module.exports){require('./verrueckt-gesucht/tree-art.js');require('./verrueckt-gesucht/pfau-art.js');}
+ if(typeof module!=='undefined'&&module.exports){require('./legacy-search-backup/tree-art.js');require('./legacy-search-backup/pfau-art.js');}
  const PROFILE_KEY='fuehlmemory-profiles-v1',JOURNAL='memory-backup-pending-v1',FORMAT='memory-lesespiele-backup',MAX_BYTES=32*1024*1024;
  const games=['eigenschaften','wortmemory','synonymmemory','verrueckt-gesucht'];
  const stories=['pfau','baum','knurpsel','rakete','blumenwiese','wundereiche','kinderzimmer','marsmission','baumhaus','unterwasserwelt','matschwiese'];
