@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesen mit Memories aktualisieren</title>
+<style>
+ body { margin: 0; background: #fffdf4; color: #244b46; font: clamp(18px, 3vw, 23px)/1.5 system-ui, sans-serif }
+ main { max-width: 40rem; margin: auto; padding: 1.25rem }
+ h1 { font-size: 1.5em }
+ button, a { font: inherit; color: inherit }
+ button { padding: .8em; border: 2px solid #24776b; border-radius: .75em; background: #dfeecd; cursor: pointer }
+ progress { display: block; width: 100%; margin-top: 1rem }
+ [hidden] { display: none }
+</style>
+<main>
+ <h1>Lesen mit Memories aktualisieren</h1>
+ <p>Öffne diese Seite im Browser, mit dem du die Web-App installiert hast. Deine gespeicherten Profile und Spielstände bleiben erhalten.</p>
+ <button id="update" type="button">Web-App aktualisieren</button>
+ <progress id="progress" aria-label="Offline-Dateien geprüft" hidden></progress>
+ <p id="status" role="status"></p>
+ <a id="open" href="eigenschaften.html" hidden>Neues Eigenschaften-Menü öffnen</a>
+</main>
+<script>
+'use strict';
+const button = document.getElementById('update');
+const progress = document.getElementById('progress');
+const status = document.getElementById('status');
+const open = document.getElementById('open');
+const service = navigator.serviceWorker;
+
+button.onclick = async () => {
+ button.disabled = true;
+ open.hidden = true;
+ progress.hidden = true;
+ status.textContent = 'Die neue Version wird geladen. Bitte lass diese Seite geöffnet.';
+ const url = new URL('sw.js?retry=' + Date.now(), location.href);
+ let timeout;
+ const events = new AbortController();
+ const listen = { signal: events.signal };
+ const transfer = new Promise((resolve, reject) => {
+  const fail = message => reject(new Error(message));
+  const armTimeout = () => {
+   clearTimeout(timeout);
+   timeout = setTimeout(() => fail('Die Aktualisierung dauert zu lange. Bitte versuche es erneut.'), 60000);
+  };
+  if (!service) { fail('Öffne die Seite bitte direkt in deinem Browser.'); return; }
+  service.addEventListener('message', event => {
+   if (event.source?.scriptURL !== url.href || event.data?.type !== 'COLLECTION_DOWNLOAD') return;
+   progress.hidden = false;
+   progress.max = event.data.total;
+   progress.value = event.data.completed;
+   armTimeout();
+  }, listen);
+  const inspectController = () => {
+   if (service.controller?.scriptURL === url.href) resolve();
+  };
+  service.addEventListener('controllerchange', inspectController, listen);
+  armTimeout();
+  service.register(url.href, { scope: './', updateViaCache: 'none' }).then(reg => {
+   if (events.signal.aborted) return;
+   const watch = () => {
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (worker?.scriptURL !== url.href) return;
+    const inspect = () => {
+     if (worker.state === 'installed') worker.postMessage('SKIP_WAITING');
+     if (worker.state === 'redundant') fail('Die neue Version konnte nicht geladen werden. Bitte versuche es erneut.');
+    };
+    worker.addEventListener('statechange', inspect, listen);
+    inspect();
+   };
+   reg.addEventListener('updatefound', watch, listen);
+   watch();
+   inspectController();
+  }, reject);
+ });
+
+ try {
+  await transfer;
+  clearTimeout(timeout);
+  events.abort();
+  const response = await fetch(open.href, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+  if (!response.ok || !['levelToggle', 'countToggle', 'puzzleToggle'].every(id => doc.getElementById(id))) {
+   throw new Error('Das neue Eigenschaften-Menü fehlt noch. Bitte versuche die Aktualisierung erneut.');
+  }
+  status.textContent = 'Die Aktualisierung ist abgeschlossen. Das neue Menü ist jetzt verfügbar.';
+  open.hidden = false;
+ } catch (error) {
+  status.textContent = error.message || 'Die Aktualisierung konnte nicht abgeschlossen werden.';
+  button.disabled = false;
+ } finally {
+  events.abort();
+  clearTimeout(timeout);
+ }
+};
+</script>
+</html>

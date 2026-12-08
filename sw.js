@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-37342d1a37a4cc9d';
+const VERSION='v76-5fecf934a1780d2b';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -10,21 +10,39 @@ const aliases=self.OFFLINE_ALIASES||{};
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);let cursor=0,completed=0;
  const previous=[];for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)previous.push(await caches.open(name));
- async function reuse(request,file){
-  const expected=self.OFFLINE_HASHES?.[file];if(!expected)return false;
-  for(const old of previous){const response=await old.match(request);if(!response?.ok)continue;
-   const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
-   const actual=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-   if(actual===expected){await cache.put(request,response);return true;}
-  }return false;
+ async function matches(response,expected){
+  if(!response?.ok)return false;
+  if(!expected)return true;
+  const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
+  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===expected;
+ }
+ async function reuse(request,expected){
+  if(!expected)return false;
+  for(const old of previous){
+   const response=await old.match(request);
+   if(await matches(response,expected)){await cache.put(request,response);return true;}
+  }
+  return false;
+ }
+ async function download(request,file,expected){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  try{
+   let response=await fetch(request,{signal:controller.signal});
+   if(!response.ok)throw Error('Offline-Datei fehlt: '+file);
+   if(!await matches(response,expected)){
+    // During a Pages rollout the unversioned URL can still return the previous release.
+    const url=new URL(request.url);url.searchParams.set('offline',VERSION);
+    response=await fetch(new Request(url,{cache:'reload'}),{signal:controller.signal});
+    if(!await matches(response,expected))throw Error('Offline-Datei hat einen anderen Stand: '+file);
+   }
+   await cache.put(request,response);
+  }finally{clearTimeout(timer);}
  }
  const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD',completed,total:files.length});};
- await Promise.all(Array.from({length:4},async()=>{while(cursor<files.length){const file=files[cursor++];const request=new Request(new URL(file,self.registration.scope),{cache:'reload'});
- // A fingerprint identifies one complete release. Resume only its own files.
- if(!await cache.match(request)&&!await reuse(request,file)){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
-  try{const response=await fetch(request,{signal:controller.signal});if(!response.ok)throw Error('Offline-Datei fehlt: '+file);await cache.put(request,response);}finally{clearTimeout(timer);}
- }
+ await Promise.all(Array.from({length:4},async()=>{while(cursor<files.length){
+  const file=files[cursor++],request=new Request(new URL(file,self.registration.scope),{cache:'reload'});
+  const expected=self.OFFLINE_HASHES?.[file];
+  if(!await matches(await cache.match(request),expected)&&!await reuse(request,expected))await download(request,file,expected);
  completed++;if(completed%10===0||completed===files.length)await report();
  }}));
  // Keep partial downloads for retry; the previous release remains active.
