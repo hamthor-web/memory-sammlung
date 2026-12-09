@@ -65,3 +65,25 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
 @media(max-width:450px){#synonym-demo .large-cards.long-words,#synonym-demo #syn-decision .decision-words.long-words{grid-template-columns:1fr}}
 
 #synonym-demo .collection-nav{margin-bottom:14px}#synonym-demo .collection-nav a{color:#18352e;font-size:calc(1.1rem * var(--fontzoom,1));font-weight:700;text-underline-offset:4px}
+
+
+/* Spielmodus wie in den anderen Memories: zwei eigene Schilder nebeneinander. */
+#synonym-demo .row.mode{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%;max-width:680px;margin-inline:auto;gap:12px;align-items:stretch;
+}
+#synonym-demo .row.mode > button[data-mode]:not(:disabled){
+ width:100%;min-width:0;min-height:calc(76px * var(--fontzoom,1));
+ padding:calc(12px * var(--fontzoom,1)) 8px;
+ font-size:calc(clamp(16px,3vw,23px) * var(--fontzoom,1));
+ line-height:1.2;overflow-wrap:normal;white-space:normal;
+ border:0;border-radius:14px;box-shadow:none;
+ background:transparent url("../assets/buttons/synonymmemory-paper.webp") center / 100% 100% no-repeat!important;
+}
+#synonym-demo .row.mode > button[data-mode]:not(:disabled)::before{content:none}
+#synonym-demo .row.mode > button[data-mode][aria-pressed="true"]:not(:disabled){
+ outline:3px solid #1453a0;outline-offset:2px;box-shadow:none;
+}
+#synonym-demo .row.mode > button[data-mode]:focus-visible{
+ outline:3px solid #b56f27;outline-offset:3px;
+}
