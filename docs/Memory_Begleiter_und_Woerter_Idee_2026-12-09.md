@@ -6,6 +6,22 @@ Status: **Idee / Konzeptentwurf, nicht zur Umsetzung freigegeben.** Die bestehen
 ## Namensentscheidung – 10.12.2026
 Der vereinbarte Spieltitel lautet **„Wer gehört dazu?“**. Dieser Wortlaut einschließlich Fragezeichen ist für das Startmenü der Memory-Sammlung und den zugehörigen Bildbutton vorgesehen. „Bunt gemixt“ bleibt der Name der gemischten Spielvariante. Die Namensentscheidung ist keine Umsetzungs- oder Veröffentlichungsfreigabe.
 
+## Namen der Spielvarianten und Suchrichtungen – 10.12.2026
+
+Die folgenden Bezeichnungen sind mit Heike vereinbart und gelten für das vierte Memory „Wer gehört dazu?“. Kindgerechte Bezeichnungen statt grammatischer Fachbegriffe im Auswahlmenü verwenden.
+
+| Spielvariante | Inhalt | Beispiel |
+| --- | --- | --- |
+| Der, die, das | Bestimmte Artikel und Nomen | die – Blume |
+| Ich, du und die anderen | Personalpronomen und gebeugte Verben | wir – spielen |
+| Bunt gemixt | Beide Aufgabentypen gemischt | der – Baum; du – liest |
+
+Einheitliche Bezeichnungen für beide Suchrichtungen in allen drei Varianten:
+- **Finde das passende Wort** – Artikel/Pronomen vorgegeben, Nomen/gebeugtes Verb gesucht (der → Baum; wir → spielen).
+- **Finde den passenden Begleiter** – Nomen/gebeugtes Verb vorgegeben, Artikel/Pronomen gesucht (Baum → der; spielen → wir).
+
+Die konkrete Anordnung und Bedienung der Richtungswahl bleibt offen. Die vereinbarten Spielregeln und verbindlichen Wortpools bleiben unverändert; die Beispiele illustrieren lediglich die Zuordnungen. „Mein, dein, sein“ ist eine mögliche spätere Erweiterung, keine beschlossene zusätzliche Spielvariante. Keine Umsetzungs- oder Veröffentlichungsfreigabe.
+
 ## Ausgangsidee
 Ein vierter Spieltyp für „Lesen mit Memories“: Ein Suchwort (z. B. ein Artikel oder Personalpronomen) wird angezeigt. Sechs Wortkarten liegen verdeckt. Das Kind deckt eine Karte auf und prüft, ob das Wort zum Suchauftrag passt. Es merkt sich die Positionen auch der unpassenden Karten für spätere Suchaufträge.
 
