@@ -1,7 +1,10 @@
-# Viertes Memory-Spiel – Begleiter und passende Wörter
+# Wer gehört dazu? – Viertes Memory-Spiel
 
 Stand: 09.12.2026  
 Status: **Idee / Konzeptentwurf, nicht zur Umsetzung freigegeben.** Die bestehende Sammlung mit drei Spielen bleibt unverändert.
+
+## Namensentscheidung – 10.12.2026
+Der vereinbarte Spieltitel lautet **„Wer gehört dazu?“**. Dieser Wortlaut einschließlich Fragezeichen ist für das Startmenü der Memory-Sammlung und den zugehörigen Bildbutton vorgesehen. „Bunt gemixt“ bleibt der Name der gemischten Spielvariante. Die Namensentscheidung ist keine Umsetzungs- oder Veröffentlichungsfreigabe.
 
 ## Ausgangsidee
 Ein vierter Spieltyp für „Lesen mit Memories“: Ein Suchwort (z. B. ein Artikel oder Personalpronomen) wird angezeigt. Sechs Wortkarten liegen verdeckt. Das Kind deckt eine Karte auf und prüft, ob das Wort zum Suchauftrag passt. Es merkt sich die Positionen auch der unpassenden Karten für spätere Suchaufträge.
@@ -19,7 +22,7 @@ Beispiel für die Artikelvariante: „der“ → Baum oder Ball; „das“ → H
 - Ohne Zeitlimit; die Lese- und Gedächtnisleistung steht im Vordergrund.
 - Wechselnde Suchaufträge auf demselben Kartenfeld. Unpassende Karten nach dem Lesen wieder verdecken, damit ihre Position für spätere Aufgaben nutzbar bleibt.
 - Mögliche Stufen: der/die/das; ein/eine; er/sie/es; mein/meine/dein/deine; gemischte Aufgaben. Personalpronomen sind keine Artikel; bei Pronomen muss die konkrete Aufgabe eindeutig machen, ob ein Nomen ersetzt oder ein Verb ergänzt werden soll. Mehrzahl als spätere Erweiterung.
-- Arbeitstitel: „Finde den Partner“ (nicht festgelegt).
+- Früherer Arbeitstitel: „Finde den Partner“ (am 10.12.2026 durch „Wer gehört dazu?“ ersetzt).
 - Noch zu entscheiden: Karten vorab ansehen oder direkt verdeckt starten, genaue Treffer-/Rundenregeln, Wortpool und eindeutige Aufgabenstellung, Schwierigkeitsstufen, Gestaltung, Fortschritt und Zweispielermodus.
 
 ## Abgrenzung
