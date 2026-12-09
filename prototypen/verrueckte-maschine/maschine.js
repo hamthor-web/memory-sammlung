@@ -137,6 +137,7 @@ const opacity = (node, value) => node.setAttribute('opacity', value);
 const point = (path, position) => path.getPointAtLength(clamp(position) * path.getTotalLength());
 
 const ballStops = {
+  feder: { step: 3, x: 571, y: 187, message: 'Die Kugel liegt auf dem Federteller.' },
   trichter: { step: 4, x: 727, y: 150, next: 3, message: 'Die Kugel wartet im Trichter auf die Kugelbahn.' },
   einlauf: { step: 5, x: 719, y: 278, next: 4, message: 'Die Kugel liegt am Anfang der Bahn.' },
   bahnende: { step: 5, x: 821, y: 379, next: 5, message: 'Die Kugel wartet am Ende der Bahn auf die Wippe.' },
@@ -165,12 +166,12 @@ function resetArt() {
   for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks]) opacity(node, 0);
   if (parkedBall) {
     const { x, y } = ballStops[parkedBall];
-    showMarble(x, y, 1, parkedBall === 'trichter');
+    if (level >= ballStops[parkedBall].step) showMarble(x, y, 1, parkedBall === 'trichter');
   }
 }
 
 let level = 10;
-let parkedBall = null;
+let parkedBall = 'feder';
 let ready = false;
 let run = null;
 let phase = 'bereit';
@@ -286,6 +287,38 @@ function showBallDrop(progress) {
   showMarble(760 - 12 * progress, 516 + 36 * progress ** 2, 1 - clamp((progress - .65) / .35));
 }
 
+function animateSpring(t) {
+  const { x, y } = ballStops.feder;
+  const target = ballStops.trichter;
+  const launch = .45;
+  const arrival = .91;
+  const progress = clamp((t - launch) / (arrival - launch));
+  const compression = 49;
+  const lift = -22;
+  const plateOffset = t < .12 ? 0
+    : t < .34 ? compression * ease((t - .12) / .22)
+      : t < launch ? lerp(compression, lift, ease((t - .34) / (launch - .34)))
+        : lift * (1 - ease(clamp((t - launch) / .25)));
+  translate(plate, 0, plateOffset);
+  coil.setAttribute('transform', 'translate(0 303) scale(1 ' + (1 - plateOffset / 215) + ') translate(0 -303)');
+
+  if (t <= launch) {
+    showMarble(x, y + plateOffset * spring.scale);
+    return;
+  }
+
+  const reachesFunnel = level >= target.step;
+  const endY = reachesFunnel ? target.y : y;
+  const startY = y + lift * spring.scale;
+  const ballY = lerp(startY, endY, progress) - (reachesFunnel ? 77 : 56) * 4 * progress * (1 - progress);
+  const ballX = reachesFunnel ? lerp(x, target.x, progress) : x;
+  showMarble(ballX, ballY, 1, reachesFunnel && progress >= .86);
+  if (reachesFunnel && t >= arrival) {
+    const settle = (t - arrival) / (1 - arrival);
+    rotate(funnelImage, 3 * Math.sin(settle * Math.PI) * (1 - settle), 100, 324);
+  }
+}
+
 const actions = [
   [540, 'Klick! Der Kessel bekommt Dampf.', t => {
     const press = Math.sin(Math.PI * t);
@@ -305,15 +338,7 @@ const actions = [
     rotate(pink, 360 * ease(t), 270, 105);
     rotate(gold, 360 * ease(t), 265, 273);
   }, [[.03, 'tick'], [.18, 'tick'], [.31, 'tick'], [.43, 'tick'], [.56, 'tick'], [.70, 'tick'], [.86, 'tick']]],
-  [1050, 'Boing! Die Feder schießt die Kugel hoch.', t => {
-    const delta = t < .34 ? 38 * ease(t / .34) : -20 * Math.sin((t - .34) * 22) * (1 - t);
-    translate(plate, 0, delta);
-    coil.setAttribute('transform', 'translate(0 303) scale(1 ' + (1 - delta / 215) + ') translate(0 -303)');
-    if (level >= 4) {
-      const p = clamp((t - .36) / .64);
-      showMarble(572 + 155 * p, 172 - 78 * Math.sin(p * Math.PI) - p * 22, 1, p > .91);
-    }
-  }, [[.03, 'tick'], [.36, 'boing']]],
+  [1680, 'Boing! Die Feder schießt die Kugel hoch.', animateSpring, [[.16, 'tick'], [.45, 'boing'], [.91, 'plink']]],
   [790, 'Pling! Die Kugel rutscht durch den Trichter.', t => {
     const wobble = Math.sin(t * Math.PI * 6) * (1 - t) * 3;
     rotate(funnelImage, wobble, 100, 324);
@@ -482,8 +507,12 @@ function resetMessage() {
 }
 
 function setLevel(value) {
+  const previous = level;
   level = clamp(Number(value), 0, 10);
-  if (parkedBall && level < ballStops[parkedBall].step) parkedBall = null;
+  if (level < 3) parkedBall = null;
+  else if (previous < 3 || (level === 3 && previous !== 3) || (parkedBall && level < ballStops[parkedBall].step)) {
+    parkedBall = 'feder';
+  }
   $('stufe').value = level;
   resetArt();
   resetMessage();
@@ -491,6 +520,10 @@ function setLevel(value) {
 }
 
 function resumeMarble() {
+  if (parkedBall === 'feder') {
+    if (level >= 4) play([2], false);
+    return;
+  }
   const part = ballStops[parkedBall]?.next;
   if (part === undefined || part >= level || (parkedBall === 'trichter' && level < 5) || parkedBall === 'einlauf') return;
   const sequence = part < 6
@@ -508,6 +541,7 @@ async function act(index, signal) {
   const cue = cues(soundsAt);
   setActive(index);
   const captions = {
+    2: level >= 4 ? 'Boing! Die Feder wirft die Kugel in den Trichter.' : message,
     3: level === 4 ? 'Pling! Die Kugel landet im Trichter.' : message,
     5: level === 6 ? 'Klack! Die Kugel kippt die Wippe.' : message,
     6: level === 7 ? 'Pffft! Der Blasebalg pustet.' : message,
@@ -517,7 +551,7 @@ async function act(index, signal) {
     cue(t);
     draw(t);
   });
-  if (index === 2 && level >= 4) parkedBall = 'trichter';
+  if (index === 2) parkedBall = level >= 4 ? 'trichter' : 'feder';
   if (index === 3) parkedBall = level >= 5 ? 'einlauf' : 'trichter';
   if (index === 4) parkedBall = 'bahnende';
   if (index === 5) parkedBall = level >= 7 ? null : 'wippe';
@@ -539,7 +573,7 @@ function stop(focusId = 'start') {
   phase = 'bereit';
   quiet();
   hideVideo();
-  parkedBall = null;
+  parkedBall = level >= 3 ? 'feder' : null;
   resetArt();
   setActive(-1);
   resetMessage();
@@ -619,7 +653,7 @@ async function play(indices, full) {
 
 function startChain() {
   if (level !== 10 || phase !== 'bereit') return;
-  parkedBall = null;
+  parkedBall = 'feder';
   return play(actions.keys(), true);
 }
 

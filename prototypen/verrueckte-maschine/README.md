@@ -6,7 +6,7 @@ Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woe
 
 Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Luftblasen treiben die Kurbel an. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen fliegt aus der Sternentür nach links über die Maschine.
 
-In Stufe 4 wartet die Kugel im Trichter, bis die Kugelbahn hinzukommt. Am Ende der Bahn wartet sie auf die Wippe. In Stufe 6 kommt die Wippe mit der Kugel am abgesenkten Ende zur Ruhe. Sobald der Blasebalg hinzukommt, rollt die Kugel weiter.
+In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobald der Trichter hinzukommt, drückt sich die Feder zusammen und wirft die Kugel in einem Bogen in die Trichteröffnung. In Stufe 4 wartet die Kugel dort, bis die Kugelbahn hinzukommt. Am Ende der Bahn wartet sie auf die Wippe. In Stufe 6 kommt die Wippe mit der Kugel am abgesenkten Ende zur Ruhe. Sobald der Blasebalg hinzukommt, rollt die Kugel weiter.
 
 ## Bild- und Tonmaterial
 
