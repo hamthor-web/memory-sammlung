@@ -28,6 +28,8 @@ const definitions = [
   ['Sternenklappe', 990, 86, .44, 429, 369, [1004, 94, 158, 142]],
 ];
 
+const inletPath = 'M925 606 Q951 614 956.45 575.48';
+const outletPath = 'M1145.21 538.82 Q1172 527 1169 484 Q1167 449 1129 441 H1085';
 const connections = [
   [2, 'M351 466 C373 469 399 459 423 443'],
   [3, 'M530 416 Q549 392 565 350'],
@@ -36,8 +38,8 @@ const connections = [
   [5, 'M725 424 V476 Q725 495 707 495 H516'],
   [6, 'M875 552 V606 H835'],
   [7, 'M769 523 Q763 554 748 624'],
-  [8, 'M925 606 Q951 614 952 573'],
-  [9, 'M1145 539 Q1172 527 1169 484 Q1167 449 1129 441 H1085'],
+  [8, inletPath],
+  [9, outletPath],
   [10, 'M1129 320 Q1172 319 1171 277 V230 Q1171 213 1148 213'],
 ];
 
@@ -95,7 +97,7 @@ layer(seesaw, 'wippstaender');
 const folds = layer(bellows, 'balg-falten');
 const nozzle = layer(bellows, 'balg-duese');
 layer(bellows, 'balg-hinten');
-layer(tubes, 'rohre');
+const tubeImage = layer(tubes, 'rohre');
 layer(crank, 'kurbelgestell');
 const wheel = layer(crank, 'kurbelrad');
 const handle = layer(crank, 'kurbelgriff');
@@ -114,27 +116,108 @@ const sparks = [0, 1, 2, 3, 4].map(() => svg('path', {
 }, hatch.art));
 
 const effects = $('effekte');
-const funnelClip = svg('clipPath', { id: 'trichterkante' }, $('maschine').querySelector('defs'));
+const artworkDefs = $('maschine').querySelector('defs');
+const funnelClip = svg('clipPath', { id: 'trichterkante' }, artworkDefs);
 svg('rect', { x: 703, y: 120, width: 48, height: 34 }, funnelClip);
 const marbleLayer = svg('g', {}, effects);
 const marble = svg('image', { href: asset('kugel'), width: 30, height: 28.2, opacity: 0 }, marbleLayer);
 layerFiles.push(asset('kugel'));
-const air = Array.from({ length: 5 }, (_, i) => svg('circle', {
+const air = Array.from({ length: 3 }, (_, i) => svg('circle', {
   fill: 'url(#luft)', stroke: '#fff7ff', 'stroke-width': .9, r: 4 + i % 3, opacity: 0,
 }, effects));
 const route = d => svg('path', { d, fill: 'none', stroke: 'none' }, effects);
 const marbleRoute = route('M719 278 C740 293 801 297 848 309 C921 331 822 339 766 343 C661 350 700 376 741 380 L821 379');
-const airRoute = route(
-  'M925 606 Q951 614 952 573 V535 Q951 508 978 507 H992 Q1012 507 1012 526 V542 ' +
-  'Q1014 568 1037 569 H1069 Q1085 570 1095 581 Q1114 596 1134 580 ' +
-  'Q1145 572 1145 539 Q1172 527 1169 484 Q1167 449 1129 441 H1085'
+const inletRoute = route(inletPath);
+const tubeRoute = route(
+  'M55 232 C72 247 105 250 150 250 C192 250 194 260 213 286 ' +
+  'C237 319 294 310 294 266 L293 170 C293 132 320 111 365 111 ' +
+  'C411 112 411 70 443 49 C482 25 521 49 533 85 Q540 111 539 138'
 );
+const outletRoute = route(outletPath);
+const inletLength = inletRoute.getTotalLength();
+const tubeLength = tubeRoute.getTotalLength() * tubes.scale;
+const outletLength = outletRoute.getTotalLength();
+const tubeGlow = svg('circle', { r: 15, fill: 'url(#schein)', opacity: 0 }, effects);
+const tubeBall = svg('image', { href: asset('kugel'), width: 18, height: 17, opacity: 0 }, effects);
+
+const bulgeRadius = 66;
+const bulgeScale = 92;
+const bulge = svg('filter', {
+  id: 'rohrwoelbung', x: -40, y: -40, width: tubes.width + 80, height: tubes.height + 80,
+  filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse',
+  'color-interpolation-filters': 'sRGB',
+}, artworkDefs);
+svg('feFlood', { 'flood-color': '#808080', result: 'neutral' }, bulge);
+const bulgeMap = svg('feImage', {
+  href: makeBulgeMap(), width: 2 * bulgeRadius, height: 2 * bulgeRadius, result: 'verformung',
+}, bulge);
+svg('feComposite', { in: 'verformung', in2: 'neutral', operator: 'over', result: 'feld' }, bulge);
+const tubeDisplacement = svg('feDisplacementMap', {
+  in: 'SourceGraphic', in2: 'feld', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G',
+}, bulge);
+
+function makeBulgeMap() {
+  const map = document.createElement('canvas');
+  map.width = map.height = bulgeRadius * 2;
+  const canvas = map.getContext('2d');
+  const pixels = canvas.createImageData(map.width, map.height);
+  for (let y = 0; y < map.height; y++) {
+    for (let x = 0; x < map.width; x++) {
+      const dx = x + .5 - bulgeRadius;
+      const dy = y + .5 - bulgeRadius;
+      const relativeRadius = (dx * dx + dy * dy) / (bulgeRadius * bulgeRadius);
+      const strength = .95 * clamp(1 - relativeRadius) ** 2;
+      const i = (y * map.width + x) * 4;
+      pixels.data[i] = Math.round(128 - 255 * dx * strength / bulgeScale);
+      pixels.data[i + 1] = Math.round(128 - 255 * dy * strength / bulgeScale);
+      pixels.data[i + 2] = 128;
+      pixels.data[i + 3] = 255;
+    }
+  }
+  canvas.putImageData(pixels, 0, 0);
+  return map.toDataURL();
+}
 const steam = [0, 1, 2].map(() => svg('circle', { fill: '#fff9ee', opacity: 0 }, effects));
 
 const rotate = (node, angle, x, y) => node.setAttribute('transform', 'rotate(' + angle + ' ' + x + ' ' + y + ')');
 const translate = (node, x, y) => node.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
 const opacity = (node, value) => node.setAttribute('opacity', value);
 const point = (path, position) => path.getPointAtLength(clamp(position) * path.getTotalLength());
+
+function showTubeBall(x, y, visibility) {
+  translate(tubeBall, x - 9, y - 8.5);
+  translate(tubeGlow, x, y);
+  opacity(tubeBall, visibility);
+  opacity(tubeGlow, visibility * .72);
+}
+
+function flattenTube() {
+  tubeImage.removeAttribute('filter');
+  tubeDisplacement.setAttribute('scale', 0);
+}
+
+function animateTube(t) {
+  const reachesBell = level >= 9;
+  const travel = clamp((t - .025) / .935) * (inletLength + tubeLength + (reachesBell ? outletLength : 0));
+  const visibility = ease(clamp(t / .075)) * ease(clamp((1 - t) / .065));
+  if (travel < inletLength) {
+    const start = inletRoute.getPointAtLength(travel);
+    showTubeBall(start.x, start.y, visibility);
+  } else if (travel < inletLength + tubeLength || !reachesBell) {
+    const progress = clamp((travel - inletLength) / tubeLength);
+    const center = tubeRoute.getPointAtLength(progress * tubeLength / tubes.scale);
+    const strength = ease(clamp(progress * 15)) * ease(clamp((1 - progress) * 15));
+    bulgeMap.setAttribute('x', center.x - bulgeRadius);
+    bulgeMap.setAttribute('y', center.y - bulgeRadius);
+    tubeDisplacement.setAttribute('scale', bulgeScale * strength);
+    tubeImage.setAttribute('filter', 'url(#rohrwoelbung)');
+    showTubeBall(tubes.x + center.x * tubes.scale, tubes.y + center.y * tubes.scale, visibility);
+  } else {
+    flattenTube();
+    const exit = outletRoute.getPointAtLength(travel - inletLength - tubeLength);
+    showTubeBall(exit.x, exit.y, visibility);
+  }
+}
 
 const ballStops = {
   feder: { step: 3, x: 571, y: 187, message: 'Die Kugel liegt auf dem Federteller.' },
@@ -162,8 +245,9 @@ function resetArt() {
   for (const node of [cap, pink, gold, mint, coil, plate, funnelImage, folds, nozzle, wheel, handle, bell, door]) {
     node.removeAttribute('transform');
   }
+  flattenTube();
   rotate(beam, parkedBall === 'wippe' ? -9 : 25, 242, 123);
-  for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks]) opacity(node, 0);
+  for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks, tubeBall, tubeGlow]) opacity(node, 0);
   if (parkedBall) {
     const { x, y } = ballStops[parkedBall];
     if (level >= ballStops[parkedBall].step) showMarble(x, y, 1, parkedBall === 'trichter');
@@ -371,21 +455,16 @@ const actions = [
     const push = -67 * Math.sin(Math.PI * progress) ** 2;
     folds.setAttribute('transform', 'translate(220 0) scale(' + (1 + push / 136) + ' 1) translate(-220 0)');
     translate(nozzle, push, 0);
-    air.slice(0, 3).forEach((bubble, i) => {
-      const p = clamp((progress - .27 - i * .11) / .55);
-      const first = point(airRoute, p * .095);
+    air.forEach((bubble, i) => {
+      const p = clamp((progress - .27 - i * .11) / .48);
+      const first = point(inletRoute, p * .76);
       translate(bubble, first.x + push * (1 - p), first.y);
       opacity(bubble, Math.sin(Math.PI * p));
     });
   }, [[.28, 'puff']]],
-  [1450, 'Blubb, blubb! Die Luft saust durch die Rohre.', t => {
-    air.forEach((bubble, i) => {
-      const p = clamp((t - i * .095) / .68);
-      const position = point(airRoute, p);
-      translate(bubble, position.x, position.y);
-      opacity(bubble, clamp(Math.sin(Math.PI * p) * 2));
-    });
-  }, [[.04, 'bubble'], [.20, 'bubble'], [.38, 'bubble'], [.57, 'bubble'], [.80, 'bubble']]],
+  [2890, 'Blubb! Die Kugel saust durch die Wirbelrohre.', animateTube, [
+    [.09, 'bubble'], [.25, 'bubble'], [.42, 'bubble'], [.63, 'bubble'], [.82, 'bubble'], [.95, 'plink'],
+  ]],
   [1180, 'Bimmel! Die Kurbel zieht am Verschluss.', t => {
     const turn = 360 * ease(clamp(t / .81));
     rotate(wheel, turn, 188, 149);
@@ -544,7 +623,7 @@ async function act(index, signal) {
     2: level >= 4 ? 'Boing! Die Feder wirft die Kugel in den Trichter.' : message,
     3: level === 4 ? 'Pling! Die Kugel landet im Trichter.' : message,
     5: level === 6 ? 'Klack! Die Kugel kippt die Wippe.' : message,
-    6: level === 7 ? 'Pffft! Der Blasebalg pustet.' : message,
+    6: level >= 8 ? 'Pffft! Der Blasebalg pustet die Kugel los.' : 'Pffft! Der Blasebalg pustet.',
   };
   $('meldung').textContent = captions[index] ?? message;
   await tween(signal, duration, t => {

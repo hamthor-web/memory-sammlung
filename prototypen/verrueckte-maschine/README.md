@@ -4,7 +4,7 @@ Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woe
 
 ## Ablauf
 
-Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Luftblasen treiben die Kurbel an. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen fliegt aus der Sternentür nach links über die Maschine.
+Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Der Blasebalg pustet die goldene Kugel durch die Wirbelrohre zur Kurbel. Die Rohrwand wölbt sich dort, wo die Kugel vorbeisaust, und federt hinter ihr zurück. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen fliegt aus der Sternentür nach links über die Maschine.
 
 In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobald der Trichter hinzukommt, drückt sich die Feder zusammen und wirft die Kugel in einem Bogen in die Trichteröffnung. In Stufe 4 wartet die Kugel dort, bis die Kugelbahn hinzukommt. Am Ende der Bahn wartet sie auf die Wippe. In Stufe 6 kommt die Wippe mit der Kugel am abgesenkten Ende zur Ruhe. Sobald der Blasebalg hinzukommt, rollt die Kugel weiter.
 
@@ -21,3 +21,4 @@ In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobal
 - Stufen 0–10, alle Einzelanimationen, Startsperre während einer Bewegung, Reihenfolge der Kettenreaktion, Stummschaltung, Videowiedergabe bis zum Ende, Wiederholung, Abbruch und Rückkehr. Die getrennt bereitgestellte HTML-Vorschau lief im Browser auch ohne HTTP-Zugriff vollständig.
 
 - Die Haltepunkte im Trichter, am Ende der Bahn und auf der Wippe sowie die Übergabe beim Erscheinen des Folgeteils geprüft. Den Flug aus der offenen Klappe anhand von Bühnenbildern und Positionen der Blase kontrolliert.
+- Den Lauf der sichtbaren Kugel, die wandernde Rohrwölbung und das Rückfedern nach Ablauf oder Abbruch im Desktop- und Handy-Layout geprüft.
