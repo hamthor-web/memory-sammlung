@@ -2,6 +2,12 @@
 
 Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ starten die Kette vom Kessel aus. Ein Tipp auf ein Bauteil im Bild oder auf seinen Namen startet die Kette ab diesem Bauteil. Sie läuft bis zum letzten sichtbaren Bauteil. Sobald alle zehn Bauteile vorhanden sind, endet jeder Durchlauf mit dem Flug des Würstchens. Die Teststeuerung wechselt zwischen 0 und 10 sichtbaren Bauteilen. Die Vertonung beginnt mit dem Start der Maschine. „Ton aus“ schaltet Geräusche und Video stumm. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ wiederholt nach dem Video die Kette ab dem gewählten Startpunkt.
 
+## Anschluss an das vierte Memory
+
+Das Memory öffnet die Animation mit der Stufe, die das aktive Profil erspielt hat. Der Aufruf aus der Wurzel der Sammlung lautet beispielsweise `prototypen/verrueckte-maschine/index.html?stufe=6`. Gültig sind die ganzen Zahlen 0 bis 10. Bei Stufe 0 steht nur der Kessel. Ein ungültiger Stufenwert wird ebenfalls als 0 behandelt. Mit Stufenparameter ist die Teststeuerung ausgeblendet. Ohne Parameter startet die eigenständige Testfassung mit allen zehn Bauteilen und dem Regler.
+
+Das Memory ermittelt und speichert die Stufe profilbezogen aus seinen abgeschlossenen Runden. Zehn abgeschlossene Runden vervollständigen die Maschine. Beim nächsten Aufruf übergibt das Spiel den aktuellen Stand. Die Animation liest die übergebene Stufe und schreibt keinen Spielstand. Beim späteren Anschluss an Spielmenü und Erfolgsbilder gehört der Ordner mit seinen Medien auch in das Offline- und Android-Paket.
+
 ## Ablauf
 
 Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Der Blasebalg pustet die goldene Kugel durch die Wirbelrohre zur Kurbel. Die Rohrwand wölbt sich dort, wo die Kugel vorbeisaust, und federt hinter ihr zurück. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen fliegt aus der Sternentür nach links über die Maschine.
@@ -22,4 +28,5 @@ In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobal
 
 - Die Haltepunkte im Trichter, am Ende der Bahn und auf der Wippe sowie die Übergabe beim Erscheinen des Folgeteils geprüft. Den Flug aus der offenen Klappe anhand von Bühnenbildern und Positionen der Blase kontrolliert.
 - Den Lauf der sichtbaren Kugel, die wandernde Rohrwölbung und das Rückfedern nach Ablauf oder Abbruch im Desktop- und Handy-Layout geprüft.
+- Aufruf mit den Stufen 0, 1, 6 und 10, ungültigen Werten und ohne Stufenparameter geprüft. In der Fortschrittsansicht lassen sich nur freigeschaltete Teile starten.
 - Audioausgabe für alle zehn Bauteile im Gesamtablauf gemessen. Abflugklang, Originalvideo, Tonschalter, Abbruch und den stummen Autoplay-Fallback im Handyformat geprüft.

@@ -37,7 +37,7 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 
 ### Erfolgsbild: Die verrückte Maschine (vereinbart)
 - Ausgangsbild: pastellfarbener Aquarell-Kessel mit Dampfrohr, Messingdetails und viel freier Fläche für die Bauteile. Optik passend zum vorhandenen Seifenblasen-Abschlussvideo. Kein leeres Ziergestell. Keine neue Unterwasserwelt.
-- Zehn abgeschlossene Spielrunden, je eine neue Stufe bzw. ein Bauteil. Jedes erspielte Bauteil ist durch Antippen einzeln animierbar, auch bevor die Maschine fertig ist. Bei zehn Stufen ist die vollständige Kettenreaktion verfügbar, die per Startknopf erneut ausgelöst werden kann. Fertige Maschine und Zwischenstand profilbezogen speichern; spätere Integration in Erfolgsbilder. Weitere Maschinen sind eine optionale spätere Idee, nicht Teil des Piloten.
+- Zehn abgeschlossene Spielrunden, je eine neue Stufe bzw. ein Bauteil. Ein Tipp auf ein erspieltes Bauteil startet die Kette ab diesem Teil bis zum letzten vorhandenen Teil. Ab dem ersten Bauteil startet der Startknopf die Kette vom Kessel aus. Bei zehn Stufen endet jeder Durchlauf mit dem Flug des Würstchens. Fertige Maschine und Zwischenstand profilbezogen speichern; spätere Integration in Erfolgsbilder. Weitere Maschinen sind eine optionale spätere Idee, nicht Teil des Piloten.
 
 | Stufe | Bauteil / Farbe | Programmierte Bewegung und benötigte Ebenen |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 | 5 | Kugelbahn, Pastellblau/Gold | Leere Bahn und separate Kugel; Kugel entlang der Bahn bewegen |
 | 6 | Kleine Wippe, Rosa/Creme | Ständer und Wippbalken getrennt; Kugel bringt Wippe zum Kippen |
 | 7 | Blasebalg, Mint/Rosa | Faltenbalg und Endplatten getrennt; zusammendrücken und ausdehnen |
-| 8 | Verschlungene, teilweise durchsichtige Rohre, schillernde Pastellfarben | Luftblasen bewegen sich entlang des Rohrverlaufs |
+| 8 | Verschlungene, teilweise durchsichtige Rohre, schillernde Pastellfarben | Die goldene Kugel folgt dem Rohrverlauf. Die Rohrwand wölbt sich an ihr entlang und federt zurück. |
 | 9 | Kurbel mit Glöckchen, Gold | Kurbel und Glöckchen getrennt beweglich; drehen und schwingen |
 | 10 | Geheimnisvolle Klappe, Lavendel mit goldenen Sternchen | Klappe separat öffnen, Licht erscheint |
 
@@ -56,5 +56,6 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 - Technikentscheidung: freigestellte Rastergrafiken (PNG bzw. WebP mit Alpha) plus programmierte Bewegungen (CSS/JS/SVG je nach Bauteil). Keine generierten Videos der einzelnen Bauteile als Spielassets verwenden; Freistellversuche der Feder zeigten Artefakte. Vorhandene Zahnrad- und Feder-MP4s dienen höchstens als Bewegungsreferenz. Nur Abschlussvideo bleibt Video. Alle Elemente proportional platzieren, gemeinsame Koordinaten und feste Schichten; keine Neugenerierung des Gesamtbildes pro Stufe.
 - Bereitgestellte Materialien aus dem Chat (noch nicht als GitHub-Assets bestätigt): Kesselbild „a_whimsical_watercolor_illustration_on_a_light_te.png“, „Maschinenbauteile_10_PNG.zip“, „maschinenbauteile_vorschau.png“, „Würstchen fliegt in einer Seifenblase(1).mp4“ (alternativ ursprüngliche gleichnamige Datei ohne (1)); optional „Zahnräder.mp4“, „Feder.mp4“ als Referenzen. Bewegliche Ebenen sind noch aufzubereiten; tatsächliche Transparenz und Kanten prüfen. Keine Dateien oder fertigen Animationen im Repo voraussetzen.
 
-### Nächster Schritt: separater Prototyp
-Vor der Integration eigenständige HTML/CSS/JS-Vorschau der Maschine entwickeln. Manuelle Teststeuerung für Stufen 0–10, jedes sichtbare Element einzeln antippbar, kompletter Ablauf nur bei Stufe 10, wiederholbar; kein Eingriff in Spielmenü, Profile oder bestehende Spielstände. Mobile Hoch-/Querformat sowie Tablet und Desktop prüfen; keine abgeschnittenen Bauteile, keine Hintergrundreste, keine Positionssprünge, keine mehrfach parallel gestarteten Animationen. Fehlende Originalassets melden, keine eigenmächtigen Ersatzbilder. Änderungen auf separatem Branch/PR, mit Testnachweisen; keine Übernahme in main und keine Veröffentlichung ohne gesonderte Freigabe. Die aktuelle Dokumentation allein ist keine Freigabe der Implementierung.
+### Stand der Fortschrittsanimation
+
+Die vertonte Maschine mit Grafiken, Kugelbahn, Wirbelrohren und dem vorhandenen Abschlussvideo liegt als eigenständige Animation im Repository. Der [Anschluss für das vierte Memory](../prototypen/verrueckte-maschine/README.md#anschluss-an-das-vierte-memory) nimmt die erspielte Stufe von 0 bis 10 entgegen. Die Testfassung mit Regler bleibt separat aufrufbar. Die Verknüpfung mit Spielrunde, Profil und Erfolgsbildern gehört zur späteren Umsetzung des vierten Memorys.

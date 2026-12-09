@@ -7,6 +7,9 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const asset = name => 'assets/' + name + '.webp';
+const progressParam = new URLSearchParams(location.search).get('stufe');
+const progressMode = progressParam !== null;
+const initialLevel = progressMode ? (/^(?:[0-9]|10)$/.test(progressParam) ? Number(progressParam) : 0) : 10;
 
 function svg(tag, attributes = {}, parent) {
   const node = document.createElementNS(svgNamespace, tag);
@@ -61,7 +64,7 @@ const parts = definitions.map(([name, x, y, scale, width, height, hit], index) =
   const overlay = document.createElement('button');
   overlay.type = 'button';
   overlay.setAttribute('aria-label', 'Ab ' + name + ' starten');
-  overlay.tabIndex = -1;
+  overlay.tabIndex = progressMode ? 0 : -1;
   overlay.title = 'Ab ' + name + ' starten';
   const [left, top, hitWidth, hitHeight] = hit;
   Object.assign(overlay.style, {
@@ -266,10 +269,10 @@ function resetArt() {
   }
 }
 
-let level = 10;
+let level = initialLevel;
 let selectedLevel = level;
 let lastStart = 0;
-let parkedBall = 'feder';
+let parkedBall = level >= 3 ? 'feder' : null;
 let ready = false;
 let run = null;
 let phase = 'bereit';
@@ -656,7 +659,9 @@ function render() {
 }
 
 function resetMessage() {
-  $('meldung').textContent = level === 0 ? 'Hier steht der Kessel. Füge das erste Bauteil hinzu.'
+  const firstPart = progressMode ? 'Nach deiner ersten fertigen Runde kommt das erste Bauteil dazu.'
+    : 'Füge das erste Bauteil hinzu.';
+  $('meldung').textContent = level === 0 ? 'Hier steht der Kessel. ' + firstPart
     : 'Tippe auf ein Bauteil. Ab dort läuft die Maschine bis zum letzten vorhandenen Teil.';
 }
 
@@ -846,6 +851,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && phase !== 'bereit') stop();
 });
 
+$('teststeuerung').hidden = progressMode;
 resetArt();
 render();
 Promise.all([asset('kessel'), ...layerFiles].map(src => {
@@ -854,7 +860,7 @@ Promise.all([asset('kessel'), ...layerFiles].map(src => {
   return image.decode();
 })).then(() => {
   ready = true;
-  setLevel(10);
+  setLevel(initialLevel);
 }).catch(error => {
   $('buehne').setAttribute('aria-busy', 'false');
   $('meldung').textContent = 'Die Zeichnungen konnten nicht geladen werden.';
