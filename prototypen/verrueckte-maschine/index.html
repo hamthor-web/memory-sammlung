@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Die verrückte Maschine</title>
+  <link rel="stylesheet" href="maschine.css">
+  <script src="maschine.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Die verrückte Maschine</h1>
+        <p>Was hat der Kessel bloß ausgeheckt?</p>
+      </div>
+      <button id="ton" type="button" aria-pressed="true">Ton aus</button>
+    </header>
+    <section class="werkbank" aria-label="Die Maschine">
+      <div class="buehne" id="buehne" aria-busy="true">
+        <svg id="maschine" viewBox="0 0 1200 675" aria-hidden="true">
+          <defs>
+            <linearGradient id="messing" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#f8dda3"/><stop offset=".43" stop-color="#fff0bd"/>
+              <stop offset="1" stop-color="#d89c5d"/>
+            </linearGradient>
+            <radialGradient id="licht">
+              <stop stop-color="#fffef0"/><stop offset=".58" stop-color="#ffe4a0"/>
+              <stop offset="1" stop-color="#daa562"/>
+            </radialGradient>
+            <radialGradient id="schein">
+              <stop stop-color="#fff6bb" stop-opacity=".85"/><stop offset="1" stop-color="#fff1bc" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="luft" cx=".28" cy=".22" r=".78">
+              <stop stop-color="#fff"/><stop offset=".54" stop-color="#f0ddfa" stop-opacity=".58"/>
+              <stop offset="1" stop-color="#80b8cc" stop-opacity=".83"/>
+            </radialGradient>
+          </defs>
+          <image href="assets/kessel.webp" width="1200" height="675"/>
+          <g id="leitungen"></g>
+          <g id="bauteile"></g>
+          <g id="effekte"></g>
+        </svg>
+        <div class="treffer" id="treffer"></div>
+        <div class="finale" id="finale" hidden>
+          <video id="film" playsinline preload="auto" src="assets/wuerstchen.mp4" aria-hidden="true"></video>
+          <canvas id="blasenflug" width="1200" height="675" role="img" aria-label="Das Würstchen fliegt aus der Sternentür über die Maschine"></canvas>
+          <button type="button" id="film-start" hidden>Video abspielen</button>
+          <p id="film-fehler" hidden>Das Abschlussvideo konnte nicht abgespielt werden.</p>
+          <div class="film-tasten">
+            <button type="button" id="wieder" hidden>Noch einmal</button>
+            <button type="button" id="zurueck">Zur Maschine</button>
+          </div>
+        </div>
+      </div>
+      <div class="bedienung">
+        <p id="meldung" role="status">Die Maschine wird geladen.</p>
+        <div class="aktionen">
+          <button class="start" type="button" id="start" disabled>Maschine starten</button>
+          <button type="button" id="stopp" hidden>Stopp</button>
+        </div>
+      </div>
+    </section>
+    <details class="test" id="teststeuerung" open>
+      <summary>Teststeuerung <span id="stufenstand">10 von 10</span></summary>
+      <div class="stufenregler">
+        <label for="stufe">Bauteile</label>
+        <button type="button" id="weniger" aria-label="Ein Bauteil weniger">−</button>
+        <input id="stufe" type="range" min="0" max="10" value="10" aria-label="Anzahl sichtbarer Bauteile">
+        <button type="button" id="mehr" aria-label="Ein Bauteil mehr">+</button>
+      </div>
+      <div id="einzelteile" aria-label="Startpunkt der Maschine wählen"></div>
+    </details>
+  </main>
+</body>
+</html>

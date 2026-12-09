@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #382c43;
+  background: #faf6f2;
+  --linie: #e4d7e5;
+  --lila: #603b70;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(1120px, 100% - 28px); margin: 24px auto 34px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 16px; }
+h1 { margin: 0; font: 700 clamp(1.65rem, 4vw, 3.2rem)/1.07 Georgia, serif; color: #492e57; }
+header p { margin: 4px 0 0; }
+button {
+  background: #fffafc;
+  border: 1px solid #d1bcd7;
+  border-radius: 12px;
+  color: #492d59;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: 650 1rem/1.15 system-ui, sans-serif;
+  cursor: pointer;
+}
+button:disabled, input:disabled { cursor: default; opacity: .58; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #6c4592; outline-offset: 3px; }
+button:not(:disabled):hover { background: #f3e7f6; }
+#ton { white-space: nowrap; }
+.werkbank { background: #fffdfa; border: 1px solid var(--linie); border-radius: 19px; overflow: hidden; box-shadow: 0 12px 34px #62433b12; }
+.buehne { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #faf4ed; isolation: isolate; }
+.buehne > svg { display: block; width: 100%; height: 100%; }
+.treffer { position: absolute; inset: 0; pointer-events: none; }
+.treffer button {
+  position: absolute;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.treffer button:not(:disabled):hover { background: #fff8; box-shadow: inset 0 0 0 2px #714f8a; }
+@media (hover: none) { .treffer button:not(:disabled):hover { background: transparent; box-shadow: none; } }
+.bedienung { min-height: 73px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; }
+#meldung { margin: 0; }
+.aktionen { display: flex; gap: 8px; flex-wrap: wrap; }
+.start { background: var(--lila); color: white; border-color: var(--lila); }
+.start:not(:disabled):hover { background: #4f2d60; }
+.finale { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.finale video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finale button { pointer-events: auto; }
+.film-tasten { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
+#film-start, #film-fehler { position: relative; z-index: 1; background: #fffdfa; }
+#film-fehler { padding: 6px 12px; }
+.test { margin-top: 16px; border: 1px solid var(--linie); border-radius: 12px; background: #fffdfa; padding: 10px 14px; }
+summary { cursor: pointer; font-weight: 700; }
+summary span { float: right; font-weight: 500; }
+.stufenregler { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.stufenregler input { min-width: 24px; flex: 1; height: 44px; accent-color: var(--lila); }
+.stufenregler button { min-width: 44px; padding: 6px; }
+#einzelteile { display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 0 3px; }
+#einzelteile:empty { padding: 0; }
+#einzelteile button { font-size: .92rem; }
+#einzelteile button.aktiv { background: #f4e3f7; border-color: #896598; }
+@media (max-width: 570px) {
+  main { width: calc(100% - 18px); margin-top: 13px; }
+  header { gap: 6px; margin-bottom: 12px; }
+  header p { font-size: .92rem; }
+  #ton { padding: 7px 9px; font-size: .88rem; }
+  .bedienung { flex-wrap: wrap; padding: 9px 11px 12px; }
+  .aktionen { width: 100%; }
+  .start { flex: 1; }
+  .film-tasten button { font-size: .82rem; padding: 6px 8px; min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  main { width: min(760px, 100% - 20px); margin-top: 8px; }
+  header { margin-bottom: 6px; }
+  header p { display: none; }
+  .buehne { width: min(100%, calc(68svh * 16 / 9)); margin: auto; }
+}
