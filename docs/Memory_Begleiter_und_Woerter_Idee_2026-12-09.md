@@ -59,3 +59,78 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 ### Stand der Fortschrittsanimation
 
 Die vertonte Maschine mit Grafiken, Kugelbahn, Wirbelrohren und dem vorhandenen Abschlussvideo liegt als eigenständige Animation im Repository. Der [Anschluss für das vierte Memory](../prototypen/verrueckte-maschine/README.md#anschluss-an-das-vierte-memory) nimmt die erspielte Stufe von 0 bis 10 entgegen. Die Testfassung mit Regler bleibt separat aufrufbar. Die Verknüpfung mit Spielrunde, Profil und Erfolgsbildern gehört zur späteren Umsetzung des vierten Memorys.
+
+## Verbindlicher Wörterpool – 09.12.2026
+
+**Von Heike vereinbarter Wortbestand für das vierte Memory-Spiel:** 119 Nomen (44 der, 39 die, 36 das) und 30 Verben. Diese Liste ersetzt frühere Wortpool-Entwürfe und Beispiele. Die bisherigen drei Memory-Spiele bleiben unverändert. Die Wortauswahl ist verbindlich; dies ist keine Freigabe zur Integration oder Veröffentlichung.
+
+### Nomen nach Artikeln
+
+† = eines der 21 neu beauftragten Bildmotive. Heike berichtet, dass Work die Bilder inzwischen erstellt hat. Dateipfade, Qualität und Zuordnung der neuen Assets sind bei der Integration anhand der tatsächlich von Work bereitgestellten Dateien zu prüfen; dieser Dokumentationscommit enthält keine Bilddateien.
+
+| der (44) | die (39) | das (36) |
+| --- | --- | --- |
+| Arzt | Apfelsine | Auto |
+| Aufzug | Baumkrone | Baby † |
+| Berggipfel | Birne | Bad |
+| Bernhardiner | Blaubeere | Bett † |
+| Beutel | Couch | Blatt |
+| Bleistift | Decke | Brot † |
+| Blumenstrauß | Eisenbahn | Brötchen |
+| Eimer | Feder | Buch † |
+| Eiswürfel | Fensterscheibe | Ei † |
+| Fernseher | Fliese | Fahrrad |
+| Flügel | Glühbirne | Fenster † |
+| Gehweg | Großmutter | Feuerzeug † |
+| Hahn | Heidelbeere | Flugzeug |
+| Igel | Kartoffel † | Gartentor |
+| Junge | Kastanienschale | Geschenk † |
+| Kaktus | Krone | Geschäft |
+| Keks | Kuscheldecke | Glas † |
+| Koffer | Leiter † | Gummibärchen |
+| Laden | Linse | Handtuch † |
+| Lampenschirm | Lok | Haus † |
+| Luftballon | Mama | Hemd † |
+| Lutscher | Möhre | Kleid † |
+| Müll | Musiknote | Klo |
+| Mülleimer | Mutter | Paar |
+| Nadelzweig | Mütze | Pferd † |
+| Nagel | Nähnadel | Pflaster |
+| Opa | Note | Plätzchen |
+| Papa | Oma | Rad † |
+| Pfannkuchen | Orange | Schaf † |
+| Postbote | Pfütze | Schloss |
+| Rucksack | Puppe † | Sofa |
+| Schal | Schale | Speiseeis |
+| Schirm | Schaufel | Streichholz |
+| Schneeball | Schlange | Telefon † |
+| Schulranzen | Schultasche | Tor |
+| Schwamm | Semmel | Türschloss |
+| Stein | Straßenbahn † |  |
+| Strauß | Toilette |  |
+| Strom | Tüte |  |
+| Teddy |  |  |
+| Topf |  |  |
+| Wasserhahn |  |  |
+| Wattebausch |  |  |
+| Zug |  |  |
+
+### Verbindliche Änderungen und Bildzuordnung
+
+- „das Kind“ entfällt; ausschließlich „das Baby“ mit eindeutig erkennbarem Säugling. „der Junge“ bleibt.
+- „das Fahrrad“ = ganzes Fahrrad; „das Rad“ = einzelnes Autorad mit Felge, nicht ein Fahrrad. Beide dürfen gleichzeitig erscheinen, sofern die Bilder unterschiedlich sind.
+- „die Decke“ = Zimmerdecke (vorhandenes Motiv aus „Ein Wort, zwei Bedeutungen“, dort als Zimmerdecke bezeichnet); „die Zimmerdecke“ entfällt als eigener Listeneintrag. „die Kuscheldecke“ bleibt.
+- Kuscheltier, Stofftier, Plüschtier entfallen; neu „die Puppe“. „der Teddy“ bleibt.
+- Schippe entfällt; Schaufel bleibt, Leiter neu.
+- Lokomotive entfällt; Lok bleibt, Straßenbahn neu.
+- Karotte entfällt; Möhre bleibt, Kartoffel neu.
+- Zündholz entfällt; Streichholz bleibt, Feuerzeug neu.
+- Bereits vereinbarte Kürzung bei „der“: Lift, Doktor, Kübel, Fußweg, Lolli, Abfall, Abfalleimer, Metallnagel, Großvater, Vater, Eierkuchen, Briefträger, Teddybär, Kochtopf, Wagen und Flieger entfallen als eigene Einträge. Keine weiteren Streichungen bei „die“ oder „das“ außer den oben genannten.
+- Weitere früher diskutierte Umbenennungen (z. B. Fluss, Fingernagel, Badezimmer, Warteschlange) sind nicht beschlossen und gehören nicht in diesen Pool. Bei mehreren vorhandenen Bildern zu einem Wort ist ein eindeutig passendes Motiv auszuwählen. Identische Bildmotive (z. B. bei verbliebenen Synonymen mit unterschiedlichen Artikeln) nicht gleichzeitig ausspielen. Bestehende eingebrannte Artikel oder Lösungssätze dürfen die Antwort nicht verraten; für das neue Spiel die reine Illustration verwenden und Beschriftung getrennt rendern.
+- Alle drei Artikel bei der Rundengenerierung ausgewogen berücksichtigen, unabhängig von der Größe der Teilpools. Die sechs Karten pro Runde bleiben der Ausgangspunkt; größere Felder sind noch nicht beschlossen.
+
+### Verbindlicher Verbenpool (30, Infinitive)
+
+lesen, sehen, machen, werden, laufen, kaufen, rennen, sein, wachen, bauen, mögen, sägen, sagen, schreiben, haben, geben, leben, heben, kennen, können, werfen, dürfen, loben, lieben, spielen, tanzen, waschen, naschen, bewegen, legen.
+
+Präsensformen und eindeutige Zuordnung zu einzelnen Personalpronomen gemäß Spielregeln oben. Der Wortlaut „wachen“ bleibt erhalten; nicht eigenmächtig durch „aufwachen“ oder „waschen“ ersetzen. Keine zusätzlichen Verben ohne Abstimmung.
