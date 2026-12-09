@@ -114,13 +114,16 @@ const sparks = [0, 1, 2, 3, 4].map(() => svg('path', {
 }, hatch.art));
 
 const effects = $('effekte');
-const marble = svg('image', { href: asset('kugel'), width: 30, height: 28.2, opacity: 0 }, effects);
+const funnelClip = svg('clipPath', { id: 'trichterkante' }, $('maschine').querySelector('defs'));
+svg('rect', { x: 703, y: 120, width: 48, height: 34 }, funnelClip);
+const marbleLayer = svg('g', {}, effects);
+const marble = svg('image', { href: asset('kugel'), width: 30, height: 28.2, opacity: 0 }, marbleLayer);
 layerFiles.push(asset('kugel'));
 const air = Array.from({ length: 5 }, (_, i) => svg('circle', {
   fill: 'url(#luft)', stroke: '#fff7ff', 'stroke-width': .9, r: 4 + i % 3, opacity: 0,
 }, effects));
 const route = d => svg('path', { d, fill: 'none', stroke: 'none' }, effects);
-const marbleRoute = route('M719 278 C740 293 801 297 848 309 C921 331 822 339 766 343 C661 350 700 376 741 380 L821 388');
+const marbleRoute = route('M719 278 C740 293 801 297 848 309 C921 331 822 339 766 343 C661 350 700 376 741 380 L821 379');
 const airRoute = route(
   'M925 606 Q951 614 952 573 V535 Q951 508 978 507 H992 Q1012 507 1012 526 V542 ' +
   'Q1014 568 1037 569 H1069 Q1085 570 1095 581 Q1114 596 1134 580 ' +
@@ -133,7 +136,16 @@ const translate = (node, x, y) => node.setAttribute('transform', 'translate(' + 
 const opacity = (node, value) => node.setAttribute('opacity', value);
 const point = (path, position) => path.getPointAtLength(clamp(position) * path.getTotalLength());
 
-function showMarble(x, y, alpha = 1) {
+const ballStops = {
+  trichter: { step: 4, x: 727, y: 150, next: 3, message: 'Die Kugel wartet im Trichter auf die Kugelbahn.' },
+  einlauf: { step: 5, x: 719, y: 278, next: 4, message: 'Die Kugel liegt am Anfang der Bahn.' },
+  bahnende: { step: 5, x: 821, y: 379, next: 5, message: 'Die Kugel wartet am Ende der Bahn auf die Wippe.' },
+  wippe: { step: 6, x: 760, y: 516, next: 6, message: 'Die Kugel bleibt am Ende der Wippe liegen.' },
+};
+
+function showMarble(x, y, alpha = 1, insideFunnel = false) {
+  if (insideFunnel) marbleLayer.setAttribute('clip-path', 'url(#trichterkante)');
+  else marbleLayer.removeAttribute('clip-path');
   translate(marble, x - 15, y - 14);
   opacity(marble, alpha);
 }
@@ -149,11 +161,16 @@ function resetArt() {
   for (const node of [cap, pink, gold, mint, coil, plate, funnelImage, folds, nozzle, wheel, handle, bell, door]) {
     node.removeAttribute('transform');
   }
-  rotate(beam, 25, 242, 123);
+  rotate(beam, parkedBall === 'wippe' ? -9 : 25, 242, 123);
   for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks]) opacity(node, 0);
+  if (parkedBall) {
+    const { x, y } = ballStops[parkedBall];
+    showMarble(x, y, 1, parkedBall === 'trichter');
+  }
 }
 
 let level = 10;
+let parkedBall = null;
 let ready = false;
 let run = null;
 let phase = 'bereit';
@@ -265,6 +282,10 @@ function cues(entries) {
   };
 }
 
+function showBallDrop(progress) {
+  showMarble(760 - 12 * progress, 516 + 36 * progress ** 2, 1 - clamp((progress - .65) / .35));
+}
+
 const actions = [
   [540, 'Klick! Der Kessel bekommt Dampf.', t => {
     const press = Math.sin(Math.PI * t);
@@ -290,34 +311,43 @@ const actions = [
     coil.setAttribute('transform', 'translate(0 303) scale(1 ' + (1 - delta / 215) + ') translate(0 -303)');
     if (level >= 4) {
       const p = clamp((t - .36) / .64);
-      showMarble(572 + 155 * p, 172 - 78 * Math.sin(p * Math.PI) - p * 45);
+      showMarble(572 + 155 * p, 172 - 78 * Math.sin(p * Math.PI) - p * 22, 1, p > .91);
     }
   }, [[.03, 'tick'], [.36, 'boing']]],
   [790, 'Pling! Die Kugel rutscht durch den Trichter.', t => {
-    const wobble = Math.sin(t * Math.PI * 6) * (1 - t) * 6;
+    const wobble = Math.sin(t * Math.PI * 6) * (1 - t) * 3;
     rotate(funnelImage, wobble, 100, 324);
-    if (t < .45) showMarble(727, lerp(127, 163, (t / .45) ** 2), 1 - clamp((t - .25) / .20));
-    else if (t > .68) showMarble(lerp(695, 719, (t - .68) / .32), lerp(257, 278, (t - .68) / .32));
-    else opacity(marble, 0);
-  }, [[.24, 'plink'], [.75, 'tick']]],
+    const alreadyAbove = parkedBall === 'trichter' ? 150 : 127;
+    if (t < .45) {
+      const halfway = (t / .45) ** 2;
+      showMarble(727, lerp(alreadyAbove, 150, halfway), 1, alreadyAbove === 150 || halfway > .3);
+    } else if (level < 5) showMarble(727, 150, 1, true);
+    else if (t < .68) showMarble(727, lerp(150, 166, (t - .45) / .23), 1, true);
+    else showMarble(lerp(695, 719, (t - .68) / .32), lerp(257, 278, (t - .68) / .32));
+  }, [[.24, 'plink']]],
   [1370, 'Hui! Die Kugel nimmt die Kurven.', t => {
     const p = point(marbleRoute, .32 * t + .68 * ease(t));
     showMarble(p.x, p.y);
   }, [[.02, 'roll'], [.16, 'roll'], [.33, 'roll'], [.48, 'roll'], [.61, 'roll'], [.73, 'roll'], [.86, 'roll']]],
   [980, 'Klack! Die Wippe trifft den Blasebalg.', t => {
-    const p = clamp((t - .36) / .36);
-    const swing = lerp(25, -9, ease(p)) + 6 * Math.sin(t * 19) * clamp((t - .68) * 3);
-    rotate(beam, swing, 242, 123);
-    if (t < .36) showMarble(lerp(821, 805, t / .36), lerp(388, 453, (t / .36) ** 2));
-    else if (t < .76) showMarble(lerp(805, 763, p), lerp(453, 508, ease(p)));
-    else showMarble(763 - 12 * (t - .76), 508 + 39 * ((t - .76) / .24) ** 2, 1 - (t - .76) / .24);
+    const p = clamp((t - .36) / .39);
+    const bounce = level >= 7 ? 6 * Math.sin(t * 19) * clamp((t - .73) * 3) : 0;
+    rotate(beam, lerp(25, -9, ease(p)) + bounce, 242, 123);
+    if (t < .36) showMarble(lerp(821, 805, t / .36), lerp(379, 453, (t / .36) ** 2));
+    else if (t < .76 || level < 7) showMarble(lerp(805, 760, ease(p)), lerp(453, 516, ease(p)));
+    else showBallDrop((t - .76) / .24);
   }, [[.36, 'plink'], [.71, 'click']]],
   [790, 'Pffft! Der Blasebalg drückt Luft in die Rohre.', t => {
-    const push = -67 * Math.sin(Math.PI * t) ** 2;
+    if (parkedBall === 'wippe') {
+      if (t < .26) showBallDrop(t / .26);
+      else opacity(marble, 0);
+    }
+    const progress = parkedBall === 'wippe' ? clamp((t - .22) / .78) : t;
+    const push = -67 * Math.sin(Math.PI * progress) ** 2;
     folds.setAttribute('transform', 'translate(220 0) scale(' + (1 + push / 136) + ' 1) translate(-220 0)');
     translate(nozzle, push, 0);
     air.slice(0, 3).forEach((bubble, i) => {
-      const p = clamp((t - .27 - i * .11) / .55);
+      const p = clamp((progress - .27 - i * .11) / .55);
       const first = point(airRoute, p * .095);
       translate(bubble, first.x + push * (1 - p), first.y);
       opacity(bubble, Math.sin(Math.PI * p));
@@ -350,6 +380,81 @@ const actions = [
 const video = $('film');
 const noFinale = () => $('finale').hidden;
 
+const flight = $('blasenflug').getContext('2d');
+const bubbleFrame = document.createElement('canvas');
+bubbleFrame.width = bubbleFrame.height = 384;
+const bubble = bubbleFrame.getContext('2d');
+const rim = bubble.createRadialGradient(192, 192, 171, 192, 192, 192);
+rim.addColorStop(0, '#fff');
+rim.addColorStop(1, '#fff0');
+let filmTick;
+
+// Bubble centres sampled at quarter-second intervals in the original 360 × 202 proxy.
+const filmCentres = [
+  [89, 122], [92, 122], [96, 120], [102, 117], [109, 113],
+  [121, 111], [132, 106], [148, 101], [166, 94], [188, 87],
+  [209, 81], [232, 76], [253, 74], [275, 72], [299, 71],
+];
+const flightDuration = 3.48;
+
+function clearFlight() {
+  cancelAnimationFrame(filmTick);
+  flight.clearRect(0, 0, 1200, 675);
+}
+
+function flightPosition(time) {
+  const p = clamp(time / flightDuration) ** 1.27;
+  return {
+    x: lerp(hatch.x + 212 * hatch.scale, -130, p),
+    y: lerp(hatch.y + 214 * hatch.scale, 68, p) + 171 * Math.sin(Math.PI * p),
+    r: lerp(14, 111, ease(clamp(time / .89))),
+  };
+}
+
+function drawFlight() {
+  if (noFinale()) return;
+  flight.clearRect(0, 0, 1200, 675);
+  const time = video.currentTime;
+  lightHatch(1 - ease(clamp((time - .8) / 1.25)));
+  if (video.readyState >= 2 && time < flightDuration) {
+    const sample = time * 4;
+    const i = Math.floor(sample);
+    const [xa, ya] = filmCentres[i];
+    const [xb, yb] = filmCentres[i + 1];
+    const rx = 57 * video.videoWidth / 360;
+    const ry = 57 * video.videoHeight / 202;
+    const x = lerp(xa, xb, sample - i) * video.videoWidth / 360;
+    const y = lerp(ya, yb, sample - i) * video.videoHeight / 202;
+    bubble.clearRect(0, 0, 384, 384);
+    bubble.save();
+    bubble.translate(384, 0);
+    bubble.scale(-1, 1);
+    bubble.drawImage(video, x - rx, y - ry, rx * 2, ry * 2, 0, 0, 384, 384);
+    bubble.restore();
+    bubble.globalCompositeOperation = 'destination-in';
+    bubble.fillStyle = rim;
+    bubble.fillRect(0, 0, 384, 384);
+    bubble.globalCompositeOperation = 'source-over';
+
+    for (let i = 1; i <= 7; i++) {
+      const earlier = time - i * .092 - .14;
+      if (earlier < .28) break;
+      const trail = flightPosition(earlier);
+      const size = 8 - i * .7;
+      flight.beginPath();
+      flight.arc(trail.x + 29, trail.y + 38 + 17 * Math.sin(i * 2), size, 0, Math.PI * 2);
+      flight.fillStyle = 'rgba(177, 208, 227, .48)';
+      flight.strokeStyle = '#fffcf8';
+      flight.lineWidth = 1.6;
+      flight.fill();
+      flight.stroke();
+    }
+    const position = flightPosition(time);
+    flight.drawImage(bubbleFrame, position.x - position.r, position.y - position.r, position.r * 2, position.r * 2);
+  }
+  if (!video.paused && !video.ended) filmTick = requestAnimationFrame(drawFlight);
+}
+
 function render() {
   const busy = phase !== 'bereit';
   for (const [i, part] of parts.entries()) {
@@ -378,10 +483,20 @@ function resetMessage() {
 
 function setLevel(value) {
   level = clamp(Number(value), 0, 10);
+  if (parkedBall && level < ballStops[parkedBall].step) parkedBall = null;
   $('stufe').value = level;
   resetArt();
   resetMessage();
   render();
+}
+
+function resumeMarble() {
+  const part = ballStops[parkedBall]?.next;
+  if (part === undefined || part >= level || (parkedBall === 'trichter' && level < 5) || parkedBall === 'einlauf') return;
+  const sequence = part < 6
+    ? Array.from({ length: Math.min(level, 7) - part }, (_, i) => part + i)
+    : [part];
+  play(sequence, false);
 }
 
 function setActive(index) {
@@ -392,15 +507,26 @@ async function act(index, signal) {
   const [duration, message, draw, soundsAt] = actions[index];
   const cue = cues(soundsAt);
   setActive(index);
-  $('meldung').textContent = message;
+  const captions = {
+    3: level === 4 ? 'Pling! Die Kugel landet im Trichter.' : message,
+    5: level === 6 ? 'Klack! Die Kugel kippt die Wippe.' : message,
+    6: level === 7 ? 'Pffft! Der Blasebalg pustet.' : message,
+  };
+  $('meldung').textContent = captions[index] ?? message;
   await tween(signal, duration, t => {
     cue(t);
     draw(t);
   });
+  if (index === 2 && level >= 4) parkedBall = 'trichter';
+  if (index === 3) parkedBall = level >= 5 ? 'einlauf' : 'trichter';
+  if (index === 4) parkedBall = 'bahnende';
+  if (index === 5) parkedBall = level >= 7 ? null : 'wippe';
+  if (index === 6 && parkedBall === 'wippe') parkedBall = null;
 }
 
 function hideVideo() {
   video.pause();
+  clearFlight();
   $('finale').hidden = true;
   $('film-start').hidden = true;
   $('film-fehler').hidden = true;
@@ -413,6 +539,7 @@ function stop(focusId = 'start') {
   phase = 'bereit';
   quiet();
   hideVideo();
+  parkedBall = null;
   resetArt();
   setActive(-1);
   resetMessage();
@@ -432,6 +559,7 @@ function showFinale() {
   phase = 'film';
   $('finale').hidden = false;
   if (video.readyState > 0) video.currentTime = 0;
+  clearFlight();
   $('film-fehler').hidden = !video.error;
   $('wieder').hidden = !video.error;
   video.muted = !sound;
@@ -440,8 +568,14 @@ function showFinale() {
   $('zurueck').focus({ preventScroll: true });
 }
 
+video.addEventListener('playing', () => {
+  cancelAnimationFrame(filmTick);
+  drawFlight();
+});
 video.addEventListener('ended', () => {
   if (noFinale()) return;
+  clearFlight();
+  lightHatch(0);
   $('wieder').hidden = false;
   $('meldung').textContent = 'Gute Reise, Würstchen!';
 });
@@ -463,7 +597,10 @@ async function play(indices, full) {
   try {
     for (const index of indices) await act(index, current.signal);
     if (full) showFinale();
-    else resetArt();
+    else {
+      resetArt();
+      if (parkedBall) $('meldung').textContent = ballStops[parkedBall].message;
+    }
   } catch (error) {
     if (!current.signal.aborted) {
       resetArt();
@@ -481,7 +618,9 @@ async function play(indices, full) {
 }
 
 function startChain() {
-  return level === 10 ? play(actions.keys(), true) : undefined;
+  if (level !== 10 || phase !== 'bereit') return;
+  parkedBall = null;
+  return play(actions.keys(), true);
 }
 
 function tryPart(index) {
@@ -494,8 +633,12 @@ $('film-start').addEventListener('click', playVideo);
 $('zurueck').addEventListener('click', () => stop());
 $('wieder').addEventListener('click', () => { stop(); startChain(); });
 $('stufe').addEventListener('input', event => setLevel(event.currentTarget.value));
+$('stufe').addEventListener('change', resumeMarble);
 $('weniger').addEventListener('click', () => setLevel(level - 1));
-$('mehr').addEventListener('click', () => setLevel(level + 1));
+$('mehr').addEventListener('click', () => {
+  setLevel(level + 1);
+  resumeMarble();
+});
 $('ton').addEventListener('click', () => {
   sound = !sound;
   video.muted = !sound;

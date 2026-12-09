@@ -48,8 +48,10 @@ button:not(:disabled):hover { background: #f3e7f6; }
 .aktionen { display: flex; gap: 8px; flex-wrap: wrap; }
 .start { background: var(--lila); color: white; border-color: var(--lila); }
 .start:not(:disabled):hover { background: #4f2d60; }
-.finale { position: absolute; inset: 0; background: #f5f2e9; display: grid; place-items: center; }
-.finale video { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: contain; }
+.finale { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.finale video { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.finale canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finale button { pointer-events: auto; }
 .film-tasten { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
 #film-start, #film-fehler { position: relative; z-index: 1; background: #fffdfa; }
 #film-fehler { padding: 6px 12px; }
