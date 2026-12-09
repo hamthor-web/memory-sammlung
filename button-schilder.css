@@ -215,7 +215,11 @@ body:has(#startWordMemory) button.banner-button.banner-paper::after {
  background-size:100% 100%!important;background-repeat:no-repeat!important;
  padding-inline:8px!important;
 }
-#selection .mode-picker > button.banner-button::after{display:none!important}
+#selection .mode-picker > button.banner-button::after{
+ width:clamp(22px,6vw,42px);height:clamp(22px,6vw,42px);
+ right:4px;
+}
+#selection .mode-picker > button.banner-button{padding-inline:8px clamp(28px,7vw,48px)!important}
 #selection .mode-picker > button.banner-button .banner-label{overflow-wrap:normal!important}
 #start .mode-picker > button[aria-pressed="true"],
 #selection .mode-picker > button.banner-button[aria-pressed="true"]{
