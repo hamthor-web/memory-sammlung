@@ -1,0 +1,524 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const asset = name => 'assets/' + name + '.webp';
+
+function svg(tag, attributes = {}, parent) {
+  const node = document.createElementNS(svgNamespace, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  parent?.append(node);
+  return node;
+}
+
+const definitions = [
+  ['Startknopf', 256, 411, .36, 284, 270, [270, 425, 76, 73]],
+  ['Zahnräder', 405, 361, .48, 376, 372, [419, 374, 151, 148]],
+  ['Hüpffeder', 500, 177, .52, 268, 367, [521, 181, 104, 176]],
+  ['Trichter', 653, 117, .44, 350, 362, [661, 122, 134, 116]],
+  ['Kugelbahn', 675, 260, .55, 405, 325, [684, 270, 205, 156]],
+  ['Wippe', 739, 413, .59, 467, 270, [761, 434, 227, 120]],
+  ['Blasebalg', 704, 531, .48, 645, 311, [714, 548, 203, 121]],
+  ['Rohre', 935, 485, .39, 592, 349, [943, 489, 217, 122]],
+  ['Kurbel und Glocke', 964, 300, .43, 482, 344, [969, 305, 184, 132]],
+  ['Sternenklappe', 990, 86, .44, 429, 369, [1004, 94, 158, 142]],
+];
+
+const connections = [
+  [2, 'M351 466 C373 469 399 459 423 443'],
+  [3, 'M530 416 Q549 392 565 350'],
+  [4, 'M576 353 C623 368 648 327 658 288 L675 262'],
+  [5, 'M695 266 Q711 266 719 278'],
+  [5, 'M725 424 V476 Q725 495 707 495 H516'],
+  [6, 'M875 552 V606 H835'],
+  [7, 'M769 523 Q763 554 748 624'],
+  [8, 'M925 606 Q951 614 952 573'],
+  [9, 'M1145 539 Q1172 527 1169 484 Q1167 449 1129 441 H1085'],
+  [10, 'M1129 320 Q1172 319 1171 277 V230 Q1171 213 1148 213'],
+];
+
+for (const [step, path] of connections) {
+  const group = svg('g', { 'data-step': step, class: 'leitung' }, $('leitungen'));
+  svg('path', { d: path, fill: 'none', stroke: '#bd8b63', 'stroke-width': 12, 'stroke-linecap': 'round' }, group);
+  svg('path', { d: path, fill: 'none', stroke: '#eeca91', 'stroke-width': 8 }, group);
+  svg('path', { d: path, fill: 'none', stroke: '#fff0c8', 'stroke-width': 2, opacity: '.8' }, group);
+}
+
+const layerFiles = [];
+function layer(part, file) {
+  layerFiles.push(asset(file));
+  return svg('image', { href: asset(file), width: part.width, height: part.height }, part.art);
+}
+
+const parts = definitions.map(([name, x, y, scale, width, height, hit], index) => {
+  const art = svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + scale + ')' }, $('bauteile'));
+  const overlay = document.createElement('button');
+  overlay.type = 'button';
+  overlay.setAttribute('aria-label', name);
+  overlay.tabIndex = -1;
+  overlay.title = name;
+  const [left, top, hitWidth, hitHeight] = hit;
+  Object.assign(overlay.style, {
+    left: left / 12 + '%', top: top / 6.75 + '%',
+    width: hitWidth / 12 + '%', height: hitHeight / 6.75 + '%',
+  });
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.textContent = name;
+  for (const button of [overlay, control]) {
+    button.dataset.teil = String(index + 1);
+    button.addEventListener('click', () => index === 0 && level === 10 && button === overlay ? startChain() : tryPart(index));
+  }
+  $('treffer').append(overlay);
+  $('einzelteile').append(control);
+  return { name, x, y, scale, width, height, art, overlay, control };
+});
+
+const [startButton, gears, spring, funnel, track, seesaw, bellows, tubes, crank, hatch] = parts;
+layer(startButton, 'knopfgehaeuse');
+const cap = layer(startButton, 'knopf');
+const capLight = svg('circle', { cx: 145, cy: 136, r: 83, fill: 'url(#schein)', opacity: 0 }, startButton.art);
+const pink = layer(gears, 'zahnrad-rosa');
+const gold = layer(gears, 'zahnrad-gold');
+const mint = layer(gears, 'zahnrad-mint');
+const coil = layer(spring, 'spirale');
+layer(spring, 'federsockel');
+const plate = layer(spring, 'federteller');
+const funnelImage = layer(funnel, 'trichter');
+layer(track, 'kugelbahn');
+const beam = layer(seesaw, 'wippbalken');
+layer(seesaw, 'wippstaender');
+const folds = layer(bellows, 'balg-falten');
+const nozzle = layer(bellows, 'balg-duese');
+layer(bellows, 'balg-hinten');
+layer(tubes, 'rohre');
+layer(crank, 'kurbelgestell');
+const wheel = layer(crank, 'kurbelrad');
+const handle = layer(crank, 'kurbelgriff');
+const bell = layer(crank, 'gloeckchen');
+
+const halo = svg('ellipse', { cx: 218, cy: 212, rx: 285, ry: 260, fill: 'url(#schein)', opacity: 0 }, hatch.art);
+const litDoor = svg('path', {
+  d: 'M69 310 C67 193 112 112 219 110 C309 109 357 179 359 253 V309 Q217 321 69 310Z',
+  fill: 'url(#licht)', opacity: 0,
+}, hatch.art);
+layer(hatch, 'klappenrahmen');
+const door = layer(hatch, 'klappentuer');
+const sparks = [0, 1, 2, 3, 4].map(() => svg('path', {
+  d: 'M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9Z',
+  fill: '#fffaf0', stroke: '#e4b168', opacity: 0,
+}, hatch.art));
+
+const effects = $('effekte');
+const marble = svg('image', { href: asset('kugel'), width: 30, height: 28.2, opacity: 0 }, effects);
+layerFiles.push(asset('kugel'));
+const air = Array.from({ length: 5 }, (_, i) => svg('circle', {
+  fill: 'url(#luft)', stroke: '#fff7ff', 'stroke-width': .9, r: 4 + i % 3, opacity: 0,
+}, effects));
+const route = d => svg('path', { d, fill: 'none', stroke: 'none' }, effects);
+const marbleRoute = route('M719 278 C740 293 801 297 848 309 C921 331 822 339 766 343 C661 350 700 376 741 380 L821 388');
+const airRoute = route(
+  'M925 606 Q951 614 952 573 V535 Q951 508 978 507 H992 Q1012 507 1012 526 V542 ' +
+  'Q1014 568 1037 569 H1069 Q1085 570 1095 581 Q1114 596 1134 580 ' +
+  'Q1145 572 1145 539 Q1172 527 1169 484 Q1167 449 1129 441 H1085'
+);
+const steam = [0, 1, 2].map(() => svg('circle', { fill: '#fff9ee', opacity: 0 }, effects));
+
+const rotate = (node, angle, x, y) => node.setAttribute('transform', 'rotate(' + angle + ' ' + x + ' ' + y + ')');
+const translate = (node, x, y) => node.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+const opacity = (node, value) => node.setAttribute('opacity', value);
+const point = (path, position) => path.getPointAtLength(clamp(position) * path.getTotalLength());
+
+function showMarble(x, y, alpha = 1) {
+  translate(marble, x - 15, y - 14);
+  opacity(marble, alpha);
+}
+
+function lightHatch(amount) {
+  opacity(litDoor, amount);
+  opacity(halo, amount * .88);
+  const sx = Math.cos(amount * 1.37);
+  door.setAttribute('transform', 'translate(359 0) scale(' + sx + ' 1) translate(-359 0)');
+}
+
+function resetArt() {
+  for (const node of [cap, pink, gold, mint, coil, plate, funnelImage, folds, nozzle, wheel, handle, bell, door]) {
+    node.removeAttribute('transform');
+  }
+  rotate(beam, 25, 242, 123);
+  for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks]) opacity(node, 0);
+}
+
+let level = 10;
+let ready = false;
+let run = null;
+let phase = 'bereit';
+let sound = false;
+let context;
+let master;
+let noise;
+const sources = new Set();
+
+function enableSound() {
+  if (!sound) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  if (!context) {
+    context = new Audio();
+    master = context.createGain();
+    master.gain.value = .43;
+    master.connect(context.destination);
+    noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  context.resume().catch(() => {});
+}
+
+function voice(source, duration, volume, frequency, endFrequency, type) {
+  const time = context.currentTime;
+  const envelope = context.createGain();
+  envelope.gain.setValueAtTime(.0001, time);
+  envelope.gain.exponentialRampToValueAtTime(volume, time + .009);
+  envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
+  if (source.frequency) {
+    source.type = type;
+    source.frequency.setValueAtTime(frequency, time);
+    source.frequency.exponentialRampToValueAtTime(endFrequency, time + duration);
+    source.connect(envelope);
+  } else {
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = frequency;
+    filter.Q.value = .64;
+    source.connect(filter).connect(envelope);
+  }
+  envelope.connect(master);
+  sources.add(source);
+  source.onended = () => { sources.delete(source); source.disconnect(); envelope.disconnect(); };
+  source.start(time);
+  source.stop(time + duration);
+}
+
+const sounds = {
+  click: [.14, .16, 300, 75, 'triangle'],
+  tick: [.08, .10, 160, 69, 'triangle'],
+  boing: [.42, .20, 320, 104, 'sine'],
+  plink: [.24, .12, 640, 313, 'sine'],
+  roll: [.13, .070, 720, 0, 'noise'],
+  puff: [.40, .15, 540, 0, 'noise'],
+  bubble: [.16, .08, 250, 580, 'sine'],
+  bell: [.58, .20, 1190, 1150, 'sine'],
+  glow: [.50, .09, 690, 1040, 'sine'],
+};
+
+function playSound(name) {
+  if (!sound || context?.state !== 'running') return;
+  const [duration, volume, frequency, endFrequency, type] = sounds[name];
+  const source = type === 'noise' ? context.createBufferSource() : context.createOscillator();
+  if (type === 'noise') source.buffer = noise;
+  voice(source, duration, volume, frequency, endFrequency, type);
+}
+
+function quiet() {
+  for (const source of sources) {
+    source.stop();
+  }
+  if (master) master.gain.value = sound ? .43 : 0;
+}
+
+function tween(signal, duration, draw) {
+  return new Promise((resolve, reject) => {
+    let frame;
+    let first;
+    const abort = () => {
+      cancelAnimationFrame(frame);
+      reject(signal.reason);
+    };
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener('abort', abort, { once: true });
+    const tick = time => {
+      first ??= time;
+      const t = clamp((time - first) / (reducedMotion.matches ? duration * .63 : duration));
+      draw(t);
+      if (t < 1) frame = requestAnimationFrame(tick);
+      else {
+        signal.removeEventListener('abort', abort);
+        resolve();
+      }
+    };
+    frame = requestAnimationFrame(tick);
+  });
+}
+
+function cues(entries) {
+  let index = 0;
+  return progress => {
+    while (index < entries.length && progress >= entries[index][0]) {
+      playSound(entries[index][1]);
+      index++;
+    }
+  };
+}
+
+const actions = [
+  [540, 'Klick! Der Kessel bekommt Dampf.', t => {
+    const press = Math.sin(Math.PI * t);
+    const scale = 1 - .075 * press;
+    cap.setAttribute('transform', 'translate(145 136) scale(' + scale + ') translate(-145 -136)');
+    opacity(capLight, press * .8);
+    steam.forEach((puff, i) => {
+      const travel = clamp((t - i * .12) / .77);
+      puff.setAttribute('cx', 124 + travel * (20 + i * 12));
+      puff.setAttribute('cy', 176 - travel * (48 + i * 6));
+      puff.setAttribute('r', 9 + travel * 14);
+      opacity(puff, Math.sin(Math.PI * travel) * .67);
+    });
+  }, [[0, 'click'], [.37, 'puff']]],
+  [980, 'Ratter, ratter. Die Zahnräder greifen ein.', t => {
+    rotate(mint, -360 * ease(t), 125, 174);
+    rotate(pink, 360 * ease(t), 270, 105);
+    rotate(gold, 360 * ease(t), 265, 273);
+  }, [[.03, 'tick'], [.18, 'tick'], [.31, 'tick'], [.43, 'tick'], [.56, 'tick'], [.70, 'tick'], [.86, 'tick']]],
+  [1050, 'Boing! Die Feder schießt die Kugel hoch.', t => {
+    const delta = t < .34 ? 38 * ease(t / .34) : -20 * Math.sin((t - .34) * 22) * (1 - t);
+    translate(plate, 0, delta);
+    coil.setAttribute('transform', 'translate(0 303) scale(1 ' + (1 - delta / 215) + ') translate(0 -303)');
+    if (level >= 4) {
+      const p = clamp((t - .36) / .64);
+      showMarble(572 + 155 * p, 172 - 78 * Math.sin(p * Math.PI) - p * 45);
+    }
+  }, [[.03, 'tick'], [.36, 'boing']]],
+  [790, 'Pling! Die Kugel rutscht durch den Trichter.', t => {
+    const wobble = Math.sin(t * Math.PI * 6) * (1 - t) * 6;
+    rotate(funnelImage, wobble, 100, 324);
+    if (t < .45) showMarble(727, lerp(127, 163, (t / .45) ** 2), 1 - clamp((t - .25) / .20));
+    else if (t > .68) showMarble(lerp(695, 719, (t - .68) / .32), lerp(257, 278, (t - .68) / .32));
+    else opacity(marble, 0);
+  }, [[.24, 'plink'], [.75, 'tick']]],
+  [1370, 'Hui! Die Kugel nimmt die Kurven.', t => {
+    const p = point(marbleRoute, .32 * t + .68 * ease(t));
+    showMarble(p.x, p.y);
+  }, [[.02, 'roll'], [.16, 'roll'], [.33, 'roll'], [.48, 'roll'], [.61, 'roll'], [.73, 'roll'], [.86, 'roll']]],
+  [980, 'Klack! Die Wippe trifft den Blasebalg.', t => {
+    const p = clamp((t - .36) / .36);
+    const swing = lerp(25, -9, ease(p)) + 6 * Math.sin(t * 19) * clamp((t - .68) * 3);
+    rotate(beam, swing, 242, 123);
+    if (t < .36) showMarble(lerp(821, 805, t / .36), lerp(388, 453, (t / .36) ** 2));
+    else if (t < .76) showMarble(lerp(805, 763, p), lerp(453, 508, ease(p)));
+    else showMarble(763 - 12 * (t - .76), 508 + 39 * ((t - .76) / .24) ** 2, 1 - (t - .76) / .24);
+  }, [[.36, 'plink'], [.71, 'click']]],
+  [790, 'Pffft! Der Blasebalg drückt Luft in die Rohre.', t => {
+    const push = -67 * Math.sin(Math.PI * t) ** 2;
+    folds.setAttribute('transform', 'translate(220 0) scale(' + (1 + push / 136) + ' 1) translate(-220 0)');
+    translate(nozzle, push, 0);
+    air.slice(0, 3).forEach((bubble, i) => {
+      const p = clamp((t - .27 - i * .11) / .55);
+      const first = point(airRoute, p * .095);
+      translate(bubble, first.x + push * (1 - p), first.y);
+      opacity(bubble, Math.sin(Math.PI * p));
+    });
+  }, [[.28, 'puff']]],
+  [1450, 'Blubb, blubb! Die Luft saust durch die Rohre.', t => {
+    air.forEach((bubble, i) => {
+      const p = clamp((t - i * .095) / .68);
+      const position = point(airRoute, p);
+      translate(bubble, position.x, position.y);
+      opacity(bubble, clamp(Math.sin(Math.PI * p) * 2));
+    });
+  }, [[.04, 'bubble'], [.20, 'bubble'], [.38, 'bubble'], [.57, 'bubble'], [.80, 'bubble']]],
+  [1180, 'Bimmel! Die Kurbel zieht am Verschluss.', t => {
+    const turn = 360 * ease(clamp(t / .81));
+    rotate(wheel, turn, 188, 149);
+    rotate(handle, turn, 188, 149);
+    rotate(bell, 23 * Math.sin(t * 26) * Math.sin(Math.PI * t), 383, 69);
+  }, [[.13, 'tick'], [.30, 'bell'], [.48, 'bell'], [.68, 'bell']]],
+  [1130, 'Die Klappe geht auf. Wer steckt dahinter?', t => {
+    lightHatch(ease(clamp(t / .67)));
+    sparks.forEach((star, i) => {
+      const p = clamp((t - .2 - .09 * i) / .54);
+      translate(star, lerp(207, 42 + i * 69, p), lerp(205, 50 + (i % 2) * 74, p));
+      opacity(star, Math.sin(Math.PI * p));
+    });
+  }, [[.23, 'glow'], [.61, 'plink']]],
+];
+
+const video = $('film');
+const noFinale = () => $('finale').hidden;
+
+function render() {
+  const busy = phase !== 'bereit';
+  for (const [i, part] of parts.entries()) {
+    const visible = i < level;
+    part.art.style.display = visible ? '' : 'none';
+    part.overlay.hidden = !visible;
+    part.control.hidden = !visible;
+    part.overlay.disabled = !ready || busy;
+    part.control.disabled = !ready || busy;
+  }
+  for (const line of $('leitungen').children) line.style.display = Number(line.dataset.step) <= level ? '' : 'none';
+  $('start').disabled = !ready || busy || level !== 10;
+  $('stopp').hidden = !run;
+  $('stufe').disabled = !ready || busy;
+  $('weniger').disabled = !ready || busy || level === 0;
+  $('mehr').disabled = !ready || busy || level === 10;
+  $('stufenstand').textContent = level + ' von 10';
+  $('buehne').setAttribute('aria-busy', String(!ready));
+}
+
+function resetMessage() {
+  $('meldung').textContent = level === 10 ? 'Drück den roten Knopf und schau, was passiert.'
+    : level === 0 ? 'Hier steht der Kessel. Füge das erste Bauteil hinzu.'
+      : 'Tippe ein Bauteil an und probiere es aus.';
+}
+
+function setLevel(value) {
+  level = clamp(Number(value), 0, 10);
+  $('stufe').value = level;
+  resetArt();
+  resetMessage();
+  render();
+}
+
+function setActive(index) {
+  parts.forEach((part, i) => part.control.classList.toggle('aktiv', i === index));
+}
+
+async function act(index, signal) {
+  const [duration, message, draw, soundsAt] = actions[index];
+  const cue = cues(soundsAt);
+  setActive(index);
+  $('meldung').textContent = message;
+  await tween(signal, duration, t => {
+    cue(t);
+    draw(t);
+  });
+}
+
+function hideVideo() {
+  video.pause();
+  $('finale').hidden = true;
+  $('film-start').hidden = true;
+  $('film-fehler').hidden = true;
+  $('wieder').hidden = true;
+}
+
+function stop(focusId = 'start') {
+  run?.abort();
+  run = null;
+  phase = 'bereit';
+  quiet();
+  hideVideo();
+  resetArt();
+  setActive(-1);
+  resetMessage();
+  render();
+  if ($(focusId).disabled) (level ? parts[level - 1].control : $('mehr')).focus({ preventScroll: true });
+  else $(focusId).focus({ preventScroll: true });
+}
+
+function playVideo() {
+  $('film-start').hidden = true;
+  video.play().catch(() => {
+    if (phase === 'film' && !video.error) $('film-start').hidden = false;
+  });
+}
+
+function showFinale() {
+  phase = 'film';
+  $('finale').hidden = false;
+  if (video.readyState > 0) video.currentTime = 0;
+  $('film-fehler').hidden = !video.error;
+  $('wieder').hidden = !video.error;
+  video.muted = !sound;
+  $('meldung').textContent = 'Das Würstchen hebt ab!';
+  playVideo();
+  $('zurueck').focus({ preventScroll: true });
+}
+
+video.addEventListener('ended', () => {
+  if (noFinale()) return;
+  $('wieder').hidden = false;
+  $('meldung').textContent = 'Gute Reise, Würstchen!';
+});
+video.addEventListener('error', () => {
+  if (noFinale()) return;
+  $('film-start').hidden = true;
+  $('film-fehler').hidden = false;
+  $('wieder').hidden = false;
+});
+
+async function play(indices, full) {
+  if (!ready || phase !== 'bereit') return;
+  const current = new AbortController();
+  run = current;
+  phase = 'animation';
+  enableSound();
+  resetArt();
+  render();
+  try {
+    for (const index of indices) await act(index, current.signal);
+    if (full) showFinale();
+    else resetArt();
+  } catch (error) {
+    if (!current.signal.aborted) {
+      resetArt();
+      $('meldung').textContent = 'Die Bewegung wurde unterbrochen. Versuche es noch einmal.';
+      console.error(error);
+    }
+  } finally {
+    if (run === current) {
+      run = null;
+      if (phase === 'animation') phase = 'bereit';
+      setActive(-1);
+      render();
+    }
+  }
+}
+
+function startChain() {
+  return level === 10 ? play(actions.keys(), true) : undefined;
+}
+
+function tryPart(index) {
+  return index < level ? play([index], false) : undefined;
+}
+
+$('start').addEventListener('click', startChain);
+$('stopp').addEventListener('click', () => stop());
+$('film-start').addEventListener('click', playVideo);
+$('zurueck').addEventListener('click', () => stop());
+$('wieder').addEventListener('click', () => { stop(); startChain(); });
+$('stufe').addEventListener('input', event => setLevel(event.currentTarget.value));
+$('weniger').addEventListener('click', () => setLevel(level - 1));
+$('mehr').addEventListener('click', () => setLevel(level + 1));
+$('ton').addEventListener('click', () => {
+  sound = !sound;
+  video.muted = !sound;
+  $('ton').textContent = sound ? 'Ton aus' : 'Ton an';
+  $('ton').setAttribute('aria-pressed', String(sound));
+  if (sound) enableSound();
+  quiet();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && phase !== 'bereit') stop();
+});
+
+resetArt();
+render();
+Promise.all([asset('kessel'), ...layerFiles].map(src => {
+  const image = new Image();
+  image.src = src;
+  return image.decode();
+})).then(() => {
+  ready = true;
+  setLevel(10);
+}).catch(error => {
+  $('buehne').setAttribute('aria-busy', 'false');
+  $('meldung').textContent = 'Die Zeichnungen konnten nicht geladen werden.';
+  console.error(error);
+});

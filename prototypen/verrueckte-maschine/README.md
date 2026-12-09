@@ -1,0 +1,19 @@
+# Die verrückte Maschine
+
+Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ lösen den Durchlauf aus. Die Teststeuerung kann zwischen 0 und 10 sichtbaren Bauteilen wechseln und jede Bewegung separat starten. Ton ist beim Laden aus. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ startet ihn nach dem Video erneut.
+
+## Ablauf
+
+Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Luftblasen treiben die Kurbel an. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen hebt in der Seifenblase ab.
+
+## Bild- und Tonmaterial
+
+- Der Aquarellkessel stammt aus „Verspielte Dampfmaschine im Aquarellstil.png“. Das ist der gespeicherte Bildtitel. Den in der Konzeptakte notierten ursprünglichen Dateinamen konnte ich nicht auffinden.
+- Die beweglichen Ebenen stammen aus „Maschinenbauteile_10_PNG.zip“. Verdeckte oder mit der Kugel übermalte Stellen wurden mit Bildmaterial aus den Originalen ergänzt. Die Grafik für die Kugel wird für den ganzen Ablauf wiederverwendet.
+- Das SVG legt Positionen, Achsen, Verbindungen und Bewegungsbahnen in einem gemeinsamen Koordinatensystem fest. Bewegung und Geräusch verwenden dieselbe Zeitbasis. Die Mechanikgeräusche werden per Web Audio erzeugt.
+- `wuerstchen.mp4` ist bytegleich mit „Würstchen fliegt in einer Seifenblase(1).mp4“. Die Vorschau schaltet bei blockiertem Autoplay auf „Video abspielen“ um.
+
+## Geprüft
+
+- Chromium 143 mit Desktop (1440 × 900), Smartphone hoch und quer (360 × 800 und 844 × 390) sowie Tablet hoch und quer (768 × 1024 und 1024 × 768). Screenshots und Anklickbereiche geprüft. Mobilgrößen sind emuliert.
+- Stufen 0–10, alle Einzelanimationen, Startsperre während einer Bewegung, Reihenfolge der Kettenreaktion, Stummschaltung, Videowiedergabe bis zum Ende, Wiederholung, Abbruch und Rückkehr. Die getrennt bereitgestellte HTML-Vorschau lief im Browser auch ohne HTTP-Zugriff vollständig.
