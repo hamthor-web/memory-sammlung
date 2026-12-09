@@ -1,6 +1,6 @@
 # Die verrückte Maschine
 
-Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ starten die Kette vom Kessel aus. Ein Tipp auf ein Bauteil im Bild oder auf seinen Namen startet die Kette ab diesem Bauteil. Sie läuft bis zum letzten sichtbaren Bauteil. Sobald alle zehn Bauteile vorhanden sind, endet jeder Durchlauf mit dem Flug des Würstchens. Die Teststeuerung wechselt zwischen 0 und 10 sichtbaren Bauteilen. Ton ist beim Laden aus. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ wiederholt nach dem Video die Kette ab dem gewählten Startpunkt.
+Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ starten die Kette vom Kessel aus. Ein Tipp auf ein Bauteil im Bild oder auf seinen Namen startet die Kette ab diesem Bauteil. Sie läuft bis zum letzten sichtbaren Bauteil. Sobald alle zehn Bauteile vorhanden sind, endet jeder Durchlauf mit dem Flug des Würstchens. Die Teststeuerung wechselt zwischen 0 und 10 sichtbaren Bauteilen. Die Vertonung beginnt mit dem Start der Maschine. „Ton aus“ schaltet Geräusche und Video stumm. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ wiederholt nach dem Video die Kette ab dem gewählten Startpunkt.
 
 ## Ablauf
 
@@ -12,8 +12,8 @@ In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobal
 
 - Der Aquarellkessel stammt aus „Verspielte Dampfmaschine im Aquarellstil.png“. Das ist der gespeicherte Bildtitel. Den in der Konzeptakte notierten ursprünglichen Dateinamen konnte ich nicht auffinden.
 - Die beweglichen Ebenen stammen aus „Maschinenbauteile_10_PNG.zip“. Verdeckte oder mit der Kugel übermalte Stellen wurden mit Bildmaterial aus den Originalen ergänzt. Die Grafik für die Kugel wird für den ganzen Ablauf wiederverwendet.
-- Das SVG legt Positionen, Achsen, Verbindungen und Bewegungsbahnen in einem gemeinsamen Koordinatensystem fest. Bewegung und Geräusch verwenden dieselbe Zeitbasis. Die Mechanikgeräusche werden per Web Audio erzeugt.
-- `wuerstchen.mp4` ist bytegleich mit „Würstchen fliegt in einer Seifenblase(1).mp4“. Die Vorschau zeichnet die Seifenblase aus den Originalframes auf die Bühne. Das Originalbild des Kessels bleibt im Hintergrund sichtbar. Bei blockiertem Autoplay erscheint „Video abspielen“.
+- Das SVG legt Positionen, Achsen, Verbindungen und Bewegungsbahnen in einem gemeinsamen Koordinatensystem fest. Bewegung und Geräusch verwenden dieselbe Zeitbasis. Die Vertonung entsteht per Web Audio. Kurze metallische Resonanzen, Luftgeräusche und gleitende Töne unterscheiden Kessel, Zahnräder, Feder, Trichter, Kugelbahn, Wippe, Blasebalg, Rohre, Glocke und Verschluss. Ein kurzer Klang begleitet den Abflug, während der Originalton des Videos erhalten bleibt.
+- `wuerstchen.mp4` ist bytegleich mit „Würstchen fliegt in einer Seifenblase(1).mp4“. Die Vorschau zeichnet die Seifenblase aus den Originalframes auf die Bühne. Das Originalbild des Kessels bleibt im Hintergrund sichtbar. Wenn der Browser den automatischen Videostart mit Ton blockiert, startet das Video stumm. Falls der Browser auch das blockiert, erscheint „Video abspielen“.
 
 ## Geprüft
 
@@ -22,3 +22,4 @@ In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobal
 
 - Die Haltepunkte im Trichter, am Ende der Bahn und auf der Wippe sowie die Übergabe beim Erscheinen des Folgeteils geprüft. Den Flug aus der offenen Klappe anhand von Bühnenbildern und Positionen der Blase kontrolliert.
 - Den Lauf der sichtbaren Kugel, die wandernde Rohrwölbung und das Rückfedern nach Ablauf oder Abbruch im Desktop- und Handy-Layout geprüft.
+- Audioausgabe für alle zehn Bauteile im Gesamtablauf gemessen. Abflugklang, Originalvideo, Tonschalter, Abbruch und den stummen Autoplay-Fallback im Handyformat geprüft.

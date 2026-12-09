@@ -273,7 +273,8 @@ let parkedBall = 'feder';
 let ready = false;
 let run = null;
 let phase = 'bereit';
-let sound = false;
+const soundVolume = .66;
+let sound = true;
 let context;
 let master;
 let noise;
@@ -286,65 +287,125 @@ function enableSound() {
   if (!context) {
     context = new Audio();
     master = context.createGain();
-    master.gain.value = .43;
-    master.connect(context.destination);
-    noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+    master.gain.value = soundVolume;
+    const compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -18;
+    compressor.ratio.value = 3;
+    master.connect(compressor).connect(context.destination);
+    noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
     const data = noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  context.resume().catch(() => {});
+  if (context.state !== 'running') context.resume().catch(() => {});
 }
 
-function voice(source, duration, volume, frequency, endFrequency, type) {
-  const time = context.currentTime;
-  const envelope = context.createGain();
-  envelope.gain.setValueAtTime(.0001, time);
-  envelope.gain.exponentialRampToValueAtTime(volume, time + .009);
-  envelope.gain.exponentialRampToValueAtTime(.0001, time + duration);
-  if (source.frequency) {
-    source.type = type;
-    source.frequency.setValueAtTime(frequency, time);
-    source.frequency.exponentialRampToValueAtTime(endFrequency, time + duration);
-    source.connect(envelope);
-  } else {
-    const filter = context.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = frequency;
-    filter.Q.value = .64;
-    source.connect(filter).connect(envelope);
-  }
-  envelope.connect(master);
-  sources.add(source);
-  source.onended = () => { sources.delete(source); source.disconnect(); envelope.disconnect(); };
-  source.start(time);
-  source.stop(time + duration);
-}
+const tone = (frequency, volume, duration, options = {}) => ({ frequency, volume, duration, ...options });
+const texture = (frequency, volume, duration, options = {}) => tone(frequency, volume, duration, { noise: true, ...options });
 
 const sounds = {
-  click: [.14, .16, 300, 75, 'triangle'],
-  tick: [.08, .10, 160, 69, 'triangle'],
-  boing: [.42, .20, 320, 104, 'sine'],
-  plink: [.24, .12, 640, 313, 'sine'],
-  roll: [.13, .070, 720, 0, 'noise'],
-  puff: [.40, .15, 540, 0, 'noise'],
-  bubble: [.16, .08, 250, 580, 'sine'],
-  bell: [.58, .20, 1190, 1150, 'sine'],
-  glow: [.50, .09, 690, 1040, 'sine'],
+  switch: [tone(208, .23, .10, { end: 96, wave: 'triangle' }), texture(2300, .34, .042, { q: 1.4 })],
+  steam: [texture(1750, .24, .38, { end: 680, attack: .06 }), texture(4050, .12, .29, { delay: .04, attack: .06 })],
+  gearLow: [tone(294, .105, .072, { end: 167, wave: 'triangle' }), texture(1360, .21, .046, { q: 2 })],
+  gearHigh: [tone(454, .095, .079, { end: 250, wave: 'triangle' }), texture(2080, .18, .045, { q: 2 })],
+  springPress: [texture(930, .17, .24, { end: 420, attack: .064 }), tone(155, .09, .26, { end: 100, wave: 'triangle', attack: .05 })],
+  springRelease: [
+    tone(223, .34, .39, { end: 93, wave: 'triangle', wobble: 32 }),
+    tone(530, .10, .22, { end: 230, wobble: 34 }),
+    texture(2670, .17, .063, { q: 1.4 }),
+  ],
+  funnel: [
+    tone(498, .22, .28),
+    tone(1370, .095, .17),
+    tone(1990, .047, .10),
+    texture(2460, .11, .069),
+  ],
+  chute: [texture(1400, .25, .25, { end: 410, q: 2.4, attack: .032 }), tone(275, .08, .22, { end: 135, wave: 'triangle' })],
+  rail: [
+    texture(620, .25, 1.16, { end: 1020, q: 1.9, attack: .11 }),
+    texture(1610, .12, .93, { end: 770, q: 2.1, attack: .16 }),
+  ],
+  railJoint: [tone(380, .17, .12, { end: 240, wave: 'triangle' }), texture(1820, .16, .055)],
+  seesawHit: [tone(147, .26, .15, { end: 69, wave: 'triangle' }), texture(720, .30, .078, { q: 2.6 })],
+  seesawClack: [tone(109, .27, .14, { end: 70, wave: 'triangle' }), texture(1320, .31, .088, { end: 430, q: 1.1 })],
+  bellows: [
+    texture(990, .40, .49, { end: 370, q: .8, attack: .046 }),
+    texture(2400, .18, .28, { end: 1030, attack: .03 }),
+    tone(160, .095, .21, { end: 102, wave: 'triangle', attack: .033 }),
+  ],
+  bubbleLow: [tone(204, .15, .20, { end: 470, attack: .012 }), texture(950, .15, .12, { end: 1460, q: 3 })],
+  bubbleHigh: [tone(322, .16, .19, { end: 680, attack: .012 }), texture(1550, .15, .13, { end: 2150, q: 3.2 })],
+  crank: [texture(990, .14, .16, { end: 650, q: 1.8 }), tone(142, .14, .15, { end: 110, wave: 'triangle' })],
+  bell: [tone(786, .24, .68), tone(1572, .084, .49), tone(2137, .055, .38), tone(3372, .024, .17)],
+  latch: [texture(2840, .21, .12, { q: 3.5 }), tone(202, .18, .145, { end: 105, wave: 'triangle' })],
+  spark: [tone(1047, .125, .45, { attack: .027 }), tone(1568, .082, .51, { delay: .11, attack: .026 })],
+  takeoff: [
+    texture(1670, .13, .52, { end: 660, attack: .08 }),
+    tone(784, .125, .47, { attack: .028 }),
+    tone(1047, .105, .51, { delay: .13, attack: .026 }),
+    tone(1319, .082, .61, { delay: .24, attack: .024 }),
+  ],
 };
 
 function playSound(name) {
-  if (!sound || context?.state !== 'running') return;
-  const [duration, volume, frequency, endFrequency, type] = sounds[name];
-  const source = type === 'noise' ? context.createBufferSource() : context.createOscillator();
-  if (type === 'noise') source.buffer = noise;
-  voice(source, duration, volume, frequency, endFrequency, type);
+  if (!sound || !context || context.state === 'closed') return;
+  const now = context.currentTime;
+  for (const layer of sounds[name]) playLayer(layer, now);
+}
+
+function playLayer(layer, now) {
+  const {
+    frequency, volume, duration, noise: isNoise, end = frequency,
+    wave = 'sine', delay = 0, attack = .006, q = 1, wobble = 0,
+  } = layer;
+  const start = now + delay;
+  const source = isNoise ? context.createBufferSource() : context.createOscillator();
+  const envelope = context.createGain();
+  envelope.gain.setValueAtTime(.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(volume, start + attack);
+  envelope.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  envelope.connect(master);
+
+  const filter = isNoise ? context.createBiquadFilter() : null;
+  if (filter) {
+    source.buffer = noise;
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    source.connect(filter).connect(envelope);
+  } else {
+    source.type = wave;
+    source.connect(envelope);
+  }
+  const pitch = (filter ?? source).frequency;
+  pitch.setValueAtTime(frequency, start);
+  pitch.exponentialRampToValueAtTime(end, start + duration);
+  const oscillator = wobble ? context.createOscillator() : null;
+  if (oscillator) {
+    const depth = context.createGain();
+    oscillator.frequency.value = 17;
+    depth.gain.setValueAtTime(wobble, start);
+    depth.gain.exponentialRampToValueAtTime(.01, start + duration);
+    oscillator.connect(depth).connect(pitch);
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+    oscillator.onended = () => { oscillator.disconnect(); depth.disconnect(); };
+  }
+
+  sources.add(source);
+  source.onended = () => {
+    sources.delete(source);
+    source.disconnect();
+    filter?.disconnect();
+    envelope.disconnect();
+  };
+  if (isNoise) source.start(start, Math.random() * .55);
+  else source.start(start);
+  source.stop(start + duration);
 }
 
 function quiet() {
-  for (const source of sources) {
-    source.stop();
-  }
-  if (master) master.gain.value = sound ? .43 : 0;
+  if (!master) return;
+  master.gain.setTargetAtTime(sound ? soundVolume : 0, context.currentTime, .01);
+  for (const source of sources) source.stop();
 }
 
 function tween(signal, duration, draw) {
@@ -430,13 +491,13 @@ const actions = [
       puff.setAttribute('r', 9 + travel * 14);
       opacity(puff, Math.sin(Math.PI * travel) * .67);
     });
-  }, [[0, 'click'], [.37, 'puff']]],
+  }, [[.08, 'switch'], [.37, 'steam']]],
   [980, 'Ratter, ratter. Die Zahnräder greifen ein.', t => {
     rotate(mint, -360 * ease(t), 125, 174);
     rotate(pink, 360 * ease(t), 270, 105);
     rotate(gold, 360 * ease(t), 265, 273);
-  }, [[.03, 'tick'], [.18, 'tick'], [.31, 'tick'], [.43, 'tick'], [.56, 'tick'], [.70, 'tick'], [.86, 'tick']]],
-  [1680, 'Boing! Die Feder schießt die Kugel hoch.', animateSpring, [[.16, 'tick'], [.45, 'boing'], [.91, 'plink']]],
+  }, [[.08, 'gearLow'], [.23, 'gearHigh'], [.34, 'gearLow'], [.43, 'gearHigh'], [.53, 'gearLow'], [.64, 'gearHigh'], [.80, 'gearLow']]],
+  [1680, 'Boing! Die Feder schießt die Kugel hoch.', animateSpring, [[.13, 'springPress'], [.45, 'springRelease'], [.91, 'funnel']]],
   [790, 'Pling! Die Kugel rutscht durch den Trichter.', t => {
     const wobble = Math.sin(t * Math.PI * 6) * (1 - t) * 3;
     rotate(funnelImage, wobble, 100, 324);
@@ -447,11 +508,11 @@ const actions = [
     } else if (level < 5) showMarble(727, 150, 1, true);
     else if (t < .68) showMarble(727, lerp(150, 166, (t - .45) / .23), 1, true);
     else showMarble(lerp(695, 719, (t - .68) / .32), lerp(257, 278, (t - .68) / .32));
-  }, [[.24, 'plink']]],
+  }, [[.24, 'funnel'], [.51, 'chute']]],
   [1370, 'Hui! Die Kugel nimmt die Kurven.', t => {
     const p = point(marbleRoute, .32 * t + .68 * ease(t));
     showMarble(p.x, p.y);
-  }, [[.02, 'roll'], [.16, 'roll'], [.33, 'roll'], [.48, 'roll'], [.61, 'roll'], [.73, 'roll'], [.86, 'roll']]],
+  }, [[.02, 'rail'], [.22, 'railJoint'], [.47, 'railJoint'], [.72, 'railJoint'], [.93, 'railJoint']]],
   [980, 'Klack! Die Wippe trifft den Blasebalg.', t => {
     const p = clamp((t - .36) / .39);
     const bounce = level >= 7 ? 6 * Math.sin(t * 19) * clamp((t - .73) * 3) : 0;
@@ -459,7 +520,7 @@ const actions = [
     if (t < .36) showMarble(lerp(821, 805, t / .36), lerp(379, 453, (t / .36) ** 2));
     else if (t < .76 || level < 7) showMarble(lerp(805, 760, ease(p)), lerp(453, 516, ease(p)));
     else showBallDrop((t - .76) / .24);
-  }, [[.36, 'plink'], [.71, 'click']]],
+  }, [[.36, 'seesawHit'], [.71, 'seesawClack']]],
   [790, 'Pffft! Der Blasebalg drückt Luft in die Rohre.', t => {
     if (parkedBall === 'wippe') {
       if (t < .26) showBallDrop(t / .26);
@@ -475,16 +536,16 @@ const actions = [
       translate(bubble, first.x + push * (1 - p), first.y);
       opacity(bubble, Math.sin(Math.PI * p));
     });
-  }, [[.28, 'puff']]],
+  }, [[.30, 'bellows']]],
   [2890, 'Blubb! Die Kugel saust durch die Wirbelrohre.', animateTube, [
-    [.09, 'bubble'], [.25, 'bubble'], [.42, 'bubble'], [.63, 'bubble'], [.82, 'bubble'], [.95, 'plink'],
+    [.09, 'bubbleLow'], [.23, 'bubbleHigh'], [.42, 'bubbleLow'], [.62, 'bubbleHigh'], [.81, 'bubbleLow'], [.95, 'funnel'],
   ]],
   [1180, 'Bimmel! Die Kurbel zieht am Verschluss.', t => {
     const turn = 360 * ease(clamp(t / .81));
     rotate(wheel, turn, 188, 149);
     rotate(handle, turn, 188, 149);
     rotate(bell, 23 * Math.sin(t * 26) * Math.sin(Math.PI * t), 383, 69);
-  }, [[.13, 'tick'], [.30, 'bell'], [.48, 'bell'], [.68, 'bell']]],
+  }, [[.10, 'crank'], [.20, 'crank'], [.30, 'bell'], [.58, 'bell']]],
   [1130, 'Die Klappe geht auf. Wer steckt dahinter?', t => {
     lightHatch(ease(clamp(t / .67)));
     sparks.forEach((star, i) => {
@@ -492,7 +553,7 @@ const actions = [
       translate(star, lerp(207, 42 + i * 69, p), lerp(205, 50 + (i % 2) * 74, p));
       opacity(star, Math.sin(Math.PI * p));
     });
-  }, [[.23, 'glow'], [.61, 'plink']]],
+  }, [[.06, 'latch'], [.25, 'spark']]],
 ];
 
 const video = $('film');
@@ -506,6 +567,7 @@ const rim = bubble.createRadialGradient(192, 192, 171, 192, 192, 192);
 rim.addColorStop(0, '#fff');
 rim.addColorStop(1, '#fff0');
 let filmTick;
+let takeoffPlayed = false;
 
 // Bubble centres sampled at quarter-second intervals in the original 360 × 202 proxy.
 const filmCentres = [
@@ -669,15 +731,28 @@ function stop(focusId = 'start') {
   else $(focusId).focus({ preventScroll: true });
 }
 
-function playVideo() {
+async function playVideo() {
   $('film-start').hidden = true;
-  video.play().catch(() => {
-    if (phase === 'film' && !video.error) $('film-start').hidden = false;
-  });
+  try {
+    await video.play();
+  } catch (error) {
+    if (phase !== 'film' || video.error) return;
+    if (error.name === 'NotAllowedError' && !video.muted) {
+      video.muted = true;
+      try {
+        await video.play();
+        return;
+      } catch {
+        if (phase !== 'film' || video.error) return;
+      }
+    }
+    $('film-start').hidden = false;
+  }
 }
 
 function showFinale() {
   phase = 'film';
+  takeoffPlayed = false;
   $('finale').hidden = false;
   if (video.readyState > 0) video.currentTime = 0;
   clearFlight();
@@ -690,6 +765,10 @@ function showFinale() {
 }
 
 video.addEventListener('playing', () => {
+  if (!takeoffPlayed) {
+    takeoffPlayed = true;
+    playSound('takeoff');
+  }
   cancelAnimationFrame(filmTick);
   drawFlight();
 });
