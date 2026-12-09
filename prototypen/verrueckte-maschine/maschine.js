@@ -60,9 +60,9 @@ const parts = definitions.map(([name, x, y, scale, width, height, hit], index) =
   const art = svg('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + scale + ')' }, $('bauteile'));
   const overlay = document.createElement('button');
   overlay.type = 'button';
-  overlay.setAttribute('aria-label', name);
+  overlay.setAttribute('aria-label', 'Ab ' + name + ' starten');
   overlay.tabIndex = -1;
-  overlay.title = name;
+  overlay.title = 'Ab ' + name + ' starten';
   const [left, top, hitWidth, hitHeight] = hit;
   Object.assign(overlay.style, {
     left: left / 12 + '%', top: top / 6.75 + '%',
@@ -73,7 +73,7 @@ const parts = definitions.map(([name, x, y, scale, width, height, hit], index) =
   control.textContent = name;
   for (const button of [overlay, control]) {
     button.dataset.teil = String(index + 1);
-    button.addEventListener('click', () => index === 0 && level === 10 && button === overlay ? startChain() : tryPart(index));
+    button.addEventListener('click', () => startChain(index));
   }
   $('treffer').append(overlay);
   $('einzelteile').append(control);
@@ -198,8 +198,12 @@ function flattenTube() {
 
 function animateTube(t) {
   const reachesBell = level >= 9;
-  const travel = clamp((t - .025) / .935) * (inletLength + tubeLength + (reachesBell ? outletLength : 0));
-  const visibility = ease(clamp(t / .075)) * ease(clamp((1 - t) / .065));
+  const progress = clamp((t - .025) / .935);
+  const from = parkedBall === 'rohrende' ? inletLength + tubeLength : 0;
+  const to = inletLength + tubeLength + (reachesBell ? outletLength : 0);
+  const travel = lerp(from, to, progress);
+  const appear = from ? 1 : ease(clamp(t / .075));
+  const visibility = appear * (reachesBell ? ease(clamp((1 - t) / .065)) : 1);
   if (travel < inletLength) {
     const start = inletRoute.getPointAtLength(travel);
     showTubeBall(start.x, start.y, visibility);
@@ -220,12 +224,16 @@ function animateTube(t) {
 }
 
 const ballStops = {
-  feder: { step: 3, x: 571, y: 187, message: 'Die Kugel liegt auf dem Federteller.' },
-  trichter: { step: 4, x: 727, y: 150, next: 3, message: 'Die Kugel wartet im Trichter auf die Kugelbahn.' },
-  einlauf: { step: 5, x: 719, y: 278, next: 4, message: 'Die Kugel liegt am Anfang der Bahn.' },
-  bahnende: { step: 5, x: 821, y: 379, next: 5, message: 'Die Kugel wartet am Ende der Bahn auf die Wippe.' },
-  wippe: { step: 6, x: 760, y: 516, next: 6, message: 'Die Kugel bleibt am Ende der Wippe liegen.' },
+  feder: { step: 3, x: 571, y: 187, onwardAt: 4, next: 2, message: 'Die Kugel liegt auf dem Federteller.' },
+  trichter: { step: 4, x: 727, y: 150, onwardAt: 5, next: 3, message: 'Die Kugel wartet im Trichter auf die Kugelbahn.' },
+  einlauf: { step: 5, x: 719, y: 278, message: 'Die Kugel liegt am Anfang der Bahn.' },
+  bahnende: { step: 5, x: 821, y: 379, onwardAt: 6, next: 5, message: 'Die Kugel wartet am Ende der Bahn auf die Wippe.' },
+  wippe: { step: 6, x: 760, y: 516, onwardAt: 7, next: 6, message: 'Die Kugel bleibt am Ende der Wippe liegen.' },
+  balg: { step: 7, onwardAt: 8, next: 7, message: 'Die Kugel wartet im Blasebalg auf die Wirbelrohre.' },
+  rohrende: { step: 8, onwardAt: 9, next: 7, message: 'Die Kugel wartet am Rohrende auf die Glocke.' },
 };
+
+const ballAtStart = ['feder', 'feder', 'feder', 'trichter', 'einlauf', 'bahnende', 'balg', 'balg', null, null];
 
 function showMarble(x, y, alpha = 1, insideFunnel = false) {
   if (insideFunnel) marbleLayer.setAttribute('clip-path', 'url(#trichterkante)');
@@ -248,13 +256,19 @@ function resetArt() {
   flattenTube();
   rotate(beam, parkedBall === 'wippe' ? -9 : 25, 242, 123);
   for (const node of [capLight, marble, halo, litDoor, ...air, ...steam, ...sparks, tubeBall, tubeGlow]) opacity(node, 0);
-  if (parkedBall) {
-    const { x, y } = ballStops[parkedBall];
-    if (level >= ballStops[parkedBall].step) showMarble(x, y, 1, parkedBall === 'trichter');
+  const stop = ballStops[parkedBall];
+  if (!stop || level < stop.step) return;
+  if (parkedBall === 'rohrende') {
+    const end = outletRoute.getPointAtLength(0);
+    showTubeBall(end.x, end.y, 1);
+  } else if (stop.x !== undefined) {
+    showMarble(stop.x, stop.y, 1, parkedBall === 'trichter');
   }
 }
 
 let level = 10;
+let selectedLevel = level;
+let lastStart = 0;
 let parkedBall = 'feder';
 let ready = false;
 let run = null;
@@ -570,7 +584,7 @@ function render() {
     part.control.disabled = !ready || busy;
   }
   for (const line of $('leitungen').children) line.style.display = Number(line.dataset.step) <= level ? '' : 'none';
-  $('start').disabled = !ready || busy || level !== 10;
+  $('start').disabled = !ready || busy || level === 0;
   $('stopp').hidden = !run;
   $('stufe').disabled = !ready || busy;
   $('weniger').disabled = !ready || busy || level === 0;
@@ -580,9 +594,8 @@ function render() {
 }
 
 function resetMessage() {
-  $('meldung').textContent = level === 10 ? 'Drück den roten Knopf und schau, was passiert.'
-    : level === 0 ? 'Hier steht der Kessel. Füge das erste Bauteil hinzu.'
-      : 'Tippe ein Bauteil an und probiere es aus.';
+  $('meldung').textContent = level === 0 ? 'Hier steht der Kessel. Füge das erste Bauteil hinzu.'
+    : 'Tippe auf ein Bauteil. Ab dort läuft die Maschine bis zum letzten vorhandenen Teil.';
 }
 
 function setLevel(value) {
@@ -598,17 +611,11 @@ function setLevel(value) {
   render();
 }
 
-function resumeMarble() {
-  if (parkedBall === 'feder') {
-    if (level >= 4) play([2], false);
-    return;
-  }
-  const part = ballStops[parkedBall]?.next;
-  if (part === undefined || part >= level || (parkedBall === 'trichter' && level < 5) || parkedBall === 'einlauf') return;
-  const sequence = part < 6
-    ? Array.from({ length: Math.min(level, 7) - part }, (_, i) => part + i)
-    : [part];
-  play(sequence, false);
+function confirmLevel() {
+  const upgraded = level > selectedLevel;
+  selectedLevel = level;
+  const stop = ballStops[parkedBall];
+  if (upgraded && stop && level >= stop.onwardAt) playFrom(stop.next);
 }
 
 function setActive(index) {
@@ -621,7 +628,7 @@ async function act(index, signal) {
   setActive(index);
   const captions = {
     2: level >= 4 ? 'Boing! Die Feder wirft die Kugel in den Trichter.' : message,
-    3: level === 4 ? 'Pling! Die Kugel landet im Trichter.' : message,
+    3: level === 4 ? 'Pling! Die Kugel wartet im Trichter.' : message,
     5: level === 6 ? 'Klack! Die Kugel kippt die Wippe.' : message,
     6: level >= 8 ? 'Pffft! Der Blasebalg pustet die Kugel los.' : 'Pffft! Der Blasebalg pustet.',
   };
@@ -633,8 +640,9 @@ async function act(index, signal) {
   if (index === 2) parkedBall = level >= 4 ? 'trichter' : 'feder';
   if (index === 3) parkedBall = level >= 5 ? 'einlauf' : 'trichter';
   if (index === 4) parkedBall = 'bahnende';
-  if (index === 5) parkedBall = level >= 7 ? null : 'wippe';
-  if (index === 6 && parkedBall === 'wippe') parkedBall = null;
+  if (index === 5) parkedBall = level >= 7 ? 'balg' : 'wippe';
+  if (index === 6) parkedBall = 'balg';
+  if (index === 7) parkedBall = level >= 9 ? null : 'rohrende';
 }
 
 function hideVideo() {
@@ -699,8 +707,10 @@ video.addEventListener('error', () => {
   $('wieder').hidden = false;
 });
 
-async function play(indices, full) {
-  if (!ready || phase !== 'bereit') return;
+async function playFrom(index) {
+  if (!ready || phase !== 'bereit' || index >= level) return;
+  const end = level;
+  lastStart = index;
   const current = new AbortController();
   run = current;
   phase = 'animation';
@@ -708,11 +718,11 @@ async function play(indices, full) {
   resetArt();
   render();
   try {
-    for (const index of indices) await act(index, current.signal);
-    if (full) showFinale();
+    for (let part = index; part < end; part++) await act(part, current.signal);
+    if (end === actions.length) showFinale();
     else {
       resetArt();
-      if (parkedBall) $('meldung').textContent = ballStops[parkedBall].message;
+      $('meldung').textContent = ballStops[parkedBall]?.message ?? 'Die Maschine ist am letzten vorhandenen Teil angekommen.';
     }
   } catch (error) {
     if (!current.signal.aborted) {
@@ -730,28 +740,21 @@ async function play(indices, full) {
   }
 }
 
-function startChain() {
-  if (level !== 10 || phase !== 'bereit') return;
-  parkedBall = 'feder';
-  return play(actions.keys(), true);
+function startChain(index = 0) {
+  if (!ready || phase !== 'bereit' || index >= level) return;
+  parkedBall = level >= 3 ? ballAtStart[index] : null;
+  return playFrom(index);
 }
 
-function tryPart(index) {
-  return index < level ? play([index], false) : undefined;
-}
-
-$('start').addEventListener('click', startChain);
+$('start').addEventListener('click', () => startChain());
 $('stopp').addEventListener('click', () => stop());
 $('film-start').addEventListener('click', playVideo);
 $('zurueck').addEventListener('click', () => stop());
-$('wieder').addEventListener('click', () => { stop(); startChain(); });
+$('wieder').addEventListener('click', () => { stop(); startChain(lastStart); });
 $('stufe').addEventListener('input', event => setLevel(event.currentTarget.value));
-$('stufe').addEventListener('change', resumeMarble);
-$('weniger').addEventListener('click', () => setLevel(level - 1));
-$('mehr').addEventListener('click', () => {
-  setLevel(level + 1);
-  resumeMarble();
-});
+$('stufe').addEventListener('change', confirmLevel);
+$('weniger').addEventListener('click', () => { setLevel(level - 1); confirmLevel(); });
+$('mehr').addEventListener('click', () => { setLevel(level + 1); confirmLevel(); });
 $('ton').addEventListener('click', () => {
   sound = !sound;
   video.muted = !sound;

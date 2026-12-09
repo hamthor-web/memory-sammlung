@@ -1,12 +1,12 @@
 # Die verrückte Maschine
 
-Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ lösen den Durchlauf aus. Die Teststeuerung kann zwischen 0 und 10 sichtbaren Bauteilen wechseln und jede Bewegung separat starten. Ton ist beim Laden aus. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ startet ihn nach dem Video erneut.
+Eigenständige Testfassung zur [Konzeptakte](../../docs/Memory_Begleiter_und_Woerter_Idee_2026-12-09.md). Zum lokalen Testen `index.html` in einem Browser öffnen. Die Vorschau startet mit allen zehn Bauteilen. Der rote Knopf im Bild und „Maschine starten“ starten die Kette vom Kessel aus. Ein Tipp auf ein Bauteil im Bild oder auf seinen Namen startet die Kette ab diesem Bauteil. Sie läuft bis zum letzten sichtbaren Bauteil. Sobald alle zehn Bauteile vorhanden sind, endet jeder Durchlauf mit dem Flug des Würstchens. Die Teststeuerung wechselt zwischen 0 und 10 sichtbaren Bauteilen. Ton ist beim Laden aus. „Stopp“ oder Escape bricht den Ablauf ab, „Noch einmal“ wiederholt nach dem Video die Kette ab dem gewählten Startpunkt.
 
 ## Ablauf
 
 Der Kessel setzt die Zahnräder in Gang. Die Feder wirft die goldene Kugel in den Trichter. Über die Kugelbahn landet sie auf der Wippe, die den Blasebalg betätigt. Der Blasebalg pustet die goldene Kugel durch die Wirbelrohre zur Kurbel. Die Rohrwand wölbt sich dort, wo die Kugel vorbeisaust, und federt hinter ihr zurück. Das Glöckchen bimmelt, der Verschluss öffnet sich, und das Würstchen fliegt aus der Sternentür nach links über die Maschine.
 
-In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobald der Trichter hinzukommt, drückt sich die Feder zusammen und wirft die Kugel in einem Bogen in die Trichteröffnung. In Stufe 4 wartet die Kugel dort, bis die Kugelbahn hinzukommt. Am Ende der Bahn wartet sie auf die Wippe. In Stufe 6 kommt die Wippe mit der Kugel am abgesenkten Ende zur Ruhe. Sobald der Blasebalg hinzukommt, rollt die Kugel weiter.
+In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobald der Trichter hinzukommt, drückt sich die Feder zusammen und wirft die Kugel in einem Bogen in die Trichteröffnung. In Stufe 4 wartet die Kugel dort, bis die Kugelbahn hinzukommt. Am Ende der Bahn wartet sie auf die Wippe. In Stufe 6 kommt die Wippe mit der Kugel am abgesenkten Ende zur Ruhe. Sobald der Blasebalg hinzukommt, rollt die Kugel weiter. Die nächsten Haltepunkte sind der Blasebalg und das Ende der Wirbelrohre. Beim Hinzufügen des passenden Folgeteils kann die Kugel weiterrollen.
 
 ## Bild- und Tonmaterial
 
@@ -18,7 +18,7 @@ In Stufe 3 liegt die Kugel auf dem Federteller und kann senkrecht hüpfen. Sobal
 ## Geprüft
 
 - Chromium 143 mit Desktop (1440 × 900), Smartphone hoch und quer (360 × 800 und 844 × 390) sowie Tablet hoch und quer (768 × 1024 und 1024 × 768). Screenshots und Anklickbereiche geprüft. Mobilgrößen sind emuliert.
-- Stufen 0–10, alle Einzelanimationen, Startsperre während einer Bewegung, Reihenfolge der Kettenreaktion, Stummschaltung, Videowiedergabe bis zum Ende, Wiederholung, Abbruch und Rückkehr. Die getrennt bereitgestellte HTML-Vorschau lief im Browser auch ohne HTTP-Zugriff vollständig.
+- Stufen 0–10, alle Startpunkte bis zum jeweils letzten vorhandenen Bauteil, Startsperre während einer Bewegung, Reihenfolge der Kettenreaktion, Stummschaltung, Videowiedergabe bis zum Ende, Wiederholung, Abbruch und Rückkehr. Die getrennt bereitgestellte HTML-Vorschau lief im Browser auch ohne HTTP-Zugriff vollständig.
 
 - Die Haltepunkte im Trichter, am Ende der Bahn und auf der Wippe sowie die Übergabe beim Erscheinen des Folgeteils geprüft. Den Flug aus der offenen Klappe anhand von Bühnenbildern und Positionen der Blase kontrolliert.
 - Den Lauf der sichtbaren Kugel, die wandernde Rohrwölbung und das Rückfedern nach Ablauf oder Abbruch im Desktop- und Handy-Layout geprüft.
