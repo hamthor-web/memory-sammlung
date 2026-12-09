@@ -184,3 +184,52 @@ body:has(#startWordMemory) button.banner-button.banner-paper::after {
     right:3px;
   }
 }
+
+
+/* Spielmodus: zwei gleichwertige Schilder nebeneinander, auch mobil.
+   Nur die Moduswahl; andere Aktionsschilder bleiben unverändert. */
+#start .mode-picker,
+#selection .mode-picker:has(.banner-button){
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px;max-width:680px!important;margin-inline:auto;align-items:stretch;
+}
+#start .mode-picker > button,
+#selection .mode-picker > button.banner-button{
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ margin:0!important;height:auto!important;align-self:stretch;
+ min-height:calc(76px * var(--menu-size,var(--control-zoom,1)))!important;
+ padding:calc(12px * var(--menu-size,var(--control-zoom,1))) 8px!important;
+ font-size:calc(clamp(16px,3vw,23px) * var(--menu-size,var(--control-zoom,1)))!important;
+ line-height:1.2!important;white-space:normal!important;overflow-wrap:normal!important;
+ border:0!important;border-radius:14px!important;
+ background-color:transparent!important;box-shadow:none!important;
+}
+#start .mode-picker > button{
+ background-image:url("assets/buttons/eigenschaften-efeu.webp")!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ color:#23452c!important;
+}
+#selection .mode-picker > button.banner-button{
+ border-image:none!important;
+ background-image:url("assets/buttons/memory-ohne-deko.webp")!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ padding-inline:8px!important;
+}
+#selection .mode-picker > button.banner-button::after{
+ width:clamp(22px,6vw,42px);height:clamp(22px,6vw,42px);
+ right:4px;
+}
+#selection .mode-picker > button.banner-button{padding-inline:8px clamp(28px,7vw,48px)!important}
+#selection .mode-picker > button.banner-button .banner-label{overflow-wrap:normal!important}
+#start .mode-picker > button[aria-pressed="true"],
+#selection .mode-picker > button.banner-button[aria-pressed="true"]{
+ outline:3px solid #1453a0!important;outline-offset:2px!important;
+ filter:none!important;box-shadow:none!important;
+}
+#selection .mode-picker > button.banner-button[aria-pressed="true"] .banner-label::after{
+ color:#1453a0;text-shadow:0 1px 2px #fff;
+}
+#start .mode-picker > button:focus-visible,
+#selection .mode-picker > button.banner-button:focus-visible{
+ outline:3px solid #b56f27!important;outline-offset:3px!important;
+}
