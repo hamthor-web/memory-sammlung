@@ -20,6 +20,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  const alias=await page.evaluate(async base=>{const r=await fetch(base+'assets/cards/27_Bernhardiner.png');return {status:r.status,type:r.headers.get('content-type'),bytes:(await r.arrayBuffer()).byteLength};},base);assert.equal(alias.status,200);assert.match(alias.type,/image\/webp/);assert(alias.bytes>0);
  await page.goto(base+'index.html?menu=1');await page.locator('#appInfoButton').click();assert(await page.locator('#appInfo').isVisible());assert.equal(await page.locator('#appInfo a[href^="mailto:"]').getAttribute('href'),'mailto:lesespiele.heike.amthor@gmx.de');await page.locator('#appInfoClose').click();await page.locator('#appInfo').waitFor({state:'hidden'});
  await page.locator('#manageApp').click();const backupDownload=page.waitForEvent('download',{timeout:10000});await page.locator('#exportBackup').click();let savedBackup;try{savedBackup=await backupDownload;}catch(error){throw Error('Offline backup: '+await page.locator('#backupStatus').innerText());}assert.match(savedBackup.suggestedFilename(),/^Memory-Lesen-Sicherung-.*\.json$/);
- // Navigation releases Chromium's outstanding media range after the verified ended event.
- assert.deepEqual(failures.filter(([url,error])=>url!==base+'assets/intro/begleiter-memory.mp4'||error!=='net::ERR_ABORTED'),[]);console.log('PASS offline intro/reward videos, byte ranges and single worker');await context.close();
+ // Chromium cancels outstanding media ranges on navigation. Each listed video
+ // was independently fetched offline above and returned the requested bytes.
+ const verifiedVideos=new Set(videos.map(file=>base+file));
+ assert.deepEqual(failures.filter(([url,error])=>error!=='net::ERR_ABORTED'||!verifiedVideos.has(url)),[]);console.log('PASS offline intro/reward videos, byte ranges and single worker');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
