@@ -23,8 +23,17 @@ const entries=['eigenschaften.html','wortmemory/index.html','synonymmemory/index
   assert(await newTileImage.evaluate(img => img.complete && img.naturalWidth > 0));
   const tiles = await page.locator('.games .game').evaluateAll(cards => cards.map(card => {
    const {x, y, width, height} = card.getBoundingClientRect();
-   const button = card.querySelector('a').getBoundingClientRect();
-   return {x, y, width, height, buttonWidth: button.width, buttonHeight: button.height};
+   const link = card.querySelector('a');
+   const button = link.getBoundingClientRect();
+   const label = link.querySelector('.banner-label');
+   const text = label.getBoundingClientRect();
+   const {fontFamily, fontSize, fontWeight, lineHeight, color, textAlign} = getComputedStyle(label);
+   return {
+    x, y, width, height, buttonWidth: button.width, buttonHeight: button.height,
+    labelOffsetX: text.x + text.width / 2 - (button.x + button.width / 2),
+    labelOffsetY: text.y + text.height / 2 - (button.y + button.height / 2),
+    labelStyle: {fontFamily, fontSize, fontWeight, lineHeight, color, textAlign},
+   };
   }));
   const [first, second] = tiles;
   if (viewport.width === 390 || viewport.height === 390) {
@@ -37,6 +46,9 @@ const entries=['eigenschaften.html','wortmemory/index.html','synonymmemory/index
    assert.equal(tile.height, first.height);
    assert.equal(tile.buttonWidth, first.buttonWidth);
    assert.equal(tile.buttonHeight, first.buttonHeight);
+   assert.deepEqual(tile.labelStyle, first.labelStyle);
+   assert(Math.abs(tile.labelOffsetX) < 0.1, 'button text must be centered horizontally');
+   assert(Math.abs(tile.labelOffsetY) < 0.1, 'button text must be centered vertically');
   }
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
  }
