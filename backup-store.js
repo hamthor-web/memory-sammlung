@@ -3,7 +3,7 @@
  'use strict';
  if(typeof module!=='undefined'&&module.exports){require('./legacy-search-backup/tree-art.js');require('./legacy-search-backup/pfau-art.js');}
  const PROFILE_KEY='fuehlmemory-profiles-v1',JOURNAL='memory-backup-pending-v1',FORMAT='memory-lesespiele-backup',MAX_BYTES=32*1024*1024;
- const games=['eigenschaften','wortmemory','synonymmemory','verrueckt-gesucht'];
+ const games=['eigenschaften','wortmemory','synonymmemory','verrueckt-gesucht','begleiter-memory'];
  const stories=['pfau','baum','knurpsel','rakete','blumenwiese','wundereiche','kinderzimmer','marsmission','baumhaus','unterwasserwelt','matschwiese'];
  const fail=message=>{throw Error(message||'Die Sicherungsdatei ist ungültig oder beschädigt.');};
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -37,6 +37,13 @@
  function progress(value){
   if(!object(value))fail();if(value.rewards!==undefined)rewards(value.rewards);
   if(value.rounds!==undefined){if(!object(value.rounds))fail();for(const [game,round] of Object.entries(value.rounds)){if(!games.includes(game)||!object(round)||round.version!==1||!object(round.state))fail();const s=round.state;
+   if(game==='begleiter-memory'){
+    const pictures=['maschine','orchester'];
+    if(s.picture!==undefined&&!pictures.includes(s.picture))fail();
+    if(s.completed!==undefined&&(!object(s.completed)||Object.entries(s.completed).some(([key,ids])=>!pictures.includes(key)||!Array.isArray(ids)||ids.length>10||ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)))fail();
+    const r=s.round;
+    if(r!==undefined&&(!object(r)||typeof r.id!=='string'||!['articles','verbs','mixed'].includes(r.variant)||!['word','partner'].includes(r.direction)||![1,2].includes(r.mode)||!names(r.names)||!scores(r.points)||!Array.isArray(r.cards)||r.cards.length!==6||r.cards.some(c=>!object(c)||!['noun','verb'].includes(c.kind)||typeof c.word!=='string')))fail();
+   }
    if(game==='eigenschaften'&&(!Array.isArray(s.field)||!s.field.length||!Array.isArray(s.found)||!names(s.names)||!scores(s.points)))fail();
    if(game==='wortmemory'&&(!Array.isArray(s.pairIds)||!s.pairIds.length||!Array.isArray(s.deck)||!Array.isArray(s.matched)||!names(s.playerNames)||!scores(s.playerScores)))fail();
    if(game==='wortmemory'){if(s.question!==null&&s.question!==undefined&&(!object(s.question)||typeof s.question.text!=='string'||!['a','b'].includes(s.question.answer)))fail();if(s.collectedPairIds!==undefined&&(!Array.isArray(s.collectedPairIds)||s.collectedPairIds.length!==2||!s.collectedPairIds.every(ids=>Array.isArray(ids)&&ids.every(id=>s.pairIds.includes(id)))))fail();}

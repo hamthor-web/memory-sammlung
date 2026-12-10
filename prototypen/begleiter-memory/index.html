@@ -30,7 +30,7 @@ header {
   gap: 8px;
 }
 #back { justify-self: start }
-#choose-profile { grid-column: 2; justify-self: end }
+#collection-home { grid-column: 2; justify-self: end }
 .page-title {
   grid-column: 1 / -1;
   margin: clamp(16px, 4vw, 36px) 0 12px;
@@ -339,12 +339,14 @@ dialog h2 { margin: 0 0 10px }
 }
 
 </style>
+<link rel="stylesheet" href="../../collection-session.css">
+  <script src="../../native-shell.js"></script>
 </head>
 <body>
   <main>
     <header>
       <button id="back" class="compact" type="button" hidden>Zur Spielauswahl</button>
-      <button id="choose-profile" class="compact" type="button">Profil wählen</button>
+      <a id="collection-home" class="compact" href="../../index.html?menu=1">Alle Spiele</a>
       <h1 class="page-title">Wer gehört dazu?</h1>
     </header>
 
@@ -452,18 +454,6 @@ dialog h2 { margin: 0 0 10px }
     <p id="storage-note" role="status"></p>
   </main>
 
-  <dialog id="profile-dialog" aria-labelledby="profile-title">
-    <h2 id="profile-title">Wer spielt heute?</h2>
-    <div id="profiles" class="choices two"></div>
-    <form id="profile-form">
-      <label for="profile-name">Dein Name</label>
-      <input id="profile-name" required maxlength="32" autocomplete="off">
-      <button class="primary" type="submit">Profil anlegen</button>
-    </form>
-    <p id="profile-error" role="alert"></p>
-    <button id="close-profile" type="button">Zurück</button>
-  </dialog>
-
   <dialog id="replace-dialog" aria-labelledby="replace-title">
     <h2 id="replace-title">Eine neue Runde starten?</h2>
     <p>Deine angefangene Runde wird ersetzt.</p>
@@ -501,32 +491,9 @@ dialog h2 { margin: 0 0 10px }
       <button type="button" data-step="10">+</button>
     </div>
   </template>
-<script>
-(function(root){
- const KEY='fuehlmemory-profiles-v1';
- function createStore(storage,makeId=()=>globalThis.crypto.randomUUID()){
-  let persistent=true,observedRaw,state={profiles:[],activeId:null};
-  // A second window may have restored profiles since this store was created.
-  // Refresh only changed storage: failed writes must retain the in-memory profile.
-  function refresh(){try{
-   const raw=storage.getItem(KEY);if(raw===observedRaw)return;
-   const parsed=JSON.parse(raw||'null'),next={profiles:[],activeId:null};
-   if(parsed&&Array.isArray(parsed.profiles)){const ids=new Set();next.profiles=parsed.profiles.filter(p=>p&&typeof p.id==='string'&&p.id&&typeof p.name==='string'&&p.name.trim()&&!ids.has(p.id)&&ids.add(p.id)).map(p=>({id:p.id,name:p.name.trim().slice(0,32),level:[1,2,3].includes(p.level)?p.level:1,count:[6,12,18].includes(p.count)?p.count:6}));next.activeId=next.profiles.some(p=>p.id===parsed.activeId)?parsed.activeId:null;}
-   state=next;observedRaw=raw;
-  }catch{persistent=false;}}
-  refresh();
-  function save(){try{const raw=JSON.stringify(state);storage.setItem(KEY,raw);observedRaw=raw;persistent=true;}catch{persistent=false;}}
-  function list(){refresh();return state.profiles.map(p=>({...p}));}
-  function active(){return list().find(p=>p.id===state.activeId)||null;}
-  function select(id){refresh();if(!state.profiles.some(p=>p.id===id))throw Error('Dieses Profil ist nicht mehr vorhanden.');state.activeId=id;save();return active();}
-  function create(value){refresh();const name=String(value||'').normalize('NFC').trim().slice(0,32);if(!name)throw Error('Bitte einen Namen eingeben.');if(state.profiles.some(p=>p.name.normalize('NFC').toLocaleLowerCase('de')===name.toLocaleLowerCase('de')))throw Error('Diesen Namen gibt es schon. Wähle das vorhandene Profil.');const p={id:makeId(),name,level:1,count:6};state.profiles.push(p);return select(p.id);}
-  function settings(level,count){const expectedId=state.activeId;refresh();if(state.activeId!==expectedId)return;const p=state.profiles.find(p=>p.id===state.activeId);if(!p)return;if(![1,2,3].includes(level)||![6,12,18].includes(count))throw Error('Ungültige Spieleinstellung.');p.level=level;p.count=count;save();}
-  return {list,active,select,create,settings,isPersistent:()=>persistent};
- }
- const api={createStore,KEY};root.MemoryProfiles=api;if(typeof module!=='undefined')module.exports=api;
-})(globalThis);
-
-</script>
+<script src="../../profile-store.js"></script>
+<script src="../../progress-store.js"></script>
+<script src="../../collection-session.js"></script>
 <script>
 // Verbindlicher Wörterpool mit quadratischen Bildern. Synonyme teilen sich ihre Bilddatei.
 const NOUNS_BY_ARTICLE = {
@@ -798,30 +765,14 @@ const orchestraDocument = "\u003c!doctype html>\n\u003chtml lang=\"de\">\n\u003c
 'use strict';
 
 const $ = id => document.getElementById(id);
-const storagePrefix = 'begleiter-memory-test:v1:';
-const memory = new Map();
-const storage = {
-  getItem(key) {
-    try {
-      return memory.has(key) ? memory.get(key) : localStorage.getItem(storagePrefix + key);
-    } catch {
-      return memory.get(key) ?? null;
-    }
-  },
-  setItem(key, value) {
-    try {
-      localStorage.setItem(storagePrefix + key, value);
-      memory.delete(key);
-    } catch {
-      memory.set(key, value);
-      $('storage-note').textContent = 'Der Spielstand bleibt nur bis zum Schließen dieser Seite erhalten.';
-    }
-  },
-};
 const makeId = () => globalThis.crypto?.randomUUID?.() ??
   Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-const profiles = MemoryProfiles.createStore(storage, makeId);
-let activeProfile = profiles.active();
+const activeProfile = CollectionSession.profile();
+CollectionSession.requireProfile();
+const gameKey = 'begleiter-memory';
+function checkpoint() {
+  return activeProfile && CollectionSession.progress.loadRound(activeProfile.id, gameKey) || {};
+}
 let game = null;
 const setup = { mode: 1, variant: 'articles', direction: 'word' };
 const examples = {
@@ -829,18 +780,6 @@ const examples = {
   verbs: ['wir → spielen', 'spielen → wir'],
   mixed: ['der → Baum oder du → liest', 'Baum → der oder liest → du'],
 };
-
-function saved(key, fallback) {
-  try {
-    return JSON.parse(storage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function roundKey() {
-  return 'runde:' + activeProfile.id;
-}
 
 function compatibleNouns(round) {
   const known = (entry, pool) => entry?.kind !== 'noun' || pool.has(entry.word);
@@ -850,42 +789,33 @@ function compatibleNouns(round) {
 }
 
 function readRound() {
-  const round = activeProfile && saved(roundKey(), null);
+  const round = checkpoint().round;
   return Array.isArray(round?.cards) && round.cards.length === CARD_COUNT ? round : null;
 }
 
 function saveRound() {
-  storage.setItem(roundKey(), JSON.stringify(game));
+  CollectionSession.save(gameKey, { ...checkpoint(), round: game });
 }
 
 const pictures = {
-  maschine: { title: 'Die verrückte Maschine', path: '../verrueckte-maschine/index.html' },
-  orchester: { title: 'Das Tierorchester', path: '../tierorchester/index.html' },
+  maschine: { title: 'Die verrückte Maschine' },
+  orchester: { title: 'Das Tierorchester' },
 };
 const pictureIds = Object.keys(pictures);
 
 function selectedPicture() {
-  const id = activeProfile && storage.getItem('fortschrittsbild:' + activeProfile.id);
+  const id = checkpoint().picture;
   return pictureIds.includes(id) ? id : 'maschine';
 }
 
 function selectPicture(id) {
   if (!activeProfile || !pictureIds.includes(id)) return;
-  storage.setItem('fortschrittsbild:' + activeProfile.id, id);
+  CollectionSession.save(gameKey, { ...checkpoint(), picture: id });
   renderPictureOptions();
 }
 
 function progressStage(picture = 'maschine') {
-  if (!activeProfile) return 0;
-  const prefix = picture + ':' + activeProfile.id + ':';
-  let keys = [...memory.keys()];
-  try {
-    keys = keys.concat(Object.keys(localStorage).filter(key => key.startsWith(storagePrefix))
-      .map(key => key.slice(storagePrefix.length)));
-  } catch {
-    // When storage is unavailable, count the rounds completed in this tab.
-  }
-  return Math.min(10, new Set(keys.filter(key => key.startsWith(prefix))).size);
+  return checkpoint().completed?.[picture]?.length || 0;
 }
 
 function unfinishedPictures() {
@@ -900,20 +830,21 @@ function renderPictureOptions() {
 }
 
 function completeRound() {
+  const state = checkpoint();
   if (game.mode === 1) {
     const picture = game.picture || 'maschine';
-    const key = picture + ':' + activeProfile.id + ':' + game.id;
-    game.newPart = progressStage(picture) < 10 || storage.getItem(key) === '1';
-    if (game.newPart) storage.setItem(key, '1');
+    state.completed ??= {};
+    const ids = state.completed[picture] ??= [];
+    game.newPart = ids.includes(game.id) || ids.length < 10;
+    if (game.newPart && !ids.includes(game.id)) ids.push(game.id);
   }
   game.phase = 'finish';
-  saveRound();
+  CollectionSession.save(gameKey, { ...state, round: game });
 }
 
 function show(view) {
   for (const id of ['setup', 'game', 'finish']) $(id).hidden = id !== view;
   $('back').hidden = view === 'setup';
-  $('choose-profile').hidden = view !== 'setup';
   if (view === 'setup') $('reward-frame').removeAttribute('srcdoc');
   window.scrollTo(0, 0);
 }
@@ -935,7 +866,6 @@ function renderSetup() {
     }
   }
   $('search-example').textContent = examples[setup.variant][setup.direction === 'word' ? 0 : 1];
-  $('choose-profile').textContent = activeProfile ? 'Profil: ' + activeProfile.name : 'Profil wählen';
   const round = readRound();
   const unfinished = round && round.phase !== 'finish';
   const incompatible = unfinished && !compatibleNouns(round);
@@ -947,30 +877,9 @@ function renderSetup() {
   $('start').textContent = unfinished ? 'Neue Runde' : 'Spiel starten';
 }
 
-function selectProfile(profile) {
-  activeProfile = profile;
-  $('first-name').value = profile.name;
-  $('profile-dialog').close();
-  renderSetup();
-}
-
-function openProfiles() {
-  const buttons = profiles.list().map(profile => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'sign-button';
-    button.textContent = profile.name;
-    button.addEventListener('click', () => selectProfile(profiles.select(profile.id)));
-    return button;
-  });
-  $('profiles').replaceChildren(...buttons);
-  $('profile-error').textContent = '';
-  $('profile-dialog').showModal();
-}
-
 function startRound() {
   if (!activeProfile) {
-    openProfiles();
+    CollectionSession.requireProfile();
     return;
   }
   const names = [
@@ -1226,17 +1135,6 @@ $('setup').querySelector('.setup-options').addEventListener('click', event => {
   renderSetup();
   $(key).focus({ preventScroll: true });
 });
-$('choose-profile').addEventListener('click', openProfiles);
-$('close-profile').addEventListener('click', () => $('profile-dialog').close());
-$('profile-form').addEventListener('submit', event => {
-  event.preventDefault();
-  try {
-    selectProfile(profiles.create($('profile-name').value));
-    $('profile-form').reset();
-  } catch (error) {
-    $('profile-error').textContent = error.message;
-  }
-});
 $('start').addEventListener('click', () => {
   if (!$('resume').hidden) $('replace-dialog').showModal();
   else startRound();
@@ -1371,7 +1269,7 @@ $('progress-toggle').addEventListener('click', () => {
   if (!activeProfile) {
     $('progress-options').hidden = true;
     $('progress-toggle').setAttribute('aria-expanded', 'true');
-    openProfiles();
+    CollectionSession.requireProfile();
   }
 });
 $('choose-picture').addEventListener('click', () => openPictureChoices('choose'));

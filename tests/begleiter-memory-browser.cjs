@@ -1,9 +1,14 @@
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { pathToFileURL } = require('node:url');
-const { chromium } = require('playwright');
+const { chromium } = require("playwright");
+const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
+const entry = '.begleiter-link';
 
-const url = pathToFileURL(path.join(__dirname, '../prototypen/begleiter-memory/index.html')).href;
+async function enter(page) {
+  await page.locator(entry).click();
+  await page.locator('#introSkip').click();
+  await page.waitForURL('**/prototypen/begleiter-memory/index.html');
+  await page.waitForFunction(() => typeof checkpoint === 'function');
+}
 
 async function playRound(page, variant, direction, mode, checkResume) {
   await page.locator('#variant').click();
@@ -69,13 +74,13 @@ async function checkLegacyRounds(page) {
   ];
   for (const [index, fixture] of cases.entries()) {
     await page.evaluate(({ fixture, index }) => {
-      storage.setItem(roundKey(), JSON.stringify({
+      CollectionSession.save(gameKey, { ...checkpoint(), round: {
         id: 'legacy-noun-' + index, variant: 'articles', direction: fixture.direction, mode: 1,
         picture: selectedPicture(), phase: 'search',
         cards: fixture.words.map(word => ({ kind: 'noun', word })),
         query: { kind: 'noun', word: fixture.cue }, turned: null,
         names: [activeProfile.name, 'Spieler 2'], points: [0, 0], player: 0,
-      }));
+      } });
     }, { fixture, index });
     await page.reload();
     assert.deepEqual(await page.evaluate(() => ({
@@ -130,10 +135,10 @@ async function main() {
         return seed / 2 ** 32;
       };
     });
-    await page.goto(url);
-    await page.locator('#choose-profile').click();
-    await page.locator('#profile-name').fill('Testkind');
-    await page.locator('#profile-form button[type=submit]').click();
+    await page.goto(base);
+    await page.locator('#name').fill('Testkind');
+    await page.locator('#newProfile button').click();
+    await enter(page);
     assert.equal(await page.locator('.card-count').textContent(), '6 Karten');
 
     for (const variant of ['articles', 'verbs', 'mixed']) {
@@ -155,6 +160,41 @@ async function main() {
     }
     assert.deepEqual(await page.evaluate(() => [progressStage('maschine'), progressStage('orchester')]), [1, 3]);
     await checkLegacyRounds(page);
+    const original = await page.evaluate(() => checkpoint());
+    await page.locator('#collection-home').click();
+    await page.locator('#changeProfile').click();
+    await page.locator('#name').fill('Zweites Testkind');
+    await page.locator('#newProfile button').click();
+    await enter(page);
+    assert.deepEqual(await page.evaluate(() => checkpoint()), {});
+    await playRound(page, 'articles', 'word', 1, true);
+    await page.locator('#progress-toggle').click();
+    await page.locator('#choose-picture').click();
+    await page.getByRole('button', {name:/Das Tierorchester/}).click();
+    await playRound(page, 'verbs', 'word', 1, true);
+    await page.locator('#start').click();
+    await page.locator('#ready').click();
+    await page.reload();
+    await page.locator('#resume').click();
+    assert.deepEqual(await page.evaluate(() => [progressStage(),progressStage('orchester')]), [1,1]);
+    await page.locator('#back').click();
+    await page.locator('#collection-home').click();
+    await page.waitForFunction(() => typeof MemoryBackup !== 'undefined');
+    const backup = await page.evaluate(async () => MemoryBackup.parse(await MemoryBackup.create(localStorage)));
+    assert.equal(backup.profiles.length, 2);
+    assert.deepEqual(backup.profiles[0].progress.rounds['begleiter-memory'].state, original);
+    assert.equal(backup.profiles[1].progress.rounds['begleiter-memory'].state.round.phase,'search');
+    const restored = await browser.newPage();
+    await restored.goto(base);
+    const states = await restored.evaluate(async document => {
+      const plan = await MemoryBackup.prepare(localStorage, document);
+      MemoryBackup.apply(localStorage, plan);
+      const profiles = MemoryProfiles.createStore(localStorage).list();
+      const progress = MemoryProgress.createStore(localStorage);
+      return profiles.map(profile => progress.loadRound(profile.id, 'begleiter-memory'));
+    }, backup);
+    assert.deepEqual(states, backup.profiles.map(profile => profile.progress.rounds['begleiter-memory'].state));
+    await restored.close();
     assert.deepEqual(errors, []);
     console.log('Pflaster in beiden Richtungen, zwei alte inkompatible Runden, Profile und Fortschritt geprüft');
   } finally {

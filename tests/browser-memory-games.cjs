@@ -9,7 +9,7 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
   let context=await browser.newContext({viewport,hasTouch:true,isMobile:viewport.width===390});
   let page=await context.newPage();
   await page.goto(base+'index.html?menu=1');
-  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle drei Spiele',{timeout:120000});
+  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',{timeout:120000});
   if(await page.locator('#login').evaluate(e=>e.open)){
     await page.locator('#name').fill('Testkind');
     await page.locator('#newProfile button').click();
@@ -32,7 +32,7 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
   await context.addInitScript(()=>localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'test',profiles:[{id:'test',name:'Testkind',level:1,count:6}]})));
   page=await context.newPage();
   await page.goto(base+'index.html?menu=1');
-  assert.equal(await page.locator('.games .game').count(),3);
+  assert.equal(await page.locator('.games .game').count(),4);
   const dims=await page.locator('.games .game > .play').evaluateAll(els=>els.map(el=>({
    x:el.getBoundingClientRect().x,y:el.getBoundingClientRect().y,height:el.getBoundingClientRect().height,bottom:el.getBoundingClientRect().bottom,
    label:el.textContent.trim()
@@ -55,7 +55,7 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
     // Back-forward cache must never resurrect the animation over the main menu.
     assert.equal(await page.locator('#introOverlay').isVisible(),false,
       'Stale intro overlay after browser back: '+href);
-    assert.equal(await page.locator('.games .game').count(),3);
+    assert.equal(await page.locator('.games .game').count(),4);
 
   }
   const target='https://hamthor-web.github.io/Verruecktes_lesen_und_finden/';

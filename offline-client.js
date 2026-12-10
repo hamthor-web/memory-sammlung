@@ -8,7 +8,7 @@
  function status(text,ready=false){const element=document.getElementById('offline')||document.getElementById('offlineStatus');if(element)element.textContent=text;document.dispatchEvent(new CustomEvent('collection:offline-status',{detail:{text,ready}}));}
  function note(text){const node=document.getElementById('updateStatus');if(node)node.textContent=text;}
  function ask(worker){return new Promise(resolve=>{const channel=new MessageChannel(),timer=setTimeout(()=>resolve(null),4000);channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data);};worker.postMessage('OFFLINE_STATUS',[channel.port2]);});}
- async function verify(){if(!registration?.active)return;const result=await ask(registration.active);status(result?.ready?'Offline bereit – alle drei Spiele':'Das vollständige Offline-Paket wird vorbereitet …',!!result?.ready);}
+ async function verify(){if(!registration?.active)return;const result=await ask(registration.active);status(result?.ready?'Offline bereit – alle vier Spiele':'Das vollständige Offline-Paket wird vorbereitet …',!!result?.ready);}
  function activate(){if(!inMenu||!registration?.waiting)return;note('Die neue Version ist vollständig geladen und wird jetzt geöffnet.');reloading=true;registration.waiting.postMessage('SKIP_WAITING');}
  function observe(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){verify();if(registration.waiting){note('Eine neue Version ist bereit. Tippe auf „Auf Aktualisierung prüfen“.');if(activateRequested)activate();}}if(worker.state==='redundant')status('Offline-Paket unvollständig. Die bisherige Version bleibt erhalten. Bitte mit Internet erneut versuchen.');});}
  status('Alle drei Spiele werden für offline vorbereitet …');
