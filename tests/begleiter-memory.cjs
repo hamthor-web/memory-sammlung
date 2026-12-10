@@ -13,7 +13,16 @@ const context = vm.createContext({ assert, console });
 vm.runInContext(data + logic + `
   const expectedVerbs = 'lesen sehen machen werden laufen kaufen rennen sein wachen bauen mögen sägen sagen schreiben haben geben leben heben kennen können werfen dürfen loben lieben spielen tanzen waschen naschen bewegen legen';
   assert.equal(Object.keys(PRESENT_TENSE).join(' '), expectedVerbs);
-  assert.deepEqual(Array.from(Object.values(NOUNS_BY_ARTICLE), entries => entries.length), [44, 39, 36]);
+  assert.deepEqual(Array.from(Object.values(NOUNS_BY_ARTICLE), entries => entries.length), [43, 39, 35]);
+  assert.equal(nounsByWord.size, 117);
+  for (const removed of ['Flügel', 'Gummibärchen']) {
+    assert.equal(nounsByWord.has(removed), false);
+    for (const pool of nounsByArticle.values()) assert.equal(pool.includes(removed), false);
+  }
+  const plaster = { kind: 'noun', word: 'Pflaster' };
+  const labels = articles.map(word => ({ kind: 'noun', word }));
+  assert.equal(labels.filter(card => matches(plaster, card, 'partner')).map(card => card.word).join(), 'das');
+  assert.equal(labels.filter(query => matches(query, plaster, 'word')).map(query => query.word).join(), 'das');
   for (const forms of Object.values(PRESENT_TENSE)) {
     assert.equal(forms.length, 6);
     assert.ok(forms.every(Boolean));

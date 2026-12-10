@@ -8,9 +8,9 @@ Stand 10.12.2026
 
 Jedes Spielfeld hat sechs Karten. In „Der, die, das“, „Ich, du und die anderen“ und „Bunt gemixt“ zählt in beiden Suchrichtungen jede grammatisch passende, noch offene Karte. In der Rückwärtssuche darf ein Auftrag mehrere richtige Antworten haben. Die Karte „sie“ steht für Einzahl und Mehrzahl.
 
-Die [Testfassung](../prototypen/begleiter-memory/index.html) enthält alle sechs Präsensformen je Verb in einer zentralen Tabelle. Die Testfassung wurde ursprünglich mit 30 Infinitiven und 119 Nomen erstellt. Der am 10.12.2026 nachträglich beschlossene Nomenpool umfasst 117 Nomen; die Anpassung des Spielcodes ist gesondert vorzunehmen und zu prüfen. Nach jedem Treffer wird genau eine Karte erledigt. Der nächste Auftrag entsteht aus allen passenden Suchwörtern zu den verbleibenden Karten. Jede verbleibende Karte bringt mindestens einen möglichen Auftrag mit. Damit bleibt die Runde nach jeder richtigen Wahl lösbar, auch wenn eine andere Karte zum gleichen Auftrag gepasst hätte.
+Die [Testfassung](../prototypen/begleiter-memory/index.html) enthält alle sechs Präsensformen je Verb in einer zentralen Tabelle. Die Testfassung verwendet 30 Infinitive und den aktualisierten Pool mit 117 Nomen (43 der, 39 die, 35 das). Nomen erscheinen als Wort mit Illustration: auf aufgedeckten Wortkarten und bei der Rückwärtssuche im Suchauftrag. Nach jedem Treffer wird genau eine Karte erledigt. Der nächste Auftrag entsteht aus allen passenden Suchwörtern zu den verbleibenden Karten. Jede verbleibende Karte bringt mindestens einen möglichen Auftrag mit. Damit bleibt die Runde nach jeder richtigen Wahl lösbar, auch wenn eine andere Karte zum gleichen Auftrag gepasst hätte.
 
-Die Kartenanzahl ist im bestehenden Menü als feste Angabe sichtbar. Gespeicherte Sechserrunden können fortgesetzt werden. Angefangene Runden mit vier oder acht Karten aus früheren Testfassungen werden in dieser Fassung nicht zur Fortsetzung angeboten. Die Profil- und Fortschrittsdaten verwenden ihre bisherigen Schlüssel.
+Die Kartenanzahl ist im bestehenden Menü als feste Angabe sichtbar. Gespeicherte Sechserrunden können fortgesetzt werden, sofern alle Nomen noch im Pool sind. Enthält eine alte Sechserrunde „Flügel“ oder „Gummibärchen“ als Karte oder Suchwort, führt ein Hinweis zu einer neuen Runde. Das Profil und die erspielten Fortschrittsbilder bleiben erhalten. Angefangene Runden mit vier oder acht Karten aus früheren Testfassungen werden weiterhin nicht zur Fortsetzung angeboten. Die Profil- und Fortschrittsdaten verwenden ihre bisherigen Schlüssel.
 
 ### Prüfung der Präsensformen
 
@@ -128,7 +128,13 @@ Von Heike bestätigt: „der Flügel“ und „das Gummibärchen“ entfallen au
 - Nomen werden in beiden Suchrichtungen und auch in „Bunt gemixt“ ausschließlich in der Einzahl (Nominativ) verwendet. „die“ ist bei Nomen der Artikel der weiblichen Einzahl; die Mehrzahl bleibt eine mögliche spätere Erweiterung, nicht Bestandteil des aktuellen Pools.
 - Nomen sind immer mit passender Illustration und Wortbeschriftung anzuzeigen, auch als Suchauftrag bei „Finde den passenden Begleiter“. Das Bild muss die beabsichtigte Einzahl eindeutig zeigen. Bei identischer Singular- und Pluralform (z. B. Pflaster, Fenster, Igel, Brötchen) ist die Bildinformation für die Zuordnung entscheidend. Keine eingebrannten Lösungsartikel oder Lösungssätze anzeigen. Beispiel: ein Heftpflaster → das Pflaster.
 - Die Mehrzahl der Personalpronomen und die beiden Bedeutungen von „sie“ sowie alle grammatisch passenden Treffer bei Verben bleiben unverändert gültig.
-- Bestehende Bilder und Wortbestände der anderen drei Memories bleiben unverändert. Kein Löschen der Bilddateien. Diese Änderung dokumentiert die Entscheidung; Spielcode und Teststand werden hierdurch nicht geändert.
+- Bestehende Bilder und Wortbestände der anderen drei Memories bleiben unverändert. Kein Löschen der Bilddateien. Nur im Testzweig umgesetzt. Nicht in die Sammlung integriert oder veröffentlicht.
+
+### Nachprüfung der Singularregel
+
+- Logiktest: 600 Spielfelder in allen drei Varianten und beiden Suchrichtungen, alle korrekten Kartenwahlen bis zum Ende geprüft. Die 30 Verben und ihre Mehrfachlösungen bleiben unverändert.
+- Chromium (412 × 915): alle sechs Kombinationen bis zum Ende gespielt. „Pflaster“ mit geladenem Bild in beiden Suchrichtungen geprüft. In der Rückwärtssuche ist „die“ falsch, „das“ richtig.
+- Mit fiktiven gespeicherten Runden geprüft: gültige Runden werden fortgesetzt; eine alte Karte „Flügel“ und der alte Suchauftrag „Gummibärchen“ führen mit Hinweis zu einer neuen Runde. Profil, ausgewähltes Fortschrittsbild und beide Fortschrittsstände bleiben erhalten.
 
 ## Verbindlicher Wörterpool – 09.12.2026, aktualisiert am 10.12.2026
 

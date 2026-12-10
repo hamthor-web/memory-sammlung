@@ -55,6 +55,68 @@ async function playRound(page, variant, direction, mode, checkResume) {
   return multipleAnswers;
 }
 
+async function checkLegacyRounds(page) {
+  const snapshot = await page.evaluate(() => ({
+    profile: activeProfile.id,
+    rewards: [progressStage('maschine'), progressStage('orchester')],
+    picture: selectedPicture(),
+  }));
+  const cases = [
+    { direction: 'word', words: ['Pflaster', 'Fenster', 'Buch', 'Eimer', 'Feder', 'Auto'], cue: 'das', answer: 0 },
+    { direction: 'partner', words: ['der', 'die', 'das', 'der', 'die', 'das'], cue: 'Pflaster', answer: 5 },
+    { direction: 'word', words: ['Flügel', 'Fenster', 'Buch', 'Eimer', 'Feder', 'Auto'], cue: 'der' },
+    { direction: 'partner', words: ['der', 'die', 'das', 'der', 'die', 'das'], cue: 'Gummibärchen' },
+  ];
+  for (const [index, fixture] of cases.entries()) {
+    await page.evaluate(({ fixture, index }) => {
+      storage.setItem(roundKey(), JSON.stringify({
+        id: 'legacy-noun-' + index, variant: 'articles', direction: fixture.direction, mode: 1,
+        picture: selectedPicture(), phase: 'search',
+        cards: fixture.words.map(word => ({ kind: 'noun', word })),
+        query: { kind: 'noun', word: fixture.cue }, turned: null,
+        names: [activeProfile.name, 'Spieler 2'], points: [0, 0], player: 0,
+      }));
+    }, { fixture, index });
+    await page.reload();
+    assert.deepEqual(await page.evaluate(() => ({
+      profile: activeProfile.id,
+      rewards: [progressStage('maschine'), progressStage('orchester')],
+      picture: selectedPicture(),
+    })), snapshot);
+    if (fixture.answer === undefined) {
+      assert.ok(await page.locator('#resume').isHidden());
+      assert.ok(await page.getByText('Deine alte Runde', { exact: false }).isVisible());
+      await page.getByRole('button', { name: 'Neue Runde', exact: true }).click();
+      assert.equal(await page.locator('#board .card').count(), 6);
+      await page.locator('#back').click();
+      continue;
+    }
+    await page.locator('#resume').click();
+    assert.equal(await page.locator('#search-word').textContent(), fixture.cue);
+    const card = page.locator('#board [data-index="' + fixture.answer + '"]');
+    if (fixture.direction === 'partner') {
+      const wrong = page.locator('#board [data-index="1"]');
+      await wrong.click();
+      assert.equal(await page.locator('#feedback').getAttribute('data-kind'), 'miss');
+      await wrong.click();
+      assert.ok(await page.locator('#search-image img').evaluate(image => image.complete && image.naturalWidth > 0));
+      assert.equal(await page.locator('#search-image img').getAttribute('src'),
+        await page.evaluate(() => nounsByWord.get('Pflaster').image));
+    } else {
+      assert.ok(await page.locator('#search-image').isHidden());
+    }
+    await card.click();
+    assert.equal(await page.locator('#feedback').textContent(), 'Richtig! das Pflaster');
+    if (fixture.direction === 'word') {
+      assert.equal(await card.locator('.card-word').textContent(), 'Pflaster');
+      assert.ok(await card.locator('img').evaluate(image => image.complete && image.naturalWidth > 0));
+    }
+    await page.locator('#next').click();
+    assert.equal(await page.locator('#progress').textContent(), '1 von 6 gefunden');
+    await page.locator('#back').click();
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
@@ -92,7 +154,9 @@ async function main() {
       }
     }
     assert.deepEqual(await page.evaluate(() => [progressStage('maschine'), progressStage('orchester')]), [1, 3]);
+    await checkLegacyRounds(page);
     assert.deepEqual(errors, []);
+    console.log('Pflaster in beiden Richtungen, zwei alte inkompatible Runden, Profile und Fortschritt geprüft');
   } finally {
     await browser.close();
   }
