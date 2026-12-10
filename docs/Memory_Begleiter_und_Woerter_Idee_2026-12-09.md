@@ -1,7 +1,49 @@
 # Wer gehört dazu? – Viertes Memory-Spiel
 
-Stand: 09.12.2026  
-Status: **Idee / Konzeptentwurf, nicht zur Umsetzung freigegeben.** Die bestehende Sammlung mit drei Spielen bleibt unverändert.
+Stand 10.12.2026
+
+**Status** · Spielbarer Prototyp auf `prototyp/begleiter-memory-karten`. Veröffentlichung nur mit gesonderter Freigabe.
+
+## Verbindliche Spiellogik vom 10.12.2026
+
+Jedes Spielfeld hat sechs Karten. In „Der, die, das“, „Ich, du und die anderen“ und „Bunt gemixt“ zählt in beiden Suchrichtungen jede grammatisch passende, noch offene Karte. In der Rückwärtssuche darf ein Auftrag mehrere richtige Antworten haben. Die Karte „sie“ steht für Einzahl und Mehrzahl.
+
+Die [Testfassung](../prototypen/begleiter-memory/index.html) enthält alle sechs Präsensformen je Verb in einer zentralen Tabelle. Die 30 Infinitive und 119 Nomen entsprechen dem vereinbarten Pool. Nach jedem Treffer wird genau eine Karte erledigt. Der nächste Auftrag entsteht aus allen passenden Suchwörtern zu den verbleibenden Karten. Jede verbleibende Karte bringt mindestens einen möglichen Auftrag mit. Damit bleibt die Runde nach jeder richtigen Wahl lösbar, auch wenn eine andere Karte zum gleichen Auftrag gepasst hätte.
+
+Die Kartenanzahl ist im bestehenden Menü als feste Angabe sichtbar. Gespeicherte Sechserrunden können fortgesetzt werden. Angefangene Runden mit vier oder acht Karten aus früheren Testfassungen werden in dieser Fassung nicht zur Fortsetzung angeboten. Die Profil- und Fortschrittsdaten verwenden ihre bisherigen Schlüssel.
+
+### Prüfung der Präsensformen
+
+| Suchwort | Passende Pronomen |
+| --- | --- |
+| liest | du, er, sie (Einzahl), es |
+| kann | ich, er, sie (Einzahl), es |
+| mag | ich, er, sie (Einzahl), es |
+| darf | ich, er, sie (Einzahl), es |
+| tanzt | du, er, sie (Einzahl), es, ihr |
+| sind | wir, sie (Mehrzahl) |
+| lesen | wir, sie (Mehrzahl) |
+
+### Testergebnisse
+
+Der [automatisierte Logiktest](../tests/begleiter-memory.cjs) hat je 100 Spielfelder pro Kombination erzeugt. Er hat auf jedem Feld alle 63 nicht leeren Teilmengen der sechs Karten geprüft und jeden zulässigen Treffer weiterverfolgt. Die Tabelle zählt Spielfelder, auf denen mindestens ein Suchauftrag mehrere richtige Karten hatte.
+
+| Spielvariante | Passendes Wort finden | Passenden Begleiter finden |
+| --- | ---: | ---: |
+| Der, die, das | 100 von 100 | 100 von 100 |
+| Ich, du und die anderen | 100 von 100 | 100 von 100 |
+| Bunt gemixt | 83 von 100 | 93 von 100 |
+
+Der [Chromium-Test](../tests/begleiter-memory-browser.cjs) hat alle sechs Kombinationen bis zum Rundenende über die Spieloberfläche gespielt. In jeder Kombination hat er bei einem Auftrag mit mehreren Treffern eine passende Karte gewählt. Er hat auch falsches Aufdecken, den Wechsel im Zweispielermodus, das Fortsetzen nach Neuladen und die Fortschrittszähler von Maschine und Tierorchester geprüft.
+
+Tests aus dem Repository-Stammverzeichnis starten.
+
+```sh
+node tests/begleiter-memory.cjs
+node tests/begleiter-memory-browser.cjs
+```
+
+Der Browser-Test verwendet Playwright mit installiertem Chromium. Über `CHROMIUM_PATH` kann alternativ ein vorhandenes Chromium angegeben werden.
 
 ## Namensentscheidung – 10.12.2026
 Der vereinbarte Spieltitel lautet **„Wer gehört dazu?“**. Dieser Wortlaut einschließlich Fragezeichen ist für das Startmenü der Memory-Sammlung und den zugehörigen Bildbutton vorgesehen. „Bunt gemixt“ bleibt der Name der gemischten Spielvariante. Die Namensentscheidung ist keine Umsetzungs- oder Veröffentlichungsfreigabe.
@@ -50,7 +92,7 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 
 ### Spielregeln und Inhalte
 - Grundprinzip wie „Eigenschaften merken und finden“: Karten zunächst offen betrachten, mit „Ich bin bereit!“ verdecken, Suchauftrag anzeigen. Falsche Karte nach dem Lesen durch erneutes Antippen schließen. Richtige Karte bleibt bis „Weiter“ sichtbar und wird dann ausgegraut. Positionen bleiben unverändert. Runde endet, sobald alle Karten richtig gefunden sind; keine Wiederholung bereits erledigter Karten. Kein Zeitlimit als bisheriger Konzeptvorschlag.
-- Beide Suchrichtungen: Artikel/Pronomen → passendes Nomen/gebeugtes Verb sowie Nomen/gebeugtes Verb → passender Artikel/Pronomen. Je Karte nur ein einzelnes Pronomen, niemals „er / sie / es“ zusammen. Die Aufgabengenerierung muss Mehrdeutigkeiten vermeiden und alle Karten lösbar machen (z. B. „liest“ passt zu du, er, sie, es; bei Rückwärtssuche nur eines davon im Feld). Keine grammatisch richtige Antwort als falsch bewerten. „Bunt gemixt“ ist der vereinbarte Name für die gemischte Variante, auch für die Rückwärtssuche mit Artikeln und Pronomen auf einem Feld von sechs Karten. Separate Richtungswahl, größere Felder, weitere Begleiter und genaue Stufen bleiben offen.
+- Beide Suchrichtungen: Artikel/Pronomen → passendes Nomen/gebeugtes Verb sowie Nomen/gebeugtes Verb → passender Artikel/Pronomen. Je Karte nur ein einzelnes Pronomen, niemals „er / sie / es“ zusammen. Die Kartengenerierung und Trefferwertung folgen der verbindlichen Spiellogik vom 10.12.2026. „Bunt gemixt“ ist der vereinbarte Name für die gemischte Variante, auch für die Rückwärtssuche mit Artikeln und Pronomen auf einem Feld von sechs Karten. Separate Richtungswahl, größere Felder, weitere Begleiter und genaue Stufen bleiben offen.
 - Vorhandene Bilder der drei Memories für Nomen wiederverwenden, Beschriftungen getrennt hinterlegen; Artikel nicht auf den gesuchten Nomenkarten anzeigen. Bei Synonymen mit unterschiedlichem Genus muss die Wortbeschriftung eindeutig sein. Verben zunächst als Textkarten im Präsens, keine zusätzlichen Bilder erforderlich (Vorschlag).
 - Verbenpool von Heike (30, Originalwortlaut): lesen, sehen, machen, werden, laufen, kaufen, rennen, sein, wachen, bauen, mögen, sägen, sagen, schreiben, haben, geben, leben, heben, kennen, können, werfen, dürfen, loben, lieben, spielen, tanzen, waschen, naschen, bewegen, legen. Regelmäßige und unregelmäßige Präsensformen berücksichtigen. Keine stillschweigende Ersetzung von „wachen“; „steht“ war ein zusätzliches Beispiel, nicht Teil der Liste. Keine Zeitformen über das Präsens hinaus für den ersten Entwurf.
 
@@ -152,4 +194,4 @@ Die vertonte Maschine mit Grafiken, Kugelbahn, Wirbelrohren und dem vorhandenen 
 
 lesen, sehen, machen, werden, laufen, kaufen, rennen, sein, wachen, bauen, mögen, sägen, sagen, schreiben, haben, geben, leben, heben, kennen, können, werfen, dürfen, loben, lieben, spielen, tanzen, waschen, naschen, bewegen, legen.
 
-Präsensformen und eindeutige Zuordnung zu einzelnen Personalpronomen gemäß Spielregeln oben. Der Wortlaut „wachen“ bleibt erhalten; nicht eigenmächtig durch „aufwachen“ oder „waschen“ ersetzen. Keine zusätzlichen Verben ohne Abstimmung.
+Präsensformen und Zuordnung zu allen passenden Personalpronomen gemäß der verbindlichen Spiellogik vom 10.12.2026. Der Wortlaut „wachen“ bleibt erhalten; nicht eigenmächtig durch „aufwachen“ oder „waschen“ ersetzen. Keine zusätzlichen Verben ohne Abstimmung.
