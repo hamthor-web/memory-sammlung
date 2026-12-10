@@ -1,0 +1,86 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const htmlPath = path.join(__dirname, '../prototypen/begleiter-memory/index.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+const data = scripts.find(script => script.includes('const PRESENT_TENSE'));
+const logic = scripts.find(script => script.includes('function nextQuery'));
+const context = vm.createContext({ assert, console });
+
+vm.runInContext(data + logic + `
+  const expectedVerbs = 'lesen sehen machen werden laufen kaufen rennen sein wachen bauen mögen sägen sagen schreiben haben geben leben heben kennen können werfen dürfen loben lieben spielen tanzen waschen naschen bewegen legen';
+  assert.equal(Object.keys(PRESENT_TENSE).join(' '), expectedVerbs);
+  assert.deepEqual(Array.from(Object.values(NOUNS_BY_ARTICLE), entries => entries.length), [44, 39, 36]);
+  for (const forms of Object.values(PRESENT_TENSE)) {
+    assert.equal(forms.length, 6);
+    assert.ok(forms.every(Boolean));
+  }
+
+  const forms = {
+    liest: 'du er sie es',
+    kann: 'ich er sie es',
+    mag: 'ich er sie es',
+    darf: 'ich er sie es',
+    tanzt: 'du er sie es ihr',
+    sind: 'sie wir',
+    lesen: 'sie wir',
+  };
+  for (const [word, expected] of Object.entries(forms)) {
+    const verb = { kind: 'verb', word };
+    const partners = [...pronouns.keys()].map(word => ({ kind: 'verb', word }));
+    assert.equal(partners.filter(card => matches(verb, card, 'partner')).map(card => card.word).join(' '), expected);
+    assert.equal(partners.filter(card => matches(card, verb, 'word')).map(card => card.word).join(' '), expected);
+  }
+
+  // Verify every possible prompt and correct choice at every reachable
+  // subset of each board. A wrong attempt leaves that subset unchanged.
+  function checkBoard(cards, direction) {
+    const visited = new Set();
+    let ambiguous = false;
+    function visit(mask) {
+      if (!mask || visited.has(mask)) return;
+      visited.add(mask);
+      const current = cards.map((card, index) => ({ ...card, done: !(mask & (1 << index)) }));
+      const available = current.filter(card => !card.done);
+      const candidates = new Map(available.flatMap(card =>
+        [...queryWords(card, direction)].map(word => [card.kind + ':' + word, { kind: card.kind, word }])));
+      assert.ok(candidates.size);
+      const selected = nextQuery(current, direction);
+      assert.ok(candidates.has(selected.kind + ':' + selected.word));
+      const next = nextQuery(current, direction, selected);
+      if (candidates.size > 1) assert.notDeepEqual(next, selected);
+      for (const query of candidates.values()) {
+        const answers = available.filter(card => matches(query, card, direction));
+        assert.ok(answers.length);
+        if (answers.length > 1) ambiguous = true;
+        for (const card of answers) visit(mask & ~(1 << current.indexOf(card)));
+      }
+    }
+    visit((1 << cards.length) - 1);
+    assert.equal(visited.size, 63);
+    return ambiguous;
+  }
+
+  // Make board generation and failures reproducible.
+  let seed = 20261210;
+  Math.random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 2 ** 32;
+  };
+  for (const [variant, nounCount] of [['articles', 6], ['verbs', 0], ['mixed', 3]]) {
+    for (const direction of ['word', 'partner']) {
+      let ambiguous = 0;
+      for (let round = 0; round < 100; round++) {
+        const cards = makeCards(variant, direction);
+        assert.equal(cards.length, 6);
+        assert.equal(cards.filter(card => card.kind === 'noun').length, nounCount);
+        if (checkBoard(cards, direction)) ambiguous++;
+      }
+      console.log(variant, direction, '100 Spielfelder, davon mit mehreren Treffern:', ambiguous);
+      assert.ok(ambiguous > 0);
+    }
+  }
+`, context);
