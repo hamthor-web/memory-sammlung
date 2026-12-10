@@ -22,7 +22,7 @@ function productionFiles(){
  vm.runInContext(fs.readFileSync(path.join(root,'cards.js'),'utf8'),context);
  function strings(value,base){if(typeof value==='string')reference(value,base);else if(Array.isArray(value))value.forEach(v=>strings(v,base));else if(value&&typeof value==='object')Object.values(value).forEach(v=>strings(v,base));}
  strings(vm.runInContext('MEMORY_CARDS',context),'cards.js');
- while(queue.length){const file=queue.shift();if(file==='offline-files.js')continue;if(!/\.(?:html|js|css|svg|webmanifest)$/.test(file))continue;const text=fs.readFileSync(path.join(root,file),'utf8');
+ while(queue.length){const file=queue.shift();if(file==='offline-files.js')continue;if(!/\.(?:html|js|css|svg|webmanifest)$/.test(file))continue;const text=fs.readFileSync(path.join(root,file),'utf8').replace(/data:[^,\s]+;base64,[A-Za-z0-9+/=]+/g,'data:');
   if(file.endsWith('.webmanifest')){const data=JSON.parse(text);for(const icon of data.icons||[])reference(icon.src,file);}
   for(const match of text.matchAll(/(?:src|href|poster)=["']([^"']+)["']/g))reference(match[1],file);
   for(const match of text.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g))reference(match[1],file);

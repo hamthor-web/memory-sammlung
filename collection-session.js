@@ -11,8 +11,7 @@
  function warn(){let note=document.getElementById('collectionSaveWarning');if(!note){note=document.createElement('p');note.id='collectionSaveWarning';note.className='collection-save-warning';note.setAttribute('role','alert');document.body.append(note);}note.textContent='Dein Fortschritt konnte nicht gespeichert werden. Bitte lass dir helfen und halte das Spiel geöffnet.';}
  const profiles=MemoryProfiles.createStore(storage),progress=MemoryProgress.createStore(storage,warn);
  let owner=profiles.active(),tracked=null,paused=false,modal=null;
- const nested=/\/(wortmemory|synonymmemory|verrueckt-gesucht)\//.test(location.pathname);
- const home=new URL(nested?'../index.html?menu=1':'index.html?menu=1',location.href);
+ const home=new URL('index.html?menu=1',assetRoot);
  function save(game,state){return !paused&&owner&&progress.saveRound(owner.id,game,state);}
  function clear(game){return owner&&progress.clearRound(owner.id,game);}
  function flush(){if(!owner||!tracked||paused)return;const state=tracked.capture();if(state)save(tracked.game,state);}

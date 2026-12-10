@@ -431,3 +431,18 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.games .game-begleiter .begleiter-link { align-self: center }
+.begleiter-link {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 48px;
+  aspect-ratio: 6;
+  padding-inline-start: 18%;
+  background: url("prototypen/begleiter-memory/assets/menu-button.png") center / contain no-repeat;
+  color: #173c2a;
+  font-size: clamp(.875rem, 2.8vw, 1.6rem);
+  font-weight: 800;
+  text-decoration: none;
+}
