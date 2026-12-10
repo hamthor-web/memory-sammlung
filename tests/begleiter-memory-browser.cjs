@@ -10,14 +10,16 @@ async function enter(page) {
   await page.waitForFunction(() => typeof checkpoint === 'function');
 }
 
-async function playRound(page, variant, direction, mode, checkResume) {
+async function playRound(page, variant, direction, mode, checkResume, count = 6) {
+  await page.locator("#count").click();
+  await page.locator(`#count-options [data-value="${count}"]`).click();
   await page.locator('#variant').click();
   await page.locator(`#variant-options [data-value="${variant}"]`).click();
   await page.locator('#direction').click();
   await page.locator(`#direction-options [data-value="${direction}"]`).click();
   await page.locator(`[data-mode="${mode}"]`).click();
   await page.locator('#start').click();
-  assert.equal(await page.locator('#board .card').count(), 6);
+  assert.equal(await page.locator('#board .card').count(), count);
   await page.locator('#ready').click();
 
   if (checkResume) {
@@ -29,7 +31,7 @@ async function playRound(page, variant, direction, mode, checkResume) {
 
   let wrongTried = false;
   let multipleAnswers = 0;
-  for (let found = 0; found < 6; found++) {
+  for (let found = 0; found < count; found++) {
     const { answers, wrong } = await page.evaluate(() => {
       const answers = [];
       let wrong = -1;
@@ -74,7 +76,9 @@ async function checkLegacyRounds(page) {
   ];
   for (const [index, fixture] of cases.entries()) {
     await page.evaluate(({ fixture, index }) => {
-      CollectionSession.save(gameKey, { ...checkpoint(), round: {
+      const prior = checkpoint();
+      delete prior.selectedCount; // A backup made before the card selector existed.
+      CollectionSession.save(gameKey, { ...prior, round: {
         id: 'legacy-noun-' + index, variant: 'articles', direction: fixture.direction, mode: 1,
         picture: selectedPicture(), phase: 'search',
         cards: fixture.words.map(word => ({ kind: 'noun', word })),
@@ -92,11 +96,13 @@ async function checkLegacyRounds(page) {
       assert.ok(await page.locator('#resume').isHidden());
       assert.ok(await page.getByText('Deine alte Runde', { exact: false }).isVisible());
       await page.getByRole('button', { name: 'Neue Runde', exact: true }).click();
-      assert.equal(await page.locator('#board .card').count(), 6);
+      assert.equal(await page.locator('#board .card').count(), 4);
       await page.locator('#back').click();
       continue;
     }
+    assert.equal(await page.locator('#count').textContent(), '4 Karten');
     await page.locator('#resume').click();
+    assert.equal(await page.locator('#board .card').count(), 6);
     assert.equal(await page.locator('#search-word').textContent(), fixture.cue);
     const card = page.locator('#board [data-index="' + fixture.answer + '"]');
     if (fixture.direction === 'partner') {
@@ -119,6 +125,16 @@ async function checkLegacyRounds(page) {
     await page.locator('#next').click();
     assert.equal(await page.locator('#progress').textContent(), '1 von 6 gefunden');
     await page.locator('#back').click();
+    const savedRound = await page.evaluate(() => readRound());
+    await page.locator('#count').click();
+    await page.locator('#count-options [data-value="8"]').click();
+    await page.reload();
+    assert.equal(await page.locator('#count').textContent(), '8 Karten');
+    await page.locator('#resume').click();
+    assert.deepEqual(await page.evaluate(() => game), savedRound);
+    assert.equal(await page.locator('#board .card').count(), 6);
+    assert.equal(await page.locator('#progress').textContent(), '1 von 6 gefunden');
+    await page.locator('#back').click();
   }
 }
 
@@ -139,7 +155,7 @@ async function main() {
     await page.locator('#name').fill('Testkind');
     await page.locator('#newProfile button').click();
     await enter(page);
-    assert.equal(await page.locator('.card-count').textContent(), '6 Karten');
+    assert.equal(await page.locator('#count').textContent(), '4 Karten');
 
     for (const variant of ['articles', 'verbs', 'mixed']) {
       for (const direction of ['word', 'partner']) {
@@ -167,15 +183,17 @@ async function main() {
     await page.locator('#newProfile button').click();
     await enter(page);
     assert.deepEqual(await page.evaluate(() => checkpoint()), {});
-    await playRound(page, 'articles', 'word', 1, true);
+    assert.equal(await page.locator('#count').textContent(), '4 Karten');
+    await playRound(page, 'articles', 'word', 1, true, 4);
     await page.locator('#progress-toggle').click();
     await page.locator('#choose-picture').click();
     await page.getByRole('button', {name:/Das Tierorchester/}).click();
-    await playRound(page, 'verbs', 'word', 1, true);
+    await playRound(page, 'verbs', 'word', 1, true, 8);
     await page.locator('#start').click();
     await page.locator('#ready').click();
     await page.reload();
     await page.locator('#resume').click();
+    assert.equal(await page.locator('#board .card').count(), 8);
     assert.deepEqual(await page.evaluate(() => [progressStage(),progressStage('orchester')]), [1,1]);
     await page.locator('#back').click();
     await page.locator('#collection-home').click();

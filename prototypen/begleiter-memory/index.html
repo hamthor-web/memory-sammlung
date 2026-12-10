@@ -106,7 +106,6 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 750 }
 .setup-dropdown > span { display: block; font-weight: 750 }
 .setup-dropdown > .dropdown-toggle { width: 100%; margin-top: .22em }
 .setup-dropdown > .dropdown-panel { margin-top: .22em }
-.setup-dropdown > .card-count { margin-top: .22em; padding: .55em .75em; font-weight: inherit }
 #search-example { grid-column: 1 / -1; margin: 0; text-align: center; font-size: .9em }
 .choices button { min-width: 0; min-height: calc(62px * var(--field-size)); padding-inline: .35em }
 #names { max-width: 38rem; margin: auto }
@@ -381,8 +380,13 @@ dialog h2 { margin: 0 0 10px }
           </div>
         </div>
         <div class="setup-dropdown">
-          <span>Spielfeld</span>
-          <span class="card-count">6 Karten</span>
+          <span id="count-label">Spielfeld</span>
+          <button id="count" type="button" class="dropdown-toggle" aria-controls="count-options" aria-expanded="false" aria-labelledby="count-label count">4 Karten</button>
+          <div id="count-options" class="dropdown-panel dropdown-actions" role="group" aria-labelledby="count-label" data-setting="count" hidden>
+            <button type="button" data-value="4" aria-pressed="true">4 Karten</button>
+            <button type="button" data-value="6" aria-pressed="false">6 Karten</button>
+            <button type="button" data-value="8" aria-pressed="false">8 Karten</button>
+          </div>
         </div>
         <p id="search-example"></p>
       </div>
@@ -674,7 +678,7 @@ const nounsByWord = new Map(nouns.map(noun => [noun.word, noun]));
 const nounsByArticle = new Map(articles.map(article =>
   [article, nouns.filter(noun => noun.article === article).map(noun => noun.word)]));
 
-const CARD_COUNT = 6;
+const CARD_COUNTS = [4, 6, 8];
 
 function shuffled(items) {
   const result = [...items];
@@ -699,6 +703,8 @@ function matches(query, card, direction) {
 
 function makeVerbCards(direction, count) {
   const partners = shuffled(pronouns.keys()).slice(0, count);
+  // Seven distinct labels cover eight meanings: both third-person forms use „sie“.
+  if (count > partners.length) partners.push('sie');
   if (direction === 'partner') {
     return partners.map(word => ({ kind: 'verb', word }));
   }
@@ -724,9 +730,9 @@ function makeNounCards(direction, count) {
   });
 }
 
-function makeCards(variant, direction) {
-  const nounCount = variant === 'articles' ? CARD_COUNT : variant === 'mixed' ? CARD_COUNT / 2 : 0;
-  return shuffled([...makeNounCards(direction, nounCount), ...makeVerbCards(direction, CARD_COUNT - nounCount)]);
+function makeCards(variant, direction, count) {
+  const nounCount = variant === 'articles' ? count : variant === 'mixed' ? count / 2 : 0;
+  return shuffled([...makeNounCards(direction, nounCount), ...makeVerbCards(direction, count - nounCount)]);
 }
 
 function queryWords(card, direction) {
@@ -774,7 +780,8 @@ function checkpoint() {
   return activeProfile && CollectionSession.progress.loadRound(activeProfile.id, gameKey) || {};
 }
 let game = null;
-const setup = { mode: 1, variant: 'articles', direction: 'word' };
+const selectedCount = checkpoint().selectedCount;
+const setup = { mode: 1, variant: 'articles', direction: 'word', count: CARD_COUNTS.includes(selectedCount) ? selectedCount : 4 };
 const examples = {
   articles: ['der → Baum', 'Baum → der'],
   verbs: ['wir → spielen', 'spielen → wir'],
@@ -790,7 +797,7 @@ function compatibleNouns(round) {
 
 function readRound() {
   const round = checkpoint().round;
-  return Array.isArray(round?.cards) && round.cards.length === CARD_COUNT ? round : null;
+  return Array.isArray(round?.cards) && CARD_COUNTS.includes(round.cards.length) ? round : null;
 }
 
 function saveRound() {
@@ -891,7 +898,7 @@ function startRound() {
     id: makeId(),
     picture: setup.mode === 1 ? selectedPicture() : null,
     phase: 'study',
-    cards: makeCards(setup.variant, setup.direction),
+    cards: makeCards(setup.variant, setup.direction, setup.count),
     query: null,
     turned: null,
     player: 0,
@@ -1130,7 +1137,8 @@ $('setup').querySelector('.setup-options').addEventListener('click', event => {
   const option = event.target.closest('[data-value]');
   if (!option) return;
   const key = option.closest('[data-setting]').dataset.setting;
-  setup[key] = option.dataset.value;
+  setup[key] = key === 'count' ? Number(option.dataset.value) : option.dataset.value;
+  if (key === 'count') CollectionSession.save(gameKey, { ...checkpoint(), selectedCount: setup.count });
   setDropdown($(key), false);
   renderSetup();
   $(key).focus({ preventScroll: true });

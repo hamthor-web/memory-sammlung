@@ -15,8 +15,14 @@ async function run(browser, width, height, large){
     await page.locator('#newProfile button').click();
     await page.locator('.begleiter-link').click();
     await l('introSkip').click();
+    await page.waitForURL('**/prototypen/begleiter-memory/index.html');
+    await page.waitForFunction(() => typeof checkpoint === 'function');
     const seen=[];
-    for(const variant of ['articles','verbs','mixed']) for(const direction of ['word','partner']){
+    for(const count of [4,6,8]) for(const variant of ['articles','verbs','mixed']) for(const direction of ['word','partner']){
+      await l('count').click();
+      await page.locator(`#count-options [data-value="${count}"]`).click();
+      const mode = large ? 2 : 1;
+      await page.locator(`[data-mode="${mode}"]`).click();
       await l('variant').click();
       await page.locator(`#variant-options [data-value="${variant}"]`).click();
       await l('direction').click();
@@ -53,13 +59,13 @@ async function run(browser, width, height, large){
         if(label!=='after finish') {
           assert.deepEqual(cur.live,base.live,[width,height,large,variant,direction,label].join('/'));
           if(label==='start search'||label.startsWith('next')) kinds.push(cur.kind);
-          assert.equal(cur.live.length,6);
+          assert.equal(cur.live.length,count);
         }
       };
       await l('ready').click();
       await check('start search',base.stage);
       let wrongTried=false;
-      for(let i=0;i<6;i++) {
+      for(let i=0;i<count;i++) {
         const {answer, wrong}=await page.evaluate(()=>{
           const board=[...document.querySelectorAll('.board .card')];
           const open=game.cards.map((c,n)=>({c,n})).filter(({c})=>!c.done);
@@ -76,19 +82,20 @@ async function run(browser, width, height, large){
           assert.equal(await l('feedback').getAttribute('data-kind'),'miss');
           await check('wrong card',base.stage);
           await card(wrong).click();
+          if(mode===2) await l('take-turn').click();
           wrongTried=true;
         }
         await card(answer).click();
         assert.equal(await l('feedback').getAttribute('data-kind'),'hit');
         await check('hit '+(i+1),base.stage);
         await l('next').click();
-        if(i!==5) await check('next '+(i+1),base.stage);
+        if(i+1<count) await check('next '+(i+1),base.stage);
       }
       assert.equal(await l('finish').isVisible(),true);
-      await check('after finish',base.stage+1);
+      await check('after finish',Math.min(10,base.stage+(mode===1 ? 1 : 0)));
       await l('back').click();
       if(variant==='mixed'&&direction==='partner') assert.equal(new Set(kinds).size,2);
-      seen.push({variant,direction,kinds});
+      seen.push({count,mode,variant,direction,kinds});
     }
     assert.deepEqual(errors,[]);
     return {width,height,large,seen};
