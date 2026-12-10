@@ -34,3 +34,12 @@ if(!management){management=document.createElement('dialog');management.id='appMa
 let manageButton=document.getElementById('manageApp');if(!manageButton){manageButton=document.createElement('button');manageButton.id='manageApp';manageButton.type='button';manageButton.textContent='App verwalten';document.querySelector('header').append(manageButton);}manageButton.onclick=()=>management.showModal();
 const manageFromLogin=document.createElement('button');manageFromLogin.id='manageAppFromLogin';manageFromLogin.type='button';manageFromLogin.textContent='App verwalten';manageFromLogin.onclick=()=>management.showModal();dialog.append(manageFromLogin);
 const retryLink=document.createElement('a');retryLink.href='aktualisierung-retten.html';retryLink.textContent='Aktualisierung erneut starten';management.append(retryLink);
+
+// Route clicks on the tile through its existing game link and intro controller.
+for (const tile of document.querySelectorAll('.games .game')) {
+ const link = tile.querySelector('a[href]');
+ tile.addEventListener('click', event => {
+  if (event.target.closest('a, button, input, select, textarea')) return;
+  link.click();
+ });
+}

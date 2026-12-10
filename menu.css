@@ -446,3 +446,5 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
   font-weight: 800;
   text-decoration: none;
 }
+
+.games .game { cursor: pointer; }
