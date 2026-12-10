@@ -8,7 +8,7 @@ Stand 10.12.2026
 
 Jedes Spielfeld hat sechs Karten. In „Der, die, das“, „Ich, du und die anderen“ und „Bunt gemixt“ zählt in beiden Suchrichtungen jede grammatisch passende, noch offene Karte. In der Rückwärtssuche darf ein Auftrag mehrere richtige Antworten haben. Die Karte „sie“ steht für Einzahl und Mehrzahl.
 
-Die [Testfassung](../prototypen/begleiter-memory/index.html) enthält alle sechs Präsensformen je Verb in einer zentralen Tabelle. Die 30 Infinitive und 119 Nomen entsprechen dem vereinbarten Pool. Nach jedem Treffer wird genau eine Karte erledigt. Der nächste Auftrag entsteht aus allen passenden Suchwörtern zu den verbleibenden Karten. Jede verbleibende Karte bringt mindestens einen möglichen Auftrag mit. Damit bleibt die Runde nach jeder richtigen Wahl lösbar, auch wenn eine andere Karte zum gleichen Auftrag gepasst hätte.
+Die [Testfassung](../prototypen/begleiter-memory/index.html) enthält alle sechs Präsensformen je Verb in einer zentralen Tabelle. Die Testfassung wurde ursprünglich mit 30 Infinitiven und 119 Nomen erstellt. Der am 10.12.2026 nachträglich beschlossene Nomenpool umfasst 117 Nomen; die Anpassung des Spielcodes ist gesondert vorzunehmen und zu prüfen. Nach jedem Treffer wird genau eine Karte erledigt. Der nächste Auftrag entsteht aus allen passenden Suchwörtern zu den verbleibenden Karten. Jede verbleibende Karte bringt mindestens einen möglichen Auftrag mit. Damit bleibt die Runde nach jeder richtigen Wahl lösbar, auch wenn eine andere Karte zum gleichen Auftrag gepasst hätte.
 
 Die Kartenanzahl ist im bestehenden Menü als feste Angabe sichtbar. Gespeicherte Sechserrunden können fortgesetzt werden. Angefangene Runden mit vier oder acht Karten aus früheren Testfassungen werden in dieser Fassung nicht zur Fortsetzung angeboten. Die Profil- und Fortschrittsdaten verwenden ihre bisherigen Schlüssel.
 
@@ -121,15 +121,24 @@ Dieser Abschnitt hat Vorrang vor den historischen Vorschlägen oben. Die folgend
 
 Die vertonte Maschine mit Grafiken, Kugelbahn, Wirbelrohren und dem vorhandenen Abschlussvideo liegt als eigenständige Animation im Repository. Der [Anschluss für das vierte Memory](../prototypen/verrueckte-maschine/README.md#anschluss-an-das-vierte-memory) nimmt die erspielte Stufe von 0 bis 10 entgegen. Die Testfassung mit Regler bleibt separat aufrufbar. Die Verknüpfung mit Spielrunde, Profil und Erfolgsbildern gehört zur späteren Umsetzung des vierten Memorys.
 
-## Verbindlicher Wörterpool – 09.12.2026
+## Verbindliche Nomen- und Bildentscheidung – 10.12.2026
 
-**Von Heike vereinbarter Wortbestand für das vierte Memory-Spiel:** 119 Nomen (44 der, 39 die, 36 das) und 30 Verben. Diese Liste ersetzt frühere Wortpool-Entwürfe und Beispiele. Die bisherigen drei Memory-Spiele bleiben unverändert. Die Wortauswahl ist verbindlich; dies ist keine Freigabe zur Integration oder Veröffentlichung.
+Von Heike bestätigt: „der Flügel“ und „das Gummibärchen“ entfallen ausschließlich aus dem vierten Memory „Wer gehört dazu?“. Grund: Die vorhandenen Bilder zeigen zwei Vogelflügel bzw. viele Gummibärchen und können eine Mehrzahlzuordnung nahelegen. Keine Ersatzmotive, keine Ersatzwörter. Der verbindliche Pool umfasst nun 117 Nomen (43 der, 39 die, 35 das) sowie unverändert 30 Verben.
+
+- Nomen werden in beiden Suchrichtungen und auch in „Bunt gemixt“ ausschließlich in der Einzahl (Nominativ) verwendet. „die“ ist bei Nomen der Artikel der weiblichen Einzahl; die Mehrzahl bleibt eine mögliche spätere Erweiterung, nicht Bestandteil des aktuellen Pools.
+- Nomen sind immer mit passender Illustration und Wortbeschriftung anzuzeigen, auch als Suchauftrag bei „Finde den passenden Begleiter“. Das Bild muss die beabsichtigte Einzahl eindeutig zeigen. Bei identischer Singular- und Pluralform (z. B. Pflaster, Fenster, Igel, Brötchen) ist die Bildinformation für die Zuordnung entscheidend. Keine eingebrannten Lösungsartikel oder Lösungssätze anzeigen. Beispiel: ein Heftpflaster → das Pflaster.
+- Die Mehrzahl der Personalpronomen und die beiden Bedeutungen von „sie“ sowie alle grammatisch passenden Treffer bei Verben bleiben unverändert gültig.
+- Bestehende Bilder und Wortbestände der anderen drei Memories bleiben unverändert. Kein Löschen der Bilddateien. Diese Änderung dokumentiert die Entscheidung; Spielcode und Teststand werden hierdurch nicht geändert.
+
+## Verbindlicher Wörterpool – 09.12.2026, aktualisiert am 10.12.2026
+
+**Von Heike vereinbarter Wortbestand für das vierte Memory-Spiel:** 117 Nomen (43 der, 39 die, 35 das) und 30 Verben. Diese Liste ersetzt frühere Wortpool-Entwürfe und Beispiele. Die bisherigen drei Memory-Spiele bleiben unverändert. Die Wortauswahl ist verbindlich; dies ist keine Freigabe zur Integration oder Veröffentlichung.
 
 ### Nomen nach Artikeln
 
 † = eines der 21 neu beauftragten Bildmotive. Heike berichtet, dass Work die Bilder inzwischen erstellt hat. Dateipfade, Qualität und Zuordnung der neuen Assets sind bei der Integration anhand der tatsächlich von Work bereitgestellten Dateien zu prüfen; dieser Dokumentationscommit enthält keine Bilddateien.
 
-| der (44) | die (39) | das (36) |
+| der (43) | die (39) | das (35) |
 | --- | --- | --- |
 | Arzt | Apfelsine | Auto |
 | Aufzug | Baumkrone | Baby † |
@@ -141,36 +150,35 @@ Die vertonte Maschine mit Grafiken, Kugelbahn, Wirbelrohren und dem vorhandenen 
 | Eimer | Feder | Buch † |
 | Eiswürfel | Fensterscheibe | Ei † |
 | Fernseher | Fliese | Fahrrad |
-| Flügel | Glühbirne | Fenster † |
-| Gehweg | Großmutter | Feuerzeug † |
-| Hahn | Heidelbeere | Flugzeug |
-| Igel | Kartoffel † | Gartentor |
-| Junge | Kastanienschale | Geschenk † |
-| Kaktus | Krone | Geschäft |
-| Keks | Kuscheldecke | Glas † |
-| Koffer | Leiter † | Gummibärchen |
-| Laden | Linse | Handtuch † |
-| Lampenschirm | Lok | Haus † |
-| Luftballon | Mama | Hemd † |
-| Lutscher | Möhre | Kleid † |
-| Müll | Musiknote | Klo |
-| Mülleimer | Mutter | Paar |
-| Nadelzweig | Mütze | Pferd † |
-| Nagel | Nähnadel | Pflaster |
-| Opa | Note | Plätzchen |
-| Papa | Oma | Rad † |
-| Pfannkuchen | Orange | Schaf † |
-| Postbote | Pfütze | Schloss |
-| Rucksack | Puppe † | Sofa |
-| Schal | Schale | Speiseeis |
-| Schirm | Schaufel | Streichholz |
-| Schneeball | Schlange | Telefon † |
-| Schulranzen | Schultasche | Tor |
-| Schwamm | Semmel | Türschloss |
-| Stein | Straßenbahn † |  |
-| Strauß | Toilette |  |
-| Strom | Tüte |  |
-| Teddy |  |  |
+| Gehweg | Glühbirne | Fenster † |
+| Hahn | Großmutter | Feuerzeug † |
+| Igel | Heidelbeere | Flugzeug |
+| Junge | Kartoffel † | Gartentor |
+| Kaktus | Kastanienschale | Geschenk † |
+| Keks | Krone | Geschäft |
+| Koffer | Kuscheldecke | Glas † |
+| Laden | Leiter † | Handtuch † |
+| Lampenschirm | Linse | Haus † |
+| Luftballon | Lok | Hemd † |
+| Lutscher | Mama | Kleid † |
+| Müll | Möhre | Klo |
+| Mülleimer | Musiknote | Paar |
+| Nadelzweig | Mutter | Pferd † |
+| Nagel | Mütze | Pflaster |
+| Opa | Nähnadel | Plätzchen |
+| Papa | Note | Rad † |
+| Pfannkuchen | Oma | Schaf † |
+| Postbote | Orange | Schloss |
+| Rucksack | Pfütze | Sofa |
+| Schal | Puppe † | Speiseeis |
+| Schirm | Schale | Streichholz |
+| Schneeball | Schaufel | Telefon † |
+| Schulranzen | Schlange | Tor |
+| Schwamm | Schultasche | Türschloss |
+| Stein | Semmel |  |
+| Strauß | Straßenbahn † |  |
+| Strom | Toilette |  |
+| Teddy | Tüte |  |
 | Topf |  |  |
 | Wasserhahn |  |  |
 | Wattebausch |  |  |
