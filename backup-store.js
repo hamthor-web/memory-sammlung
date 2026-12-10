@@ -39,6 +39,8 @@
   if(value.rounds!==undefined){if(!object(value.rounds))fail();for(const [game,round] of Object.entries(value.rounds)){if(!games.includes(game)||!object(round)||round.version!==1||!object(round.state))fail();const s=round.state;
    if(game==='begleiter-memory'){
     const pictures=['maschine','orchester'];
+    if(s.units!==undefined&&(!object(s.units)||Object.entries(s.units).some(([id,n])=>!pictures.includes(id)||!Number.isSafeInteger(n)||n<0)))fail();
+    if(s.round?.misses!==undefined&&![0,1,2].includes(s.round.misses))fail();
     if(s.selectedCount!==undefined&&![4,6,8].includes(s.selectedCount))fail();
     if(s.picture!==undefined&&!pictures.includes(s.picture))fail();
     if(s.completed!==undefined&&(!object(s.completed)||Object.entries(s.completed).some(([key,ids])=>!pictures.includes(key)||!Array.isArray(ids)||ids.length>10||ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)))fail();

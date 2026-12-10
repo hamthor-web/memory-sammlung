@@ -45,7 +45,7 @@ vm.runInContext(data + logic + `
   }
 
   // Verify every possible prompt and correct choice at every reachable
-  // subset of each board. A wrong attempt leaves that subset unchanged.
+  // subset of each board. A shown solution retires one matching card as well.
   function checkBoard(cards, direction) {
     const visited = new Set();
     let ambiguous = false;
@@ -61,6 +61,16 @@ vm.runInContext(data + logic + `
       assert.ok(candidates.has(selected.kind + ':' + selected.word));
       const next = nextQuery(current, direction, selected);
       if (candidates.size > 1) assert.notDeepEqual(next, selected);
+      const retired = new Set();
+      for (const card of current.filter(card => card.done)) {
+        const [word] = queryWords(card, direction);
+        card.shownFor = card.kind + ':' + word;
+        retired.add(card.shownFor);
+      }
+      const afterHelp = nextQuery(current, direction, selected);
+      const afterHelpKey = afterHelp.kind + ':' + afterHelp.word;
+      assert.ok(candidates.has(afterHelpKey));
+      if ([...candidates.keys()].some(key => !retired.has(key))) assert.ok(!retired.has(afterHelpKey));
       for (const query of candidates.values()) {
         const answers = available.filter(card => matches(query, card, direction));
         assert.ok(answers.length);
@@ -93,3 +103,22 @@ vm.runInContext(data + logic + `
     }
   }
 `, context);
+
+// Test the same settlement used by the UI, including zero own hits with an existing surplus.
+const scoringScript = scripts.find(script => script.includes('function finishProgress'));
+const scoring = scoringScript.slice(scoringScript.indexOf('function roundUnits'), scoringScript.indexOf('function completeRound'));
+const scoreContext = vm.createContext({assert, console});
+vm.runInContext(scoring + `
+  for (const size of [4,6,8]) for (let own=0; own<=size; own++) for (let bank=0; bank<=36; bank++) {
+    const state = {units:{maschine:bank,orchester:7},completed:{maschine:['old']}};
+    const round = {id:'new',mode:1,picture:'maschine',phase:'search',cards:Array(size),points:[own,0]};
+    finishProgress(state,round);
+    const total = bank + own * (24 / size);
+    const award = own > 0 && total >= 12;
+    assert.equal(round.newPart,award);
+    assert.equal(state.units.maschine,total - (award ? 12 : 0));
+    assert.equal(state.units.orchester,7);
+    assert.equal(state.completed.maschine.length,1+Number(award));
+  }
+  console.log('PASS 777 settlement cases: all board sizes, zero, partial credit, surplus, one award maximum.');
+`, scoreContext);

@@ -77,18 +77,28 @@ async function run(browser, width, height, large){
           return {answer:answers.at(-1).n,wrong:open.find(({c})=>!matches(game.query,c,game.direction))?.n};
         });
         const card=i=>page.locator(`#board [data-index="${i}"]`);
+        let demonstrated = false;
         if(!wrongTried&&wrong!==undefined){
           await card(wrong).click();
           assert.equal(await l('feedback').getAttribute('data-kind'),'miss');
           await check('wrong card',base.stage);
           await card(wrong).click();
           if(mode===2) await l('take-turn').click();
+          await card(wrong).click();
+          assert.equal(await l('feedback').getAttribute('data-kind'),'solution');
+          assert.equal(await page.evaluate(()=>matches(game.query,game.cards[game.turned],game.direction)),true);
+          assert.equal(await page.locator('#board button:enabled').count(),0);
+          await check('shown solution',base.stage);
+          demonstrated=true;
           wrongTried=true;
         }
-        await card(answer).click();
-        assert.equal(await l('feedback').getAttribute('data-kind'),'hit');
-        await check('hit '+(i+1),base.stage);
+        if(!demonstrated){
+          await card(answer).click();
+          assert.equal(await l('feedback').getAttribute('data-kind'),'hit');
+          await check('hit '+(i+1),base.stage);
+        }
         await l('next').click();
+        if(demonstrated && mode===2 && i+1<count) await l('take-turn').click();
         if(i+1<count) await check('next '+(i+1),base.stage);
       }
       assert.equal(await l('finish').isVisible(),true);
