@@ -133,6 +133,17 @@ input {
 .task p, .feedback { margin: 4px 0 }
 .task strong { display: block; font-size: 1.7em; overflow-wrap: anywhere }
 .task .illustration { width: min(100%, clamp(4rem, 19vmin, 8rem)); margin: .25em auto }
+.task .task-slot { display: grid }
+.task-slot > * { grid-area: 1 / 1 }
+.task-reserve, .card[data-state=covered] > * { visibility: hidden }
+#search-image { display: flow-root }
+#search-image[data-reserve=true]:empty::before {
+  content: "";
+  display: block;
+  width: min(100%, clamp(4rem, 19vmin, 8rem));
+  aspect-ratio: 1;
+  margin: .25em auto;
+}
 .feedback:empty { display: none }
 .feedback[data-kind=hit] { color: #1d5e36 }
 .feedback[data-kind=miss] { color: #8d3318 }
@@ -405,9 +416,15 @@ dialog h2 { margin: 0 0 10px }
         <span id="scores" hidden></span>
       </div>
       <div class="task">
-        <p id="prompt"></p>
+        <div class="task-slot">
+          <p id="study-prompt">Schau dir die Karten an. Merke dir, wo sie liegen.</p>
+          <p id="prompt"></p>
+        </div>
         <div id="search-image" hidden></div>
-        <strong id="search-word" hidden></strong>
+        <div class="task-slot">
+          <strong id="word-reserve" class="task-slot task-reserve" aria-hidden="true"></strong>
+          <strong id="search-word" hidden></strong>
+        </div>
       </div>
       <div id="board" class="board" aria-label="Memorykarten"></div>
       <p class="feedback" id="feedback" role="status"></p>
@@ -1009,18 +1026,17 @@ function drawCards() {
     button.dataset.state = card.done ? 'done' : index === game.turned ? game.phase : showing ? 'open' : 'covered';
     button.disabled = card.done || ['hit', 'handover'].includes(game.phase) ||
       (game.phase === 'miss' && index !== game.turned);
-    if (showing) {
-      const label = document.createElement('span');
-      label.className = 'card-word';
-      label.textContent = card.word;
-      if (card.kind === 'noun' && game.direction === 'word') {
-        button.dataset.picture = 'true';
-        label.style.setProperty('--letters', card.word.length);
-        button.append(illustration(nounsByWord.get(card.word)));
-      }
-      button.append(label);
-      if (card.done) button.setAttribute('aria-label', card.word + ', gefunden');
-    } else {
+    const label = document.createElement('span');
+    label.className = 'card-word';
+    label.textContent = card.word;
+    if (card.kind === 'noun' && game.direction === 'word') {
+      button.dataset.picture = 'true';
+      label.style.setProperty('--letters', card.word.length);
+      button.append(illustration(nounsByWord.get(card.word)));
+    }
+    button.append(label);
+    if (card.done) button.setAttribute('aria-label', card.word + ', gefunden');
+    if (!showing) {
       button.setAttribute('aria-label', 'Karte ' + (index + 1) + ', verdeckt');
     }
     return button;
@@ -1034,7 +1050,9 @@ function renderGame() {
   $('scores').hidden = game.mode !== 2;
   $('scores').textContent = game.names.map((name, index) => name + ': ' + game.points[index]).join(' · ');
   const study = game.phase === 'study';
-  $('prompt').textContent = study ? 'Schau dir die Karten an. Merke dir, wo sie liegen.' :
+  $('study-prompt').classList.toggle('task-reserve', !study);
+  $('prompt').classList.toggle('task-reserve', study);
+  $('prompt').textContent =
     (game.direction === 'word' ? 'Welches Wort passt zu' : 'Welcher Begleiter passt zu') + ' …?';
   $('search-word').hidden = !game.query;
   $('search-word').textContent = game.query?.word ?? '';
@@ -1045,7 +1063,19 @@ function renderGame() {
     searchImage.replaceChildren(...(noun ? [illustration(noun)] : []));
     searchImage.dataset.word = noun?.word ?? '';
   }
-  searchImage.hidden = !noun;
+  searchImage.hidden = game.direction !== 'partner' || game.variant === 'verbs';
+  searchImage.dataset.reserve = String(!searchImage.hidden);
+  // All possible prompts share one grid cell so wrapping and Aa apply throughout the round.
+  const reserve = $('word-reserve');
+  if (reserve.dataset.round !== game.id) {
+    const words = new Set(game.cards.flatMap(card => queryWords(card, game.direction)));
+    reserve.replaceChildren(...Array.from(words, word => {
+      const span = document.createElement('span');
+      span.textContent = word;
+      return span;
+    }));
+    reserve.dataset.round = game.id;
+  }
   $('ready').hidden = !study;
   $('next').hidden = game.phase !== 'hit';
   $('take-turn').hidden = game.phase !== 'handover';
