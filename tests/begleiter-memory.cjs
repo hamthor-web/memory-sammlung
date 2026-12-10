@@ -69,7 +69,7 @@ vm.runInContext(data + logic + `
       }
     }
     visit((1 << cards.length) - 1);
-    assert.equal(visited.size, 63);
+    assert.equal(visited.size, (1 << cards.length) - 1);
     return ambiguous;
   }
 
@@ -79,16 +79,16 @@ vm.runInContext(data + logic + `
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
-  for (const [variant, nounCount] of [['articles', 6], ['verbs', 0], ['mixed', 3]]) {
+  for (const count of [4, 6, 8]) for (const [variant, nounCount] of [['articles', count], ['verbs', 0], ['mixed', count / 2]]) {
     for (const direction of ['word', 'partner']) {
       let ambiguous = 0;
       for (let round = 0; round < 100; round++) {
-        const cards = makeCards(variant, direction);
-        assert.equal(cards.length, 6);
+        const cards = makeCards(variant, direction, count);
+        assert.equal(cards.length, count);
         assert.equal(cards.filter(card => card.kind === 'noun').length, nounCount);
         if (checkBoard(cards, direction)) ambiguous++;
       }
-      console.log(variant, direction, '100 Spielfelder, davon mit mehreren Treffern:', ambiguous);
+      console.log(count, variant, direction, '100 Spielfelder, davon mit mehreren Treffern:', ambiguous);
       assert.ok(ambiguous > 0);
     }
   }

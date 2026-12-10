@@ -13,7 +13,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  await page.waitForURL('**/prototypen/begleiter-memory/index.html');
  await page.locator('#start').click();await page.locator('#ready').click();
  assert.equal(await page.evaluate(()=>sessionStorage.getItem('offlineIntroEnded')),'1');
- assert.equal(await page.locator('.board .card').count(),6);
+ assert.equal(await page.locator('.board .card').count(),4);
  console.log('PASS first-ever offline entry through Begleiter menu and intro');
  const videos=['assets/intro/begleiter-memory.mp4','assets/intro/fuehlmemory.mp4','assets/intro/wortmemory.mp4','assets/intro/synonymmemory.mp4','assets/animations/Memory_Jubel_Zwei_Woerter_Eine_Bedeutung.mp4','assets/animations/Fuehlmemory_Wuerstchen_Jubelanimation.mp4'];
  for(const file of videos){const status=await page.evaluate(async url=>{const r=await fetch(url,{headers:{Range:'bytes=0-9'}});return {status:r.status,bytes:(await r.arrayBuffer()).byteLength};},base+file);assert.deepEqual(status,{status:206,bytes:10});}
