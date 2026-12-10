@@ -5,7 +5,41 @@ const entries=['eigenschaften.html','wortmemory/index.html','synonymmemory/index
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6}]}));});
  const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));await page.route('**/synonymmemory/app.js',route=>route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'../synonymmemory/app.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.__navDeck=()=>deck;})();')}));
  async function nav(view,open=false){await page.waitForFunction(({view,open})=>window.history.state?.collectionNavV2&&window.history.state.view===view&&window.history.state.overlay===open,{view,open});}
- for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1024,height:768}]){await page.setViewportSize(viewport);await page.goto(base+'index.html?menu=1');assert.deepEqual(await page.locator('.game h2').allTextContents(),['Eigenschaften merken und finden','Ein Wort, zwei Bilder','Zwei Wörter, eine Sache','Wörter und ihre Begleiter']);assert.deepEqual((await page.locator('.games .game a').allTextContents()).map(text=>text.trim()),['Spielen','Spielen','Spielen','Spielen']);const newTileImage=page.locator('.game-begleiter img');assert.equal(await newTileImage.getAttribute('src'),'assets/menu/begleiter-memory.png');assert(await newTileImage.evaluate(img=>img.complete&&img.naturalWidth>0));const boxes=await page.locator('.game').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};}));if(viewport.width===390||viewport.height===390)assert(boxes[1].y>boxes[0].y&&boxes[1].x===boxes[0].x);else assert.equal(boxes[0].y,boxes[1].y);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
+ for (const viewport of [
+  {width: 390, height: 844}, {width: 844, height: 390},
+  {width: 768, height: 1024}, {width: 1024, height: 768},
+  {width: 820, height: 1180}, {width: 1180, height: 820},
+ ]) {
+  await page.setViewportSize(viewport);
+  await page.goto(base + 'index.html?menu=1');
+  assert.deepEqual(await page.locator('.game h2').allTextContents(), [
+   'Eigenschaften merken und finden', 'Ein Wort, zwei Bilder',
+   'Zwei Wörter, eine Sache', 'Wörter und ihre Begleiter',
+  ]);
+  assert.deepEqual((await page.locator('.games .game a').allTextContents()).map(text => text.trim()),
+   ['Spielen', 'Spielen', 'Spielen', 'Spielen']);
+  const newTileImage = page.locator('.game-begleiter img');
+  assert.equal(await newTileImage.getAttribute('src'), 'assets/menu/begleiter-memory.png');
+  assert(await newTileImage.evaluate(img => img.complete && img.naturalWidth > 0));
+  const tiles = await page.locator('.games .game').evaluateAll(cards => cards.map(card => {
+   const {x, y, width, height} = card.getBoundingClientRect();
+   const button = card.querySelector('a').getBoundingClientRect();
+   return {x, y, width, height, buttonWidth: button.width, buttonHeight: button.height};
+  }));
+  const [first, second] = tiles;
+  if (viewport.width === 390 || viewport.height === 390) {
+   assert(second.y > first.y && second.x === first.x);
+  } else {
+   assert.equal(first.y, second.y);
+  }
+  for (const tile of tiles) {
+   assert.equal(tile.width, first.width);
+   assert.equal(tile.height, first.height);
+   assert.equal(tile.buttonWidth, first.buttonWidth);
+   assert.equal(tile.buttonHeight, first.buttonHeight);
+  }
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+ }
  await page.setViewportSize({width:390,height:844});await page.locator('#manageApp').click();assert(await page.locator('#appManagement').evaluate(e=>e.open));assert(await page.locator('#update').isVisible());await page.locator('#appManagement').getByRole('button',{name:'Schließen',exact:true}).click();await page.locator('#changeProfile').click();assert.equal(await page.locator('#update').isVisible(),false);await page.locator('#closeLogin').click();console.log('PASS phone/tablet menu, common names and separate app management');
  for(const entry of entries){await page.goto(base+entry);await nav('settings');assert(await page.locator('#collectionProfile').evaluate(el=>el.getBoundingClientRect().height<=90),'profile and text sizing should fit a compact header');assert(await page.locator('#collectionGameNav a').isVisible());assert.equal(await page.locator('#collectionGameNav .collection-settings').isVisible(),false);await page.locator('#collectionFont').click();
   if(entry==='eigenschaften.html'){const panel=page.locator('#start .property-size');assert(await panel.evaluate(el=>el.open));await nav('settings');await panel.locator('summary').click();}

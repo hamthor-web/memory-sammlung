@@ -351,46 +351,28 @@ footer {font-size:clamp(1.05rem,2.3vw,1.25rem);line-height:1.5}
   margin:0;
   line-height:1.43;
 }
-.games .game > a.play {
-  align-self:end;
-  justify-self:stretch;
-  width:100%;
-  margin-top:0;
+.games .game > a {
+  justify-self: stretch;
+  align-self: stretch;
+  width: 100%;
 }
-.games .game > a.play.banner-button {margin:0 auto!important}
+
+.games .game > a.play.banner-button {
+  margin: 0 auto !important;
+  line-height: 1.13 !important;
+}
+
 @media(max-width:620px) {
   .games .game {
     grid-template-rows:clamp(110px,25vw,165px) minmax(3.4em,auto) minmax(10em,1fr) auto;
     gap:8px;
   }
-  .games .game > a.play.banner-button {min-height:72px!important}
+  .games .game > a.play.banner-button {
+    font-size:clamp(21px,5.1vw,27px)!important;
+  }
 }
 @media(min-width:621px) and (max-width:1050px) {
   .games .game {grid-template-rows:clamp(165px,22vw,240px) minmax(3.2em,auto) minmax(7em,1fr) auto}
-}
-
-/* Gleich hohe Startschilder und korrigierte Originalgrafik ab 07.11.2026 */
-/* Hauptbuttons behalten dieselbe Bedienflaeche in jeder Kachel. */
-.games .game > a.play {
-  justify-self:stretch;
-  align-self:end;
-  width:100%;
-  box-sizing:border-box;
-}
-.games .game > a.play.banner-button {
-  display:flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  height:auto!important;
-  min-height:clamp(86px,10vw,108px)!important;
-  margin:0 auto!important;
-  line-height:1.13!important;
-}
-@media(max-width:620px) {
- .games .game > a.play.banner-button {
-    min-height:clamp(80px,21vw,104px)!important;
-    font-size:clamp(21px,5.1vw,27px)!important;
- }
 }
 
 /* Installation und Aktualisierung jederzeit im Profildialog erreichbar. */
@@ -417,7 +399,7 @@ footer {font-size:clamp(1.05rem,2.3vw,1.25rem);line-height:1.5}
  .games .game{grid-template-rows:190px auto auto 95px;padding:20px;gap:14px;border-radius:24px}
  .games .game h2{font-size:27px;line-height:1.25}
  .games .game p{font-size:20px;line-height:1.4}
- .games .game .play{font-size:24px!important;min-height:95px!important}
+ .games .game .play{font-size:24px!important}
  .menu-tools{width:100%}.menu-tools button{flex:1;font-size:17px;min-height:52px;padding:10px}
 }
 /* The menu already has its own clear child chooser in the header. */
@@ -432,19 +414,27 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
   overflow-wrap: anywhere;
 }
 
-.games .game-begleiter .begleiter-link { align-self: center }
-.begleiter-link {
+.games { grid-auto-rows: 1fr; }
+.games .game { cursor: pointer; }
+
+.games .game > .begleiter-link {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
-  width: 100%;
-  min-height: 48px;
-  aspect-ratio: 6;
   padding-inline-start: 18%;
-  background: url("prototypen/begleiter-memory/assets/menu-button.png") center / contain no-repeat;
   color: #173c2a;
   font-size: clamp(.875rem, 2.8vw, 1.6rem);
   font-weight: 800;
   text-decoration: none;
 }
 
-.games .game { cursor: pointer; }
+.begleiter-link::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  /* Skip the transparent left margin and stretch only the center of the sign. */
+  inset: 0 0 0 -70px;
+  border-image: url("prototypen/begleiter-memory/assets/menu-button.png") 0 85 0 290 fill / 0 40.375px 0 137.75px stretch;
+  pointer-events: none;
+}
