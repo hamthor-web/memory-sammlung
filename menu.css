@@ -359,16 +359,23 @@ footer {font-size:clamp(1.05rem,2.3vw,1.25rem);line-height:1.5}
 
 .games .game > a.play.banner-button {
   margin: 0 auto !important;
-  line-height: 1.13 !important;
+}
+
+.games .game > a > .banner-label {
+  top: auto;
+  color: #173c2a;
+  font-family: system-ui, sans-serif;
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 2px #fff;
 }
 
 @media(max-width:620px) {
   .games .game {
     grid-template-rows:clamp(110px,25vw,165px) minmax(3.4em,auto) minmax(10em,1fr) auto;
     gap:8px;
-  }
-  .games .game > a.play.banner-button {
-    font-size:clamp(21px,5.1vw,27px)!important;
   }
 }
 @media(min-width:621px) and (max-width:1050px) {
@@ -399,7 +406,6 @@ footer {font-size:clamp(1.05rem,2.3vw,1.25rem);line-height:1.5}
  .games .game{grid-template-rows:190px auto auto 95px;padding:20px;gap:14px;border-radius:24px}
  .games .game h2{font-size:27px;line-height:1.25}
  .games .game p{font-size:20px;line-height:1.4}
- .games .game .play{font-size:24px!important}
  .menu-tools{width:100%}.menu-tools button{flex:1;font-size:17px;min-height:52px;padding:10px}
 }
 /* The menu already has its own clear child chooser in the header. */
@@ -422,10 +428,6 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
   isolation: isolate;
   display: grid;
   place-items: center;
-  padding-inline-start: 18%;
-  color: #173c2a;
-  font-size: clamp(.875rem, 2.8vw, 1.6rem);
-  font-weight: 800;
   text-decoration: none;
 }
 
