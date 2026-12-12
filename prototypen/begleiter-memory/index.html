@@ -364,6 +364,14 @@ dialog h2 { margin: 0 0 10px }
       </div>
       <div class="setup-options">
         <div class="setup-dropdown">
+          <span id="visibility-label">Wie möchtest du spielen?</span>
+          <button id="visibility" type="button" class="dropdown-toggle" aria-controls="visibility-options" aria-expanded="false" aria-labelledby="visibility-label visibility">Karten merken</button>
+          <div id="visibility-options" class="dropdown-panel dropdown-actions" role="group" aria-labelledby="visibility-label" data-setting="visibility" hidden>
+            <button type="button" data-value="memory" aria-pressed="true">Karten merken</button>
+            <button type="button" data-value="open" aria-pressed="false">Offene Karten</button>
+          </div>
+        </div>
+        <div class="setup-dropdown">
           <span id="variant-label">Was möchtest du spielen?</span>
           <button id="variant" type="button" class="dropdown-toggle" aria-controls="variant-options" aria-expanded="false" aria-labelledby="variant-label variant">Der, die, das</button>
           <div id="variant-options" class="dropdown-panel dropdown-actions" role="group" aria-labelledby="variant-label" data-setting="variant" hidden>
@@ -408,7 +416,8 @@ dialog h2 { margin: 0 0 10px }
       </div>
       <details class="instructions">
         <summary>So wird gespielt</summary>
-        <p>Schau dir die Karten an. Merke dir, wo sie liegen. Tippe auf „Ich bin bereit!“. Dann werden die Karten verdeckt.</p>
+        <p>Bei „Offene Karten“ bleiben vier Karten sichtbar. Lies den Suchauftrag und tippe eine passende Karte an.</p>
+        <p>Bei „Karten merken“ schaust du dir zuerst die Karten an. Merke dir, wo sie liegen. Tippe auf „Ich bin bereit!“. Dann werden die Karten verdeckt.</p>
         <p>Lies den Suchauftrag und decke eine Karte auf. Jede passende Karte zählt. Bei einem Treffer tippe auf „Weiter“. Passt sie nicht? Tippe dieselbe Karte noch einmal an.</p>
         <p>Zu zweit darfst du bei einem Treffer weiterspielen. Bei einer falschen Karte ist das andere Kind dran.</p>
       </details>
@@ -789,7 +798,7 @@ function checkpoint() {
 }
 let game = null;
 const selectedCount = checkpoint().selectedCount;
-const setup = { mode: 1, variant: 'articles', direction: 'word', count: CARD_COUNTS.includes(selectedCount) ? selectedCount : 4 };
+const setup = { visibility: 'memory', mode: 1, variant: 'articles', direction: 'word', count: CARD_COUNTS.includes(selectedCount) ? selectedCount : 4 };
 const examples = {
   articles: ['der → Baum', 'Baum → der'],
   verbs: ['wir → spielen', 'spielen → wir'],
@@ -861,7 +870,7 @@ function renderPictureOptions() {
   const id = selectedPicture();
   const stage = progressStage(id);
   $('chosen-picture').textContent = pictures[id].title + ' · ' + stage + ' von 10' +
-    (stage < 10 ? '. ' + partHint(id, setup.count, pendingUnits(checkpoint(), id), false) : '');
+    (stage < 10 ? '. ' + partHint(id, setup.visibility === 'open' ? 4 : setup.count, pendingUnits(checkpoint(), id), false) : '');
   $('choose-picture').disabled = $('random-picture').disabled = !unfinishedPictures().length;
 }
 
@@ -901,6 +910,7 @@ function renderSetup() {
   for (const button of $('setup').querySelectorAll('[data-mode]')) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === setup.mode));
   }
+  $('count').closest('.setup-dropdown').hidden = setup.visibility === 'open';
   $('names').hidden = setup.mode !== 2;
   $('progress-toggle').hidden = setup.mode !== 1;
   $('progress-options').hidden = !activeProfile || setup.mode !== 1 || $('progress-toggle').getAttribute('aria-expanded') !== 'true';
@@ -945,17 +955,19 @@ function startRound() {
   }
   game = {
     ...setup,
+    count: setup.visibility === 'open' ? 4 : setup.count,
     misses: 0,
     id: makeId(),
     picture: setup.mode === 1 ? selectedPicture() : null,
-    phase: 'study',
-    cards: makeCards(setup.variant, setup.direction, setup.count),
+    phase: setup.visibility === 'open' ? 'search' : 'study',
+    cards: makeCards(setup.variant, setup.direction, setup.visibility === 'open' ? 4 : setup.count),
     query: null,
     turned: null,
     player: 0,
     points: [0, 0],
     names,
   };
+  if (game.visibility === 'open') game.query = nextQuery(game.cards, game.direction);
   CollectionSession.save(gameKey, { ...state, round: game });
   show('game');
   prepareRoundPicture();
@@ -989,7 +1001,7 @@ function drawCards() {
     button.type = 'button';
     button.className = 'card';
     button.dataset.index = index;
-    const showing = game.phase === 'study' || index === game.turned || card.done;
+    const showing = game.visibility === 'open' || game.phase === 'study' || index === game.turned || card.done;
     button.dataset.state = card.done ? 'done' : index === game.turned ? game.phase : showing ? 'open' : 'covered';
     button.disabled = card.done || ['hit', 'solution', 'handover'].includes(game.phase) ||
       (game.phase === 'miss' && index !== game.turned);
@@ -1226,7 +1238,7 @@ $('resume').addEventListener('click', () => {
     return;
   }
   game.misses ??= ['miss', 'handover'].includes(game.phase) ? 1 : 0;
-  Object.assign(setup, { mode: game.mode, variant: game.variant, direction: game.direction });
+  Object.assign(setup, { mode: game.mode, variant: game.variant, direction: game.direction, visibility: game.visibility || 'memory' });
   $('first-name').value = game.names[0];
   $('second-name').value = game.names[1];
   show('game');
