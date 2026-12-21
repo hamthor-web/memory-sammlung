@@ -613,14 +613,307 @@
 @media(prefers-reduced-motion:reduce){
  .pot.growing .stem,.pot.growing .cup,.pot.growing .bud{animation:none}
 }
-</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+
+/* Mole rig: brush and both paws remain one moving layer. */
+#garden{--mole-sheet:url("assets/maulwurf-spritesheet.png")}
+#mole,#mole-show{position:absolute;left:43%;top:61%;width:20%;aspect-ratio:1;pointer-events:none;opacity:0}
+#mole.visible,#mole-show.visible{opacity:1}#mole.during-show{opacity:0}
+#mole-show{z-index:7;left:25%;top:5%;width:50%;transform-origin:0 0;transform:translate3d(36%,63.03349%,0) scale(.4);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#mole-show.focused{transform:translate3d(0,0,0) scale(1)}
+.mole-body,.mole-brush,.mole-foam,.mole-float{position:absolute;aspect-ratio:1;background-image:var(--mole-sheet);background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}
+.mole-body{inset:0;background-position:0 0;z-index:1}
+.mole-brush{left:47%;top:35%;width:58%;background-position:100% 0;z-index:2;transform-origin:69% 71%;transform:translate3d(0,7%,0) rotate(-21deg);transition:transform 950ms cubic-bezier(.4,0,.2,1);will-change:transform}
+#mole-show.raised .mole-brush{transform:translate3d(0,0,0) rotate(0deg)}
+#mole-show.scrubbing .mole-brush{animation:moleScrub 4200ms linear both}
+.mole-foam{left:43%;top:32%;width:30%;background-position:0 100%;z-index:3;opacity:0;transform:scale(.3);transition:opacity 550ms,transform 650ms;will-change:transform,opacity}
+#mole-show.scrubbing .mole-foam{animation:moleFoam 4200ms ease-in-out both}
+.mole-float{left:53%;top:32%;width:16%;background-position:0 100%;opacity:0;z-index:4;will-change:transform,opacity}
+#mole-show.scrubbing .mole-float.a{animation:moleBubbleA 1850ms 900ms ease-out both}
+#mole-show.scrubbing .mole-float.b{animation:moleBubbleB 2100ms 2000ms ease-out both}
+@keyframes moleFoam{
+ 0%,12%{opacity:0;transform:scale(.3)}
+ 32%{opacity:.63;transform:scale(.78)}
+ 56%{opacity:.82;transform:scale(1)}
+ 78%{opacity:.66;transform:scale(.95)}
+ 100%{opacity:0;transform:scale(.6) translateY(-18%)}
+}
+@keyframes moleBubbleA{
+ 0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}
+ 22%{opacity:.85}
+ 70%{opacity:.65}
+ 100%{opacity:0;transform:translate3d(-110%,-150%,0) scale(1)}
+}
+@keyframes moleBubbleB{
+ 0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}
+ 22%{opacity:.8}
+ 74%{opacity:.6}
+ 100%{opacity:0;transform:translate3d(145%,-175%,0) scale(1.05)}
+}
+#mole-hit{position:absolute;left:4%;right:-4%;top:13%;bottom:1%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:5}
+@media(prefers-reduced-motion:reduce){#mole-show,.mole-brush{transition:none!important}#mole-show.scrubbing .mole-brush,#mole-show.scrubbing .mole-foam,#mole-show.scrubbing .mole-float{animation:none}}
+@keyframes moleScrub{
+0.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(0.0000deg)}
+0.39683%{transform:translate3d(0.0057%,0.0020%,0) rotate(0.0019deg)}
+0.79365%{transform:translate3d(0.0442%,0.0154%,0) rotate(0.0146deg)}
+1.19048%{transform:translate3d(0.1430%,0.0479%,0) rotate(0.0472deg)}
+1.58730%{transform:translate3d(0.3232%,0.1022%,0) rotate(0.1067deg)}
+1.98413%{transform:translate3d(0.5982%,0.1749%,0) rotate(0.1974deg)}
+2.38095%{transform:translate3d(0.9731%,0.2568%,0) rotate(0.3211deg)}
+2.77778%{transform:translate3d(1.4449%,0.3343%,0) rotate(0.4768deg)}
+3.17460%{transform:translate3d(2.0022%,0.3911%,0) rotate(0.6607deg)}
+3.57143%{transform:translate3d(2.6267%,0.4103%,0) rotate(0.8668deg)}
+3.96825%{transform:translate3d(3.2934%,0.3776%,0) rotate(1.0868deg)}
+4.36508%{transform:translate3d(3.9724%,0.2834%,0) rotate(1.3109deg)}
+4.76190%{transform:translate3d(4.6301%,0.1246%,0) rotate(1.5279deg)}
+5.15873%{transform:translate3d(5.2315%,-0.0939%,0) rotate(1.7264deg)}
+5.55556%{transform:translate3d(5.7413%,-0.3589%,0) rotate(1.8946deg)}
+5.95238%{transform:translate3d(6.1265%,-0.6501%,0) rotate(2.0217deg)}
+6.34921%{transform:translate3d(6.3575%,-0.9413%,0) rotate(2.0980deg)}
+6.74603%{transform:translate3d(6.4104%,-1.2033%,0) rotate(2.1154deg)}
+7.14286%{transform:translate3d(6.2683%,-1.4070%,0) rotate(2.0685deg)}
+7.53968%{transform:translate3d(5.9224%,-1.5263%,0) rotate(1.9544deg)}
+7.93651%{transform:translate3d(5.3728%,-1.5418%,0) rotate(1.7730deg)}
+8.33333%{transform:translate3d(4.6296%,-1.4434%,0) rotate(1.5278deg)}
+8.73016%{transform:translate3d(3.7124%,-1.2315%,0) rotate(1.2251deg)}
+9.12698%{transform:translate3d(2.6501%,-0.9184%,0) rotate(0.8745deg)}
+9.52381%{transform:translate3d(1.4806%,-0.5271%,0) rotate(0.4886deg)}
+9.92063%{transform:translate3d(0.2493%,-0.0897%,0) rotate(0.0823deg)}
+10.31746%{transform:translate3d(-0.9957%,0.3567%,0) rotate(-0.3286deg)}
+10.71429%{transform:translate3d(-2.2252%,0.7810%,0) rotate(-0.7343deg)}
+11.11111%{transform:translate3d(-3.4202%,1.1570%,0) rotate(-1.1287deg)}
+11.50794%{transform:translate3d(-4.5621%,1.4615%,0) rotate(-1.5055deg)}
+11.90476%{transform:translate3d(-5.6332%,1.6756%,0) rotate(-1.8590deg)}
+12.30159%{transform:translate3d(-6.6169%,1.7860%,0) rotate(-2.1836deg)}
+12.69841%{transform:translate3d(-7.4978%,1.7860%,0) rotate(-2.4743deg)}
+13.09524%{transform:translate3d(-8.2624%,1.6756%,0) rotate(-2.7266deg)}
+13.49206%{transform:translate3d(-8.8987%,1.4615%,0) rotate(-2.9366deg)}
+13.88889%{transform:translate3d(-9.3969%,1.1570%,0) rotate(-3.1010deg)}
+14.28571%{transform:translate3d(-9.7493%,0.7810%,0) rotate(-3.2173deg)}
+14.68254%{transform:translate3d(-9.9503%,0.3567%,0) rotate(-3.2836deg)}
+15.07937%{transform:translate3d(-9.9969%,-0.0897%,0) rotate(-3.2990deg)}
+15.47619%{transform:translate3d(-9.8883%,-0.5306%,0) rotate(-3.2631deg)}
+15.87302%{transform:translate3d(-9.6262%,-0.9386%,0) rotate(-3.1767deg)}
+16.26984%{transform:translate3d(-9.2148%,-1.2886%,0) rotate(-3.0409deg)}
+16.66667%{transform:translate3d(-8.6603%,-1.5588%,0) rotate(-2.8579deg)}
+17.06349%{transform:translate3d(-7.9713%,-1.7327%,0) rotate(-2.6305deg)}
+17.46032%{transform:translate3d(-7.1587%,-1.7994%,0) rotate(-2.3624deg)}
+17.85714%{transform:translate3d(-6.2349%,-1.7549%,0) rotate(-2.0575deg)}
+18.25397%{transform:translate3d(-5.2144%,-1.6018%,0) rotate(-1.7207deg)}
+18.65079%{transform:translate3d(-4.1129%,-1.3496%,0) rotate(-1.3572deg)}
+19.04762%{transform:translate3d(-2.9476%,-1.0140%,0) rotate(-0.9727deg)}
+19.44444%{transform:translate3d(-1.7365%,-0.6156%,0) rotate(-0.5730deg)}
+19.84127%{transform:translate3d(-0.4985%,-0.1792%,0) rotate(-0.1645deg)}
+20.23810%{transform:translate3d(0.7473%,0.2683%,0) rotate(0.2466deg)}
+20.63492%{transform:translate3d(1.9815%,0.6992%,0) rotate(0.6539deg)}
+21.03175%{transform:translate3d(3.1849%,1.0868%,0) rotate(1.0510deg)}
+21.42857%{transform:translate3d(4.3388%,1.4073%,0) rotate(1.4318deg)}
+21.82540%{transform:translate3d(5.4255%,1.6407%,0) rotate(1.7904deg)}
+22.22222%{transform:translate3d(6.4279%,1.7727%,0) rotate(2.1212deg)}
+22.61905%{transform:translate3d(7.3305%,1.7950%,0) rotate(2.4191deg)}
+23.01587%{transform:translate3d(8.1194%,1.7063%,0) rotate(2.6794deg)}
+23.41270%{transform:translate3d(8.7822%,1.5120%,0) rotate(2.8981deg)}
+23.80952%{transform:translate3d(9.3087%,1.2243%,0) rotate(3.0719deg)}
+24.20635%{transform:translate3d(9.6908%,0.8609%,0) rotate(3.1980deg)}
+24.60317%{transform:translate3d(9.9224%,0.4442%,0) rotate(3.2744deg)}
+25.00000%{transform:translate3d(10.0000%,0.0000%,0) rotate(3.3000deg)}
+25.39683%{transform:translate3d(9.9224%,-0.4442%,0) rotate(3.2744deg)}
+25.79365%{transform:translate3d(9.6908%,-0.8609%,0) rotate(3.1980deg)}
+26.19048%{transform:translate3d(9.3087%,-1.2243%,0) rotate(3.0719deg)}
+26.58730%{transform:translate3d(8.7822%,-1.5120%,0) rotate(2.8981deg)}
+26.98413%{transform:translate3d(8.1194%,-1.7063%,0) rotate(2.6794deg)}
+27.38095%{transform:translate3d(7.3305%,-1.7950%,0) rotate(2.4191deg)}
+27.77778%{transform:translate3d(6.4279%,-1.7727%,0) rotate(2.1212deg)}
+28.17460%{transform:translate3d(5.4255%,-1.6407%,0) rotate(1.7904deg)}
+28.57143%{transform:translate3d(4.3388%,-1.4073%,0) rotate(1.4318deg)}
+28.96825%{transform:translate3d(3.1849%,-1.0868%,0) rotate(1.0510deg)}
+29.36508%{transform:translate3d(1.9815%,-0.6992%,0) rotate(0.6539deg)}
+29.76190%{transform:translate3d(0.7473%,-0.2683%,0) rotate(0.2466deg)}
+30.15873%{transform:translate3d(-0.4985%,0.1792%,0) rotate(-0.1645deg)}
+30.55556%{transform:translate3d(-1.7365%,0.6156%,0) rotate(-0.5730deg)}
+30.95238%{transform:translate3d(-2.9476%,1.0140%,0) rotate(-0.9727deg)}
+31.34921%{transform:translate3d(-4.1129%,1.3496%,0) rotate(-1.3572deg)}
+31.74603%{transform:translate3d(-5.2144%,1.6018%,0) rotate(-1.7207deg)}
+32.14286%{transform:translate3d(-6.2349%,1.7549%,0) rotate(-2.0575deg)}
+32.53968%{transform:translate3d(-7.1587%,1.7994%,0) rotate(-2.3624deg)}
+32.93651%{transform:translate3d(-7.9713%,1.7327%,0) rotate(-2.6305deg)}
+33.33333%{transform:translate3d(-8.6603%,1.5588%,0) rotate(-2.8579deg)}
+33.73016%{transform:translate3d(-9.2148%,1.2886%,0) rotate(-3.0409deg)}
+34.12698%{transform:translate3d(-9.6262%,0.9386%,0) rotate(-3.1767deg)}
+34.52381%{transform:translate3d(-9.8883%,0.5306%,0) rotate(-3.2631deg)}
+34.92063%{transform:translate3d(-9.9969%,0.0897%,0) rotate(-3.2990deg)}
+35.31746%{transform:translate3d(-9.9503%,-0.3567%,0) rotate(-3.2836deg)}
+35.71429%{transform:translate3d(-9.7493%,-0.7810%,0) rotate(-3.2173deg)}
+36.11111%{transform:translate3d(-9.3969%,-1.1570%,0) rotate(-3.1010deg)}
+36.50794%{transform:translate3d(-8.8987%,-1.4615%,0) rotate(-2.9366deg)}
+36.90476%{transform:translate3d(-8.2624%,-1.6756%,0) rotate(-2.7266deg)}
+37.30159%{transform:translate3d(-7.4978%,-1.7860%,0) rotate(-2.4743deg)}
+37.69841%{transform:translate3d(-6.6169%,-1.7860%,0) rotate(-2.1836deg)}
+38.09524%{transform:translate3d(-5.6332%,-1.6756%,0) rotate(-1.8590deg)}
+38.49206%{transform:translate3d(-4.5621%,-1.4615%,0) rotate(-1.5055deg)}
+38.88889%{transform:translate3d(-3.4202%,-1.1570%,0) rotate(-1.1287deg)}
+39.28571%{transform:translate3d(-2.2252%,-0.7810%,0) rotate(-0.7343deg)}
+39.68254%{transform:translate3d(-0.9957%,-0.3567%,0) rotate(-0.3286deg)}
+40.07937%{transform:translate3d(0.2493%,0.0897%,0) rotate(0.0823deg)}
+40.47619%{transform:translate3d(1.4904%,0.5306%,0) rotate(0.4918deg)}
+40.87302%{transform:translate3d(2.7084%,0.9386%,0) rotate(0.8938deg)}
+41.26984%{transform:translate3d(3.8843%,1.2886%,0) rotate(1.2818deg)}
+41.66667%{transform:translate3d(5.0000%,1.5588%,0) rotate(1.6500deg)}
+42.06349%{transform:translate3d(6.0380%,1.7327%,0) rotate(1.9926deg)}
+42.46032%{transform:translate3d(6.9824%,1.7994%,0) rotate(2.3042deg)}
+42.85714%{transform:translate3d(7.8183%,1.7549%,0) rotate(2.5800deg)}
+43.25397%{transform:translate3d(8.5329%,1.6018%,0) rotate(2.8159deg)}
+43.65079%{transform:translate3d(9.1151%,1.3496%,0) rotate(3.0080deg)}
+44.04762%{transform:translate3d(9.5557%,1.0140%,0) rotate(3.1534deg)}
+44.44444%{transform:translate3d(9.8481%,0.6156%,0) rotate(3.2499deg)}
+44.84127%{transform:translate3d(9.9876%,0.1792%,0) rotate(3.2959deg)}
+45.23810%{transform:translate3d(9.9720%,-0.2683%,0) rotate(3.2908deg)}
+45.63492%{transform:translate3d(9.8017%,-0.6992%,0) rotate(3.2346deg)}
+46.03175%{transform:translate3d(9.4793%,-1.0868%,0) rotate(3.1282deg)}
+46.42857%{transform:translate3d(9.0097%,-1.4073%,0) rotate(2.9732deg)}
+46.82540%{transform:translate3d(8.4003%,-1.6407%,0) rotate(2.7721deg)}
+47.22222%{transform:translate3d(7.6604%,-1.7727%,0) rotate(2.5279deg)}
+47.61905%{transform:translate3d(6.8017%,-1.7950%,0) rotate(2.2446deg)}
+48.01587%{transform:translate3d(5.8374%,-1.7063%,0) rotate(1.9264deg)}
+48.41270%{transform:translate3d(4.7825%,-1.5120%,0) rotate(1.5782deg)}
+48.80952%{transform:translate3d(3.6534%,-1.2243%,0) rotate(1.2056deg)}
+49.20635%{transform:translate3d(2.4676%,-0.8609%,0) rotate(0.8143deg)}
+49.60317%{transform:translate3d(1.2434%,-0.4442%,0) rotate(0.4103deg)}
+50.00000%{transform:translate3d(0.0000%,-0.0000%,0) rotate(0.0000deg)}
+50.39683%{transform:translate3d(-1.2434%,0.4442%,0) rotate(-0.4103deg)}
+50.79365%{transform:translate3d(-2.4676%,0.8609%,0) rotate(-0.8143deg)}
+51.19048%{transform:translate3d(-3.6534%,1.2243%,0) rotate(-1.2056deg)}
+51.58730%{transform:translate3d(-4.7825%,1.5120%,0) rotate(-1.5782deg)}
+51.98413%{transform:translate3d(-5.8374%,1.7063%,0) rotate(-1.9264deg)}
+52.38095%{transform:translate3d(-6.8017%,1.7950%,0) rotate(-2.2446deg)}
+52.77778%{transform:translate3d(-7.6604%,1.7727%,0) rotate(-2.5279deg)}
+53.17460%{transform:translate3d(-8.4003%,1.6407%,0) rotate(-2.7721deg)}
+53.57143%{transform:translate3d(-9.0097%,1.4073%,0) rotate(-2.9732deg)}
+53.96825%{transform:translate3d(-9.4793%,1.0868%,0) rotate(-3.1282deg)}
+54.36508%{transform:translate3d(-9.8017%,0.6992%,0) rotate(-3.2346deg)}
+54.76190%{transform:translate3d(-9.9720%,0.2683%,0) rotate(-3.2908deg)}
+55.15873%{transform:translate3d(-9.9876%,-0.1792%,0) rotate(-3.2959deg)}
+55.55556%{transform:translate3d(-9.8481%,-0.6156%,0) rotate(-3.2499deg)}
+55.95238%{transform:translate3d(-9.5557%,-1.0140%,0) rotate(-3.1534deg)}
+56.34921%{transform:translate3d(-9.1151%,-1.3496%,0) rotate(-3.0080deg)}
+56.74603%{transform:translate3d(-8.5329%,-1.6018%,0) rotate(-2.8159deg)}
+57.14286%{transform:translate3d(-7.8183%,-1.7549%,0) rotate(-2.5800deg)}
+57.53968%{transform:translate3d(-6.9824%,-1.7994%,0) rotate(-2.3042deg)}
+57.93651%{transform:translate3d(-6.0380%,-1.7327%,0) rotate(-1.9926deg)}
+58.33333%{transform:translate3d(-5.0000%,-1.5588%,0) rotate(-1.6500deg)}
+58.73016%{transform:translate3d(-3.8843%,-1.2886%,0) rotate(-1.2818deg)}
+59.12698%{transform:translate3d(-2.7084%,-0.9386%,0) rotate(-0.8938deg)}
+59.52381%{transform:translate3d(-1.4904%,-0.5306%,0) rotate(-0.4918deg)}
+59.92063%{transform:translate3d(-0.2493%,-0.0897%,0) rotate(-0.0823deg)}
+60.31746%{transform:translate3d(0.9957%,0.3567%,0) rotate(0.3286deg)}
+60.71429%{transform:translate3d(2.2252%,0.7810%,0) rotate(0.7343deg)}
+61.11111%{transform:translate3d(3.4202%,1.1570%,0) rotate(1.1287deg)}
+61.50794%{transform:translate3d(4.5621%,1.4615%,0) rotate(1.5055deg)}
+61.90476%{transform:translate3d(5.6332%,1.6756%,0) rotate(1.8590deg)}
+62.30159%{transform:translate3d(6.6169%,1.7860%,0) rotate(2.1836deg)}
+62.69841%{transform:translate3d(7.4978%,1.7860%,0) rotate(2.4743deg)}
+63.09524%{transform:translate3d(8.2624%,1.6756%,0) rotate(2.7266deg)}
+63.49206%{transform:translate3d(8.8987%,1.4615%,0) rotate(2.9366deg)}
+63.88889%{transform:translate3d(9.3969%,1.1570%,0) rotate(3.1010deg)}
+64.28571%{transform:translate3d(9.7493%,0.7810%,0) rotate(3.2173deg)}
+64.68254%{transform:translate3d(9.9503%,0.3567%,0) rotate(3.2836deg)}
+65.07937%{transform:translate3d(9.9969%,-0.0897%,0) rotate(3.2990deg)}
+65.47619%{transform:translate3d(9.8883%,-0.5306%,0) rotate(3.2631deg)}
+65.87302%{transform:translate3d(9.6262%,-0.9386%,0) rotate(3.1767deg)}
+66.26984%{transform:translate3d(9.2148%,-1.2886%,0) rotate(3.0409deg)}
+66.66667%{transform:translate3d(8.6603%,-1.5588%,0) rotate(2.8579deg)}
+67.06349%{transform:translate3d(7.9713%,-1.7327%,0) rotate(2.6305deg)}
+67.46032%{transform:translate3d(7.1587%,-1.7994%,0) rotate(2.3624deg)}
+67.85714%{transform:translate3d(6.2349%,-1.7549%,0) rotate(2.0575deg)}
+68.25397%{transform:translate3d(5.2144%,-1.6018%,0) rotate(1.7207deg)}
+68.65079%{transform:translate3d(4.1129%,-1.3496%,0) rotate(1.3572deg)}
+69.04762%{transform:translate3d(2.9476%,-1.0140%,0) rotate(0.9727deg)}
+69.44444%{transform:translate3d(1.7365%,-0.6156%,0) rotate(0.5730deg)}
+69.84127%{transform:translate3d(0.4985%,-0.1792%,0) rotate(0.1645deg)}
+70.23810%{transform:translate3d(-0.7473%,0.2683%,0) rotate(-0.2466deg)}
+70.63492%{transform:translate3d(-1.9815%,0.6992%,0) rotate(-0.6539deg)}
+71.03175%{transform:translate3d(-3.1849%,1.0868%,0) rotate(-1.0510deg)}
+71.42857%{transform:translate3d(-4.3388%,1.4073%,0) rotate(-1.4318deg)}
+71.82540%{transform:translate3d(-5.4255%,1.6407%,0) rotate(-1.7904deg)}
+72.22222%{transform:translate3d(-6.4279%,1.7727%,0) rotate(-2.1212deg)}
+72.61905%{transform:translate3d(-7.3305%,1.7950%,0) rotate(-2.4191deg)}
+73.01587%{transform:translate3d(-8.1194%,1.7063%,0) rotate(-2.6794deg)}
+73.41270%{transform:translate3d(-8.7822%,1.5120%,0) rotate(-2.8981deg)}
+73.80952%{transform:translate3d(-9.3087%,1.2243%,0) rotate(-3.0719deg)}
+74.20635%{transform:translate3d(-9.6908%,0.8609%,0) rotate(-3.1980deg)}
+74.60317%{transform:translate3d(-9.9224%,0.4442%,0) rotate(-3.2744deg)}
+75.00000%{transform:translate3d(-10.0000%,0.0000%,0) rotate(-3.3000deg)}
+75.39683%{transform:translate3d(-9.9224%,-0.4442%,0) rotate(-3.2744deg)}
+75.79365%{transform:translate3d(-9.6908%,-0.8609%,0) rotate(-3.1980deg)}
+76.19048%{transform:translate3d(-9.3087%,-1.2243%,0) rotate(-3.0719deg)}
+76.58730%{transform:translate3d(-8.7822%,-1.5120%,0) rotate(-2.8981deg)}
+76.98413%{transform:translate3d(-8.1194%,-1.7063%,0) rotate(-2.6794deg)}
+77.38095%{transform:translate3d(-7.3305%,-1.7950%,0) rotate(-2.4191deg)}
+77.77778%{transform:translate3d(-6.4279%,-1.7727%,0) rotate(-2.1212deg)}
+78.17460%{transform:translate3d(-5.4255%,-1.6407%,0) rotate(-1.7904deg)}
+78.57143%{transform:translate3d(-4.3388%,-1.4073%,0) rotate(-1.4318deg)}
+78.96825%{transform:translate3d(-3.1849%,-1.0868%,0) rotate(-1.0510deg)}
+79.36508%{transform:translate3d(-1.9815%,-0.6992%,0) rotate(-0.6539deg)}
+79.76190%{transform:translate3d(-0.7473%,-0.2683%,0) rotate(-0.2466deg)}
+80.15873%{transform:translate3d(0.4985%,0.1792%,0) rotate(0.1645deg)}
+80.55556%{transform:translate3d(1.7365%,0.6156%,0) rotate(0.5730deg)}
+80.95238%{transform:translate3d(2.9476%,1.0140%,0) rotate(0.9727deg)}
+81.34921%{transform:translate3d(4.1129%,1.3496%,0) rotate(1.3572deg)}
+81.74603%{transform:translate3d(5.2144%,1.6018%,0) rotate(1.7207deg)}
+82.14286%{transform:translate3d(6.2349%,1.7549%,0) rotate(2.0575deg)}
+82.53968%{transform:translate3d(7.1587%,1.7994%,0) rotate(2.3624deg)}
+82.93651%{transform:translate3d(7.9713%,1.7327%,0) rotate(2.6305deg)}
+83.33333%{transform:translate3d(8.6603%,1.5588%,0) rotate(2.8579deg)}
+83.73016%{transform:translate3d(9.2148%,1.2886%,0) rotate(3.0409deg)}
+84.12698%{transform:translate3d(9.6262%,0.9386%,0) rotate(3.1767deg)}
+84.52381%{transform:translate3d(9.8883%,0.5306%,0) rotate(3.2631deg)}
+84.92063%{transform:translate3d(9.9969%,0.0897%,0) rotate(3.2990deg)}
+85.31746%{transform:translate3d(9.9503%,-0.3567%,0) rotate(3.2836deg)}
+85.71429%{transform:translate3d(9.7493%,-0.7810%,0) rotate(3.2173deg)}
+86.11111%{transform:translate3d(9.3969%,-1.1570%,0) rotate(3.1010deg)}
+86.50794%{transform:translate3d(8.8987%,-1.4615%,0) rotate(2.9366deg)}
+86.90476%{transform:translate3d(8.2624%,-1.6756%,0) rotate(2.7266deg)}
+87.30159%{transform:translate3d(7.4978%,-1.7860%,0) rotate(2.4743deg)}
+87.69841%{transform:translate3d(6.6169%,-1.7860%,0) rotate(2.1836deg)}
+88.09524%{transform:translate3d(5.6332%,-1.6756%,0) rotate(1.8590deg)}
+88.49206%{transform:translate3d(4.5621%,-1.4615%,0) rotate(1.5055deg)}
+88.88889%{transform:translate3d(3.4202%,-1.1570%,0) rotate(1.1287deg)}
+89.28571%{transform:translate3d(2.2252%,-0.7810%,0) rotate(0.7343deg)}
+89.68254%{transform:translate3d(0.9957%,-0.3567%,0) rotate(0.3286deg)}
+90.07937%{transform:translate3d(-0.2493%,0.0897%,0) rotate(-0.0823deg)}
+90.47619%{transform:translate3d(-1.4806%,0.5271%,0) rotate(-0.4886deg)}
+90.87302%{transform:translate3d(-2.6501%,0.9184%,0) rotate(-0.8745deg)}
+91.26984%{transform:translate3d(-3.7124%,1.2315%,0) rotate(-1.2251deg)}
+91.66667%{transform:translate3d(-4.6296%,1.4434%,0) rotate(-1.5278deg)}
+92.06349%{transform:translate3d(-5.3728%,1.5418%,0) rotate(-1.7730deg)}
+92.46032%{transform:translate3d(-5.9224%,1.5263%,0) rotate(-1.9544deg)}
+92.85714%{transform:translate3d(-6.2683%,1.4070%,0) rotate(-2.0685deg)}
+93.25397%{transform:translate3d(-6.4104%,1.2033%,0) rotate(-2.1154deg)}
+93.65079%{transform:translate3d(-6.3575%,0.9413%,0) rotate(-2.0980deg)}
+94.04762%{transform:translate3d(-6.1265%,0.6501%,0) rotate(-2.0217deg)}
+94.44444%{transform:translate3d(-5.7413%,0.3589%,0) rotate(-1.8946deg)}
+94.84127%{transform:translate3d(-5.2315%,0.0939%,0) rotate(-1.7264deg)}
+95.23810%{transform:translate3d(-4.6301%,-0.1246%,0) rotate(-1.5279deg)}
+95.63492%{transform:translate3d(-3.9724%,-0.2834%,0) rotate(-1.3109deg)}
+96.03175%{transform:translate3d(-3.2934%,-0.3776%,0) rotate(-1.0868deg)}
+96.42857%{transform:translate3d(-2.6267%,-0.4103%,0) rotate(-0.8668deg)}
+96.82540%{transform:translate3d(-2.0022%,-0.3911%,0) rotate(-0.6607deg)}
+97.22222%{transform:translate3d(-1.4449%,-0.3343%,0) rotate(-0.4768deg)}
+97.61905%{transform:translate3d(-0.9731%,-0.2568%,0) rotate(-0.3211deg)}
+98.01587%{transform:translate3d(-0.5982%,-0.1749%,0) rotate(-0.1974deg)}
+98.41270%{transform:translate3d(-0.3232%,-0.1022%,0) rotate(-0.1067deg)}
+98.80952%{transform:translate3d(-0.1430%,-0.0479%,0) rotate(-0.0472deg)}
+99.20635%{transform:translate3d(-0.0442%,-0.0154%,0) rotate(-0.0146deg)}
+99.60317%{transform:translate3d(-0.0057%,-0.0020%,0) rotate(-0.0019deg)}
+100.00000%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-0.0000deg)}
+}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div><div id="mole" role="img" aria-label="Maulwurf mit Schrubber"><span class="mole-body" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><button id="mole-hit" aria-label="Maulwurf-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><div id="mole-show" aria-hidden="true"><span class="mole-body" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><span class="mole-foam"></span><span class="mole-float a"></span><span class="mole-float b"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
 <script>
-const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
+const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),mole=document.getElementById('mole'),moleShow=document.getElementById('mole-show'),moleHit=document.getElementById('mole-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
 let stage=0, busy=false;const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
 function sync(){
- unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<4;next.hidden=busy||stage===0||stage>=4;reset.hidden=busy||stage===0;
- hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':'Tippe auf ein Gartenmotiv, um seine Animation zu wiederholen.';
+ unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<4;moleHit.hidden=busy||stage<5;next.hidden=busy||stage===0||stage>=5;reset.hidden=busy||stage===0;
+ hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':stage===4?'Tippe auf ein Motiv oder schalte den Maulwurf frei.':'Tippe auf ein Gartenmotiv, um seine Animation zu wiederholen.';
 }
 async function playPots(){
  if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
@@ -693,12 +986,26 @@ async function playHeadstand(){
  hsShow.classList.remove('visible','left-done','right-done');
  stage=Math.max(stage,4);busy=false;sync();
 }
+async function playMole(){
+ if(busy||stage<4)return;busy=true;sync();
+ mole.classList.add('during-show');moleShow.classList.remove('focused','raised','scrubbing');
+ moleShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');moleShow.classList.add('focused');
+ await delay(1120);moleShow.classList.add('raised');await delay(1030);
+ moleShow.classList.add('scrubbing');await delay(4300);
+ moleShow.classList.remove('scrubbing','raised');await delay(1050);
+ await delay(480);
+ moleShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ mole.classList.add('visible');mole.classList.remove('during-show');moleShow.classList.remove('visible');
+ stage=Math.max(stage,5);busy=false;sync();
+}
 unlock.addEventListener('click',()=>{if(stage===0)return playPots()});
 hits.forEach(h=>h.addEventListener('click',()=>{if(stage>=1)return playPots()}));
-next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playHeadstand()});
+next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playHeadstand();if(stage===4)return playMole()});
 snailHit.addEventListener('click',()=>{if(stage>=2)return playSnail()});
 flowerHit.addEventListener('click',()=>{if(stage>=3)return playFlower()});
 hsHit.addEventListener('click',()=>{if(stage>=4)return playHeadstand()});
-reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
+moleHit.addEventListener('click',()=>{if(stage>=5)return playMole()});
+reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
 sync();
 </script></body></html>
