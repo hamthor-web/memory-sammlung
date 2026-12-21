@@ -14,8 +14,6 @@ function productionFiles(){
  for(const dir of ['assets/animations','assets/intro'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|m4a|webp)$/.test(name))add(dir+'/'+name);
  // The clearing assembles creature filenames dynamically. Cache all ten approved sprites.
  for(const name of fs.readdirSync(path.join(root,'synonymmemory/wonder-assets')))if(/\.(?:png|webp|jpe?g)$/.test(name))add('synonymmemory/wonder-assets/'+name);
- function houseAssets(dir){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const name=dir+'/'+entry.name;if(entry.isDirectory())houseAssets(name);else if(/\.(?:webp|jpg)$/.test(name))add(name);}}
- houseAssets('synonymmemory/fairy-house/assets');
  function treeFiles(dir){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory())treeFiles(file);else add(file);}}
  treeFiles('wortmemory/trees');
  const context=vm.createContext({});
