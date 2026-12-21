@@ -1,0 +1,47 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Der verrückte Garten</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,sans-serif;background:#f4f3e8;color:#35472b}body{display:grid;place-items:center;min-height:100dvh;padding:14px}main{width:min(100%,1120px);text-align:center}h1{font-size:clamp(20px,4vw,32px);margin:0 0 10px;font-weight:650}p{margin:12px 0 0;font-size:clamp(14px,2.4vw,18px)}
+#garden{position:relative;width:100%;aspect-ratio:1672/941;display:block;border-radius:12px;overflow:hidden;isolation:isolate;background:#d7e4ba;box-shadow:0 8px 26px #35472b30;touch-action:manipulation}
+#scene{position:absolute;inset:0;transform-origin:0 0;transition:transform 900ms cubic-bezier(.45,0,.2,1);pointer-events:none}#scene.zoomed{transform:scale(1.8)}#background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pot{position:absolute;opacity:0;transform-origin:var(--anchor) 0;transform:scale(.06);pointer-events:none}.pot.grown{opacity:1;transform:scale(1)}.pot.growing{animation:grow 950ms cubic-bezier(.2,.8,.25,1.15) both}.pot.sway{animation:sway 1200ms ease-in-out both}
+@keyframes grow{0%{opacity:0;transform:scale(.03)}18%{opacity:1}80%{opacity:1;transform:scale(1.07) rotate(3deg)}100%{opacity:1;transform:scale(1)}}@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}65%{transform:rotate(-4deg)}}
+.stem{position:absolute;left:var(--anchor);top:0;width:2.1%;height:calc(var(--stem) + 2.5%);background:linear-gradient(90deg,#69512d,#dcb265 54%,#916b2d);border-radius:100% 30% 40% 40%;transform:translateX(-50%)}
+.cup{position:absolute;left:0;bottom:0;width:100%;display:block;overflow:hidden}.cup img{position:absolute;height:auto;max-width:none;pointer-events:none}
+#unlock,.hotspot{position:absolute;border:0;background:transparent;cursor:pointer;pointer-events:auto;padding:0;touch-action:manipulation}#unlock{inset:0;width:100%;height:100%}.hotspot{top:var(--stem);bottom:0;left:0;right:0;border-radius:35%}button[hidden]{display:none}button:focus-visible{outline:3px solid white;outline-offset:-3px}
+#hint{min-height:2em}#reset{margin-top:4px;padding:8px 15px;border:1px solid #8a9b70;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.p0{left:24.08084%;top:15.94049%;width:8.37321%;aspect-ratio:133/144.4;--anchor:48.120%;--stem:21.053%}.p0 .cup{aspect-ratio:133/114}.p0 .cup img{width:272.180451%;left:-99.248120%;top:-146.491228%;clip-path:polygon(52.210% 46.133%,57.459% 46.961%,62.431% 50.000%,63.812% 55.801%,66.851% 55.525%,71.823% 53.867%,72.928% 57.182%,69.890% 62.155%,67.956% 66.298%,63.812% 73.481%,61.878% 77.624%,47.514% 77.624%,42.265% 73.204%,41.436% 67.956%,39.503% 62.431%,36.740% 60.221%,36.740% 56.354%,41.436% 56.354%,46.133% 59.669%,46.133% 52.486%,49.171% 48.343%)}.p1{left:14.91637%;top:21.78533%;width:8.37321%;aspect-ratio:117/134.74285714285713;--anchor:50.427%;--stem:19.847%}.p1 .cup{aspect-ratio:117/108}.p1 .cup img{width:309.401709%;left:-31.623932%;top:-187.037037%;clip-path:polygon(24.586% 55.801%,28.453% 56.630%,33.425% 60.497%,34.254% 65.746%,37.845% 65.746%,40.884% 66.022%,41.160% 68.232%,39.503% 70.718%,36.188% 72.099%,34.530% 79.834%,32.044% 84.807%,19.337% 85.083%,16.022% 82.320%,15.193% 77.072%,11.326% 75.691%,10.497% 68.785%,11.878% 66.022%,15.193% 65.746%,18.785% 67.127%,19.061% 61.326%,21.271% 58.011%)}.p2{left:32.17352%;top:12.75239%;width:8.37321%;aspect-ratio:119/132.2;--anchor:47.899%;--stem:20.575%}.p2 .cup{aspect-ratio:119/105}.p2 .cup img{width:304.201681%;left:-195.798319%;top:-203.809524%;clip-path:polygon(77.072% 59.116%,82.320% 59.392%,86.188% 61.602%,87.845% 67.403%,91.160% 67.403%,95.028% 65.746%,96.961% 67.403%,93.923% 72.099%,93.923% 78.177%,90.331% 85.359%,84.807% 87.845%,75.414% 87.293%,69.890% 84.254%,68.232% 79.006%,64.917% 76.519%,64.365% 72.652%,67.956% 70.994%,71.271% 73.757%,71.823% 66.575%,74.033% 61.602%)}
+@media(prefers-reduced-motion:reduce){#scene{transition:none}.pot.growing,.pot.sway{animation:none}}
+
+#scene.snailzoom{transform:translate(-9%,-94%) scale(2)}
+#snail{position:absolute;left:19.5%;top:50%;width:21%;aspect-ratio:1;pointer-events:none;opacity:0}
+#snail.visible{opacity:1}#snail-art{position:absolute;inset:0;background-image:url("assets/schnecke-spritesheet.png");background-size:200% 200%;background-repeat:no-repeat;background-position:0 0}
+#snail-art.f1{background-position:100% 0}#snail-art.f2{background-position:0 100%}#snail-art.f3{background-position:100% 100%}
+#snail-hit{position:absolute;left:11%;right:11%;top:20%;bottom:16%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:35%}
+#next{margin-top:4px;padding:8px 15px;border:1px solid #718651;border-radius:999px;background:#e4ebd6;color:#35472b;font:inherit;cursor:pointer}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art" role="img" aria-label="Schnecke mit verschlossener Haustür"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+<script>
+const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailArt=document.getElementById('snail-art'),snailHit=document.getElementById('snail-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
+let stage=0, busy=false;const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
+function sync(){
+ unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;next.hidden=busy||stage!==1;reset.hidden=busy||stage===0;
+ hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':'Tippe auf die Teekannen oder die Schnecke.';
+}
+async function playPots(){
+ if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
+ for(const p of pots){p.classList.add('grown','growing');await delay(1020);p.classList.remove('growing');}
+ pots.forEach(p=>p.classList.add('sway'));await delay(1250);pots.forEach(p=>p.classList.remove('sway'));
+ scene.classList.remove('zoomed');await delay(940);stage=Math.max(stage,1);busy=false;sync();
+}
+async function playSnail(){
+ if(busy||stage<1)return;busy=true;sync();scene.classList.add('snailzoom');await delay(940);
+ snailArt.className='';snail.classList.add('visible');await delay(650);
+ snailArt.className='f1';await delay(700);snailArt.className='f2';await delay(1000);snailArt.className='f1';await delay(260);snailArt.className='f2';await delay(700);snailArt.className='f3';await delay(1100);
+ snailArt.className='';scene.classList.remove('snailzoom');await delay(940);stage=2;busy=false;sync();
+}
+unlock.addEventListener('click',()=>{if(stage===0)return playPots()});
+hits.forEach(h=>h.addEventListener('click',()=>{if(stage>=1)return playPots()}));
+next.addEventListener('click',()=>{if(stage===1)return playSnail()});
+snailHit.addEventListener('click',()=>{if(stage===2)return playSnail()});
+reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();snail.classList.remove('visible');snailArt.className='';scene.classList.remove('zoomed','snailzoom');sync();});
+sync();
+</script></body></html>
