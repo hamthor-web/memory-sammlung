@@ -1,12 +1,12 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf und Frosch von Heike freigegeben.
+Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf Frosch und Zuckerstangenhaus von Heike freigegeben.
 Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau mit Knospen; ersetzt die ursprüngliche Wachstumsanimation.
-- `index.html`: freigegebene gemeinsame Vorschau mit sechs Motiven.
+- `index.html`: freigegebene gemeinsame Vorschau mit sieben Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
   (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
@@ -53,7 +53,9 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    spannt einen besonders großen, höher positionierten Regenschirm auf.
    21 Regenbahnen steigen von unten nach oben zum Schirm, während der
    Frosch zweimal umblättert. Danach bleibt er lesend im Garten.
-7. Gartenhaus aus Zuckerstangen.
+7. **Freigegeben:** Gartenhaus aus Zuckerstangen. Fundament, acht
+   Wandabschnitte, Dach und abschließendes Glitzern; Position rechts hinten
+   bleibt für die anschließende Zwergen-Räuberleiter fest.
 8. Zwerge machen Räuberleiter zum Dach.
 9. Papierdrachen löscht brennenden Schwanz mit Gießkanne.
 10. Würstchen kommt mit den Händen vor den Augen herein, bleibt stehen, nimmt
@@ -61,7 +63,7 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 
 ## Prüfstatus
 
-- Gestaltung 1–6 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–7 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
