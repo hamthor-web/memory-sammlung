@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-79ab9ccec45e1290';
+const VERSION='v76-0e73adeed8128108';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -25,24 +25,30 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   return false;
  }
  async function download(request,file,expected){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
-  try{
-   let response=await fetch(request,{signal:controller.signal});
-   if(!response.ok)throw Error('Offline-Datei fehlt: '+file);
-   if(!await matches(response,expected)){
-    // During a Pages rollout the unversioned URL can still return the previous release.
-    const url=new URL(request.url);url.searchParams.set('offline',VERSION);
-    response=await fetch(new Request(url,{cache:'reload'}),{signal:controller.signal});
-    if(!await matches(response,expected))throw Error('Offline-Datei hat einen anderen Stand: '+file);
-   }
-   await cache.put(request,response);
-  }finally{clearTimeout(timer);}
+  let failure;
+  for(let attempt=0;attempt<3;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+   try{
+    let response=await fetch(request,{signal:controller.signal});
+    if(!response.ok)throw Error('Offline-Datei fehlt: '+file+' (HTTP '+response.status+')');
+    if(!await matches(response,expected)){
+     // During a Pages rollout the unversioned URL can still return the previous release.
+     const url=new URL(request.url);url.searchParams.set('offline',VERSION);
+     response=await fetch(new Request(url,{cache:'reload'}),{signal:controller.signal});
+     if(!await matches(response,expected))throw Error('Offline-Datei hat einen anderen Stand: '+file);
+    }
+    await cache.put(request,response);return;
+   }catch(error){failure=error;}finally{clearTimeout(timer);}
+   if(attempt<2)await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)));
+  }
+  throw Error('Offline-Datei '+file+': '+(failure?.message||'Download unterbrochen'));
  }
  const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD',completed,total:files.length});};
  await Promise.all(Array.from({length:4},async()=>{while(cursor<files.length){
   const file=files[cursor++],request=new Request(new URL(file,self.registration.scope),{cache:'reload'});
   const expected=self.OFFLINE_HASHES?.[file];
-  if(!await matches(await cache.match(request),expected)&&!await reuse(request,expected))await download(request,file,expected);
+  try{if(!await matches(await cache.match(request),expected)&&!await reuse(request,expected))await download(request,file,expected);}
+  catch(error){for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD_ERROR',file,detail:error.message});throw error;}
  completed++;if(completed%10===0||completed===files.length)await report();
  }}));
  // Keep partial downloads for retry; the previous release remains active.
