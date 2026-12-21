@@ -24,7 +24,7 @@ function setMode(isTwo){
  if (duo && !$('puzzleSetup').hidden) showSetting(null);
  reset();
 }
-let field=[],found=new Set(),used=new Set(),history=new Set(),question=null,stage='study',level=1,totalQuestions=8,wrongId=null,correctId=null,epoch=0,lastAnimation=-1,rewardTimer=null,successTimer=null,installPrompt=null,queuedReward=null;
+let field=[],found=new Set(),used=new Set(),history=new Set(),question=null,stage='study',level=1,totalQuestions=8,wrongId=null,correctId=null,epoch=0,lastAnimation=-1,rewardTimer=null,successTimer=null,queuedReward=null;
 function queueReward(){
  if(queuedReward)return queuedReward;
  const final=found.size===field.length,choices=animations.map((_,i)=>i).filter(i=>i!==lastAnimation);
@@ -206,7 +206,6 @@ $('modeSolo').onclick=()=>setMode(false);
 $('modeTwo').onclick=()=>setMode(true);
 $('ready').onclick=()=>{if(stage!=='study')return;document.body.classList.remove('start-layout');stage='choose';$('start').hidden=true;$('message').textContent='Beginne oben bei den Fragekarten.';render();$('questionZone').scrollIntoView({block:'start',behavior:'smooth'});};$('reset').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};$('again').onclick=()=>{reset();$('startGame').click();};$('level').onchange=reset;$('count').onchange=reset;
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(stage!=='wrong')render();},120);});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});$('install').onclick=async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;$('install').hidden=true;};
 reset();
 
 function openHandoff(){CollectionSession.handoff('Jetzt ist '+names[turn]+' dran.',()=>{stage='answer';$('message').textContent='Welche Bildkarte passt zur Frage?';render();});}

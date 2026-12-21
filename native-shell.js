@@ -22,12 +22,13 @@
     const later=[...dialog.querySelectorAll('button')].find(button=>button.textContent==='Später entscheiden');if(later){later.click();return;}
     if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();return;
    }
+   if(window.CollectionCover&&!CollectionCover.visible()&&history.state?.memoryCover===false){history.back();return;}
    app.minimizeApp();
   });
   document.addEventListener('click',event=>{
    const link=event.target.closest('a[href]');if(!link)return;
    const url=new URL(link.href,location.href);
-   if((url.protocol==='https:'&&url.hostname==='lesespiele.heike-amthor.de')||link.href==='mailto:lesespiele.heike.amthor@gmx.de'){
+   if((url.protocol==='https:'&&url.hostname==='lesespiele.heike-amthor.de')||link.href==='https://play.google.com/store/apps/developer?id=Heike+Amthor'||link.href==='mailto:lesespiele.heike.amthor@gmx.de'){
     event.preventDefault();flush();documents.openExternal({url:link.href}).catch(error=>{
      let note=document.getElementById('nativeLinkStatus');if(!note){note=document.createElement('p');note.id='nativeLinkStatus';note.setAttribute('role','alert');(document.getElementById('appInfo')||document.body).append(note);}note.textContent=error.message||'Die Adresse konnte nicht geöffnet werden.';
     });

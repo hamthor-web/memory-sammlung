@@ -111,7 +111,7 @@ public class DocumentsPlugin extends Plugin {
     public void openExternal(PluginCall call) {
         String value = call.getString("url", "");
         Uri uri = Uri.parse(value);
-        boolean web = "https".equals(uri.getScheme()) && "lesespiele.heike-amthor.de".equals(uri.getHost());
+        boolean web = "https".equals(uri.getScheme()) && ("lesespiele.heike-amthor.de".equals(uri.getHost()) || value.equals("https://play.google.com/store/apps/developer?id=Heike+Amthor"));
         boolean mail = value.equals("mailto:lesespiele.heike.amthor@gmx.de");
         if (!web && !mail) { call.reject("Diese Adresse wird nicht unterstützt."); return; }
         try {
