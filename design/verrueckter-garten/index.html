@@ -2,8 +2,8 @@
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,sans-serif;background:#f4f3e8;color:#35472b}body{display:grid;place-items:center;min-height:100dvh;padding:14px}main{width:min(100%,1120px);text-align:center}h1{font-size:clamp(20px,4vw,32px);margin:0 0 10px;font-weight:650}p{margin:12px 0 0;font-size:clamp(14px,2.4vw,18px)}
 #garden{position:relative;width:100%;aspect-ratio:1672/941;display:block;border-radius:12px;overflow:hidden;isolation:isolate;background:#d7e4ba;box-shadow:0 8px 26px #35472b30;touch-action:manipulation}
 #scene{position:absolute;inset:0;transform-origin:0 0;transition:transform 900ms cubic-bezier(.45,0,.2,1);pointer-events:none}#scene.zoomed{transform:scale(1.8)}#background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pot{position:absolute;opacity:0;transform-origin:var(--anchor) 0;transform:scale(.06);pointer-events:none}.pot.grown{opacity:1;transform:scale(1)}.pot.growing{animation:grow 950ms cubic-bezier(.2,.8,.25,1.15) both}.pot.sway{animation:sway 1200ms ease-in-out both}
-@keyframes grow{0%{opacity:0;transform:scale(.03)}18%{opacity:1}80%{opacity:1;transform:scale(1.07) rotate(3deg)}100%{opacity:1;transform:scale(1)}}@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}65%{transform:rotate(-4deg)}}
+.pot{position:absolute;opacity:0;transform-origin:var(--anchor) 0;transform:scale(.06);pointer-events:none}.pot.grown{opacity:1;transform:scale(1)}.pot.sway{animation:sway 1200ms ease-in-out both}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}65%{transform:rotate(-4deg)}}
 .stem{position:absolute;left:var(--anchor);top:0;width:2.1%;height:calc(var(--stem) + 2.5%);background:linear-gradient(90deg,#69512d,#dcb265 54%,#916b2d);border-radius:100% 30% 40% 40%;transform:translateX(-50%)}
 .cup{position:absolute;left:0;bottom:0;width:100%;display:block;overflow:hidden}.cup img{position:absolute;height:auto;max-width:none;pointer-events:none}
 #unlock,.hotspot{position:absolute;border:0;background:transparent;cursor:pointer;pointer-events:auto;padding:0;touch-action:manipulation}#unlock{inset:0;width:100%;height:100%}.hotspot{top:var(--stem);bottom:0;left:0;right:0;border-radius:35%}button[hidden]{display:none}button:focus-visible{outline:3px solid white;outline-offset:-3px}
@@ -570,7 +570,50 @@
 }
 #headstand-hit{position:absolute;left:1%;right:1%;top:9%;bottom:9%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%}
 @media(prefers-reduced-motion:reduce){#headstand-show{transition:none!important}#headstand-show.upright .hs-flower,#headstand-show.flip-one .hs-one,#headstand-show.flip-two .hs-two{animation:none}}
-</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+
+/* Each blossom is attached to the existing branch; the teapot emerges underneath. */
+#garden{--bud-sheet:url("assets/teekannen-knospen.png")}
+.pot.growing{transform:scale(1);opacity:1}
+.pot.growing .stem{transform-origin:50% 0;animation:budStem 3000ms ease-in-out both}
+.bud{position:absolute;left:var(--anchor);top:calc(var(--stem) - 1%);aspect-ratio:2/3;background-image:var(--bud-sheet);background-repeat:no-repeat;background-size:300% 200%;opacity:0;pointer-events:none;will-change:transform,opacity;transform-origin:var(--ox) var(--oy);transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1)}
+.bud.closed{width:90%;background-position:var(--column) top;--ox:var(--close-x);--oy:var(--close-y);z-index:2}
+.bud.open{width:105%;background-position:var(--column) bottom;--ox:var(--open-x);--oy:var(--open-y);z-index:3}
+.p0{--column:0%;--close-x:55%;--close-y:27.43%;--open-x:55.26%;--open-y:9.57%}
+.p1{--column:50%;--close-x:49.52%;--close-y:26%;--open-x:50.24%;--open-y:9.41%}
+.p2{--column:100%;--close-x:45.22%;--close-y:27.27%;--open-x:44.02%;--open-y:10.21%}
+.pot.growing .bud.closed{animation:budClosed 3000ms ease-in-out both}
+.pot.growing .bud.open{animation:budOpen 3000ms ease-in-out both}
+.pot.growing .cup{transform-origin:var(--anchor) 0;animation:budCup 3000ms cubic-bezier(.42,0,.24,1) both;will-change:transform,opacity}
+@keyframes budStem{
+ 0%{opacity:0;transform:translateX(-50%) scaleY(.1)}
+ 13%{opacity:1;transform:translateX(-50%) scaleY(1)}
+ 100%{opacity:1;transform:translateX(-50%) scaleY(1)}
+}
+@keyframes budClosed{
+ 0%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.05,.05)}
+ 12%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.10,.10)}
+ 20%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.34,.38)}
+ 39%,43%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1,1)}
+ 60%,100%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1.25,.84)}
+}
+@keyframes budOpen{
+ 0%,40%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.58,.91)}
+ 56%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.87,1)}
+ 69%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1,1)}
+ 81%{opacity:.64;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1.08,.87)}
+ 96%,100%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.85,.38)}
+}
+@keyframes budCup{
+ 0%,49%{opacity:0;transform:translate3d(0,0,0) scale(.06)}
+ 58%{opacity:.42;transform:translate3d(0,0,0) scale(.24)}
+ 71%{opacity:1;transform:translate3d(0,0,0) scale(.65)}
+ 91%{opacity:1;transform:translate3d(0,0,0) scale(1.02)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .pot.growing .stem,.pot.growing .cup,.pot.growing .bud{animation:none}
+}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
 <script>
 const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
 let stage=0, busy=false;const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -581,7 +624,7 @@ function sync(){
 }
 async function playPots(){
  if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
- for(const p of pots){p.classList.add('grown','growing');await delay(1020);p.classList.remove('growing');}
+ for(const p of pots){p.classList.add('grown','growing');await delay(3100);p.classList.remove('growing');}
  pots.forEach(p=>p.classList.add('sway'));await delay(1250);pots.forEach(p=>p.classList.remove('sway'));
  scene.classList.remove('zoomed');await delay(940);stage=Math.max(stage,1);busy=false;sync();
 }

@@ -5,7 +5,7 @@ Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
-- `teekannen.html`: freigegebene Einzelvorschau, Revision 3.
+- `teekannen.html`: freigegebene Einzelvorschau mit Knospen; ersetzt die ursprüngliche Wachstumsanimation.
 - `index.html`: freigegebene gemeinsame Vorschau mit vier Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
@@ -33,7 +33,10 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 ## Motive
 
 1. **Freigegeben:** Drei Kannen (rot, weiß/blau und lila) wachsen nacheinander an
-   bestehenden Ästen des Baumes. Kein zusätzlicher Ast.
+   bestehenden Ästen des Baumes. Jede passende Blütenknospe wächst heran,
+   öffnet sich und gibt die jeweilige Teekanne frei (je 3 s); danach schaukeln
+   die drei Kannen gemeinsam. Kein zusätzlicher Ast. Diese Fassung ersetzt
+   die ursprüngliche Animation in beiden Vorschauen.
 2. **Freigegeben:** Schnecke findet Schlüssel, öffnet Tür und freut sich.
 3. **Freigegeben:** Blume gießt sich selbst – Schmetterlinge fliegen heraus.
 4. **Freigegeben:** Zwei Blumen (orange-gelb, blau-violett) machen nacheinander
@@ -50,7 +53,7 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 
 ## Prüfstatus
 
-- Gestaltung 1–4 durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–4 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
