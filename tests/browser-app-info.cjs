@@ -26,6 +26,16 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   assert.equal(await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),before);
  }
  await page.goto(base+'prototypen/begleiter-memory/index.html');assert.equal(await page.locator('summary').filter({hasText:'So wird gespielt'}).count(),1);
+
+ // The adult management flow must remove only the chosen profile, including when it is active.
+ await page.goto(base+'index.html?menu=1');
+ await page.evaluate(()=>{localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}]}));localStorage.setItem('memory-progress-v1:anna','{}');localStorage.setItem('memory-progress-v1:ben','{}');});await page.reload();
+ await page.locator('#manageApp').click();await page.locator('#deleteProfileSelect').selectOption('ben');
+ page.once('dialog',d=>d.dismiss());await page.locator('#deleteProfile').click();assert.equal(await page.evaluate(()=>localStorage.getItem('memory-progress-v1:ben')),'{}');
+ const accept=d=>d.accept();page.on('dialog',accept);await page.locator('#deleteProfile').click();await page.locator('#deleteProfileStatus').filter({hasText:'Das Profil wurde gelöscht'}).waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('memory-progress-v1:ben')),null);assert.equal(await page.evaluate(()=>localStorage.getItem('memory-progress-v1:anna')),'{}');
+ await page.locator('#deleteProfileSelect').selectOption('anna');await page.locator('#deleteProfile').click();await page.waitForURL('**/index.html?menu=1&kind=1');await page.locator('#login').waitFor({state:'visible'});
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1')).profiles.length),0);assert.equal(await page.evaluate(()=>localStorage.getItem('memory-progress-v1:anna')),null);page.off('dialog',accept);
  assert.deepEqual(errors,[]);console.log('PASS central legal/contact info before login and via game menu; no duplicate info/install buttons; all four game instructions retained; Back/Escape and unchanged profiles');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
 
