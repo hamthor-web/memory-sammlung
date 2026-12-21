@@ -11,7 +11,7 @@ function productionFiles(){
  // Cached older game pages can still request their former icon/manifest addresses.
  for(const file of ['wortmemory/icon-192.png','wortmemory/icon-180.png'])add(file);
  // Every animation is selectable; paths are assembled dynamically by the games.
- for(const dir of ['assets/animations','assets/intro'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|webp)$/.test(name))add(dir+'/'+name);
+ for(const dir of ['assets/animations','assets/intro'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|m4a|webp)$/.test(name))add(dir+'/'+name);
  // The clearing assembles creature filenames dynamically. Cache all ten approved sprites.
  for(const name of fs.readdirSync(path.join(root,'synonymmemory/wonder-assets')))if(/\.(?:png|webp|jpe?g)$/.test(name))add('synonymmemory/wonder-assets/'+name);
  function houseAssets(dir){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const name=dir+'/'+entry.name;if(entry.isDirectory())houseAssets(name);else if(/\.(?:webp|jpg)$/.test(name))add(name);}}
@@ -26,7 +26,7 @@ function productionFiles(){
   if(file.endsWith('.webmanifest')){const data=JSON.parse(text);for(const icon of data.icons||[])reference(icon.src,file);}
   for(const match of text.matchAll(/(?:src|href|poster)=["']([^"']+)["']/g))reference(match[1],file);
   for(const match of text.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g))reference(match[1],file);
-  for(const match of text.matchAll(/["'`]([^"'`\n]*?\.(?:png|webp|jpe?g|svg|mp4|css|js|html|webmanifest))(?:\?[^"'`]*)?["'`]/g))reference(match[1],file);
+  for(const match of text.matchAll(/["'`]([^"'`\n]*?\.(?:png|webp|jpe?g|svg|mp4|m4a|css|js|html|webmanifest))(?:\?[^"'`]*)?["'`]/g))reference(match[1],file);
  }
  return ['.',...selected].map(file=>file==='.'?'./':file).sort();
 }

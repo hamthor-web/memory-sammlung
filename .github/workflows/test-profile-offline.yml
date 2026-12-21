@@ -77,6 +77,8 @@ jobs:
           node tests/browser-puzzle-assembly.cjs
       - name: Check all menu transitions
         run: node tests/browser-memory-games.cjs
+      - name: Check all four Koshi intros online and offline
+        run: node tests/browser-intro-sound.cjs
       - name: Check consistent mobile navigation and reading windows
         run: |
           node tests/browser-navigation.cjs

@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-7ce0540f4297409a';
+const VERSION='v76-7b1c133992d6395b';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -73,7 +73,7 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const relative=decodeURIComponent(url.pathname.slice(new URL(self.registration.scope).pathname.length)),alias=aliases[relative],target=alias?new URL(alias,self.registration.scope).href:event.request.url;
   const cache=await caches.open(CACHE),cached=await cache.match(target,{ignoreSearch:true});
-  if(cached)return event.request.headers.has('range')&&url.pathname.endsWith('.mp4')?rangeResponse(cached,event.request.headers.get('range')):cached;
+  if(cached)return event.request.headers.has('range')&&/\.(?:mp4|m4a)$/i.test(url.pathname)?rangeResponse(cached,event.request.headers.get('range')):cached;
   // Never mask a missing game document with the menu, or mix uncached app code into a release.
   return fetch(alias?target:event.request);
  })());
