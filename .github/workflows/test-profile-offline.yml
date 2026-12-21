@@ -75,6 +75,8 @@ jobs:
         run: |
           node tests/browser-knurpsel-migration.cjs
           node tests/browser-puzzle-assembly.cjs
+      - name: Check the approved deckblatt online and offline
+        run: node tests/browser-deckblatt.cjs
       - name: Check all menu transitions
         run: node tests/browser-memory-games.cjs
       - name: Check all four Koshi intros online and offline

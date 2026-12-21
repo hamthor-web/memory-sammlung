@@ -1,0 +1,41 @@
+/* Approved cover design, scoped so existing game selection and game layouts are unaffected. */
+@font-face {font-family:CoverAndika;src:url('assets/intro/andika-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face {font-family:CoverAndika;src:url('assets/intro/andika-bold.ttf') format('truetype');font-weight:700;font-display:swap}
+[hidden]{display:none!important}
+body.cover-visible{background:#f2e9dc}
+body.cover-visible #collectionProfile{display:none}
+#landing,#eltern-informationen{color:#291709;font:1.1rem/1.45 CoverAndika,sans-serif}
+#landing{min-height:100svh;display:flex;flex-direction:column}
+#landing button,#eltern-informationen button{font:inherit;cursor:pointer}
+#landing .parent-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem;padding:max(.65rem,env(safe-area-inset-top)) .75rem 0}
+#landing .parent-info,#eltern-informationen .small-button{display:block;max-width:100%;min-height:44px;padding:.35rem .75rem;border:1px solid #795136;border-radius:.7rem;background:#f8e8ca;color:inherit;font:700 1rem/1.25 CoverAndika,sans-serif}
+#landing .info-button{display:grid;place-items:center;min-width:44px;padding:.3rem;flex:none}
+#landing .info-button span{display:grid;place-items:center;border:1.75px solid currentColor;border-radius:50%;width:1.5rem;height:1.5rem;font:700 1.15rem/1 Georgia,serif}
+#landing .landing-content{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(.65rem,2svh,1.5rem)}
+#landing .page-heading{padding-inline:.75rem;text-align:center}
+#landing h1{margin:.8rem 0;font:bold clamp(1.65rem,5vw,2.9rem)/1.15 Georgia,serif}
+#landing .cover-main,#eltern-informationen{width:min(100% - 1.5rem,54rem);margin-inline:auto;text-align:center}
+#landing .scene{display:grid;--media-width:min(35rem,60svh);width:min(100%,calc(var(--media-width) + clamp(2rem,9vw,6rem)));margin:clamp(.9rem,3svh,1.8rem) auto 1rem}
+#landing .scene-media{grid-area:1/1;justify-self:center;width:min(100%,var(--media-width));margin-top:max(4rem,62px);display:grid;aspect-ratio:1/1;overflow:hidden;border-radius:1rem}
+#landing .scene-media>:is(img,video){grid-area:1/1;display:block;width:100%;min-width:0;height:100%;min-height:0;object-fit:contain}
+#landing .choices{grid-area:1/1;position:relative;z-index:1;align-self:start;justify-self:center;width:100%;display:flex;justify-content:center;padding-inline:.3rem}
+#landing .choice{--tail-near:61%;--tail-far:68%;position:relative;display:grid;place-items:center;min-height:58px;width:min(100%,15.5rem);padding:.5rem;border:2px solid #70482e;border-radius:47% 49% 44% 46%;background:#fff6df;color:#452716;font-size:clamp(1.25rem,calc(1rem + 1.3vw),1.95rem);line-height:1.18;font-weight:bold;text-decoration:none}
+#landing .choice::before,#landing .choice::after{content:'';position:absolute;border:1px solid #70482e;border-radius:50%;background:#fff6df;pointer-events:none}
+#landing .choice::before{width:10px;height:10px;top:calc(100% + 3px);left:var(--tail-near)}
+#landing .choice::after{width:6px;height:6px;top:calc(100% + 15px);left:var(--tail-far)}
+#landing .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:0 .55rem}
+#landing .actions button{min-height:48px;max-width:100%;margin:.25rem 0 .75rem;padding:.4rem 1rem;background:#f8e8ca;border:1px solid #795136;border-radius:.75rem;color:inherit;font:inherit;font-weight:bold}
+#landing .status{font-size:.9rem;margin:.25rem 0;text-align:center}
+#eltern-informationen .note{max-width:35rem;margin-inline:auto;text-align:center;font-size:.95rem}
+#eltern-informationen .note-heading{margin:1.25rem auto 0;font-size:1.05rem}
+#eltern-informationen{padding-bottom:1.5rem;scroll-margin-block-start:.75rem}
+#eltern-informationen .small-button{margin:auto}
+#landing :focus-visible,#eltern-informationen :focus-visible{outline:3px solid #305d44;outline-offset:4px}
+#appInfo details{margin:.65rem 0;border:1px solid #bdcdbf;border-radius:.65rem;padding:.6rem .75rem;background:#fff}
+#appInfo summary{font-weight:bold;cursor:pointer;min-height:32px}
+#appInfo details p,#appInfo details li{font-size:1rem}
+#appInfo details ul{padding-left:1.35rem}
+#game-menu #back-cover{font-size:.85em;padding:.5rem .65rem;min-height:44px}
+@media(max-width:32rem){#landing .choice{font-size:clamp(1.2rem,5vw,1.4rem);padding-inline:.2rem}#landing .parent-tools{gap:.35rem}#landing .parent-info{font-size:.9rem;padding:.35rem .55rem}#landing .scene{--media-width:min(35rem,calc(100vw - 1.5rem),51svh)}}
+@media(orientation:landscape){#landing .scene{--media-width:min(35rem,max(35svh,100svh - 15rem))}}
+@media(orientation:landscape) and (max-height:540px){#landing .parent-tools{padding-top:.2rem}#landing .landing-content{padding-block:0}#landing .scene{--media-width:max(40svh,100svh - 10.75rem);margin-block:.2rem}#landing .choice{font-size:1.2rem;padding:.25rem;min-height:46px}#landing .scene-media{margin-top:3.2rem}#landing h1{margin:.4rem 0;font-size:1.65rem}#landing .actions button{min-height:42px;margin:.2rem 0}}
