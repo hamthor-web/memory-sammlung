@@ -1,12 +1,12 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen, Schnecke und Gießkannen-Blume von Heike freigegeben.
+Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume und Kopfstand-Blumen von Heike freigegeben.
 Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau, Revision 3.
-- `index.html`: freigegebene gemeinsame Vorschau mit drei Motiven.
+- `index.html`: freigegebene gemeinsame Vorschau mit vier Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
   (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
@@ -36,7 +36,10 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    bestehenden Ästen des Baumes. Kein zusätzlicher Ast.
 2. **Freigegeben:** Schnecke findet Schlüssel, öffnet Tür und freut sich.
 3. **Freigegeben:** Blume gießt sich selbst – Schmetterlinge fliegen heraus.
-4. Blumen machen Kopfstand.
+4. **Freigegeben:** Zwei Blumen (orange-gelb, blau-violett) machen nacheinander
+   einen Kopfstand. Vordergrundzoom und 60 berechnete Zwischenpositionen pro
+   Sekunde für den Überschlag (2,7 s je Blume) und die Rückkehr in die
+   Ausgangsposition bei Wiederholung. Beide bleiben kopfüber im Garten.
 5. Maulwurf schrubbt sich die Zähne.
 6. Frosch mit Schirm und Gummistiefeln liest im Liegestuhl.
 7. Gartenhaus aus Zuckerstangen.
@@ -47,7 +50,7 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 
 ## Prüfstatus
 
-- Gestaltung 1–3 durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–4 durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.

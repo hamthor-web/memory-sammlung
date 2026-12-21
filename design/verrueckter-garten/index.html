@@ -55,14 +55,529 @@
 #snail-show #snail-video-late,#snail-show.late #snail-video{visibility:hidden}
 #snail-show.late #snail-video-late{visibility:visible}
 @media(prefers-reduced-motion:reduce){#snail-show{transition:none}}
-</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+
+/* Two acrobatic flowers, independent fourth unlock. */
+#garden{--headstand-sheet:url("assets/kopfstandblumen.png")}
+#headstand,#headstand-show{position:absolute;left:72%;top:51%;width:23%;aspect-ratio:1;pointer-events:none;opacity:0}
+#headstand.visible,#headstand-show.visible{opacity:1}#headstand.during-show{opacity:0}
+#headstand-show{z-index:6;left:24%;top:2%;width:52%;transform-origin:0 0;transform:translate3d(92.30769%,53.03299%,0) scale(.44230769);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#headstand-show.focused{transform:translate3d(0,0,0) scale(1)}
+.hs-flower{position:absolute;top:0;width:50%;height:100%;background-image:var(--headstand-sheet);background-repeat:no-repeat;background-size:200% 100%;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0) rotate(0deg) scale(1,1)}
+.hs-one{left:0;background-position:left center}.hs-two{right:0;background-position:right center}
+#headstand .hs-flower,#headstand-show.inverted .hs-flower{transform:translate3d(0,0,0) rotate(180deg) scale(1,1)}
+#headstand-show.upright .hs-one{animation:headreturn-left 1350ms linear both}
+#headstand-show.upright .hs-two{animation:headreturn-right 1350ms linear both}
+#headstand-show.flip-one .hs-one{animation:headflip-left 2700ms linear both}
+#headstand-show.flip-two .hs-two{animation:headflip-right 2700ms linear both}
+#headstand-show.left-done .hs-one,#headstand-show.right-done .hs-two{transform:translate3d(0,0,0) rotate(180deg) scale(1,1)}
+@keyframes headflip-left{
+0.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(0.0000deg) scale(1,1.00000)}
+0.61728%{transform:translate3d(0.0007%,0.0010%,0) rotate(0.0234deg) scale(1,0.99999)}
+1.23457%{transform:translate3d(0.0050%,0.0074%,0) rotate(0.0934deg) scale(1,0.99989)}
+1.85185%{transform:translate3d(0.0159%,0.0239%,0) rotate(0.2093deg) scale(1,0.99964)}
+2.46914%{transform:translate3d(0.0358%,0.0537%,0) rotate(0.3698deg) scale(1,0.99919)}
+3.08642%{transform:translate3d(0.0662%,0.0993%,0) rotate(0.5734deg) scale(1,0.99851)}
+3.70370%{transform:translate3d(0.1082%,0.1623%,0) rotate(0.8178deg) scale(1,0.99757)}
+4.32099%{transform:translate3d(0.1623%,0.2434%,0) rotate(1.1005deg) scale(1,0.99635)}
+4.93827%{transform:translate3d(0.2285%,0.3427%,0) rotate(1.4186deg) scale(1,0.99486)}
+5.55556%{transform:translate3d(0.3063%,0.4595%,0) rotate(1.7688deg) scale(1,0.99311)}
+6.17284%{transform:translate3d(0.3950%,0.5926%,0) rotate(2.1474deg) scale(1,0.99111)}
+6.79012%{transform:translate3d(0.4935%,0.7402%,0) rotate(2.5505deg) scale(1,0.98890)}
+7.40741%{transform:translate3d(0.6002%,0.9002%,0) rotate(2.9739deg) scale(1,0.98650)}
+8.02469%{transform:translate3d(0.7135%,1.0702%,0) rotate(3.4131deg) scale(1,0.98395)}
+8.64198%{transform:translate3d(0.8316%,1.2474%,0) rotate(3.8637deg) scale(1,0.98129)}
+9.25926%{transform:translate3d(0.9525%,1.4288%,0) rotate(4.3209deg) scale(1,0.97857)}
+9.87654%{transform:translate3d(1.0742%,1.6114%,0) rotate(4.7800deg) scale(1,0.97583)}
+10.49383%{transform:translate3d(1.1947%,1.7921%,0) rotate(5.2361deg) scale(1,0.97312)}
+11.11111%{transform:translate3d(1.3119%,1.9679%,0) rotate(5.6846deg) scale(1,0.97048)}
+11.72840%{transform:translate3d(1.4239%,2.1359%,0) rotate(6.1208deg) scale(1,0.96796)}
+12.34568%{transform:translate3d(1.5290%,2.2934%,0) rotate(6.5401deg) scale(1,0.96560)}
+12.96296%{transform:translate3d(1.6253%,2.4380%,0) rotate(6.9382deg) scale(1,0.96343)}
+13.58025%{transform:translate3d(1.7118%,2.5676%,0) rotate(7.3108deg) scale(1,0.96149)}
+14.19753%{transform:translate3d(1.7871%,2.6807%,0) rotate(7.6543deg) scale(1,0.95979)}
+14.81481%{transform:translate3d(1.8506%,2.7760%,0) rotate(7.9648deg) scale(1,0.95836)}
+15.43210%{transform:translate3d(1.9021%,2.8531%,0) rotate(8.2394deg) scale(1,0.95720)}
+16.04938%{transform:translate3d(1.9415%,2.9122%,0) rotate(8.4750deg) scale(1,0.95632)}
+16.66667%{transform:translate3d(1.9694%,2.9542%,0) rotate(8.6692deg) scale(1,0.95569)}
+17.28395%{transform:translate3d(1.9872%,2.9808%,0) rotate(8.8201deg) scale(1,0.95529)}
+17.90123%{transform:translate3d(1.9965%,2.9947%,0) rotate(8.9259deg) scale(1,0.95508)}
+18.51852%{transform:translate3d(1.9997%,2.9995%,0) rotate(8.9857deg) scale(1,0.95501)}
+19.13580%{transform:translate3d(1.9992%,2.9995%,0) rotate(9.0000deg) scale(1,0.95500)}
+19.75309%{transform:translate3d(1.9744%,2.9849%,0) rotate(8.9965deg) scale(1,0.95500)}
+20.37037%{transform:translate3d(1.9152%,2.9499%,0) rotate(8.9793deg) scale(1,0.95500)}
+20.98765%{transform:translate3d(1.8218%,2.8946%,0) rotate(8.9378deg) scale(1,0.95501)}
+21.60494%{transform:translate3d(1.6944%,2.8189%,0) rotate(8.8621deg) scale(1,0.95503)}
+22.22222%{transform:translate3d(1.5334%,2.7230%,0) rotate(8.7430deg) scale(1,0.95506)}
+22.83951%{transform:translate3d(1.3394%,2.6073%,0) rotate(8.5721deg) scale(1,0.95510)}
+23.45679%{transform:translate3d(1.1130%,2.4719%,0) rotate(8.3413deg) scale(1,0.95516)}
+24.07407%{transform:translate3d(0.8551%,2.3173%,0) rotate(8.0434deg) scale(1,0.95523)}
+24.69136%{transform:translate3d(0.5667%,2.1441%,0) rotate(7.6718deg) scale(1,0.95532)}
+25.30864%{transform:translate3d(0.2489%,1.9527%,0) rotate(7.2203deg) scale(1,0.95542)}
+25.92593%{transform:translate3d(-0.0973%,1.7440%,0) rotate(6.6834deg) scale(1,0.95555)}
+26.54321%{transform:translate3d(-0.4703%,1.5185%,0) rotate(6.0562deg) scale(1,0.95570)}
+27.16049%{transform:translate3d(-0.8689%,1.2771%,0) rotate(5.3344deg) scale(1,0.95587)}
+27.77778%{transform:translate3d(-1.2914%,1.0206%,0) rotate(4.5141deg) scale(1,0.95607)}
+28.39506%{transform:translate3d(-1.7362%,0.7501%,0) rotate(3.5919deg) scale(1,0.95629)}
+29.01235%{transform:translate3d(-2.2016%,0.4664%,0) rotate(2.5650deg) scale(1,0.95653)}
+29.62963%{transform:translate3d(-2.6858%,0.1706%,0) rotate(1.4312deg) scale(1,0.95680)}
+30.24691%{transform:translate3d(-3.1869%,-0.1361%,0) rotate(0.1885deg) scale(1,0.95710)}
+30.86420%{transform:translate3d(-3.7029%,-0.4527%,0) rotate(-1.1643deg) scale(1,0.95742)}
+31.48148%{transform:translate3d(-4.2319%,-0.7780%,0) rotate(-2.6283deg) scale(1,0.95777)}
+32.09877%{transform:translate3d(-4.7716%,-1.1107%,0) rotate(-4.2039deg) scale(1,0.95814)}
+32.71605%{transform:translate3d(-5.3201%,-1.4496%,0) rotate(-5.8911deg) scale(1,0.95855)}
+33.33333%{transform:translate3d(-5.8752%,-1.7935%,0) rotate(-7.6897deg) scale(1,0.95897)}
+33.95062%{transform:translate3d(-6.4347%,-2.1411%,0) rotate(-9.5990deg) scale(1,0.95943)}
+34.56790%{transform:translate3d(-6.9965%,-2.4910%,0) rotate(-11.6177deg) scale(1,0.95991)}
+35.18519%{transform:translate3d(-7.5582%,-2.8419%,0) rotate(-13.7445deg) scale(1,0.96042)}
+35.80247%{transform:translate3d(-8.1178%,-3.1926%,0) rotate(-15.9774deg) scale(1,0.96095)}
+36.41975%{transform:translate3d(-8.6729%,-3.5417%,0) rotate(-18.3145deg) scale(1,0.96150)}
+37.03704%{transform:translate3d(-9.2216%,-3.8880%,0) rotate(-20.7531deg) scale(1,0.96208)}
+37.65432%{transform:translate3d(-9.7616%,-4.2301%,0) rotate(-23.2905deg) scale(1,0.96269)}
+38.27160%{transform:translate3d(-10.2907%,-4.5668%,0) rotate(-25.9236deg) scale(1,0.96332)}
+38.88889%{transform:translate3d(-10.8071%,-4.8968%,0) rotate(-28.6491deg) scale(1,0.96396)}
+39.50617%{transform:translate3d(-11.3086%,-5.2190%,0) rotate(-31.4634deg) scale(1,0.96463)}
+40.12346%{transform:translate3d(-11.7932%,-5.5320%,0) rotate(-34.3625deg) scale(1,0.96532)}
+40.74074%{transform:translate3d(-12.2592%,-5.8349%,0) rotate(-37.3425deg) scale(1,0.96603)}
+41.35802%{transform:translate3d(-12.7047%,-6.1265%,0) rotate(-40.3989deg) scale(1,0.96676)}
+41.97531%{transform:translate3d(-13.1280%,-6.4056%,0) rotate(-43.5273deg) scale(1,0.96751)}
+42.59259%{transform:translate3d(-13.5275%,-6.6715%,0) rotate(-46.7229deg) scale(1,0.96827)}
+43.20988%{transform:translate3d(-13.9016%,-6.9230%,0) rotate(-49.9809deg) scale(1,0.96904)}
+43.82716%{transform:translate3d(-14.2490%,-7.1593%,0) rotate(-53.2962deg) scale(1,0.96983)}
+44.44444%{transform:translate3d(-14.5682%,-7.3795%,0) rotate(-56.6636deg) scale(1,0.97063)}
+45.06173%{transform:translate3d(-14.8581%,-7.5830%,0) rotate(-60.0779deg) scale(1,0.97145)}
+45.67901%{transform:translate3d(-15.1177%,-7.7690%,0) rotate(-63.5334deg) scale(1,0.97227)}
+46.29630%{transform:translate3d(-15.3459%,-7.9370%,0) rotate(-67.0248deg) scale(1,0.97310)}
+46.91358%{transform:translate3d(-15.5419%,-8.0863%,0) rotate(-70.5463deg) scale(1,0.97394)}
+47.53086%{transform:translate3d(-15.7050%,-8.2164%,0) rotate(-74.0922deg) scale(1,0.97478)}
+48.14815%{transform:translate3d(-15.8347%,-8.3271%,0) rotate(-77.6568deg) scale(1,0.97563)}
+48.76543%{transform:translate3d(-15.9305%,-8.4180%,0) rotate(-81.2342deg) scale(1,0.97648)}
+49.38272%{transform:translate3d(-15.9922%,-8.4888%,0) rotate(-84.8187deg) scale(1,0.97734)}
+50.00000%{transform:translate3d(-16.0195%,-8.5395%,0) rotate(-88.4042deg) scale(1,0.97819)}
+50.61728%{transform:translate3d(-16.0124%,-8.5699%,0) rotate(-91.9850deg) scale(1,0.97904)}
+51.23457%{transform:translate3d(-15.9711%,-8.5800%,0) rotate(-95.5551deg) scale(1,0.97989)}
+51.85185%{transform:translate3d(-15.8958%,-8.5700%,0) rotate(-99.1088deg) scale(1,0.98074)}
+52.46914%{transform:translate3d(-15.7870%,-8.5401%,0) rotate(-102.6403deg) scale(1,0.98158)}
+53.08642%{transform:translate3d(-15.6450%,-8.4904%,0) rotate(-106.1438deg) scale(1,0.98242)}
+53.70370%{transform:translate3d(-15.4707%,-8.4213%,0) rotate(-109.6136deg) scale(1,0.98324)}
+54.32099%{transform:translate3d(-15.2648%,-8.3333%,0) rotate(-113.0442deg) scale(1,0.98406)}
+54.93827%{transform:translate3d(-15.0283%,-8.2268%,0) rotate(-116.4300deg) scale(1,0.98486)}
+55.55556%{transform:translate3d(-14.7620%,-8.1024%,0) rotate(-119.7657deg) scale(1,0.98566)}
+56.17284%{transform:translate3d(-14.4674%,-7.9607%,0) rotate(-123.0461deg) scale(1,0.98644)}
+56.79012%{transform:translate3d(-14.1455%,-7.8024%,0) rotate(-126.2660deg) scale(1,0.98721)}
+57.40741%{transform:translate3d(-13.7978%,-7.6284%,0) rotate(-129.4205deg) scale(1,0.98796)}
+58.02469%{transform:translate3d(-13.4258%,-7.4393%,0) rotate(-132.5049deg) scale(1,0.98869)}
+58.64198%{transform:translate3d(-13.0311%,-7.2361%,0) rotate(-135.5144deg) scale(1,0.98941)}
+59.25926%{transform:translate3d(-12.6153%,-7.0198%,0) rotate(-138.4447deg) scale(1,0.99011)}
+59.87654%{transform:translate3d(-12.1803%,-6.7914%,0) rotate(-141.2917deg) scale(1,0.99078)}
+60.49383%{transform:translate3d(-11.7278%,-6.5518%,0) rotate(-144.0514deg) scale(1,0.99144)}
+61.11111%{transform:translate3d(-11.2597%,-6.3023%,0) rotate(-146.7200deg) scale(1,0.99208)}
+61.72840%{transform:translate3d(-10.7781%,-6.0438%,0) rotate(-149.2942deg) scale(1,0.99269)}
+62.34568%{transform:translate3d(-10.2849%,-5.7776%,0) rotate(-151.7707deg) scale(1,0.99328)}
+62.96296%{transform:translate3d(-9.7822%,-5.5048%,0) rotate(-154.1466deg) scale(1,0.99384)}
+63.58025%{transform:translate3d(-9.2721%,-5.2267%,0) rotate(-156.4194deg) scale(1,0.99439)}
+64.19753%{transform:translate3d(-8.7568%,-4.9445%,0) rotate(-158.5868deg) scale(1,0.99490)}
+64.81481%{transform:translate3d(-8.2385%,-4.6594%,0) rotate(-160.6467deg) scale(1,0.99539)}
+65.43210%{transform:translate3d(-7.7191%,-4.3728%,0) rotate(-162.5977deg) scale(1,0.99586)}
+66.04938%{transform:translate3d(-7.2011%,-4.0858%,0) rotate(-164.4385deg) scale(1,0.99629)}
+66.66667%{transform:translate3d(-6.6864%,-3.7997%,0) rotate(-166.1681deg) scale(1,0.99671)}
+67.28395%{transform:translate3d(-6.1773%,-3.5159%,0) rotate(-167.7862deg) scale(1,0.99709)}
+67.90123%{transform:translate3d(-5.6759%,-3.2355%,0) rotate(-169.2925deg) scale(1,0.99745)}
+68.51852%{transform:translate3d(-5.1843%,-2.9597%,0) rotate(-170.6875deg) scale(1,0.99778)}
+69.13580%{transform:translate3d(-4.7044%,-2.6899%,0) rotate(-171.9719deg) scale(1,0.99809)}
+69.75309%{transform:translate3d(-4.2385%,-2.4271%,0) rotate(-173.1469deg) scale(1,0.99837)}
+70.37037%{transform:translate3d(-3.7883%,-2.1726%,0) rotate(-174.2141deg) scale(1,0.99862)}
+70.98765%{transform:translate3d(-3.3558%,-1.9274%,0) rotate(-175.1758deg) scale(1,0.99885)}
+71.60494%{transform:translate3d(-2.9428%,-1.6928%,0) rotate(-176.0345deg) scale(1,0.99906)}
+72.22222%{transform:translate3d(-2.5510%,-1.4696%,0) rotate(-176.7933deg) scale(1,0.99924)}
+72.83951%{transform:translate3d(-2.1821%,-1.2590%,0) rotate(-177.4560deg) scale(1,0.99939)}
+73.45679%{transform:translate3d(-1.8376%,-1.0619%,0) rotate(-178.0266deg) scale(1,0.99953)}
+74.07407%{transform:translate3d(-1.5191%,-0.8792%,0) rotate(-178.5099deg) scale(1,0.99965)}
+74.69136%{transform:translate3d(-1.2279%,-0.7118%,0) rotate(-178.9112deg) scale(1,0.99974)}
+75.30864%{transform:translate3d(-0.9652%,-0.5604%,0) rotate(-179.2364deg) scale(1,0.99982)}
+75.92593%{transform:translate3d(-0.7321%,-0.4258%,0) rotate(-179.4918deg) scale(1,0.99988)}
+76.54321%{transform:translate3d(-0.5298%,-0.3086%,0) rotate(-179.6846deg) scale(1,0.99992)}
+77.16049%{transform:translate3d(-0.3591%,-0.2095%,0) rotate(-179.8224deg) scale(1,0.99996)}
+77.77778%{transform:translate3d(-0.2208%,-0.1290%,0) rotate(-179.9135deg) scale(1,0.99998)}
+78.39506%{transform:translate3d(-0.1155%,-0.0676%,0) rotate(-179.9669deg) scale(1,0.99999)}
+79.01235%{transform:translate3d(-0.0439%,-0.0257%,0) rotate(-179.9922deg) scale(1,1.00000)}
+79.62963%{transform:translate3d(-0.0062%,-0.0036%,0) rotate(-179.9996deg) scale(1,1.00000)}
+80.24691%{transform:translate3d(0.0000%,0.0022%,0) rotate(-180.3780deg) scale(1,1.00000)}
+80.86420%{transform:translate3d(0.0000%,0.0263%,0) rotate(-181.2275deg) scale(1,1.00000)}
+81.48148%{transform:translate3d(0.0000%,0.0739%,0) rotate(-181.9239deg) scale(1,1.00000)}
+82.09877%{transform:translate3d(0.0000%,0.1407%,0) rotate(-182.4539deg) scale(1,1.00000)}
+82.71605%{transform:translate3d(0.0000%,0.2220%,0) rotate(-182.8135deg) scale(1,1.00000)}
+83.33333%{transform:translate3d(0.0000%,0.3125%,0) rotate(-183.0070deg) scale(1,1.00000)}
+83.95062%{transform:translate3d(0.0000%,0.4070%,0) rotate(-183.0464deg) scale(1,1.00000)}
+84.56790%{transform:translate3d(0.0000%,0.5004%,0) rotate(-182.9495deg) scale(1,1.00000)}
+85.18519%{transform:translate3d(0.0000%,0.5879%,0) rotate(-182.7388deg) scale(1,1.00000)}
+85.80247%{transform:translate3d(0.0000%,0.6652%,0) rotate(-182.4400deg) scale(1,1.00000)}
+86.41975%{transform:translate3d(0.0000%,0.7289%,0) rotate(-182.0798deg) scale(1,1.00000)}
+87.03704%{transform:translate3d(0.0000%,0.7764%,0) rotate(-181.6848deg) scale(1,1.00000)}
+87.65432%{transform:translate3d(0.0000%,0.8058%,0) rotate(-181.2803deg) scale(1,1.00000)}
+88.27160%{transform:translate3d(0.0000%,0.8164%,0) rotate(-180.8884deg) scale(1,1.00000)}
+88.88889%{transform:translate3d(0.0000%,0.8082%,0) rotate(-180.5278deg) scale(1,1.00000)}
+89.50617%{transform:translate3d(0.0000%,0.7823%,0) rotate(-180.2127deg) scale(1,1.00000)}
+90.12346%{transform:translate3d(0.0000%,0.7405%,0) rotate(-179.9527deg) scale(1,1.00000)}
+90.74074%{transform:translate3d(0.0000%,0.6851%,0) rotate(-179.7529deg) scale(1,1.00000)}
+91.35802%{transform:translate3d(0.0000%,0.6191%,0) rotate(-179.6137deg) scale(1,1.00000)}
+91.97531%{transform:translate3d(0.0000%,0.5457%,0) rotate(-179.5319deg) scale(1,1.00000)}
+92.59259%{transform:translate3d(0.0000%,0.4684%,0) rotate(-179.5011deg) scale(1,1.00000)}
+93.20988%{transform:translate3d(0.0000%,0.3904%,0) rotate(-179.5124deg) scale(1,1.00000)}
+93.82716%{transform:translate3d(0.0000%,0.3149%,0) rotate(-179.5557deg) scale(1,1.00000)}
+94.44444%{transform:translate3d(0.0000%,0.2445%,0) rotate(-179.6201deg) scale(1,1.00000)}
+95.06173%{transform:translate3d(0.0000%,0.1816%,0) rotate(-179.6952deg) scale(1,1.00000)}
+95.67901%{transform:translate3d(0.0000%,0.1277%,0) rotate(-179.7719deg) scale(1,1.00000)}
+96.29630%{transform:translate3d(0.0000%,0.0839%,0) rotate(-179.8426deg) scale(1,1.00000)}
+96.91358%{transform:translate3d(0.0000%,0.0503%,0) rotate(-179.9018deg) scale(1,1.00000)}
+97.53086%{transform:translate3d(0.0000%,0.0265%,0) rotate(-179.9466deg) scale(1,1.00000)}
+98.14815%{transform:translate3d(0.0000%,0.0114%,0) rotate(-179.9764deg) scale(1,1.00000)}
+98.76543%{transform:translate3d(0.0000%,0.0034%,0) rotate(-179.9928deg) scale(1,1.00000)}
+99.38272%{transform:translate3d(0.0000%,0.0004%,0) rotate(-179.9991deg) scale(1,1.00000)}
+100.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(-180.0000deg) scale(1,1.00000)}
+}
+@keyframes headflip-right{
+0.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(-0.0000deg) scale(1,1.00000)}
+0.61728%{transform:translate3d(-0.0007%,0.0010%,0) rotate(-0.0234deg) scale(1,0.99999)}
+1.23457%{transform:translate3d(-0.0050%,0.0074%,0) rotate(-0.0934deg) scale(1,0.99989)}
+1.85185%{transform:translate3d(-0.0159%,0.0239%,0) rotate(-0.2093deg) scale(1,0.99964)}
+2.46914%{transform:translate3d(-0.0358%,0.0537%,0) rotate(-0.3698deg) scale(1,0.99919)}
+3.08642%{transform:translate3d(-0.0662%,0.0993%,0) rotate(-0.5734deg) scale(1,0.99851)}
+3.70370%{transform:translate3d(-0.1082%,0.1623%,0) rotate(-0.8178deg) scale(1,0.99757)}
+4.32099%{transform:translate3d(-0.1623%,0.2434%,0) rotate(-1.1005deg) scale(1,0.99635)}
+4.93827%{transform:translate3d(-0.2285%,0.3427%,0) rotate(-1.4186deg) scale(1,0.99486)}
+5.55556%{transform:translate3d(-0.3063%,0.4595%,0) rotate(-1.7688deg) scale(1,0.99311)}
+6.17284%{transform:translate3d(-0.3950%,0.5926%,0) rotate(-2.1474deg) scale(1,0.99111)}
+6.79012%{transform:translate3d(-0.4935%,0.7402%,0) rotate(-2.5505deg) scale(1,0.98890)}
+7.40741%{transform:translate3d(-0.6002%,0.9002%,0) rotate(-2.9739deg) scale(1,0.98650)}
+8.02469%{transform:translate3d(-0.7135%,1.0702%,0) rotate(-3.4131deg) scale(1,0.98395)}
+8.64198%{transform:translate3d(-0.8316%,1.2474%,0) rotate(-3.8637deg) scale(1,0.98129)}
+9.25926%{transform:translate3d(-0.9525%,1.4288%,0) rotate(-4.3209deg) scale(1,0.97857)}
+9.87654%{transform:translate3d(-1.0742%,1.6114%,0) rotate(-4.7800deg) scale(1,0.97583)}
+10.49383%{transform:translate3d(-1.1947%,1.7921%,0) rotate(-5.2361deg) scale(1,0.97312)}
+11.11111%{transform:translate3d(-1.3119%,1.9679%,0) rotate(-5.6846deg) scale(1,0.97048)}
+11.72840%{transform:translate3d(-1.4239%,2.1359%,0) rotate(-6.1208deg) scale(1,0.96796)}
+12.34568%{transform:translate3d(-1.5290%,2.2934%,0) rotate(-6.5401deg) scale(1,0.96560)}
+12.96296%{transform:translate3d(-1.6253%,2.4380%,0) rotate(-6.9382deg) scale(1,0.96343)}
+13.58025%{transform:translate3d(-1.7118%,2.5676%,0) rotate(-7.3108deg) scale(1,0.96149)}
+14.19753%{transform:translate3d(-1.7871%,2.6807%,0) rotate(-7.6543deg) scale(1,0.95979)}
+14.81481%{transform:translate3d(-1.8506%,2.7760%,0) rotate(-7.9648deg) scale(1,0.95836)}
+15.43210%{transform:translate3d(-1.9021%,2.8531%,0) rotate(-8.2394deg) scale(1,0.95720)}
+16.04938%{transform:translate3d(-1.9415%,2.9122%,0) rotate(-8.4750deg) scale(1,0.95632)}
+16.66667%{transform:translate3d(-1.9694%,2.9542%,0) rotate(-8.6692deg) scale(1,0.95569)}
+17.28395%{transform:translate3d(-1.9872%,2.9808%,0) rotate(-8.8201deg) scale(1,0.95529)}
+17.90123%{transform:translate3d(-1.9965%,2.9947%,0) rotate(-8.9259deg) scale(1,0.95508)}
+18.51852%{transform:translate3d(-1.9997%,2.9995%,0) rotate(-8.9857deg) scale(1,0.95501)}
+19.13580%{transform:translate3d(-1.9992%,2.9995%,0) rotate(-9.0000deg) scale(1,0.95500)}
+19.75309%{transform:translate3d(-1.9744%,2.9849%,0) rotate(-8.9965deg) scale(1,0.95500)}
+20.37037%{transform:translate3d(-1.9152%,2.9499%,0) rotate(-8.9793deg) scale(1,0.95500)}
+20.98765%{transform:translate3d(-1.8218%,2.8946%,0) rotate(-8.9378deg) scale(1,0.95501)}
+21.60494%{transform:translate3d(-1.6944%,2.8189%,0) rotate(-8.8621deg) scale(1,0.95503)}
+22.22222%{transform:translate3d(-1.5334%,2.7230%,0) rotate(-8.7430deg) scale(1,0.95506)}
+22.83951%{transform:translate3d(-1.3394%,2.6073%,0) rotate(-8.5721deg) scale(1,0.95510)}
+23.45679%{transform:translate3d(-1.1130%,2.4719%,0) rotate(-8.3413deg) scale(1,0.95516)}
+24.07407%{transform:translate3d(-0.8551%,2.3173%,0) rotate(-8.0434deg) scale(1,0.95523)}
+24.69136%{transform:translate3d(-0.5667%,2.1441%,0) rotate(-7.6718deg) scale(1,0.95532)}
+25.30864%{transform:translate3d(-0.2489%,1.9527%,0) rotate(-7.2203deg) scale(1,0.95542)}
+25.92593%{transform:translate3d(0.0973%,1.7440%,0) rotate(-6.6834deg) scale(1,0.95555)}
+26.54321%{transform:translate3d(0.4703%,1.5185%,0) rotate(-6.0562deg) scale(1,0.95570)}
+27.16049%{transform:translate3d(0.8689%,1.2771%,0) rotate(-5.3344deg) scale(1,0.95587)}
+27.77778%{transform:translate3d(1.2914%,1.0206%,0) rotate(-4.5141deg) scale(1,0.95607)}
+28.39506%{transform:translate3d(1.7362%,0.7501%,0) rotate(-3.5919deg) scale(1,0.95629)}
+29.01235%{transform:translate3d(2.2016%,0.4664%,0) rotate(-2.5650deg) scale(1,0.95653)}
+29.62963%{transform:translate3d(2.6858%,0.1706%,0) rotate(-1.4312deg) scale(1,0.95680)}
+30.24691%{transform:translate3d(3.1869%,-0.1361%,0) rotate(-0.1885deg) scale(1,0.95710)}
+30.86420%{transform:translate3d(3.7029%,-0.4527%,0) rotate(1.1643deg) scale(1,0.95742)}
+31.48148%{transform:translate3d(4.2319%,-0.7780%,0) rotate(2.6283deg) scale(1,0.95777)}
+32.09877%{transform:translate3d(4.7716%,-1.1107%,0) rotate(4.2039deg) scale(1,0.95814)}
+32.71605%{transform:translate3d(5.3201%,-1.4496%,0) rotate(5.8911deg) scale(1,0.95855)}
+33.33333%{transform:translate3d(5.8752%,-1.7935%,0) rotate(7.6897deg) scale(1,0.95897)}
+33.95062%{transform:translate3d(6.4347%,-2.1411%,0) rotate(9.5990deg) scale(1,0.95943)}
+34.56790%{transform:translate3d(6.9965%,-2.4910%,0) rotate(11.6177deg) scale(1,0.95991)}
+35.18519%{transform:translate3d(7.5582%,-2.8419%,0) rotate(13.7445deg) scale(1,0.96042)}
+35.80247%{transform:translate3d(8.1178%,-3.1926%,0) rotate(15.9774deg) scale(1,0.96095)}
+36.41975%{transform:translate3d(8.6729%,-3.5417%,0) rotate(18.3145deg) scale(1,0.96150)}
+37.03704%{transform:translate3d(9.2216%,-3.8880%,0) rotate(20.7531deg) scale(1,0.96208)}
+37.65432%{transform:translate3d(9.7616%,-4.2301%,0) rotate(23.2905deg) scale(1,0.96269)}
+38.27160%{transform:translate3d(10.2907%,-4.5668%,0) rotate(25.9236deg) scale(1,0.96332)}
+38.88889%{transform:translate3d(10.8071%,-4.8968%,0) rotate(28.6491deg) scale(1,0.96396)}
+39.50617%{transform:translate3d(11.3086%,-5.2190%,0) rotate(31.4634deg) scale(1,0.96463)}
+40.12346%{transform:translate3d(11.7932%,-5.5320%,0) rotate(34.3625deg) scale(1,0.96532)}
+40.74074%{transform:translate3d(12.2592%,-5.8349%,0) rotate(37.3425deg) scale(1,0.96603)}
+41.35802%{transform:translate3d(12.7047%,-6.1265%,0) rotate(40.3989deg) scale(1,0.96676)}
+41.97531%{transform:translate3d(13.1280%,-6.4056%,0) rotate(43.5273deg) scale(1,0.96751)}
+42.59259%{transform:translate3d(13.5275%,-6.6715%,0) rotate(46.7229deg) scale(1,0.96827)}
+43.20988%{transform:translate3d(13.9016%,-6.9230%,0) rotate(49.9809deg) scale(1,0.96904)}
+43.82716%{transform:translate3d(14.2490%,-7.1593%,0) rotate(53.2962deg) scale(1,0.96983)}
+44.44444%{transform:translate3d(14.5682%,-7.3795%,0) rotate(56.6636deg) scale(1,0.97063)}
+45.06173%{transform:translate3d(14.8581%,-7.5830%,0) rotate(60.0779deg) scale(1,0.97145)}
+45.67901%{transform:translate3d(15.1177%,-7.7690%,0) rotate(63.5334deg) scale(1,0.97227)}
+46.29630%{transform:translate3d(15.3459%,-7.9370%,0) rotate(67.0248deg) scale(1,0.97310)}
+46.91358%{transform:translate3d(15.5419%,-8.0863%,0) rotate(70.5463deg) scale(1,0.97394)}
+47.53086%{transform:translate3d(15.7050%,-8.2164%,0) rotate(74.0922deg) scale(1,0.97478)}
+48.14815%{transform:translate3d(15.8347%,-8.3271%,0) rotate(77.6568deg) scale(1,0.97563)}
+48.76543%{transform:translate3d(15.9305%,-8.4180%,0) rotate(81.2342deg) scale(1,0.97648)}
+49.38272%{transform:translate3d(15.9922%,-8.4888%,0) rotate(84.8187deg) scale(1,0.97734)}
+50.00000%{transform:translate3d(16.0195%,-8.5395%,0) rotate(88.4042deg) scale(1,0.97819)}
+50.61728%{transform:translate3d(16.0124%,-8.5699%,0) rotate(91.9850deg) scale(1,0.97904)}
+51.23457%{transform:translate3d(15.9711%,-8.5800%,0) rotate(95.5551deg) scale(1,0.97989)}
+51.85185%{transform:translate3d(15.8958%,-8.5700%,0) rotate(99.1088deg) scale(1,0.98074)}
+52.46914%{transform:translate3d(15.7870%,-8.5401%,0) rotate(102.6403deg) scale(1,0.98158)}
+53.08642%{transform:translate3d(15.6450%,-8.4904%,0) rotate(106.1438deg) scale(1,0.98242)}
+53.70370%{transform:translate3d(15.4707%,-8.4213%,0) rotate(109.6136deg) scale(1,0.98324)}
+54.32099%{transform:translate3d(15.2648%,-8.3333%,0) rotate(113.0442deg) scale(1,0.98406)}
+54.93827%{transform:translate3d(15.0283%,-8.2268%,0) rotate(116.4300deg) scale(1,0.98486)}
+55.55556%{transform:translate3d(14.7620%,-8.1024%,0) rotate(119.7657deg) scale(1,0.98566)}
+56.17284%{transform:translate3d(14.4674%,-7.9607%,0) rotate(123.0461deg) scale(1,0.98644)}
+56.79012%{transform:translate3d(14.1455%,-7.8024%,0) rotate(126.2660deg) scale(1,0.98721)}
+57.40741%{transform:translate3d(13.7978%,-7.6284%,0) rotate(129.4205deg) scale(1,0.98796)}
+58.02469%{transform:translate3d(13.4258%,-7.4393%,0) rotate(132.5049deg) scale(1,0.98869)}
+58.64198%{transform:translate3d(13.0311%,-7.2361%,0) rotate(135.5144deg) scale(1,0.98941)}
+59.25926%{transform:translate3d(12.6153%,-7.0198%,0) rotate(138.4447deg) scale(1,0.99011)}
+59.87654%{transform:translate3d(12.1803%,-6.7914%,0) rotate(141.2917deg) scale(1,0.99078)}
+60.49383%{transform:translate3d(11.7278%,-6.5518%,0) rotate(144.0514deg) scale(1,0.99144)}
+61.11111%{transform:translate3d(11.2597%,-6.3023%,0) rotate(146.7200deg) scale(1,0.99208)}
+61.72840%{transform:translate3d(10.7781%,-6.0438%,0) rotate(149.2942deg) scale(1,0.99269)}
+62.34568%{transform:translate3d(10.2849%,-5.7776%,0) rotate(151.7707deg) scale(1,0.99328)}
+62.96296%{transform:translate3d(9.7822%,-5.5048%,0) rotate(154.1466deg) scale(1,0.99384)}
+63.58025%{transform:translate3d(9.2721%,-5.2267%,0) rotate(156.4194deg) scale(1,0.99439)}
+64.19753%{transform:translate3d(8.7568%,-4.9445%,0) rotate(158.5868deg) scale(1,0.99490)}
+64.81481%{transform:translate3d(8.2385%,-4.6594%,0) rotate(160.6467deg) scale(1,0.99539)}
+65.43210%{transform:translate3d(7.7191%,-4.3728%,0) rotate(162.5977deg) scale(1,0.99586)}
+66.04938%{transform:translate3d(7.2011%,-4.0858%,0) rotate(164.4385deg) scale(1,0.99629)}
+66.66667%{transform:translate3d(6.6864%,-3.7997%,0) rotate(166.1681deg) scale(1,0.99671)}
+67.28395%{transform:translate3d(6.1773%,-3.5159%,0) rotate(167.7862deg) scale(1,0.99709)}
+67.90123%{transform:translate3d(5.6759%,-3.2355%,0) rotate(169.2925deg) scale(1,0.99745)}
+68.51852%{transform:translate3d(5.1843%,-2.9597%,0) rotate(170.6875deg) scale(1,0.99778)}
+69.13580%{transform:translate3d(4.7044%,-2.6899%,0) rotate(171.9719deg) scale(1,0.99809)}
+69.75309%{transform:translate3d(4.2385%,-2.4271%,0) rotate(173.1469deg) scale(1,0.99837)}
+70.37037%{transform:translate3d(3.7883%,-2.1726%,0) rotate(174.2141deg) scale(1,0.99862)}
+70.98765%{transform:translate3d(3.3558%,-1.9274%,0) rotate(175.1758deg) scale(1,0.99885)}
+71.60494%{transform:translate3d(2.9428%,-1.6928%,0) rotate(176.0345deg) scale(1,0.99906)}
+72.22222%{transform:translate3d(2.5510%,-1.4696%,0) rotate(176.7933deg) scale(1,0.99924)}
+72.83951%{transform:translate3d(2.1821%,-1.2590%,0) rotate(177.4560deg) scale(1,0.99939)}
+73.45679%{transform:translate3d(1.8376%,-1.0619%,0) rotate(178.0266deg) scale(1,0.99953)}
+74.07407%{transform:translate3d(1.5191%,-0.8792%,0) rotate(178.5099deg) scale(1,0.99965)}
+74.69136%{transform:translate3d(1.2279%,-0.7118%,0) rotate(178.9112deg) scale(1,0.99974)}
+75.30864%{transform:translate3d(0.9652%,-0.5604%,0) rotate(179.2364deg) scale(1,0.99982)}
+75.92593%{transform:translate3d(0.7321%,-0.4258%,0) rotate(179.4918deg) scale(1,0.99988)}
+76.54321%{transform:translate3d(0.5298%,-0.3086%,0) rotate(179.6846deg) scale(1,0.99992)}
+77.16049%{transform:translate3d(0.3591%,-0.2095%,0) rotate(179.8224deg) scale(1,0.99996)}
+77.77778%{transform:translate3d(0.2208%,-0.1290%,0) rotate(179.9135deg) scale(1,0.99998)}
+78.39506%{transform:translate3d(0.1155%,-0.0676%,0) rotate(179.9669deg) scale(1,0.99999)}
+79.01235%{transform:translate3d(0.0439%,-0.0257%,0) rotate(179.9922deg) scale(1,1.00000)}
+79.62963%{transform:translate3d(0.0062%,-0.0036%,0) rotate(179.9996deg) scale(1,1.00000)}
+80.24691%{transform:translate3d(0.0000%,0.0022%,0) rotate(180.3780deg) scale(1,1.00000)}
+80.86420%{transform:translate3d(0.0000%,0.0263%,0) rotate(181.2275deg) scale(1,1.00000)}
+81.48148%{transform:translate3d(0.0000%,0.0739%,0) rotate(181.9239deg) scale(1,1.00000)}
+82.09877%{transform:translate3d(0.0000%,0.1407%,0) rotate(182.4539deg) scale(1,1.00000)}
+82.71605%{transform:translate3d(0.0000%,0.2220%,0) rotate(182.8135deg) scale(1,1.00000)}
+83.33333%{transform:translate3d(0.0000%,0.3125%,0) rotate(183.0070deg) scale(1,1.00000)}
+83.95062%{transform:translate3d(0.0000%,0.4070%,0) rotate(183.0464deg) scale(1,1.00000)}
+84.56790%{transform:translate3d(0.0000%,0.5004%,0) rotate(182.9495deg) scale(1,1.00000)}
+85.18519%{transform:translate3d(0.0000%,0.5879%,0) rotate(182.7388deg) scale(1,1.00000)}
+85.80247%{transform:translate3d(0.0000%,0.6652%,0) rotate(182.4400deg) scale(1,1.00000)}
+86.41975%{transform:translate3d(0.0000%,0.7289%,0) rotate(182.0798deg) scale(1,1.00000)}
+87.03704%{transform:translate3d(0.0000%,0.7764%,0) rotate(181.6848deg) scale(1,1.00000)}
+87.65432%{transform:translate3d(0.0000%,0.8058%,0) rotate(181.2803deg) scale(1,1.00000)}
+88.27160%{transform:translate3d(0.0000%,0.8164%,0) rotate(180.8884deg) scale(1,1.00000)}
+88.88889%{transform:translate3d(0.0000%,0.8082%,0) rotate(180.5278deg) scale(1,1.00000)}
+89.50617%{transform:translate3d(0.0000%,0.7823%,0) rotate(180.2127deg) scale(1,1.00000)}
+90.12346%{transform:translate3d(0.0000%,0.7405%,0) rotate(179.9527deg) scale(1,1.00000)}
+90.74074%{transform:translate3d(0.0000%,0.6851%,0) rotate(179.7529deg) scale(1,1.00000)}
+91.35802%{transform:translate3d(0.0000%,0.6191%,0) rotate(179.6137deg) scale(1,1.00000)}
+91.97531%{transform:translate3d(0.0000%,0.5457%,0) rotate(179.5319deg) scale(1,1.00000)}
+92.59259%{transform:translate3d(0.0000%,0.4684%,0) rotate(179.5011deg) scale(1,1.00000)}
+93.20988%{transform:translate3d(0.0000%,0.3904%,0) rotate(179.5124deg) scale(1,1.00000)}
+93.82716%{transform:translate3d(0.0000%,0.3149%,0) rotate(179.5557deg) scale(1,1.00000)}
+94.44444%{transform:translate3d(0.0000%,0.2445%,0) rotate(179.6201deg) scale(1,1.00000)}
+95.06173%{transform:translate3d(0.0000%,0.1816%,0) rotate(179.6952deg) scale(1,1.00000)}
+95.67901%{transform:translate3d(0.0000%,0.1277%,0) rotate(179.7719deg) scale(1,1.00000)}
+96.29630%{transform:translate3d(0.0000%,0.0839%,0) rotate(179.8426deg) scale(1,1.00000)}
+96.91358%{transform:translate3d(0.0000%,0.0503%,0) rotate(179.9018deg) scale(1,1.00000)}
+97.53086%{transform:translate3d(0.0000%,0.0265%,0) rotate(179.9466deg) scale(1,1.00000)}
+98.14815%{transform:translate3d(0.0000%,0.0114%,0) rotate(179.9764deg) scale(1,1.00000)}
+98.76543%{transform:translate3d(0.0000%,0.0034%,0) rotate(179.9928deg) scale(1,1.00000)}
+99.38272%{transform:translate3d(0.0000%,0.0004%,0) rotate(179.9991deg) scale(1,1.00000)}
+100.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(180.0000deg) scale(1,1.00000)}
+}
+@keyframes headreturn-left{
+0.00000%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0000deg) scale(1,1)}
+1.23457%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0033deg) scale(1,1)}
+2.46914%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0261deg) scale(1,1)}
+3.70370%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0864deg) scale(1,1)}
+4.93827%{transform:translate3d(-0.0001%,-0.0001%,0) rotate(-180.2010deg) scale(1,1)}
+6.17284%{transform:translate3d(-0.0005%,-0.0003%,0) rotate(-180.3851deg) scale(1,1)}
+7.40741%{transform:translate3d(-0.0016%,-0.0009%,0) rotate(-180.6527deg) scale(1,1)}
+8.64198%{transform:translate3d(-0.0038%,-0.0022%,0) rotate(-181.0164deg) scale(1,1)}
+9.87654%{transform:translate3d(-0.0081%,-0.0047%,0) rotate(-181.4874deg) scale(1,1)}
+11.11111%{transform:translate3d(-0.0157%,-0.0092%,0) rotate(-182.0759deg) scale(1,1)}
+12.34568%{transform:translate3d(-0.0284%,-0.0166%,0) rotate(-182.7908deg) scale(1,1)}
+13.58025%{transform:translate3d(-0.0484%,-0.0282%,0) rotate(-183.6397deg) scale(1,1)}
+14.81481%{transform:translate3d(-0.0782%,-0.0456%,0) rotate(-184.6292deg) scale(1,1)}
+16.04938%{transform:translate3d(-0.1211%,-0.0706%,0) rotate(-185.7649deg) scale(1,1)}
+17.28395%{transform:translate3d(-0.1808%,-0.1055%,0) rotate(-187.0510deg) scale(1,1)}
+18.51852%{transform:translate3d(-0.2616%,-0.1526%,0) rotate(-188.4911deg) scale(1,1)}
+19.75309%{transform:translate3d(-0.3681%,-0.2147%,0) rotate(-190.0874deg) scale(1,1)}
+20.98765%{transform:translate3d(-0.5053%,-0.2948%,0) rotate(-191.8416deg) scale(1,1)}
+22.22222%{transform:translate3d(-0.6783%,-0.3957%,0) rotate(-193.7540deg) scale(1,1)}
+23.45679%{transform:translate3d(-0.8923%,-0.5205%,0) rotate(-195.8244deg) scale(1,1)}
+24.69136%{transform:translate3d(-1.1523%,-0.6722%,0) rotate(-198.0517deg) scale(1,1)}
+25.92593%{transform:translate3d(-1.4627%,-0.8532%,0) rotate(-200.4338deg) scale(1,1)}
+27.16049%{transform:translate3d(-1.8272%,-1.0659%,0) rotate(-202.9681deg) scale(1,1)}
+28.39506%{transform:translate3d(-2.2487%,-1.3118%,0) rotate(-205.6511deg) scale(1,1)}
+29.62963%{transform:translate3d(-2.7284%,-1.5916%,0) rotate(-208.4786deg) scale(1,1)}
+30.86420%{transform:translate3d(-3.2660%,-1.9052%,0) rotate(-211.4460deg) scale(1,1)}
+32.09877%{transform:translate3d(-3.8591%,-2.2512%,0) rotate(-214.5477deg) scale(1,1)}
+33.33333%{transform:translate3d(-4.5034%,-2.6270%,0) rotate(-217.7778deg) scale(1,1)}
+34.56790%{transform:translate3d(-5.1919%,-3.0286%,0) rotate(-221.1298deg) scale(1,1)}
+35.80247%{transform:translate3d(-5.9155%,-3.4507%,0) rotate(-224.5966deg) scale(1,1)}
+37.03704%{transform:translate3d(-6.6628%,-3.8866%,0) rotate(-228.1709deg) scale(1,1)}
+38.27160%{transform:translate3d(-7.4199%,-4.3283%,0) rotate(-231.8447deg) scale(1,1)}
+39.50617%{transform:translate3d(-8.1716%,-4.7668%,0) rotate(-235.6096deg) scale(1,1)}
+40.74074%{transform:translate3d(-8.9010%,-5.1922%,0) rotate(-239.4571deg) scale(1,1)}
+41.97531%{transform:translate3d(-9.5905%,-5.5944%,0) rotate(-243.3782deg) scale(1,1)}
+43.20988%{transform:translate3d(-10.2224%,-5.9631%,0) rotate(-247.3635deg) scale(1,1)}
+44.44444%{transform:translate3d(-10.7797%,-6.2881%,0) rotate(-251.4037deg) scale(1,1)}
+45.67901%{transform:translate3d(-11.2466%,-6.5605%,0) rotate(-255.4891deg) scale(1,1)}
+46.91358%{transform:translate3d(-11.6097%,-6.7723%,0) rotate(-259.6098deg) scale(1,1)}
+48.14815%{transform:translate3d(-11.8580%,-6.9172%,0) rotate(-263.7557deg) scale(1,1)}
+49.38272%{transform:translate3d(-11.9841%,-6.9908%,0) rotate(-267.9169deg) scale(1,1)}
+50.61728%{transform:translate3d(-11.9841%,-6.9908%,0) rotate(-272.0831deg) scale(1,1)}
+51.85185%{transform:translate3d(-11.8580%,-6.9172%,0) rotate(-276.2443deg) scale(1,1)}
+53.08642%{transform:translate3d(-11.6097%,-6.7723%,0) rotate(-280.3902deg) scale(1,1)}
+54.32099%{transform:translate3d(-11.2466%,-6.5605%,0) rotate(-284.5109deg) scale(1,1)}
+55.55556%{transform:translate3d(-10.7797%,-6.2881%,0) rotate(-288.5963deg) scale(1,1)}
+56.79012%{transform:translate3d(-10.2224%,-5.9631%,0) rotate(-292.6365deg) scale(1,1)}
+58.02469%{transform:translate3d(-9.5905%,-5.5944%,0) rotate(-296.6218deg) scale(1,1)}
+59.25926%{transform:translate3d(-8.9010%,-5.1922%,0) rotate(-300.5429deg) scale(1,1)}
+60.49383%{transform:translate3d(-8.1716%,-4.7668%,0) rotate(-304.3904deg) scale(1,1)}
+61.72840%{transform:translate3d(-7.4199%,-4.3283%,0) rotate(-308.1553deg) scale(1,1)}
+62.96296%{transform:translate3d(-6.6628%,-3.8866%,0) rotate(-311.8291deg) scale(1,1)}
+64.19753%{transform:translate3d(-5.9155%,-3.4507%,0) rotate(-315.4034deg) scale(1,1)}
+65.43210%{transform:translate3d(-5.1919%,-3.0286%,0) rotate(-318.8702deg) scale(1,1)}
+66.66667%{transform:translate3d(-4.5034%,-2.6270%,0) rotate(-322.2222deg) scale(1,1)}
+67.90123%{transform:translate3d(-3.8591%,-2.2512%,0) rotate(-325.4523deg) scale(1,1)}
+69.13580%{transform:translate3d(-3.2660%,-1.9052%,0) rotate(-328.5540deg) scale(1,1)}
+70.37037%{transform:translate3d(-2.7284%,-1.5916%,0) rotate(-331.5214deg) scale(1,1)}
+71.60494%{transform:translate3d(-2.2487%,-1.3118%,0) rotate(-334.3489deg) scale(1,1)}
+72.83951%{transform:translate3d(-1.8272%,-1.0659%,0) rotate(-337.0319deg) scale(1,1)}
+74.07407%{transform:translate3d(-1.4627%,-0.8532%,0) rotate(-339.5662deg) scale(1,1)}
+75.30864%{transform:translate3d(-1.1523%,-0.6722%,0) rotate(-341.9483deg) scale(1,1)}
+76.54321%{transform:translate3d(-0.8923%,-0.5205%,0) rotate(-344.1756deg) scale(1,1)}
+77.77778%{transform:translate3d(-0.6783%,-0.3957%,0) rotate(-346.2460deg) scale(1,1)}
+79.01235%{transform:translate3d(-0.5053%,-0.2948%,0) rotate(-348.1584deg) scale(1,1)}
+80.24691%{transform:translate3d(-0.3681%,-0.2147%,0) rotate(-349.9126deg) scale(1,1)}
+81.48148%{transform:translate3d(-0.2616%,-0.1526%,0) rotate(-351.5089deg) scale(1,1)}
+82.71605%{transform:translate3d(-0.1808%,-0.1055%,0) rotate(-352.9490deg) scale(1,1)}
+83.95062%{transform:translate3d(-0.1211%,-0.0706%,0) rotate(-354.2351deg) scale(1,1)}
+85.18519%{transform:translate3d(-0.0782%,-0.0456%,0) rotate(-355.3708deg) scale(1,1)}
+86.41975%{transform:translate3d(-0.0484%,-0.0282%,0) rotate(-356.3603deg) scale(1,1)}
+87.65432%{transform:translate3d(-0.0284%,-0.0166%,0) rotate(-357.2092deg) scale(1,1)}
+88.88889%{transform:translate3d(-0.0157%,-0.0092%,0) rotate(-357.9241deg) scale(1,1)}
+90.12346%{transform:translate3d(-0.0081%,-0.0047%,0) rotate(-358.5126deg) scale(1,1)}
+91.35802%{transform:translate3d(-0.0038%,-0.0022%,0) rotate(-358.9836deg) scale(1,1)}
+92.59259%{transform:translate3d(-0.0016%,-0.0009%,0) rotate(-359.3473deg) scale(1,1)}
+93.82716%{transform:translate3d(-0.0005%,-0.0003%,0) rotate(-359.6149deg) scale(1,1)}
+95.06173%{transform:translate3d(-0.0001%,-0.0001%,0) rotate(-359.7990deg) scale(1,1)}
+96.29630%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9136deg) scale(1,1)}
+97.53086%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9739deg) scale(1,1)}
+98.76543%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9967deg) scale(1,1)}
+100.00000%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-360.0000deg) scale(1,1)}
+}
+@keyframes headreturn-right{
+0.00000%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0000deg) scale(1,1)}
+1.23457%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0033deg) scale(1,1)}
+2.46914%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0261deg) scale(1,1)}
+3.70370%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0864deg) scale(1,1)}
+4.93827%{transform:translate3d(0.0001%,-0.0001%,0) rotate(180.2010deg) scale(1,1)}
+6.17284%{transform:translate3d(0.0005%,-0.0003%,0) rotate(180.3851deg) scale(1,1)}
+7.40741%{transform:translate3d(0.0016%,-0.0009%,0) rotate(180.6527deg) scale(1,1)}
+8.64198%{transform:translate3d(0.0038%,-0.0022%,0) rotate(181.0164deg) scale(1,1)}
+9.87654%{transform:translate3d(0.0081%,-0.0047%,0) rotate(181.4874deg) scale(1,1)}
+11.11111%{transform:translate3d(0.0157%,-0.0092%,0) rotate(182.0759deg) scale(1,1)}
+12.34568%{transform:translate3d(0.0284%,-0.0166%,0) rotate(182.7908deg) scale(1,1)}
+13.58025%{transform:translate3d(0.0484%,-0.0282%,0) rotate(183.6397deg) scale(1,1)}
+14.81481%{transform:translate3d(0.0782%,-0.0456%,0) rotate(184.6292deg) scale(1,1)}
+16.04938%{transform:translate3d(0.1211%,-0.0706%,0) rotate(185.7649deg) scale(1,1)}
+17.28395%{transform:translate3d(0.1808%,-0.1055%,0) rotate(187.0510deg) scale(1,1)}
+18.51852%{transform:translate3d(0.2616%,-0.1526%,0) rotate(188.4911deg) scale(1,1)}
+19.75309%{transform:translate3d(0.3681%,-0.2147%,0) rotate(190.0874deg) scale(1,1)}
+20.98765%{transform:translate3d(0.5053%,-0.2948%,0) rotate(191.8416deg) scale(1,1)}
+22.22222%{transform:translate3d(0.6783%,-0.3957%,0) rotate(193.7540deg) scale(1,1)}
+23.45679%{transform:translate3d(0.8923%,-0.5205%,0) rotate(195.8244deg) scale(1,1)}
+24.69136%{transform:translate3d(1.1523%,-0.6722%,0) rotate(198.0517deg) scale(1,1)}
+25.92593%{transform:translate3d(1.4627%,-0.8532%,0) rotate(200.4338deg) scale(1,1)}
+27.16049%{transform:translate3d(1.8272%,-1.0659%,0) rotate(202.9681deg) scale(1,1)}
+28.39506%{transform:translate3d(2.2487%,-1.3118%,0) rotate(205.6511deg) scale(1,1)}
+29.62963%{transform:translate3d(2.7284%,-1.5916%,0) rotate(208.4786deg) scale(1,1)}
+30.86420%{transform:translate3d(3.2660%,-1.9052%,0) rotate(211.4460deg) scale(1,1)}
+32.09877%{transform:translate3d(3.8591%,-2.2512%,0) rotate(214.5477deg) scale(1,1)}
+33.33333%{transform:translate3d(4.5034%,-2.6270%,0) rotate(217.7778deg) scale(1,1)}
+34.56790%{transform:translate3d(5.1919%,-3.0286%,0) rotate(221.1298deg) scale(1,1)}
+35.80247%{transform:translate3d(5.9155%,-3.4507%,0) rotate(224.5966deg) scale(1,1)}
+37.03704%{transform:translate3d(6.6628%,-3.8866%,0) rotate(228.1709deg) scale(1,1)}
+38.27160%{transform:translate3d(7.4199%,-4.3283%,0) rotate(231.8447deg) scale(1,1)}
+39.50617%{transform:translate3d(8.1716%,-4.7668%,0) rotate(235.6096deg) scale(1,1)}
+40.74074%{transform:translate3d(8.9010%,-5.1922%,0) rotate(239.4571deg) scale(1,1)}
+41.97531%{transform:translate3d(9.5905%,-5.5944%,0) rotate(243.3782deg) scale(1,1)}
+43.20988%{transform:translate3d(10.2224%,-5.9631%,0) rotate(247.3635deg) scale(1,1)}
+44.44444%{transform:translate3d(10.7797%,-6.2881%,0) rotate(251.4037deg) scale(1,1)}
+45.67901%{transform:translate3d(11.2466%,-6.5605%,0) rotate(255.4891deg) scale(1,1)}
+46.91358%{transform:translate3d(11.6097%,-6.7723%,0) rotate(259.6098deg) scale(1,1)}
+48.14815%{transform:translate3d(11.8580%,-6.9172%,0) rotate(263.7557deg) scale(1,1)}
+49.38272%{transform:translate3d(11.9841%,-6.9908%,0) rotate(267.9169deg) scale(1,1)}
+50.61728%{transform:translate3d(11.9841%,-6.9908%,0) rotate(272.0831deg) scale(1,1)}
+51.85185%{transform:translate3d(11.8580%,-6.9172%,0) rotate(276.2443deg) scale(1,1)}
+53.08642%{transform:translate3d(11.6097%,-6.7723%,0) rotate(280.3902deg) scale(1,1)}
+54.32099%{transform:translate3d(11.2466%,-6.5605%,0) rotate(284.5109deg) scale(1,1)}
+55.55556%{transform:translate3d(10.7797%,-6.2881%,0) rotate(288.5963deg) scale(1,1)}
+56.79012%{transform:translate3d(10.2224%,-5.9631%,0) rotate(292.6365deg) scale(1,1)}
+58.02469%{transform:translate3d(9.5905%,-5.5944%,0) rotate(296.6218deg) scale(1,1)}
+59.25926%{transform:translate3d(8.9010%,-5.1922%,0) rotate(300.5429deg) scale(1,1)}
+60.49383%{transform:translate3d(8.1716%,-4.7668%,0) rotate(304.3904deg) scale(1,1)}
+61.72840%{transform:translate3d(7.4199%,-4.3283%,0) rotate(308.1553deg) scale(1,1)}
+62.96296%{transform:translate3d(6.6628%,-3.8866%,0) rotate(311.8291deg) scale(1,1)}
+64.19753%{transform:translate3d(5.9155%,-3.4507%,0) rotate(315.4034deg) scale(1,1)}
+65.43210%{transform:translate3d(5.1919%,-3.0286%,0) rotate(318.8702deg) scale(1,1)}
+66.66667%{transform:translate3d(4.5034%,-2.6270%,0) rotate(322.2222deg) scale(1,1)}
+67.90123%{transform:translate3d(3.8591%,-2.2512%,0) rotate(325.4523deg) scale(1,1)}
+69.13580%{transform:translate3d(3.2660%,-1.9052%,0) rotate(328.5540deg) scale(1,1)}
+70.37037%{transform:translate3d(2.7284%,-1.5916%,0) rotate(331.5214deg) scale(1,1)}
+71.60494%{transform:translate3d(2.2487%,-1.3118%,0) rotate(334.3489deg) scale(1,1)}
+72.83951%{transform:translate3d(1.8272%,-1.0659%,0) rotate(337.0319deg) scale(1,1)}
+74.07407%{transform:translate3d(1.4627%,-0.8532%,0) rotate(339.5662deg) scale(1,1)}
+75.30864%{transform:translate3d(1.1523%,-0.6722%,0) rotate(341.9483deg) scale(1,1)}
+76.54321%{transform:translate3d(0.8923%,-0.5205%,0) rotate(344.1756deg) scale(1,1)}
+77.77778%{transform:translate3d(0.6783%,-0.3957%,0) rotate(346.2460deg) scale(1,1)}
+79.01235%{transform:translate3d(0.5053%,-0.2948%,0) rotate(348.1584deg) scale(1,1)}
+80.24691%{transform:translate3d(0.3681%,-0.2147%,0) rotate(349.9126deg) scale(1,1)}
+81.48148%{transform:translate3d(0.2616%,-0.1526%,0) rotate(351.5089deg) scale(1,1)}
+82.71605%{transform:translate3d(0.1808%,-0.1055%,0) rotate(352.9490deg) scale(1,1)}
+83.95062%{transform:translate3d(0.1211%,-0.0706%,0) rotate(354.2351deg) scale(1,1)}
+85.18519%{transform:translate3d(0.0782%,-0.0456%,0) rotate(355.3708deg) scale(1,1)}
+86.41975%{transform:translate3d(0.0484%,-0.0282%,0) rotate(356.3603deg) scale(1,1)}
+87.65432%{transform:translate3d(0.0284%,-0.0166%,0) rotate(357.2092deg) scale(1,1)}
+88.88889%{transform:translate3d(0.0157%,-0.0092%,0) rotate(357.9241deg) scale(1,1)}
+90.12346%{transform:translate3d(0.0081%,-0.0047%,0) rotate(358.5126deg) scale(1,1)}
+91.35802%{transform:translate3d(0.0038%,-0.0022%,0) rotate(358.9836deg) scale(1,1)}
+92.59259%{transform:translate3d(0.0016%,-0.0009%,0) rotate(359.3473deg) scale(1,1)}
+93.82716%{transform:translate3d(0.0005%,-0.0003%,0) rotate(359.6149deg) scale(1,1)}
+95.06173%{transform:translate3d(0.0001%,-0.0001%,0) rotate(359.7990deg) scale(1,1)}
+96.29630%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9136deg) scale(1,1)}
+97.53086%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9739deg) scale(1,1)}
+98.76543%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9967deg) scale(1,1)}
+100.00000%{transform:translate3d(0.0000%,-0.0000%,0) rotate(360.0000deg) scale(1,1)}
+}
+#headstand-hit{position:absolute;left:1%;right:1%;top:9%;bottom:9%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%}
+@media(prefers-reduced-motion:reduce){#headstand-show{transition:none!important}#headstand-show.upright .hs-flower,#headstand-show.flip-one .hs-one,#headstand-show.flip-two .hs-two{animation:none}}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
 <script>
-const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
+const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
 let stage=0, busy=false;const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
 function sync(){
- unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;next.hidden=busy||stage===0||stage>=3;reset.hidden=busy||stage===0;
- hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':'Tippe auf die Teekannen, Schnecke oder Blume.';
+ unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<4;next.hidden=busy||stage===0||stage>=4;reset.hidden=busy||stage===0;
+ hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':'Tippe auf ein Gartenmotiv, um seine Animation zu wiederholen.';
 }
 async function playPots(){
  if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
@@ -113,11 +628,34 @@ async function playFlower(){
  show.classList.remove('visible');flower.classList.remove('during-show');
  stage=Math.max(stage,3);busy=false;sync();
 }
+async function playHeadstand(){
+ if(busy||stage<3)return;busy=true;sync();const replay=stage>=4;
+ hs.classList.add('during-show');
+ hsShow.classList.remove('focused','inverted','upright','left-done','right-done','flip-one','flip-two');
+ if(replay)hsShow.classList.add('inverted');
+ hsShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');hsShow.classList.add('focused');
+ await delay(1120);
+ if(replay){
+  hsShow.classList.remove('inverted');hsShow.classList.add('upright');await delay(1450);hsShow.classList.remove('upright');
+ }
+ hsShow.classList.add('flip-one');await delay(2800);
+ hsShow.classList.add('left-done');hsShow.classList.remove('flip-one');
+ await delay(180);
+ hsShow.classList.add('flip-two');await delay(2800);
+ hsShow.classList.add('right-done');hsShow.classList.remove('flip-two');
+ await delay(700);
+ hsShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ hs.classList.add('visible');hs.classList.remove('during-show');
+ hsShow.classList.remove('visible','left-done','right-done');
+ stage=Math.max(stage,4);busy=false;sync();
+}
 unlock.addEventListener('click',()=>{if(stage===0)return playPots()});
 hits.forEach(h=>h.addEventListener('click',()=>{if(stage>=1)return playPots()}));
-next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower()});
+next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playHeadstand()});
 snailHit.addEventListener('click',()=>{if(stage>=2)return playSnail()});
 flowerHit.addEventListener('click',()=>{if(stage>=3)return playFlower()});
-reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
+hsHit.addEventListener('click',()=>{if(stage>=4)return playHeadstand()});
+reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
 sync();
 </script></body></html>
