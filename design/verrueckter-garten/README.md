@@ -45,6 +45,8 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    Ausgangsposition bei Wiederholung. Beide bleiben kopfüber im Garten.
 5. **Freigegeben:** Maulwurf putzt mit einem übergroßen Schrubber seine Zähne.
    Vordergrundzoom, beide Pfoten und Schrubber als gemeinsame bewegte Ebene,
+   zwei Fellarm-Ebenen, die über alle berechneten Zwischenpositionen fest
+   mit Schultern und Pfoten verbunden bleiben,
    weiche Putzbewegung mit 60 berechneten Zwischenpositionen pro Sekunde,
    Zahnpastaschaum und aufsteigende Seifenblasen; danach zurück in den Garten.
 6. Frosch mit Schirm und Gummistiefeln liest im Liegestuhl.
