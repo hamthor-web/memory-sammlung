@@ -56,17 +56,24 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 7. **Freigegeben:** Gartenhaus aus Zuckerstangen. Fundament, acht
    Wandabschnitte, Dach und abschließendes Glitzern; Position rechts hinten
    bleibt für die anschließende Zwergen-Räuberleiter fest.
-8. Zwerge machen Räuberleiter zum Dach.
+8. **Freigegeben:** Drei Zwerge bilden nacheinander eine Räuberleiter.
+   Einheitliche Proportionen (gemeinsamer Maßstab 1,28); Gelenke, Arme, Beine
+   und Fußkontakte werden kontinuierlich berechnet. Der dritte balanciert
+   auf dem Rücken des zweiten, klettert erst dann aufs Dach und nascht
+   von einer überdimensionalen Zuckerstange quer im Mund. Alle drei
+   Zwerge können dieselbe Animation gezielt wiederholen.
 9. Papierdrachen löscht brennenden Schwanz mit Gießkanne.
 10. Würstchen kommt mit den Händen vor den Augen herein, bleibt stehen, nimmt
     sie weg, blickt erstaunt um sich und freut sich (Originalfigur, zuletzt).
 
 ## Prüfstatus
 
-- Gestaltung 1–7 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–8 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
   Einzelne Farbreste an der Kontur sind akzeptiert.
+- Zwergenfilm als 30-fps-Referenz gerendert; Zustands-/Klicktest einschließlich
+  drei unabhängiger Trefferflächen, Freischaltung, Wiederholung und Reset bestanden.
 - Vollständige Browser-/Geräte-, Offline- und Integrationstests noch offen.
 - Produktivspiel / App nicht geändert oder veröffentlicht.
