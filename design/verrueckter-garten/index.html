@@ -1795,14 +1795,151 @@
 }
 @media(prefers-reduced-motion:reduce){#mole-show.raising .mole-arm,#mole-show.scrubbing .mole-arm,#mole-show.lowering .mole-arm,#mole-show.raising .mole-brush,#mole-show.scrubbing .mole-brush,#mole-show.lowering .mole-brush{animation:none}}
 
-</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div><div id="mole" role="img" aria-label="Maulwurf mit Schrubber"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><button id="mole-hit" aria-label="Maulwurf-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><div id="mole-show" aria-hidden="true"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><span class="mole-foam"></span><span class="mole-float a"></span><span class="mole-float b"></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+
+/* Frog in a deckchair: real page curl as a separate layer, umbrella sway. */
+#garden{--frog-sheet:url("assets/frosch-spritesheet.png")}
+#frog,#frog-show{position:absolute;left:37.5%;top:27%;width:17.5%;aspect-ratio:1;pointer-events:none;opacity:0}
+#frog.visible,#frog-show.visible{opacity:1}#frog.during-show{opacity:0}
+#frog-show{z-index:8;left:28.5%;top:12%;width:43%;transform-origin:0 0;transform:translate3d(20.93023%,19.63252%,0) scale(.40697674);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#frog-show.focused{transform:translate3d(0,0,0) scale(1)}
+.frog-body,.frog-umbrella,.frog-book,.frog-page{position:absolute;aspect-ratio:1;background-image:var(--frog-sheet);background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}
+.frog-body{left:11%;top:45%;width:68%;background-position:0 0;z-index:2}
+.frog-umbrella{left:2%;top:-13%;width:100%;background-position:100% 0;z-index:1;transform-origin:50% 91%;transform:rotate(0deg) scaleX(1);transition:transform 1100ms cubic-bezier(.25,.65,.25,1);will-change:transform}
+#frog-show.folded .frog-umbrella{transform:rotate(0deg) scaleX(.10)}
+#frog-show.swaying .frog-umbrella{animation:frogUmbrella 5700ms ease-in-out both}
+@keyframes frogUmbrella{
+ 0%,100%{transform:rotate(0deg) scaleX(1)}
+ 24%{transform:rotate(-2.2deg) scaleX(1)}
+ 66%{transform:rotate(2.4deg) scaleX(1)}
+}
+.frog-reader{position:absolute;left:28%;top:64%;width:40.12%;aspect-ratio:1;z-index:3;transform-origin:50% 57%;will-change:transform}
+.frog-book,.frog-page{inset:0;width:100%}
+.frog-book{background-position:0 100%}
+.frog-page{background-position:100% 100%;clip-path:polygon(47.7% 41.5%,48% 32%,53% 24%,60% 17%,69% 12.5%,76% 10.2%,79% 7%,80% 12%,76% 20%,70% 26%,66% 31%,61% 36%,55% 40%,50% 42%);transform-origin:49.5% 40%;opacity:0;transform:scaleX(1) scaleY(.02);will-change:transform,opacity}
+#frog-show.turning .frog-page{animation:frogTurn 1500ms linear both}
+#frog-show.turning .frog-reader{animation:frogBookMove 1500ms ease-in-out both}
+@keyframes frogBookMove{
+ 0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+ 47%{transform:translate3d(0,-1.3%,0) rotate(-1.6deg)}
+}
+#frog-hit{position:absolute;left:5%;right:5%;top:-10%;bottom:-12%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:5}
+@media(prefers-reduced-motion:reduce){#frog-show,.frog-umbrella{transition:none!important}#frog-show.swaying .frog-umbrella,#frog-show.turning .frog-page,#frog-show.turning .frog-reader{animation:none}}
+@keyframes frogTurn{
+0.00000%{opacity:0.00000;transform:scaleX(1.00000) scaleY(0.02000)}
+1.11111%{opacity:0.11111;transform:scaleX(0.99939) scaleY(0.13068)}
+2.22222%{opacity:0.22222;transform:scaleX(0.99756) scaleY(0.19360)}
+3.33333%{opacity:0.33333;transform:scaleX(0.99452) scaleY(0.24580)}
+4.44444%{opacity:0.44444;transform:scaleX(0.99027) scaleY(0.29198)}
+5.55556%{opacity:0.55556;transform:scaleX(0.98481) scaleY(0.33406)}
+6.66667%{opacity:0.66667;transform:scaleX(0.97815) scaleY(0.37306)}
+7.77778%{opacity:0.77778;transform:scaleX(0.97030) scaleY(0.40960)}
+8.88889%{opacity:0.88889;transform:scaleX(0.96126) scaleY(0.44408)}
+10.00000%{opacity:1.00000;transform:scaleX(0.95106) scaleY(0.47679)}
+11.11111%{opacity:1.00000;transform:scaleX(0.93969) scaleY(0.50793)}
+12.22222%{opacity:1.00000;transform:scaleX(0.92718) scaleY(0.53767)}
+13.33333%{opacity:1.00000;transform:scaleX(0.91355) scaleY(0.56611)}
+14.44444%{opacity:1.00000;transform:scaleX(0.89879) scaleY(0.59335)}
+15.55556%{opacity:1.00000;transform:scaleX(0.88295) scaleY(0.61948)}
+16.66667%{opacity:1.00000;transform:scaleX(0.86603) scaleY(0.64453)}
+17.77778%{opacity:1.00000;transform:scaleX(0.84805) scaleY(0.66858)}
+18.88889%{opacity:1.00000;transform:scaleX(0.82904) scaleY(0.69165)}
+20.00000%{opacity:1.00000;transform:scaleX(0.80902) scaleY(0.71377)}
+21.11111%{opacity:1.00000;transform:scaleX(0.78801) scaleY(0.73499)}
+22.22222%{opacity:1.00000;transform:scaleX(0.76604) scaleY(0.75531)}
+23.33333%{opacity:1.00000;transform:scaleX(0.74314) scaleY(0.77476)}
+24.44444%{opacity:1.00000;transform:scaleX(0.71934) scaleY(0.79335)}
+25.55556%{opacity:1.00000;transform:scaleX(0.69466) scaleY(0.81110)}
+26.66667%{opacity:1.00000;transform:scaleX(0.66913) scaleY(0.82802)}
+27.77778%{opacity:1.00000;transform:scaleX(0.64279) scaleY(0.84412)}
+28.88889%{opacity:1.00000;transform:scaleX(0.61566) scaleY(0.85941)}
+30.00000%{opacity:1.00000;transform:scaleX(0.58779) scaleY(0.87388)}
+31.11111%{opacity:1.00000;transform:scaleX(0.55919) scaleY(0.88756)}
+32.22222%{opacity:1.00000;transform:scaleX(0.52992) scaleY(0.90044)}
+33.33333%{opacity:1.00000;transform:scaleX(0.50000) scaleY(0.91253)}
+34.44444%{opacity:1.00000;transform:scaleX(0.46947) scaleY(0.92382)}
+35.55556%{opacity:1.00000;transform:scaleX(0.43837) scaleY(0.93433)}
+36.66667%{opacity:1.00000;transform:scaleX(0.40674) scaleY(0.94406)}
+37.77778%{opacity:1.00000;transform:scaleX(0.37461) scaleY(0.95300)}
+38.88889%{opacity:1.00000;transform:scaleX(0.34202) scaleY(0.96117)}
+40.00000%{opacity:1.00000;transform:scaleX(0.30902) scaleY(0.96855)}
+41.11111%{opacity:1.00000;transform:scaleX(0.27564) scaleY(0.97515)}
+42.22222%{opacity:1.00000;transform:scaleX(0.24192) scaleY(0.98098)}
+43.33333%{opacity:1.00000;transform:scaleX(0.20791) scaleY(0.98603)}
+44.44444%{opacity:1.00000;transform:scaleX(0.17365) scaleY(0.99030)}
+45.55556%{opacity:1.00000;transform:scaleX(0.13917) scaleY(0.99379)}
+46.66667%{opacity:1.00000;transform:scaleX(0.10453) scaleY(0.99651)}
+47.77778%{opacity:1.00000;transform:scaleX(0.06976) scaleY(0.99845)}
+48.88889%{opacity:1.00000;transform:scaleX(0.03490) scaleY(0.99961)}
+50.00000%{opacity:1.00000;transform:scaleX(0.00000) scaleY(1.00000)}
+51.11111%{opacity:1.00000;transform:scaleX(-0.03490) scaleY(0.99961)}
+52.22222%{opacity:1.00000;transform:scaleX(-0.06976) scaleY(0.99845)}
+53.33333%{opacity:1.00000;transform:scaleX(-0.10453) scaleY(0.99651)}
+54.44444%{opacity:1.00000;transform:scaleX(-0.13917) scaleY(0.99379)}
+55.55556%{opacity:1.00000;transform:scaleX(-0.17365) scaleY(0.99030)}
+56.66667%{opacity:1.00000;transform:scaleX(-0.20791) scaleY(0.98603)}
+57.77778%{opacity:1.00000;transform:scaleX(-0.24192) scaleY(0.98098)}
+58.88889%{opacity:1.00000;transform:scaleX(-0.27564) scaleY(0.97515)}
+60.00000%{opacity:1.00000;transform:scaleX(-0.30902) scaleY(0.96855)}
+61.11111%{opacity:1.00000;transform:scaleX(-0.34202) scaleY(0.96117)}
+62.22222%{opacity:1.00000;transform:scaleX(-0.37461) scaleY(0.95300)}
+63.33333%{opacity:1.00000;transform:scaleX(-0.40674) scaleY(0.94406)}
+64.44444%{opacity:1.00000;transform:scaleX(-0.43837) scaleY(0.93433)}
+65.55556%{opacity:1.00000;transform:scaleX(-0.46947) scaleY(0.92382)}
+66.66667%{opacity:1.00000;transform:scaleX(-0.50000) scaleY(0.91253)}
+67.77778%{opacity:1.00000;transform:scaleX(-0.52992) scaleY(0.90044)}
+68.88889%{opacity:1.00000;transform:scaleX(-0.55919) scaleY(0.88756)}
+70.00000%{opacity:1.00000;transform:scaleX(-0.58779) scaleY(0.87388)}
+71.11111%{opacity:1.00000;transform:scaleX(-0.61566) scaleY(0.85941)}
+72.22222%{opacity:1.00000;transform:scaleX(-0.64279) scaleY(0.84412)}
+73.33333%{opacity:1.00000;transform:scaleX(-0.66913) scaleY(0.82802)}
+74.44444%{opacity:1.00000;transform:scaleX(-0.69466) scaleY(0.81110)}
+75.55556%{opacity:1.00000;transform:scaleX(-0.71934) scaleY(0.79335)}
+76.66667%{opacity:1.00000;transform:scaleX(-0.74314) scaleY(0.77476)}
+77.77778%{opacity:1.00000;transform:scaleX(-0.76604) scaleY(0.75531)}
+78.88889%{opacity:1.00000;transform:scaleX(-0.78801) scaleY(0.73499)}
+80.00000%{opacity:1.00000;transform:scaleX(-0.80902) scaleY(0.71377)}
+81.11111%{opacity:1.00000;transform:scaleX(-0.82904) scaleY(0.69165)}
+82.22222%{opacity:1.00000;transform:scaleX(-0.84805) scaleY(0.66858)}
+83.33333%{opacity:1.00000;transform:scaleX(-0.86603) scaleY(0.64453)}
+84.44444%{opacity:1.00000;transform:scaleX(-0.88295) scaleY(0.61948)}
+85.55556%{opacity:1.00000;transform:scaleX(-0.89879) scaleY(0.59335)}
+86.66667%{opacity:1.00000;transform:scaleX(-0.91355) scaleY(0.56611)}
+87.77778%{opacity:1.00000;transform:scaleX(-0.92718) scaleY(0.53767)}
+88.88889%{opacity:1.00000;transform:scaleX(-0.93969) scaleY(0.50793)}
+90.00000%{opacity:1.00000;transform:scaleX(-0.95106) scaleY(0.47679)}
+91.11111%{opacity:0.88889;transform:scaleX(-0.96126) scaleY(0.44408)}
+92.22222%{opacity:0.77778;transform:scaleX(-0.97030) scaleY(0.40960)}
+93.33333%{opacity:0.66667;transform:scaleX(-0.97815) scaleY(0.37306)}
+94.44444%{opacity:0.55556;transform:scaleX(-0.98481) scaleY(0.33406)}
+95.55556%{opacity:0.44444;transform:scaleX(-0.99027) scaleY(0.29198)}
+96.66667%{opacity:0.33333;transform:scaleX(-0.99452) scaleY(0.24580)}
+97.77778%{opacity:0.22222;transform:scaleX(-0.99756) scaleY(0.19360)}
+98.88889%{opacity:0.11111;transform:scaleX(-0.99939) scaleY(0.13068)}
+100.00000%{opacity:0.00000;transform:scaleX(-1.00000) scaleY(0.02000)}
+}
+
+/* The impossible rain moves ONLY upwards, from the frog to the umbrella. */
+.frog-rain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 550ms ease;overflow:visible}
+#frog-show.raining .frog-rain{opacity:1}#frog-show.drying .frog-rain{opacity:0}
+.rain-track{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:transform,opacity}
+.rain-track i{position:absolute;left:var(--rx);top:var(--ry);width:1.65%;height:4.1%;border-radius:65% 65% 48% 48%;background:radial-gradient(ellipse at 34% 22%,#fff 0%,#d1f6ff 20%,#69c9f4 47%,#2582ba 78%,#1976a4 100%);box-shadow:0 0 1px 1px #effaff88,0 1px 3px #204a6280;transform:translate(-50%,-50%);pointer-events:none}
+.rain-track i::after{content:"";position:absolute;left:32%;top:75%;width:36%;height:130%;background:linear-gradient(to bottom,#91dcfaad,transparent);border-radius:0 0 100% 100%}
+#frog-show.raining .rain-track{animation:rainUp var(--flight) linear var(--lag) infinite}
+@keyframes rainUp{
+ 0%{opacity:0;transform:translate3d(0,0,0)}
+ 8%{opacity:1}
+ 83%{opacity:1}
+ 100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}
+}
+@media(prefers-reduced-motion:reduce){#frog-show.raining .rain-track{animation:none;opacity:0}}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.png"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.png" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="frog" role="img" aria-label="Frosch mit Gummistiefeln und Regenschirm liest im Liegestuhl"><span class="frog-umbrella" aria-hidden="true"></span><span class="frog-body" aria-hidden="true"></span><span class="frog-reader" aria-hidden="true"><span class="frog-book"></span><span class="frog-page"></span></span><button id="frog-hit" aria-label="Frosch-Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div><div id="mole" role="img" aria-label="Maulwurf mit Schrubber"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><button id="mole-hit" aria-label="Maulwurf-Animation wiederholen" hidden></button></div></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><div id="mole-show" aria-hidden="true"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><span class="mole-foam"></span><span class="mole-float a"></span><span class="mole-float b"></span></div><div id="frog-show" aria-hidden="true"><span class="frog-umbrella" aria-hidden="true"></span><span class="frog-body" aria-hidden="true"></span><span class="frog-reader" aria-hidden="true"><span class="frog-book"></span><span class="frog-page"></span></span><span class="frog-rain" aria-hidden="true"><span class="rain-track" style="--rx:20%;--ry:88%;--dx:-10%;--dy:-53%;--lag:0ms;--flight:1240ms"><i></i></span><span class="rain-track" style="--rx:29%;--ry:85%;--dx:-7%;--dy:-43%;--lag:170ms;--flight:1400ms"><i></i></span><span class="rain-track" style="--rx:34%;--ry:73%;--dx:-6%;--dy:-29%;--lag:330ms;--flight:1160ms"><i></i></span><span class="rain-track" style="--rx:43%;--ry:70%;--dx:-6%;--dy:-27%;--lag:80ms;--flight:1130ms"><i></i></span><span class="rain-track" style="--rx:54%;--ry:77%;--dx:-2%;--dy:-34%;--lag:490ms;--flight:1320ms"><i></i></span><span class="rain-track" style="--rx:61%;--ry:85%;--dx:2%;--dy:-40%;--lag:230ms;--flight:1270ms"><i></i></span><span class="rain-track" style="--rx:68%;--ry:92%;--dx:8%;--dy:-51%;--lag:390ms;--flight:1500ms"><i></i></span><span class="rain-track" style="--rx:77%;--ry:92%;--dx:14%;--dy:-56%;--lag:560ms;--flight:1400ms"><i></i></span><span class="rain-track" style="--rx:22%;--ry:74%;--dx:-8%;--dy:-35%;--lag:660ms;--flight:1220ms"><i></i></span><span class="rain-track" style="--rx:37%;--ry:91%;--dx:-9%;--dy:-48%;--lag:780ms;--flight:1500ms"><i></i></span><span class="rain-track" style="--rx:48%;--ry:83%;--dx:-2%;--dy:-40%;--lag:950ms;--flight:1380ms"><i></i></span><span class="rain-track" style="--rx:70%;--ry:78%;--dx:12%;--dy:-39%;--lag:820ms;--flight:1150ms"><i></i></span><span class="rain-track" style="--rx:18%;--ry:95%;--dx:-5%;--dy:-60%;--lag:1050ms;--flight:1430ms"><i></i></span><span class="rain-track" style="--rx:58%;--ry:93%;--dx:7%;--dy:-50%;--lag:1120ms;--flight:1390ms"><i></i></span><span class="rain-track" style="--rx:80%;--ry:88%;--dx:14%;--dy:-54%;--lag:1200ms;--flight:1350ms"><i></i></span><span class="rain-track" style="--rx:32%;--ry:65%;--dx:-8%;--dy:-25%;--lag:470ms;--flight:1070ms"><i></i></span><span class="rain-track" style="--rx:50%;--ry:59%;--dx:-2%;--dy:-17%;--lag:720ms;--flight:1050ms"><i></i></span><span class="rain-track" style="--rx:66%;--ry:66%;--dx:8%;--dy:-23%;--lag:980ms;--flight:1100ms"><i></i></span><span class="rain-track" style="--rx:24%;--ry:81%;--dx:-6%;--dy:-41%;--lag:102ms;--flight:1280ms"><i></i></span><span class="rain-track" style="--rx:76%;--ry:100%;--dx:10%;--dy:-62%;--lag:690ms;--flight:1460ms"><i></i></span><span class="rain-track" style="--rx:43%;--ry:91%;--dx:-3%;--dy:-47%;--lag:590ms;--flight:1580ms"><i></i></span></span></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
 <script>
-const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),mole=document.getElementById('mole'),moleShow=document.getElementById('mole-show'),moleHit=document.getElementById('mole-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
+const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),mole=document.getElementById('mole'),moleShow=document.getElementById('mole-show'),moleHit=document.getElementById('mole-hit'),frog=document.getElementById('frog'),frogShow=document.getElementById('frog-show'),frogHit=document.getElementById('frog-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
 let stage=0, busy=false;const delay=ms=>new Promise(r=>setTimeout(r,ms));
 function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
 function sync(){
- unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<4;moleHit.hidden=busy||stage<5;next.hidden=busy||stage===0||stage>=5;reset.hidden=busy||stage===0;
- hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':stage===4?'Tippe auf ein Motiv oder schalte den Maulwurf frei.':'Tippe auf ein Gartenmotiv, um seine Animation zu wiederholen.';
+ unlock.hidden=busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<4;moleHit.hidden=busy||stage<5;frogHit.hidden=busy||stage<6;next.hidden=busy||stage===0||stage>=6;reset.hidden=busy||stage===0;
+ hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':stage===4?'Tippe auf ein Motiv oder schalte den Maulwurf frei.':stage===5?'Tippe auf ein Motiv oder schalte den Frosch frei.':'Tippe auf ein Gartenmotiv, um seine Animation zu wiederholen.';
 }
 async function playPots(){
  if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
@@ -1888,13 +2025,31 @@ async function playMole(){
  mole.classList.add('visible');mole.classList.remove('during-show');moleShow.classList.remove('visible');
  stage=Math.max(stage,5);busy=false;sync();
 }
+async function playFrog(){
+ if(busy||stage<5)return;busy=true;sync();const replay=stage>=6;
+ frog.classList.add('during-show');frogShow.classList.remove('focused','folded','swaying','turning','raining','drying');
+ if(!replay)frogShow.classList.add('folded');
+ frogShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');frogShow.classList.add('focused');
+ await delay(1120);
+ frogShow.classList.remove('folded');await delay(1200);
+ frogShow.classList.add('swaying','raining');await delay(500);
+ frogShow.classList.add('turning');await delay(1600);frogShow.classList.remove('turning');
+ await delay(650);
+ frogShow.classList.add('turning');await delay(1600);frogShow.classList.remove('turning');
+ await delay(1350);frogShow.classList.remove('swaying');frogShow.classList.add('drying');await delay(600);frogShow.classList.remove('raining','drying');
+ frogShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ frog.classList.add('visible');frog.classList.remove('during-show');frogShow.classList.remove('visible');
+ stage=Math.max(stage,6);busy=false;sync();
+}
 unlock.addEventListener('click',()=>{if(stage===0)return playPots()});
 hits.forEach(h=>h.addEventListener('click',()=>{if(stage>=1)return playPots()}));
-next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playHeadstand();if(stage===4)return playMole()});
+next.addEventListener('click',()=>{if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playHeadstand();if(stage===4)return playMole();if(stage===5)return playFrog()});
 snailHit.addEventListener('click',()=>{if(stage>=2)return playSnail()});
 flowerHit.addEventListener('click',()=>{if(stage>=3)return playFlower()});
 hsHit.addEventListener('click',()=>{if(stage>=4)return playHeadstand()});
 moleHit.addEventListener('click',()=>{if(stage>=5)return playMole()});
-reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing','raising','lowering');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
+frogHit.addEventListener('click',()=>{if(stage>=6)return playFrog()});
+reset.addEventListener('click',()=>{if(busy)return;stage=0;hidePots();frog.classList.remove('visible','during-show');frogShow.classList.remove('visible','focused','folded','swaying','turning','raining','drying');mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing','raising','lowering');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
 sync();
 </script></body></html>

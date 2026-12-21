@@ -1,12 +1,12 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen und Maulwurf von Heike freigegeben.
+Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf und Frosch von Heike freigegeben.
 Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau mit Knospen; ersetzt die ursprüngliche Wachstumsanimation.
-- `index.html`: freigegebene gemeinsame Vorschau mit fünf Motiven.
+- `index.html`: freigegebene gemeinsame Vorschau mit sechs Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
   (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
@@ -49,7 +49,10 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    mit Schultern und Pfoten verbunden bleiben,
    weiche Putzbewegung mit 60 berechneten Zwischenpositionen pro Sekunde,
    Zahnpastaschaum und aufsteigende Seifenblasen; danach zurück in den Garten.
-6. Frosch mit Schirm und Gummistiefeln liest im Liegestuhl.
+6. **Freigegeben:** Frosch mit gelben Gummistiefeln liest im Liegestuhl,
+   spannt einen besonders großen, höher positionierten Regenschirm auf.
+   21 Regenbahnen steigen von unten nach oben zum Schirm, während der
+   Frosch zweimal umblättert. Danach bleibt er lesend im Garten.
 7. Gartenhaus aus Zuckerstangen.
 8. Zwerge machen Räuberleiter zum Dach.
 9. Papierdrachen löscht brennenden Schwanz mit Gießkanne.
@@ -58,7 +61,7 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 
 ## Prüfstatus
 
-- Gestaltung 1–5 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–6 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
