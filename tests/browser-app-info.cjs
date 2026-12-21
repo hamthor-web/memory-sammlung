@@ -7,9 +7,22 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  await page.goBack();await page.locator('#appInfo').waitFor({state:'hidden'});assert(await page.locator('#login').isVisible());assert.equal(await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),null);
  await page.goForward();await page.locator('#appInfo').waitFor({state:'visible'});await page.reload();await page.locator('#appInfo').waitFor({state:'visible'});await page.locator('#appInfoClose').click();await page.locator('#appInfo').waitFor({state:'hidden'});assert(await page.locator('#login').isVisible());
  await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6}]}));});
- for(const path of ['index.html?menu=1','eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){
+ for(const path of ['index.html?menu=1']){
   await page.goto(base+path);const before=await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1'));const rect=await page.locator('#appInfoButton').boundingBox();assert(rect&&rect.width>=44&&rect.height>=44&&rect.x>=0&&rect.x+rect.width<=320,path+' touch target');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' no overflow');await page.locator('#appInfoButton').click();await page.locator('#appInfo').waitFor({state:'visible'});
   const panel=await page.locator('#appInfo').boundingBox();assert(panel.x>=0&&panel.x+panel.width<=320,path+' readable dialog');await page.goBack();await page.locator('#appInfo').waitFor({state:'hidden'});assert(page.url().includes(path.split('?')[0]),path+' Back only closes information');assert.equal(await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),before);await page.locator('#appInfoButton').click();await page.keyboard.press('Escape');await page.locator('#appInfo').waitFor({state:'hidden'});await page.waitForFunction(()=>!history.state?.collectionInfo&&!history.state?.overlay);
  }
- assert.deepEqual(errors,[]);console.log('PASS legal/contact links before login and in all three games, 320px layout, accessible touch targets, Back/Escape and unchanged profiles');await context.close();
+ for(const path of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){
+  await page.goto(base+path);
+  const before=await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1'));
+  assert.equal(await page.locator('#appInfoButton,#appInfo,#appInfoFromLogin').count(),0,path+' no duplicate adults info');
+  assert.equal(await page.locator('summary').filter({hasText:'So wird gespielt'}).count(),1,path+' game instructions retained');
+  if(path==='eigenschaften.html')assert.equal(await page.locator('#install').count(),0,'no duplicate install button');
+  await page.locator('.collection-return').click();await page.waitForURL('**/index.html?menu=1');
+  await page.locator('#appInfoButton').click();await page.locator('#appInfo').waitFor({state:'visible'});
+  assert.equal(await page.locator('#appInfo a[href$="/datenschutz"]').count(),1);
+  await page.locator('#appInfoClose').click();await page.locator('#appInfo').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),before);
+ }
+ await page.goto(base+'prototypen/begleiter-memory/index.html');assert.equal(await page.locator('summary').filter({hasText:'So wird gespielt'}).count(),1);
+ assert.deepEqual(errors,[]);console.log('PASS central legal/contact info before login and via game menu; no duplicate info/install buttons; all four game instructions retained; Back/Escape and unchanged profiles');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
