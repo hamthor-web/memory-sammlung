@@ -1,44 +1,41 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen und Schnecke gestalterisch freigegeben. Keine
-Integration in die Memory-App und keine Veröffentlichung beauftragt.
-
-## Zweck
-
-Das bisherige Märchenhaus durch einen Garten mit direkt erkennbaren absurden
-Szenen ersetzen: keine Märchenkenntnisse nötig. Waldlichtung vorerst unverändert.
-Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
+Stand: 21.12.2026. Teekannen, Schnecke und Gießkannen-Blume von Heike freigegeben.
+Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau, Revision 3.
-- `index.html`: gemeinsame Vorschau mit Teekannen und Schnecke.
-- `assets/`: Originalgarten, freigestellte Kannen (CSS-Ausschnitt der
-  Vorlage), vierteiliger Schnecken-Animationsbogen. Die Bilddaten sind gegenüber
-  den freigegebenen HTML-Vorschauen unverändert; für das Repository wurden sie
-  lediglich aus den eingebetteten Daten in separate Dateien ausgelagert.
+- `index.html`: freigegebene gemeinsame Vorschau mit drei Motiven.
+- `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
+  sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
+  (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
+  Freischaltstand mit oder ohne Gießkannen-Blume. Die Schnecke öffnet ein
+  Türschloss statt des Vorhängeschlosses; diese Abweichung ist akzeptiert.
+  Der ältere Schnecken-Animationsbogen bleibt als Archiv im Zweig.
+- Die Blume ist eine geschichtete CSS-Animation: Vordergrundzoom, unscharfer
+  Hintergrund, Gießkanne kippt und drei farbige Schmetterlinge fliegen heraus.
 
-Die Vorschauen funktionieren lokal ohne Netz. Erstes Tippen demonstriert eine
-Freischaltung; „Nächstes Element“ demonstriert die zweite Freischaltung.
-Diese Teststeuerung ist später durch die vorhandene Fortschrittslogik zu ersetzen.
+Die Vorschauen laufen ohne Netz. Erstes Tippen demonstriert eine Freischaltung;
+„Nächstes Element“ demonstriert die folgenden Freischaltungen. Diese Teststeuerung
+ist später durch die vorhandene Fortschrittslogik zu ersetzen.
 
 ## Verbindlicher Ablauf
 
-Freischaltung: Kamerazoom zum Element an seiner festen Position, Animation am
-Platz, Rückzoom zur Gesamtansicht. Bereits freigeschaltete Motive bleiben statisch.
-Nur gezieltes Antippen des betreffenden Elements wiederholt dessen Animation;
-freie Gartenfläche bleibt inaktiv. Während der Wiedergabe keine zweite Animation.
-Alle Medien offline verfügbar, Fortschritt pro Profil dauerhaft speichern.
-Bestehende Spiellogik, Spielstände und andere Fortschrittsbilder bewahren.
+Freischaltung: Motiv einzeln animieren; danach bleibt es an seinem festen Platz.
+Bereits freigeschaltete Motive bleiben statisch. Nur gezieltes Antippen des
+betreffenden Elements wiederholt dessen Animation; freie Gartenfläche bleibt
+inaktiv. Während der Wiedergabe keine zweite Animation. Alle Medien offline
+verfügbar, Fortschritt pro Profil dauerhaft speichern. Bestehende Spiellogik,
+Spielstände und andere Fortschrittsbilder bewahren. Waldlichtung vorerst behalten.
+Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
 
 ## Motive
 
 1. **Freigegeben:** Drei Kannen (rot, weiß/blau und lila) wachsen nacheinander an
-   bestehenden Ästen des Baumes. Jede ist sichtbar mit ihrem Ast verbunden.
-   Anschließend schaukeln sie kurz gemeinsam. Kein zusätzlicher Ast.
-2. **Freigegeben:** Schnecke mit durch Vorhängeschloss verschlossener Tür im Haus.
-   Sie versucht zweimal, die Tür zu öffnen, wundert sich und bleibt im Garten.
-3. Blume gießt sich selbst – Schmetterlinge fliegen aus der Gießkanne.
+   bestehenden Ästen des Baumes. Kein zusätzlicher Ast.
+2. **Freigegeben:** Schnecke findet Schlüssel, öffnet Tür und freut sich.
+3. **Freigegeben:** Blume gießt sich selbst – Schmetterlinge fliegen heraus.
 4. Blumen machen Kopfstand.
 5. Maulwurf schrubbt sich die Zähne.
 6. Frosch mit Schirm und Gummistiefeln liest im Liegestuhl.
@@ -50,8 +47,10 @@ Bestehende Spiellogik, Spielstände und andere Fortschrittsbilder bewahren.
 
 ## Prüfstatus
 
-- Gestaltung 1 und 2 durch Nutzerin anhand der Vorschauen bestätigt.
-- Standalone-Logik: Freischalten, getrenntes Wiederholen, Zurücksetzen per
-  JavaScript-Zustandstest geprüft; statische Bildkomposition visuell geprüft.
+- Gestaltung 1–3 durch Nutzerin anhand der Vorschau bestätigt.
+- Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
+  Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
+  dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
+  Einzelne Farbreste an der Kontur sind akzeptiert.
 - Vollständige Browser-/Geräte-, Offline- und Integrationstests noch offen.
 - Produktivspiel / App nicht geändert oder veröffentlicht.
