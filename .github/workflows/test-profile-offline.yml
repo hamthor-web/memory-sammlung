@@ -43,7 +43,8 @@ jobs:
           node tests/backup-store.cjs
           node tests/profile-store.cjs
           node tests/wonder-clearing-store.cjs
-          node tests/fairy-house-store.cjs
+          node tests/garden-store.cjs
+          node tests/garden-animation.cjs
           node tests/reward-history.cjs
           node tests/service-worker-update.cjs
           node tests/puzzle-cut-coverage.cjs
@@ -65,10 +66,10 @@ jobs:
           retention-days: 14
       - name: Check per-child Wunderwesen collection and responsive display
         run: node tests/browser-wonder-clearing.cjs
-      - name: Check fairy house growth, stories and per-child recovery
+      - name: Check the ten garden stages, per-child rewards and responsive display
         run: |
-          node tests/browser-fairy-house.cjs
-          node tests/browser-house-zoom.cjs
+          node tests/browser-garden.cjs
+          node tests/browser-garden-offline.cjs
       - name: Recover an interrupted update without losing local profiles
         run: node tests/browser-update-recovery.cjs
       - name: Check existing puzzle layouts after cut correction

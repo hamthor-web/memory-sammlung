@@ -1,0 +1,2538 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Der verrückte Garten</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,sans-serif;background:#f4f3e8;color:#35472b}body{display:grid;place-items:center;min-height:100dvh;padding:14px}main{width:min(100%,1120px);text-align:center}h1{font-size:clamp(20px,4vw,32px);margin:0 0 10px;font-weight:650}p{margin:12px 0 0;font-size:clamp(14px,2.4vw,18px)}
+#garden{position:relative;width:100%;aspect-ratio:1672/941;display:block;border-radius:12px;overflow:hidden;isolation:isolate;background:#d7e4ba;box-shadow:0 8px 26px #35472b30;touch-action:manipulation}
+#scene{position:absolute;inset:0;transform-origin:0 0;transition:transform 900ms cubic-bezier(.45,0,.2,1);pointer-events:none}#scene.zoomed{transform:scale(1.8)}#background{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pot{position:absolute;opacity:0;transform-origin:var(--anchor) 0;transform:scale(.06);pointer-events:none}.pot.grown{opacity:1;transform:scale(1)}.pot.sway{animation:sway 1200ms ease-in-out both}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}65%{transform:rotate(-4deg)}}
+.stem{position:absolute;left:var(--anchor);top:0;width:2.1%;height:calc(var(--stem) + 2.5%);background:linear-gradient(90deg,#69512d,#dcb265 54%,#916b2d);border-radius:100% 30% 40% 40%;transform:translateX(-50%)}
+.cup{position:absolute;left:0;bottom:0;width:100%;display:block;overflow:hidden}.cup img{position:absolute;height:auto;max-width:none;pointer-events:none}
+#unlock,.hotspot{position:absolute;border:0;background:transparent;cursor:pointer;pointer-events:auto;padding:0;touch-action:manipulation}#unlock{inset:0;width:100%;height:100%}.hotspot{top:var(--stem);bottom:0;left:0;right:0;border-radius:35%}button[hidden]{display:none}button:focus-visible{outline:3px solid white;outline-offset:-3px}
+#hint{min-height:2em}#reset{margin-top:4px;padding:8px 15px;border:1px solid #8a9b70;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.p0{left:24.08084%;top:15.94049%;width:8.37321%;aspect-ratio:133/144.4;--anchor:48.120%;--stem:21.053%}.p0 .cup{aspect-ratio:133/114}.p0 .cup img{width:272.180451%;left:-99.248120%;top:-146.491228%;clip-path:polygon(52.210% 46.133%,57.459% 46.961%,62.431% 50.000%,63.812% 55.801%,66.851% 55.525%,71.823% 53.867%,72.928% 57.182%,69.890% 62.155%,67.956% 66.298%,63.812% 73.481%,61.878% 77.624%,47.514% 77.624%,42.265% 73.204%,41.436% 67.956%,39.503% 62.431%,36.740% 60.221%,36.740% 56.354%,41.436% 56.354%,46.133% 59.669%,46.133% 52.486%,49.171% 48.343%)}.p1{left:14.91637%;top:21.78533%;width:8.37321%;aspect-ratio:117/134.74285714285713;--anchor:50.427%;--stem:19.847%}.p1 .cup{aspect-ratio:117/108}.p1 .cup img{width:309.401709%;left:-31.623932%;top:-187.037037%;clip-path:polygon(24.586% 55.801%,28.453% 56.630%,33.425% 60.497%,34.254% 65.746%,37.845% 65.746%,40.884% 66.022%,41.160% 68.232%,39.503% 70.718%,36.188% 72.099%,34.530% 79.834%,32.044% 84.807%,19.337% 85.083%,16.022% 82.320%,15.193% 77.072%,11.326% 75.691%,10.497% 68.785%,11.878% 66.022%,15.193% 65.746%,18.785% 67.127%,19.061% 61.326%,21.271% 58.011%)}.p2{left:32.17352%;top:12.75239%;width:8.37321%;aspect-ratio:119/132.2;--anchor:47.899%;--stem:20.575%}.p2 .cup{aspect-ratio:119/105}.p2 .cup img{width:304.201681%;left:-195.798319%;top:-203.809524%;clip-path:polygon(77.072% 59.116%,82.320% 59.392%,86.188% 61.602%,87.845% 67.403%,91.160% 67.403%,95.028% 65.746%,96.961% 67.403%,93.923% 72.099%,93.923% 78.177%,90.331% 85.359%,84.807% 87.845%,75.414% 87.293%,69.890% 84.254%,68.232% 79.006%,64.917% 76.519%,64.365% 72.652%,67.956% 70.994%,71.271% 73.757%,71.823% 66.575%,74.033% 61.602%)}
+@media(prefers-reduced-motion:reduce){#scene{transition:none}.pot.growing,.pot.sway{animation:none}}
+
+
+#snail{position:absolute;left:19.5%;top:50%;width:21%;aspect-ratio:1;pointer-events:none;opacity:0}
+#snail.visible{opacity:1}#snail-art{position:absolute;inset:0;pointer-events:none}
+
+#snail-hit{position:absolute;left:11%;right:11%;top:20%;bottom:16%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:35%}
+#next{margin-top:4px;padding:8px 15px;border:1px solid #718651;border-radius:999px;background:#e4ebd6;color:#35472b;font:inherit;cursor:pointer}
+
+/* Smooth layered flower animation */
+#garden{--flower-sheet:url("assets/blumen-spritesheet.webp")}
+#scene{transition:transform 900ms cubic-bezier(.45,0,.2,1),filter 700ms ease}
+#scene.flower-blur{filter:blur(3px) brightness(.77) saturate(.80)}
+#flower,#flower-show{position:absolute;left:53%;top:32%;width:20%;aspect-ratio:1;pointer-events:none;opacity:0}
+#flower.visible,#flower-show.visible{opacity:1}#flower.during-show{opacity:0}
+#flower-show{z-index:5;transition:left 850ms cubic-bezier(.35,.05,.22,1),top 850ms cubic-bezier(.35,.05,.22,1),width 850ms cubic-bezier(.35,.05,.22,1)}
+#flower-show.focused{left:26%;top:5%;width:48%}
+.rig-body,.rig-arm,.wing{position:absolute;aspect-ratio:1;background-image:var(--flower-sheet);background-repeat:no-repeat;background-size:200% 200%}
+.rig-body{left:5%;top:10%;width:90%;background-position:0 0}
+.rig-arm{left:.4%;top:7.1%;width:65%;background-position:100% 0;transform-origin:76.7% 97.3%;transform:rotate(-15deg);transition:transform 800ms cubic-bezier(.45,0,.2,1)}
+#flower-show.raised .rig-arm{transform:rotate(20deg)}
+#flower-show.tipping .rig-arm{transform:rotate(29deg)}
+.flier{position:absolute;left:66%;top:24%;width:18%;aspect-ratio:1;opacity:0;pointer-events:none;z-index:6}
+.flier .wing{inset:0;width:100%;background-position:0 100%;transform-origin:50% 50%;filter:drop-shadow(0 0 1px #fff7dd) drop-shadow(0 1px 2px #25272299)}
+.flier.orange .wing{background-position:100% 100%}
+.flier.yellow .wing{background-position:100% 100%;filter:hue-rotate(20deg) drop-shadow(0 0 1px #fff7dd) drop-shadow(0 1px 2px #25272299)}
+#flower-show.pouring .wing{animation:flap 210ms ease-in-out infinite alternate}
+#flower-show.pouring .flier.one{animation:fly1 2800ms 0ms ease-in-out both}
+#flower-show.pouring .flier.two{animation:fly2 2800ms 400ms ease-in-out both}
+#flower-show.pouring .flier.three{animation:fly3 2700ms 850ms ease-in-out both}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.40) rotate(4deg)}}
+@keyframes fly1{0%{left:66%;top:24%;opacity:0;transform:scale(.3) rotate(20deg)}8%{opacity:1;transform:scale(.85) rotate(-12deg)}28%{left:52%;top:42%;transform:scale(1) rotate(-25deg)}53%{left:38%;top:33%;transform:scale(1) rotate(-28deg)}78%{left:65%;top:12%;opacity:1;transform:scale(.95) rotate(24deg)}100%{left:79%;top:0%;opacity:0;transform:scale(.65) rotate(-10deg)}}
+@keyframes fly2{0%{left:66%;top:24%;opacity:0;transform:scale(.3) rotate(-10deg)}8%{opacity:1;transform:scale(.9)}28%{left:62%;top:37%;transform:scale(1) rotate(30deg)}55%{left:34%;top:45%;transform:scale(1) rotate(-24deg)}80%{left:13%;top:18%;opacity:1;transform:scale(.95) rotate(-35deg)}100%{left:-3%;top:5%;opacity:0;transform:scale(.70) rotate(-20deg)}}
+@keyframes fly3{0%{left:66%;top:24%;opacity:0;transform:scale(.3) rotate(5deg)}10%{opacity:1;transform:scale(.88)}35%{left:44%;top:36%;transform:scale(1) rotate(-15deg)}65%{left:70%;top:40%;transform:scale(1) rotate(27deg)}85%{left:84%;top:19%;opacity:1;transform:scale(.95) rotate(30deg)}100%{left:96%;top:6%;opacity:0;transform:scale(.65) rotate(18deg)}}
+#flower-hit{position:absolute;left:-2%;right:7%;top:12%;bottom:1%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:35%}
+@media(prefers-reduced-motion:reduce){#flower-show,#scene,.rig-arm{transition:none!important}#flower-show.pouring .wing{animation:none}}
+
+
+#snail-art{position:absolute;inset:0;pointer-events:none}
+#snail-still{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+#snail-show{position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity 550ms ease}
+#snail-show.visible{opacity:1}
+#snail-show video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#snail-show #snail-video-late,#snail-show.late #snail-video{visibility:hidden}
+#snail-show.late #snail-video-late{visibility:visible}
+@media(prefers-reduced-motion:reduce){#snail-show{transition:none}}
+
+/* Two acrobatic flowers, independent fourth unlock. */
+#garden{--headstand-sheet:url("assets/kopfstandblumen.webp")}
+#headstand,#headstand-show{position:absolute;left:72%;top:51%;width:23%;aspect-ratio:1;pointer-events:none;opacity:0}
+#headstand.visible,#headstand-show.visible{opacity:1}#headstand.during-show{opacity:0}
+#headstand-show{z-index:6;left:24%;top:2%;width:52%;transform-origin:0 0;transform:translate3d(92.30769%,53.03299%,0) scale(.44230769);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#headstand-show.focused{transform:translate3d(0,0,0) scale(1)}
+.hs-flower{position:absolute;top:0;width:50%;height:100%;background-image:var(--headstand-sheet);background-repeat:no-repeat;background-size:200% 100%;transform-origin:50% 50%;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0) rotate(0deg) scale(1,1)}
+.hs-one{left:0;background-position:left center}.hs-two{right:0;background-position:right center}
+#headstand .hs-flower,#headstand-show.inverted .hs-flower{transform:translate3d(0,0,0) rotate(180deg) scale(1,1)}
+#headstand-show.upright .hs-one{animation:headreturn-left 1350ms linear both}
+#headstand-show.upright .hs-two{animation:headreturn-right 1350ms linear both}
+#headstand-show.flip-one .hs-one{animation:headflip-left 2700ms linear both}
+#headstand-show.flip-two .hs-two{animation:headflip-right 2700ms linear both}
+#headstand-show.left-done .hs-one,#headstand-show.right-done .hs-two{transform:translate3d(0,0,0) rotate(180deg) scale(1,1)}
+@keyframes headflip-left{
+0.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(0.0000deg) scale(1,1.00000)}
+0.61728%{transform:translate3d(0.0007%,0.0010%,0) rotate(0.0234deg) scale(1,0.99999)}
+1.23457%{transform:translate3d(0.0050%,0.0074%,0) rotate(0.0934deg) scale(1,0.99989)}
+1.85185%{transform:translate3d(0.0159%,0.0239%,0) rotate(0.2093deg) scale(1,0.99964)}
+2.46914%{transform:translate3d(0.0358%,0.0537%,0) rotate(0.3698deg) scale(1,0.99919)}
+3.08642%{transform:translate3d(0.0662%,0.0993%,0) rotate(0.5734deg) scale(1,0.99851)}
+3.70370%{transform:translate3d(0.1082%,0.1623%,0) rotate(0.8178deg) scale(1,0.99757)}
+4.32099%{transform:translate3d(0.1623%,0.2434%,0) rotate(1.1005deg) scale(1,0.99635)}
+4.93827%{transform:translate3d(0.2285%,0.3427%,0) rotate(1.4186deg) scale(1,0.99486)}
+5.55556%{transform:translate3d(0.3063%,0.4595%,0) rotate(1.7688deg) scale(1,0.99311)}
+6.17284%{transform:translate3d(0.3950%,0.5926%,0) rotate(2.1474deg) scale(1,0.99111)}
+6.79012%{transform:translate3d(0.4935%,0.7402%,0) rotate(2.5505deg) scale(1,0.98890)}
+7.40741%{transform:translate3d(0.6002%,0.9002%,0) rotate(2.9739deg) scale(1,0.98650)}
+8.02469%{transform:translate3d(0.7135%,1.0702%,0) rotate(3.4131deg) scale(1,0.98395)}
+8.64198%{transform:translate3d(0.8316%,1.2474%,0) rotate(3.8637deg) scale(1,0.98129)}
+9.25926%{transform:translate3d(0.9525%,1.4288%,0) rotate(4.3209deg) scale(1,0.97857)}
+9.87654%{transform:translate3d(1.0742%,1.6114%,0) rotate(4.7800deg) scale(1,0.97583)}
+10.49383%{transform:translate3d(1.1947%,1.7921%,0) rotate(5.2361deg) scale(1,0.97312)}
+11.11111%{transform:translate3d(1.3119%,1.9679%,0) rotate(5.6846deg) scale(1,0.97048)}
+11.72840%{transform:translate3d(1.4239%,2.1359%,0) rotate(6.1208deg) scale(1,0.96796)}
+12.34568%{transform:translate3d(1.5290%,2.2934%,0) rotate(6.5401deg) scale(1,0.96560)}
+12.96296%{transform:translate3d(1.6253%,2.4380%,0) rotate(6.9382deg) scale(1,0.96343)}
+13.58025%{transform:translate3d(1.7118%,2.5676%,0) rotate(7.3108deg) scale(1,0.96149)}
+14.19753%{transform:translate3d(1.7871%,2.6807%,0) rotate(7.6543deg) scale(1,0.95979)}
+14.81481%{transform:translate3d(1.8506%,2.7760%,0) rotate(7.9648deg) scale(1,0.95836)}
+15.43210%{transform:translate3d(1.9021%,2.8531%,0) rotate(8.2394deg) scale(1,0.95720)}
+16.04938%{transform:translate3d(1.9415%,2.9122%,0) rotate(8.4750deg) scale(1,0.95632)}
+16.66667%{transform:translate3d(1.9694%,2.9542%,0) rotate(8.6692deg) scale(1,0.95569)}
+17.28395%{transform:translate3d(1.9872%,2.9808%,0) rotate(8.8201deg) scale(1,0.95529)}
+17.90123%{transform:translate3d(1.9965%,2.9947%,0) rotate(8.9259deg) scale(1,0.95508)}
+18.51852%{transform:translate3d(1.9997%,2.9995%,0) rotate(8.9857deg) scale(1,0.95501)}
+19.13580%{transform:translate3d(1.9992%,2.9995%,0) rotate(9.0000deg) scale(1,0.95500)}
+19.75309%{transform:translate3d(1.9744%,2.9849%,0) rotate(8.9965deg) scale(1,0.95500)}
+20.37037%{transform:translate3d(1.9152%,2.9499%,0) rotate(8.9793deg) scale(1,0.95500)}
+20.98765%{transform:translate3d(1.8218%,2.8946%,0) rotate(8.9378deg) scale(1,0.95501)}
+21.60494%{transform:translate3d(1.6944%,2.8189%,0) rotate(8.8621deg) scale(1,0.95503)}
+22.22222%{transform:translate3d(1.5334%,2.7230%,0) rotate(8.7430deg) scale(1,0.95506)}
+22.83951%{transform:translate3d(1.3394%,2.6073%,0) rotate(8.5721deg) scale(1,0.95510)}
+23.45679%{transform:translate3d(1.1130%,2.4719%,0) rotate(8.3413deg) scale(1,0.95516)}
+24.07407%{transform:translate3d(0.8551%,2.3173%,0) rotate(8.0434deg) scale(1,0.95523)}
+24.69136%{transform:translate3d(0.5667%,2.1441%,0) rotate(7.6718deg) scale(1,0.95532)}
+25.30864%{transform:translate3d(0.2489%,1.9527%,0) rotate(7.2203deg) scale(1,0.95542)}
+25.92593%{transform:translate3d(-0.0973%,1.7440%,0) rotate(6.6834deg) scale(1,0.95555)}
+26.54321%{transform:translate3d(-0.4703%,1.5185%,0) rotate(6.0562deg) scale(1,0.95570)}
+27.16049%{transform:translate3d(-0.8689%,1.2771%,0) rotate(5.3344deg) scale(1,0.95587)}
+27.77778%{transform:translate3d(-1.2914%,1.0206%,0) rotate(4.5141deg) scale(1,0.95607)}
+28.39506%{transform:translate3d(-1.7362%,0.7501%,0) rotate(3.5919deg) scale(1,0.95629)}
+29.01235%{transform:translate3d(-2.2016%,0.4664%,0) rotate(2.5650deg) scale(1,0.95653)}
+29.62963%{transform:translate3d(-2.6858%,0.1706%,0) rotate(1.4312deg) scale(1,0.95680)}
+30.24691%{transform:translate3d(-3.1869%,-0.1361%,0) rotate(0.1885deg) scale(1,0.95710)}
+30.86420%{transform:translate3d(-3.7029%,-0.4527%,0) rotate(-1.1643deg) scale(1,0.95742)}
+31.48148%{transform:translate3d(-4.2319%,-0.7780%,0) rotate(-2.6283deg) scale(1,0.95777)}
+32.09877%{transform:translate3d(-4.7716%,-1.1107%,0) rotate(-4.2039deg) scale(1,0.95814)}
+32.71605%{transform:translate3d(-5.3201%,-1.4496%,0) rotate(-5.8911deg) scale(1,0.95855)}
+33.33333%{transform:translate3d(-5.8752%,-1.7935%,0) rotate(-7.6897deg) scale(1,0.95897)}
+33.95062%{transform:translate3d(-6.4347%,-2.1411%,0) rotate(-9.5990deg) scale(1,0.95943)}
+34.56790%{transform:translate3d(-6.9965%,-2.4910%,0) rotate(-11.6177deg) scale(1,0.95991)}
+35.18519%{transform:translate3d(-7.5582%,-2.8419%,0) rotate(-13.7445deg) scale(1,0.96042)}
+35.80247%{transform:translate3d(-8.1178%,-3.1926%,0) rotate(-15.9774deg) scale(1,0.96095)}
+36.41975%{transform:translate3d(-8.6729%,-3.5417%,0) rotate(-18.3145deg) scale(1,0.96150)}
+37.03704%{transform:translate3d(-9.2216%,-3.8880%,0) rotate(-20.7531deg) scale(1,0.96208)}
+37.65432%{transform:translate3d(-9.7616%,-4.2301%,0) rotate(-23.2905deg) scale(1,0.96269)}
+38.27160%{transform:translate3d(-10.2907%,-4.5668%,0) rotate(-25.9236deg) scale(1,0.96332)}
+38.88889%{transform:translate3d(-10.8071%,-4.8968%,0) rotate(-28.6491deg) scale(1,0.96396)}
+39.50617%{transform:translate3d(-11.3086%,-5.2190%,0) rotate(-31.4634deg) scale(1,0.96463)}
+40.12346%{transform:translate3d(-11.7932%,-5.5320%,0) rotate(-34.3625deg) scale(1,0.96532)}
+40.74074%{transform:translate3d(-12.2592%,-5.8349%,0) rotate(-37.3425deg) scale(1,0.96603)}
+41.35802%{transform:translate3d(-12.7047%,-6.1265%,0) rotate(-40.3989deg) scale(1,0.96676)}
+41.97531%{transform:translate3d(-13.1280%,-6.4056%,0) rotate(-43.5273deg) scale(1,0.96751)}
+42.59259%{transform:translate3d(-13.5275%,-6.6715%,0) rotate(-46.7229deg) scale(1,0.96827)}
+43.20988%{transform:translate3d(-13.9016%,-6.9230%,0) rotate(-49.9809deg) scale(1,0.96904)}
+43.82716%{transform:translate3d(-14.2490%,-7.1593%,0) rotate(-53.2962deg) scale(1,0.96983)}
+44.44444%{transform:translate3d(-14.5682%,-7.3795%,0) rotate(-56.6636deg) scale(1,0.97063)}
+45.06173%{transform:translate3d(-14.8581%,-7.5830%,0) rotate(-60.0779deg) scale(1,0.97145)}
+45.67901%{transform:translate3d(-15.1177%,-7.7690%,0) rotate(-63.5334deg) scale(1,0.97227)}
+46.29630%{transform:translate3d(-15.3459%,-7.9370%,0) rotate(-67.0248deg) scale(1,0.97310)}
+46.91358%{transform:translate3d(-15.5419%,-8.0863%,0) rotate(-70.5463deg) scale(1,0.97394)}
+47.53086%{transform:translate3d(-15.7050%,-8.2164%,0) rotate(-74.0922deg) scale(1,0.97478)}
+48.14815%{transform:translate3d(-15.8347%,-8.3271%,0) rotate(-77.6568deg) scale(1,0.97563)}
+48.76543%{transform:translate3d(-15.9305%,-8.4180%,0) rotate(-81.2342deg) scale(1,0.97648)}
+49.38272%{transform:translate3d(-15.9922%,-8.4888%,0) rotate(-84.8187deg) scale(1,0.97734)}
+50.00000%{transform:translate3d(-16.0195%,-8.5395%,0) rotate(-88.4042deg) scale(1,0.97819)}
+50.61728%{transform:translate3d(-16.0124%,-8.5699%,0) rotate(-91.9850deg) scale(1,0.97904)}
+51.23457%{transform:translate3d(-15.9711%,-8.5800%,0) rotate(-95.5551deg) scale(1,0.97989)}
+51.85185%{transform:translate3d(-15.8958%,-8.5700%,0) rotate(-99.1088deg) scale(1,0.98074)}
+52.46914%{transform:translate3d(-15.7870%,-8.5401%,0) rotate(-102.6403deg) scale(1,0.98158)}
+53.08642%{transform:translate3d(-15.6450%,-8.4904%,0) rotate(-106.1438deg) scale(1,0.98242)}
+53.70370%{transform:translate3d(-15.4707%,-8.4213%,0) rotate(-109.6136deg) scale(1,0.98324)}
+54.32099%{transform:translate3d(-15.2648%,-8.3333%,0) rotate(-113.0442deg) scale(1,0.98406)}
+54.93827%{transform:translate3d(-15.0283%,-8.2268%,0) rotate(-116.4300deg) scale(1,0.98486)}
+55.55556%{transform:translate3d(-14.7620%,-8.1024%,0) rotate(-119.7657deg) scale(1,0.98566)}
+56.17284%{transform:translate3d(-14.4674%,-7.9607%,0) rotate(-123.0461deg) scale(1,0.98644)}
+56.79012%{transform:translate3d(-14.1455%,-7.8024%,0) rotate(-126.2660deg) scale(1,0.98721)}
+57.40741%{transform:translate3d(-13.7978%,-7.6284%,0) rotate(-129.4205deg) scale(1,0.98796)}
+58.02469%{transform:translate3d(-13.4258%,-7.4393%,0) rotate(-132.5049deg) scale(1,0.98869)}
+58.64198%{transform:translate3d(-13.0311%,-7.2361%,0) rotate(-135.5144deg) scale(1,0.98941)}
+59.25926%{transform:translate3d(-12.6153%,-7.0198%,0) rotate(-138.4447deg) scale(1,0.99011)}
+59.87654%{transform:translate3d(-12.1803%,-6.7914%,0) rotate(-141.2917deg) scale(1,0.99078)}
+60.49383%{transform:translate3d(-11.7278%,-6.5518%,0) rotate(-144.0514deg) scale(1,0.99144)}
+61.11111%{transform:translate3d(-11.2597%,-6.3023%,0) rotate(-146.7200deg) scale(1,0.99208)}
+61.72840%{transform:translate3d(-10.7781%,-6.0438%,0) rotate(-149.2942deg) scale(1,0.99269)}
+62.34568%{transform:translate3d(-10.2849%,-5.7776%,0) rotate(-151.7707deg) scale(1,0.99328)}
+62.96296%{transform:translate3d(-9.7822%,-5.5048%,0) rotate(-154.1466deg) scale(1,0.99384)}
+63.58025%{transform:translate3d(-9.2721%,-5.2267%,0) rotate(-156.4194deg) scale(1,0.99439)}
+64.19753%{transform:translate3d(-8.7568%,-4.9445%,0) rotate(-158.5868deg) scale(1,0.99490)}
+64.81481%{transform:translate3d(-8.2385%,-4.6594%,0) rotate(-160.6467deg) scale(1,0.99539)}
+65.43210%{transform:translate3d(-7.7191%,-4.3728%,0) rotate(-162.5977deg) scale(1,0.99586)}
+66.04938%{transform:translate3d(-7.2011%,-4.0858%,0) rotate(-164.4385deg) scale(1,0.99629)}
+66.66667%{transform:translate3d(-6.6864%,-3.7997%,0) rotate(-166.1681deg) scale(1,0.99671)}
+67.28395%{transform:translate3d(-6.1773%,-3.5159%,0) rotate(-167.7862deg) scale(1,0.99709)}
+67.90123%{transform:translate3d(-5.6759%,-3.2355%,0) rotate(-169.2925deg) scale(1,0.99745)}
+68.51852%{transform:translate3d(-5.1843%,-2.9597%,0) rotate(-170.6875deg) scale(1,0.99778)}
+69.13580%{transform:translate3d(-4.7044%,-2.6899%,0) rotate(-171.9719deg) scale(1,0.99809)}
+69.75309%{transform:translate3d(-4.2385%,-2.4271%,0) rotate(-173.1469deg) scale(1,0.99837)}
+70.37037%{transform:translate3d(-3.7883%,-2.1726%,0) rotate(-174.2141deg) scale(1,0.99862)}
+70.98765%{transform:translate3d(-3.3558%,-1.9274%,0) rotate(-175.1758deg) scale(1,0.99885)}
+71.60494%{transform:translate3d(-2.9428%,-1.6928%,0) rotate(-176.0345deg) scale(1,0.99906)}
+72.22222%{transform:translate3d(-2.5510%,-1.4696%,0) rotate(-176.7933deg) scale(1,0.99924)}
+72.83951%{transform:translate3d(-2.1821%,-1.2590%,0) rotate(-177.4560deg) scale(1,0.99939)}
+73.45679%{transform:translate3d(-1.8376%,-1.0619%,0) rotate(-178.0266deg) scale(1,0.99953)}
+74.07407%{transform:translate3d(-1.5191%,-0.8792%,0) rotate(-178.5099deg) scale(1,0.99965)}
+74.69136%{transform:translate3d(-1.2279%,-0.7118%,0) rotate(-178.9112deg) scale(1,0.99974)}
+75.30864%{transform:translate3d(-0.9652%,-0.5604%,0) rotate(-179.2364deg) scale(1,0.99982)}
+75.92593%{transform:translate3d(-0.7321%,-0.4258%,0) rotate(-179.4918deg) scale(1,0.99988)}
+76.54321%{transform:translate3d(-0.5298%,-0.3086%,0) rotate(-179.6846deg) scale(1,0.99992)}
+77.16049%{transform:translate3d(-0.3591%,-0.2095%,0) rotate(-179.8224deg) scale(1,0.99996)}
+77.77778%{transform:translate3d(-0.2208%,-0.1290%,0) rotate(-179.9135deg) scale(1,0.99998)}
+78.39506%{transform:translate3d(-0.1155%,-0.0676%,0) rotate(-179.9669deg) scale(1,0.99999)}
+79.01235%{transform:translate3d(-0.0439%,-0.0257%,0) rotate(-179.9922deg) scale(1,1.00000)}
+79.62963%{transform:translate3d(-0.0062%,-0.0036%,0) rotate(-179.9996deg) scale(1,1.00000)}
+80.24691%{transform:translate3d(0.0000%,0.0022%,0) rotate(-180.3780deg) scale(1,1.00000)}
+80.86420%{transform:translate3d(0.0000%,0.0263%,0) rotate(-181.2275deg) scale(1,1.00000)}
+81.48148%{transform:translate3d(0.0000%,0.0739%,0) rotate(-181.9239deg) scale(1,1.00000)}
+82.09877%{transform:translate3d(0.0000%,0.1407%,0) rotate(-182.4539deg) scale(1,1.00000)}
+82.71605%{transform:translate3d(0.0000%,0.2220%,0) rotate(-182.8135deg) scale(1,1.00000)}
+83.33333%{transform:translate3d(0.0000%,0.3125%,0) rotate(-183.0070deg) scale(1,1.00000)}
+83.95062%{transform:translate3d(0.0000%,0.4070%,0) rotate(-183.0464deg) scale(1,1.00000)}
+84.56790%{transform:translate3d(0.0000%,0.5004%,0) rotate(-182.9495deg) scale(1,1.00000)}
+85.18519%{transform:translate3d(0.0000%,0.5879%,0) rotate(-182.7388deg) scale(1,1.00000)}
+85.80247%{transform:translate3d(0.0000%,0.6652%,0) rotate(-182.4400deg) scale(1,1.00000)}
+86.41975%{transform:translate3d(0.0000%,0.7289%,0) rotate(-182.0798deg) scale(1,1.00000)}
+87.03704%{transform:translate3d(0.0000%,0.7764%,0) rotate(-181.6848deg) scale(1,1.00000)}
+87.65432%{transform:translate3d(0.0000%,0.8058%,0) rotate(-181.2803deg) scale(1,1.00000)}
+88.27160%{transform:translate3d(0.0000%,0.8164%,0) rotate(-180.8884deg) scale(1,1.00000)}
+88.88889%{transform:translate3d(0.0000%,0.8082%,0) rotate(-180.5278deg) scale(1,1.00000)}
+89.50617%{transform:translate3d(0.0000%,0.7823%,0) rotate(-180.2127deg) scale(1,1.00000)}
+90.12346%{transform:translate3d(0.0000%,0.7405%,0) rotate(-179.9527deg) scale(1,1.00000)}
+90.74074%{transform:translate3d(0.0000%,0.6851%,0) rotate(-179.7529deg) scale(1,1.00000)}
+91.35802%{transform:translate3d(0.0000%,0.6191%,0) rotate(-179.6137deg) scale(1,1.00000)}
+91.97531%{transform:translate3d(0.0000%,0.5457%,0) rotate(-179.5319deg) scale(1,1.00000)}
+92.59259%{transform:translate3d(0.0000%,0.4684%,0) rotate(-179.5011deg) scale(1,1.00000)}
+93.20988%{transform:translate3d(0.0000%,0.3904%,0) rotate(-179.5124deg) scale(1,1.00000)}
+93.82716%{transform:translate3d(0.0000%,0.3149%,0) rotate(-179.5557deg) scale(1,1.00000)}
+94.44444%{transform:translate3d(0.0000%,0.2445%,0) rotate(-179.6201deg) scale(1,1.00000)}
+95.06173%{transform:translate3d(0.0000%,0.1816%,0) rotate(-179.6952deg) scale(1,1.00000)}
+95.67901%{transform:translate3d(0.0000%,0.1277%,0) rotate(-179.7719deg) scale(1,1.00000)}
+96.29630%{transform:translate3d(0.0000%,0.0839%,0) rotate(-179.8426deg) scale(1,1.00000)}
+96.91358%{transform:translate3d(0.0000%,0.0503%,0) rotate(-179.9018deg) scale(1,1.00000)}
+97.53086%{transform:translate3d(0.0000%,0.0265%,0) rotate(-179.9466deg) scale(1,1.00000)}
+98.14815%{transform:translate3d(0.0000%,0.0114%,0) rotate(-179.9764deg) scale(1,1.00000)}
+98.76543%{transform:translate3d(0.0000%,0.0034%,0) rotate(-179.9928deg) scale(1,1.00000)}
+99.38272%{transform:translate3d(0.0000%,0.0004%,0) rotate(-179.9991deg) scale(1,1.00000)}
+100.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(-180.0000deg) scale(1,1.00000)}
+}
+@keyframes headflip-right{
+0.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(-0.0000deg) scale(1,1.00000)}
+0.61728%{transform:translate3d(-0.0007%,0.0010%,0) rotate(-0.0234deg) scale(1,0.99999)}
+1.23457%{transform:translate3d(-0.0050%,0.0074%,0) rotate(-0.0934deg) scale(1,0.99989)}
+1.85185%{transform:translate3d(-0.0159%,0.0239%,0) rotate(-0.2093deg) scale(1,0.99964)}
+2.46914%{transform:translate3d(-0.0358%,0.0537%,0) rotate(-0.3698deg) scale(1,0.99919)}
+3.08642%{transform:translate3d(-0.0662%,0.0993%,0) rotate(-0.5734deg) scale(1,0.99851)}
+3.70370%{transform:translate3d(-0.1082%,0.1623%,0) rotate(-0.8178deg) scale(1,0.99757)}
+4.32099%{transform:translate3d(-0.1623%,0.2434%,0) rotate(-1.1005deg) scale(1,0.99635)}
+4.93827%{transform:translate3d(-0.2285%,0.3427%,0) rotate(-1.4186deg) scale(1,0.99486)}
+5.55556%{transform:translate3d(-0.3063%,0.4595%,0) rotate(-1.7688deg) scale(1,0.99311)}
+6.17284%{transform:translate3d(-0.3950%,0.5926%,0) rotate(-2.1474deg) scale(1,0.99111)}
+6.79012%{transform:translate3d(-0.4935%,0.7402%,0) rotate(-2.5505deg) scale(1,0.98890)}
+7.40741%{transform:translate3d(-0.6002%,0.9002%,0) rotate(-2.9739deg) scale(1,0.98650)}
+8.02469%{transform:translate3d(-0.7135%,1.0702%,0) rotate(-3.4131deg) scale(1,0.98395)}
+8.64198%{transform:translate3d(-0.8316%,1.2474%,0) rotate(-3.8637deg) scale(1,0.98129)}
+9.25926%{transform:translate3d(-0.9525%,1.4288%,0) rotate(-4.3209deg) scale(1,0.97857)}
+9.87654%{transform:translate3d(-1.0742%,1.6114%,0) rotate(-4.7800deg) scale(1,0.97583)}
+10.49383%{transform:translate3d(-1.1947%,1.7921%,0) rotate(-5.2361deg) scale(1,0.97312)}
+11.11111%{transform:translate3d(-1.3119%,1.9679%,0) rotate(-5.6846deg) scale(1,0.97048)}
+11.72840%{transform:translate3d(-1.4239%,2.1359%,0) rotate(-6.1208deg) scale(1,0.96796)}
+12.34568%{transform:translate3d(-1.5290%,2.2934%,0) rotate(-6.5401deg) scale(1,0.96560)}
+12.96296%{transform:translate3d(-1.6253%,2.4380%,0) rotate(-6.9382deg) scale(1,0.96343)}
+13.58025%{transform:translate3d(-1.7118%,2.5676%,0) rotate(-7.3108deg) scale(1,0.96149)}
+14.19753%{transform:translate3d(-1.7871%,2.6807%,0) rotate(-7.6543deg) scale(1,0.95979)}
+14.81481%{transform:translate3d(-1.8506%,2.7760%,0) rotate(-7.9648deg) scale(1,0.95836)}
+15.43210%{transform:translate3d(-1.9021%,2.8531%,0) rotate(-8.2394deg) scale(1,0.95720)}
+16.04938%{transform:translate3d(-1.9415%,2.9122%,0) rotate(-8.4750deg) scale(1,0.95632)}
+16.66667%{transform:translate3d(-1.9694%,2.9542%,0) rotate(-8.6692deg) scale(1,0.95569)}
+17.28395%{transform:translate3d(-1.9872%,2.9808%,0) rotate(-8.8201deg) scale(1,0.95529)}
+17.90123%{transform:translate3d(-1.9965%,2.9947%,0) rotate(-8.9259deg) scale(1,0.95508)}
+18.51852%{transform:translate3d(-1.9997%,2.9995%,0) rotate(-8.9857deg) scale(1,0.95501)}
+19.13580%{transform:translate3d(-1.9992%,2.9995%,0) rotate(-9.0000deg) scale(1,0.95500)}
+19.75309%{transform:translate3d(-1.9744%,2.9849%,0) rotate(-8.9965deg) scale(1,0.95500)}
+20.37037%{transform:translate3d(-1.9152%,2.9499%,0) rotate(-8.9793deg) scale(1,0.95500)}
+20.98765%{transform:translate3d(-1.8218%,2.8946%,0) rotate(-8.9378deg) scale(1,0.95501)}
+21.60494%{transform:translate3d(-1.6944%,2.8189%,0) rotate(-8.8621deg) scale(1,0.95503)}
+22.22222%{transform:translate3d(-1.5334%,2.7230%,0) rotate(-8.7430deg) scale(1,0.95506)}
+22.83951%{transform:translate3d(-1.3394%,2.6073%,0) rotate(-8.5721deg) scale(1,0.95510)}
+23.45679%{transform:translate3d(-1.1130%,2.4719%,0) rotate(-8.3413deg) scale(1,0.95516)}
+24.07407%{transform:translate3d(-0.8551%,2.3173%,0) rotate(-8.0434deg) scale(1,0.95523)}
+24.69136%{transform:translate3d(-0.5667%,2.1441%,0) rotate(-7.6718deg) scale(1,0.95532)}
+25.30864%{transform:translate3d(-0.2489%,1.9527%,0) rotate(-7.2203deg) scale(1,0.95542)}
+25.92593%{transform:translate3d(0.0973%,1.7440%,0) rotate(-6.6834deg) scale(1,0.95555)}
+26.54321%{transform:translate3d(0.4703%,1.5185%,0) rotate(-6.0562deg) scale(1,0.95570)}
+27.16049%{transform:translate3d(0.8689%,1.2771%,0) rotate(-5.3344deg) scale(1,0.95587)}
+27.77778%{transform:translate3d(1.2914%,1.0206%,0) rotate(-4.5141deg) scale(1,0.95607)}
+28.39506%{transform:translate3d(1.7362%,0.7501%,0) rotate(-3.5919deg) scale(1,0.95629)}
+29.01235%{transform:translate3d(2.2016%,0.4664%,0) rotate(-2.5650deg) scale(1,0.95653)}
+29.62963%{transform:translate3d(2.6858%,0.1706%,0) rotate(-1.4312deg) scale(1,0.95680)}
+30.24691%{transform:translate3d(3.1869%,-0.1361%,0) rotate(-0.1885deg) scale(1,0.95710)}
+30.86420%{transform:translate3d(3.7029%,-0.4527%,0) rotate(1.1643deg) scale(1,0.95742)}
+31.48148%{transform:translate3d(4.2319%,-0.7780%,0) rotate(2.6283deg) scale(1,0.95777)}
+32.09877%{transform:translate3d(4.7716%,-1.1107%,0) rotate(4.2039deg) scale(1,0.95814)}
+32.71605%{transform:translate3d(5.3201%,-1.4496%,0) rotate(5.8911deg) scale(1,0.95855)}
+33.33333%{transform:translate3d(5.8752%,-1.7935%,0) rotate(7.6897deg) scale(1,0.95897)}
+33.95062%{transform:translate3d(6.4347%,-2.1411%,0) rotate(9.5990deg) scale(1,0.95943)}
+34.56790%{transform:translate3d(6.9965%,-2.4910%,0) rotate(11.6177deg) scale(1,0.95991)}
+35.18519%{transform:translate3d(7.5582%,-2.8419%,0) rotate(13.7445deg) scale(1,0.96042)}
+35.80247%{transform:translate3d(8.1178%,-3.1926%,0) rotate(15.9774deg) scale(1,0.96095)}
+36.41975%{transform:translate3d(8.6729%,-3.5417%,0) rotate(18.3145deg) scale(1,0.96150)}
+37.03704%{transform:translate3d(9.2216%,-3.8880%,0) rotate(20.7531deg) scale(1,0.96208)}
+37.65432%{transform:translate3d(9.7616%,-4.2301%,0) rotate(23.2905deg) scale(1,0.96269)}
+38.27160%{transform:translate3d(10.2907%,-4.5668%,0) rotate(25.9236deg) scale(1,0.96332)}
+38.88889%{transform:translate3d(10.8071%,-4.8968%,0) rotate(28.6491deg) scale(1,0.96396)}
+39.50617%{transform:translate3d(11.3086%,-5.2190%,0) rotate(31.4634deg) scale(1,0.96463)}
+40.12346%{transform:translate3d(11.7932%,-5.5320%,0) rotate(34.3625deg) scale(1,0.96532)}
+40.74074%{transform:translate3d(12.2592%,-5.8349%,0) rotate(37.3425deg) scale(1,0.96603)}
+41.35802%{transform:translate3d(12.7047%,-6.1265%,0) rotate(40.3989deg) scale(1,0.96676)}
+41.97531%{transform:translate3d(13.1280%,-6.4056%,0) rotate(43.5273deg) scale(1,0.96751)}
+42.59259%{transform:translate3d(13.5275%,-6.6715%,0) rotate(46.7229deg) scale(1,0.96827)}
+43.20988%{transform:translate3d(13.9016%,-6.9230%,0) rotate(49.9809deg) scale(1,0.96904)}
+43.82716%{transform:translate3d(14.2490%,-7.1593%,0) rotate(53.2962deg) scale(1,0.96983)}
+44.44444%{transform:translate3d(14.5682%,-7.3795%,0) rotate(56.6636deg) scale(1,0.97063)}
+45.06173%{transform:translate3d(14.8581%,-7.5830%,0) rotate(60.0779deg) scale(1,0.97145)}
+45.67901%{transform:translate3d(15.1177%,-7.7690%,0) rotate(63.5334deg) scale(1,0.97227)}
+46.29630%{transform:translate3d(15.3459%,-7.9370%,0) rotate(67.0248deg) scale(1,0.97310)}
+46.91358%{transform:translate3d(15.5419%,-8.0863%,0) rotate(70.5463deg) scale(1,0.97394)}
+47.53086%{transform:translate3d(15.7050%,-8.2164%,0) rotate(74.0922deg) scale(1,0.97478)}
+48.14815%{transform:translate3d(15.8347%,-8.3271%,0) rotate(77.6568deg) scale(1,0.97563)}
+48.76543%{transform:translate3d(15.9305%,-8.4180%,0) rotate(81.2342deg) scale(1,0.97648)}
+49.38272%{transform:translate3d(15.9922%,-8.4888%,0) rotate(84.8187deg) scale(1,0.97734)}
+50.00000%{transform:translate3d(16.0195%,-8.5395%,0) rotate(88.4042deg) scale(1,0.97819)}
+50.61728%{transform:translate3d(16.0124%,-8.5699%,0) rotate(91.9850deg) scale(1,0.97904)}
+51.23457%{transform:translate3d(15.9711%,-8.5800%,0) rotate(95.5551deg) scale(1,0.97989)}
+51.85185%{transform:translate3d(15.8958%,-8.5700%,0) rotate(99.1088deg) scale(1,0.98074)}
+52.46914%{transform:translate3d(15.7870%,-8.5401%,0) rotate(102.6403deg) scale(1,0.98158)}
+53.08642%{transform:translate3d(15.6450%,-8.4904%,0) rotate(106.1438deg) scale(1,0.98242)}
+53.70370%{transform:translate3d(15.4707%,-8.4213%,0) rotate(109.6136deg) scale(1,0.98324)}
+54.32099%{transform:translate3d(15.2648%,-8.3333%,0) rotate(113.0442deg) scale(1,0.98406)}
+54.93827%{transform:translate3d(15.0283%,-8.2268%,0) rotate(116.4300deg) scale(1,0.98486)}
+55.55556%{transform:translate3d(14.7620%,-8.1024%,0) rotate(119.7657deg) scale(1,0.98566)}
+56.17284%{transform:translate3d(14.4674%,-7.9607%,0) rotate(123.0461deg) scale(1,0.98644)}
+56.79012%{transform:translate3d(14.1455%,-7.8024%,0) rotate(126.2660deg) scale(1,0.98721)}
+57.40741%{transform:translate3d(13.7978%,-7.6284%,0) rotate(129.4205deg) scale(1,0.98796)}
+58.02469%{transform:translate3d(13.4258%,-7.4393%,0) rotate(132.5049deg) scale(1,0.98869)}
+58.64198%{transform:translate3d(13.0311%,-7.2361%,0) rotate(135.5144deg) scale(1,0.98941)}
+59.25926%{transform:translate3d(12.6153%,-7.0198%,0) rotate(138.4447deg) scale(1,0.99011)}
+59.87654%{transform:translate3d(12.1803%,-6.7914%,0) rotate(141.2917deg) scale(1,0.99078)}
+60.49383%{transform:translate3d(11.7278%,-6.5518%,0) rotate(144.0514deg) scale(1,0.99144)}
+61.11111%{transform:translate3d(11.2597%,-6.3023%,0) rotate(146.7200deg) scale(1,0.99208)}
+61.72840%{transform:translate3d(10.7781%,-6.0438%,0) rotate(149.2942deg) scale(1,0.99269)}
+62.34568%{transform:translate3d(10.2849%,-5.7776%,0) rotate(151.7707deg) scale(1,0.99328)}
+62.96296%{transform:translate3d(9.7822%,-5.5048%,0) rotate(154.1466deg) scale(1,0.99384)}
+63.58025%{transform:translate3d(9.2721%,-5.2267%,0) rotate(156.4194deg) scale(1,0.99439)}
+64.19753%{transform:translate3d(8.7568%,-4.9445%,0) rotate(158.5868deg) scale(1,0.99490)}
+64.81481%{transform:translate3d(8.2385%,-4.6594%,0) rotate(160.6467deg) scale(1,0.99539)}
+65.43210%{transform:translate3d(7.7191%,-4.3728%,0) rotate(162.5977deg) scale(1,0.99586)}
+66.04938%{transform:translate3d(7.2011%,-4.0858%,0) rotate(164.4385deg) scale(1,0.99629)}
+66.66667%{transform:translate3d(6.6864%,-3.7997%,0) rotate(166.1681deg) scale(1,0.99671)}
+67.28395%{transform:translate3d(6.1773%,-3.5159%,0) rotate(167.7862deg) scale(1,0.99709)}
+67.90123%{transform:translate3d(5.6759%,-3.2355%,0) rotate(169.2925deg) scale(1,0.99745)}
+68.51852%{transform:translate3d(5.1843%,-2.9597%,0) rotate(170.6875deg) scale(1,0.99778)}
+69.13580%{transform:translate3d(4.7044%,-2.6899%,0) rotate(171.9719deg) scale(1,0.99809)}
+69.75309%{transform:translate3d(4.2385%,-2.4271%,0) rotate(173.1469deg) scale(1,0.99837)}
+70.37037%{transform:translate3d(3.7883%,-2.1726%,0) rotate(174.2141deg) scale(1,0.99862)}
+70.98765%{transform:translate3d(3.3558%,-1.9274%,0) rotate(175.1758deg) scale(1,0.99885)}
+71.60494%{transform:translate3d(2.9428%,-1.6928%,0) rotate(176.0345deg) scale(1,0.99906)}
+72.22222%{transform:translate3d(2.5510%,-1.4696%,0) rotate(176.7933deg) scale(1,0.99924)}
+72.83951%{transform:translate3d(2.1821%,-1.2590%,0) rotate(177.4560deg) scale(1,0.99939)}
+73.45679%{transform:translate3d(1.8376%,-1.0619%,0) rotate(178.0266deg) scale(1,0.99953)}
+74.07407%{transform:translate3d(1.5191%,-0.8792%,0) rotate(178.5099deg) scale(1,0.99965)}
+74.69136%{transform:translate3d(1.2279%,-0.7118%,0) rotate(178.9112deg) scale(1,0.99974)}
+75.30864%{transform:translate3d(0.9652%,-0.5604%,0) rotate(179.2364deg) scale(1,0.99982)}
+75.92593%{transform:translate3d(0.7321%,-0.4258%,0) rotate(179.4918deg) scale(1,0.99988)}
+76.54321%{transform:translate3d(0.5298%,-0.3086%,0) rotate(179.6846deg) scale(1,0.99992)}
+77.16049%{transform:translate3d(0.3591%,-0.2095%,0) rotate(179.8224deg) scale(1,0.99996)}
+77.77778%{transform:translate3d(0.2208%,-0.1290%,0) rotate(179.9135deg) scale(1,0.99998)}
+78.39506%{transform:translate3d(0.1155%,-0.0676%,0) rotate(179.9669deg) scale(1,0.99999)}
+79.01235%{transform:translate3d(0.0439%,-0.0257%,0) rotate(179.9922deg) scale(1,1.00000)}
+79.62963%{transform:translate3d(0.0062%,-0.0036%,0) rotate(179.9996deg) scale(1,1.00000)}
+80.24691%{transform:translate3d(0.0000%,0.0022%,0) rotate(180.3780deg) scale(1,1.00000)}
+80.86420%{transform:translate3d(0.0000%,0.0263%,0) rotate(181.2275deg) scale(1,1.00000)}
+81.48148%{transform:translate3d(0.0000%,0.0739%,0) rotate(181.9239deg) scale(1,1.00000)}
+82.09877%{transform:translate3d(0.0000%,0.1407%,0) rotate(182.4539deg) scale(1,1.00000)}
+82.71605%{transform:translate3d(0.0000%,0.2220%,0) rotate(182.8135deg) scale(1,1.00000)}
+83.33333%{transform:translate3d(0.0000%,0.3125%,0) rotate(183.0070deg) scale(1,1.00000)}
+83.95062%{transform:translate3d(0.0000%,0.4070%,0) rotate(183.0464deg) scale(1,1.00000)}
+84.56790%{transform:translate3d(0.0000%,0.5004%,0) rotate(182.9495deg) scale(1,1.00000)}
+85.18519%{transform:translate3d(0.0000%,0.5879%,0) rotate(182.7388deg) scale(1,1.00000)}
+85.80247%{transform:translate3d(0.0000%,0.6652%,0) rotate(182.4400deg) scale(1,1.00000)}
+86.41975%{transform:translate3d(0.0000%,0.7289%,0) rotate(182.0798deg) scale(1,1.00000)}
+87.03704%{transform:translate3d(0.0000%,0.7764%,0) rotate(181.6848deg) scale(1,1.00000)}
+87.65432%{transform:translate3d(0.0000%,0.8058%,0) rotate(181.2803deg) scale(1,1.00000)}
+88.27160%{transform:translate3d(0.0000%,0.8164%,0) rotate(180.8884deg) scale(1,1.00000)}
+88.88889%{transform:translate3d(0.0000%,0.8082%,0) rotate(180.5278deg) scale(1,1.00000)}
+89.50617%{transform:translate3d(0.0000%,0.7823%,0) rotate(180.2127deg) scale(1,1.00000)}
+90.12346%{transform:translate3d(0.0000%,0.7405%,0) rotate(179.9527deg) scale(1,1.00000)}
+90.74074%{transform:translate3d(0.0000%,0.6851%,0) rotate(179.7529deg) scale(1,1.00000)}
+91.35802%{transform:translate3d(0.0000%,0.6191%,0) rotate(179.6137deg) scale(1,1.00000)}
+91.97531%{transform:translate3d(0.0000%,0.5457%,0) rotate(179.5319deg) scale(1,1.00000)}
+92.59259%{transform:translate3d(0.0000%,0.4684%,0) rotate(179.5011deg) scale(1,1.00000)}
+93.20988%{transform:translate3d(0.0000%,0.3904%,0) rotate(179.5124deg) scale(1,1.00000)}
+93.82716%{transform:translate3d(0.0000%,0.3149%,0) rotate(179.5557deg) scale(1,1.00000)}
+94.44444%{transform:translate3d(0.0000%,0.2445%,0) rotate(179.6201deg) scale(1,1.00000)}
+95.06173%{transform:translate3d(0.0000%,0.1816%,0) rotate(179.6952deg) scale(1,1.00000)}
+95.67901%{transform:translate3d(0.0000%,0.1277%,0) rotate(179.7719deg) scale(1,1.00000)}
+96.29630%{transform:translate3d(0.0000%,0.0839%,0) rotate(179.8426deg) scale(1,1.00000)}
+96.91358%{transform:translate3d(0.0000%,0.0503%,0) rotate(179.9018deg) scale(1,1.00000)}
+97.53086%{transform:translate3d(0.0000%,0.0265%,0) rotate(179.9466deg) scale(1,1.00000)}
+98.14815%{transform:translate3d(0.0000%,0.0114%,0) rotate(179.9764deg) scale(1,1.00000)}
+98.76543%{transform:translate3d(0.0000%,0.0034%,0) rotate(179.9928deg) scale(1,1.00000)}
+99.38272%{transform:translate3d(0.0000%,0.0004%,0) rotate(179.9991deg) scale(1,1.00000)}
+100.00000%{transform:translate3d(0.0000%,0.0000%,0) rotate(180.0000deg) scale(1,1.00000)}
+}
+@keyframes headreturn-left{
+0.00000%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0000deg) scale(1,1)}
+1.23457%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0033deg) scale(1,1)}
+2.46914%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0261deg) scale(1,1)}
+3.70370%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-180.0864deg) scale(1,1)}
+4.93827%{transform:translate3d(-0.0001%,-0.0001%,0) rotate(-180.2010deg) scale(1,1)}
+6.17284%{transform:translate3d(-0.0005%,-0.0003%,0) rotate(-180.3851deg) scale(1,1)}
+7.40741%{transform:translate3d(-0.0016%,-0.0009%,0) rotate(-180.6527deg) scale(1,1)}
+8.64198%{transform:translate3d(-0.0038%,-0.0022%,0) rotate(-181.0164deg) scale(1,1)}
+9.87654%{transform:translate3d(-0.0081%,-0.0047%,0) rotate(-181.4874deg) scale(1,1)}
+11.11111%{transform:translate3d(-0.0157%,-0.0092%,0) rotate(-182.0759deg) scale(1,1)}
+12.34568%{transform:translate3d(-0.0284%,-0.0166%,0) rotate(-182.7908deg) scale(1,1)}
+13.58025%{transform:translate3d(-0.0484%,-0.0282%,0) rotate(-183.6397deg) scale(1,1)}
+14.81481%{transform:translate3d(-0.0782%,-0.0456%,0) rotate(-184.6292deg) scale(1,1)}
+16.04938%{transform:translate3d(-0.1211%,-0.0706%,0) rotate(-185.7649deg) scale(1,1)}
+17.28395%{transform:translate3d(-0.1808%,-0.1055%,0) rotate(-187.0510deg) scale(1,1)}
+18.51852%{transform:translate3d(-0.2616%,-0.1526%,0) rotate(-188.4911deg) scale(1,1)}
+19.75309%{transform:translate3d(-0.3681%,-0.2147%,0) rotate(-190.0874deg) scale(1,1)}
+20.98765%{transform:translate3d(-0.5053%,-0.2948%,0) rotate(-191.8416deg) scale(1,1)}
+22.22222%{transform:translate3d(-0.6783%,-0.3957%,0) rotate(-193.7540deg) scale(1,1)}
+23.45679%{transform:translate3d(-0.8923%,-0.5205%,0) rotate(-195.8244deg) scale(1,1)}
+24.69136%{transform:translate3d(-1.1523%,-0.6722%,0) rotate(-198.0517deg) scale(1,1)}
+25.92593%{transform:translate3d(-1.4627%,-0.8532%,0) rotate(-200.4338deg) scale(1,1)}
+27.16049%{transform:translate3d(-1.8272%,-1.0659%,0) rotate(-202.9681deg) scale(1,1)}
+28.39506%{transform:translate3d(-2.2487%,-1.3118%,0) rotate(-205.6511deg) scale(1,1)}
+29.62963%{transform:translate3d(-2.7284%,-1.5916%,0) rotate(-208.4786deg) scale(1,1)}
+30.86420%{transform:translate3d(-3.2660%,-1.9052%,0) rotate(-211.4460deg) scale(1,1)}
+32.09877%{transform:translate3d(-3.8591%,-2.2512%,0) rotate(-214.5477deg) scale(1,1)}
+33.33333%{transform:translate3d(-4.5034%,-2.6270%,0) rotate(-217.7778deg) scale(1,1)}
+34.56790%{transform:translate3d(-5.1919%,-3.0286%,0) rotate(-221.1298deg) scale(1,1)}
+35.80247%{transform:translate3d(-5.9155%,-3.4507%,0) rotate(-224.5966deg) scale(1,1)}
+37.03704%{transform:translate3d(-6.6628%,-3.8866%,0) rotate(-228.1709deg) scale(1,1)}
+38.27160%{transform:translate3d(-7.4199%,-4.3283%,0) rotate(-231.8447deg) scale(1,1)}
+39.50617%{transform:translate3d(-8.1716%,-4.7668%,0) rotate(-235.6096deg) scale(1,1)}
+40.74074%{transform:translate3d(-8.9010%,-5.1922%,0) rotate(-239.4571deg) scale(1,1)}
+41.97531%{transform:translate3d(-9.5905%,-5.5944%,0) rotate(-243.3782deg) scale(1,1)}
+43.20988%{transform:translate3d(-10.2224%,-5.9631%,0) rotate(-247.3635deg) scale(1,1)}
+44.44444%{transform:translate3d(-10.7797%,-6.2881%,0) rotate(-251.4037deg) scale(1,1)}
+45.67901%{transform:translate3d(-11.2466%,-6.5605%,0) rotate(-255.4891deg) scale(1,1)}
+46.91358%{transform:translate3d(-11.6097%,-6.7723%,0) rotate(-259.6098deg) scale(1,1)}
+48.14815%{transform:translate3d(-11.8580%,-6.9172%,0) rotate(-263.7557deg) scale(1,1)}
+49.38272%{transform:translate3d(-11.9841%,-6.9908%,0) rotate(-267.9169deg) scale(1,1)}
+50.61728%{transform:translate3d(-11.9841%,-6.9908%,0) rotate(-272.0831deg) scale(1,1)}
+51.85185%{transform:translate3d(-11.8580%,-6.9172%,0) rotate(-276.2443deg) scale(1,1)}
+53.08642%{transform:translate3d(-11.6097%,-6.7723%,0) rotate(-280.3902deg) scale(1,1)}
+54.32099%{transform:translate3d(-11.2466%,-6.5605%,0) rotate(-284.5109deg) scale(1,1)}
+55.55556%{transform:translate3d(-10.7797%,-6.2881%,0) rotate(-288.5963deg) scale(1,1)}
+56.79012%{transform:translate3d(-10.2224%,-5.9631%,0) rotate(-292.6365deg) scale(1,1)}
+58.02469%{transform:translate3d(-9.5905%,-5.5944%,0) rotate(-296.6218deg) scale(1,1)}
+59.25926%{transform:translate3d(-8.9010%,-5.1922%,0) rotate(-300.5429deg) scale(1,1)}
+60.49383%{transform:translate3d(-8.1716%,-4.7668%,0) rotate(-304.3904deg) scale(1,1)}
+61.72840%{transform:translate3d(-7.4199%,-4.3283%,0) rotate(-308.1553deg) scale(1,1)}
+62.96296%{transform:translate3d(-6.6628%,-3.8866%,0) rotate(-311.8291deg) scale(1,1)}
+64.19753%{transform:translate3d(-5.9155%,-3.4507%,0) rotate(-315.4034deg) scale(1,1)}
+65.43210%{transform:translate3d(-5.1919%,-3.0286%,0) rotate(-318.8702deg) scale(1,1)}
+66.66667%{transform:translate3d(-4.5034%,-2.6270%,0) rotate(-322.2222deg) scale(1,1)}
+67.90123%{transform:translate3d(-3.8591%,-2.2512%,0) rotate(-325.4523deg) scale(1,1)}
+69.13580%{transform:translate3d(-3.2660%,-1.9052%,0) rotate(-328.5540deg) scale(1,1)}
+70.37037%{transform:translate3d(-2.7284%,-1.5916%,0) rotate(-331.5214deg) scale(1,1)}
+71.60494%{transform:translate3d(-2.2487%,-1.3118%,0) rotate(-334.3489deg) scale(1,1)}
+72.83951%{transform:translate3d(-1.8272%,-1.0659%,0) rotate(-337.0319deg) scale(1,1)}
+74.07407%{transform:translate3d(-1.4627%,-0.8532%,0) rotate(-339.5662deg) scale(1,1)}
+75.30864%{transform:translate3d(-1.1523%,-0.6722%,0) rotate(-341.9483deg) scale(1,1)}
+76.54321%{transform:translate3d(-0.8923%,-0.5205%,0) rotate(-344.1756deg) scale(1,1)}
+77.77778%{transform:translate3d(-0.6783%,-0.3957%,0) rotate(-346.2460deg) scale(1,1)}
+79.01235%{transform:translate3d(-0.5053%,-0.2948%,0) rotate(-348.1584deg) scale(1,1)}
+80.24691%{transform:translate3d(-0.3681%,-0.2147%,0) rotate(-349.9126deg) scale(1,1)}
+81.48148%{transform:translate3d(-0.2616%,-0.1526%,0) rotate(-351.5089deg) scale(1,1)}
+82.71605%{transform:translate3d(-0.1808%,-0.1055%,0) rotate(-352.9490deg) scale(1,1)}
+83.95062%{transform:translate3d(-0.1211%,-0.0706%,0) rotate(-354.2351deg) scale(1,1)}
+85.18519%{transform:translate3d(-0.0782%,-0.0456%,0) rotate(-355.3708deg) scale(1,1)}
+86.41975%{transform:translate3d(-0.0484%,-0.0282%,0) rotate(-356.3603deg) scale(1,1)}
+87.65432%{transform:translate3d(-0.0284%,-0.0166%,0) rotate(-357.2092deg) scale(1,1)}
+88.88889%{transform:translate3d(-0.0157%,-0.0092%,0) rotate(-357.9241deg) scale(1,1)}
+90.12346%{transform:translate3d(-0.0081%,-0.0047%,0) rotate(-358.5126deg) scale(1,1)}
+91.35802%{transform:translate3d(-0.0038%,-0.0022%,0) rotate(-358.9836deg) scale(1,1)}
+92.59259%{transform:translate3d(-0.0016%,-0.0009%,0) rotate(-359.3473deg) scale(1,1)}
+93.82716%{transform:translate3d(-0.0005%,-0.0003%,0) rotate(-359.6149deg) scale(1,1)}
+95.06173%{transform:translate3d(-0.0001%,-0.0001%,0) rotate(-359.7990deg) scale(1,1)}
+96.29630%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9136deg) scale(1,1)}
+97.53086%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9739deg) scale(1,1)}
+98.76543%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-359.9967deg) scale(1,1)}
+100.00000%{transform:translate3d(-0.0000%,-0.0000%,0) rotate(-360.0000deg) scale(1,1)}
+}
+@keyframes headreturn-right{
+0.00000%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0000deg) scale(1,1)}
+1.23457%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0033deg) scale(1,1)}
+2.46914%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0261deg) scale(1,1)}
+3.70370%{transform:translate3d(0.0000%,-0.0000%,0) rotate(180.0864deg) scale(1,1)}
+4.93827%{transform:translate3d(0.0001%,-0.0001%,0) rotate(180.2010deg) scale(1,1)}
+6.17284%{transform:translate3d(0.0005%,-0.0003%,0) rotate(180.3851deg) scale(1,1)}
+7.40741%{transform:translate3d(0.0016%,-0.0009%,0) rotate(180.6527deg) scale(1,1)}
+8.64198%{transform:translate3d(0.0038%,-0.0022%,0) rotate(181.0164deg) scale(1,1)}
+9.87654%{transform:translate3d(0.0081%,-0.0047%,0) rotate(181.4874deg) scale(1,1)}
+11.11111%{transform:translate3d(0.0157%,-0.0092%,0) rotate(182.0759deg) scale(1,1)}
+12.34568%{transform:translate3d(0.0284%,-0.0166%,0) rotate(182.7908deg) scale(1,1)}
+13.58025%{transform:translate3d(0.0484%,-0.0282%,0) rotate(183.6397deg) scale(1,1)}
+14.81481%{transform:translate3d(0.0782%,-0.0456%,0) rotate(184.6292deg) scale(1,1)}
+16.04938%{transform:translate3d(0.1211%,-0.0706%,0) rotate(185.7649deg) scale(1,1)}
+17.28395%{transform:translate3d(0.1808%,-0.1055%,0) rotate(187.0510deg) scale(1,1)}
+18.51852%{transform:translate3d(0.2616%,-0.1526%,0) rotate(188.4911deg) scale(1,1)}
+19.75309%{transform:translate3d(0.3681%,-0.2147%,0) rotate(190.0874deg) scale(1,1)}
+20.98765%{transform:translate3d(0.5053%,-0.2948%,0) rotate(191.8416deg) scale(1,1)}
+22.22222%{transform:translate3d(0.6783%,-0.3957%,0) rotate(193.7540deg) scale(1,1)}
+23.45679%{transform:translate3d(0.8923%,-0.5205%,0) rotate(195.8244deg) scale(1,1)}
+24.69136%{transform:translate3d(1.1523%,-0.6722%,0) rotate(198.0517deg) scale(1,1)}
+25.92593%{transform:translate3d(1.4627%,-0.8532%,0) rotate(200.4338deg) scale(1,1)}
+27.16049%{transform:translate3d(1.8272%,-1.0659%,0) rotate(202.9681deg) scale(1,1)}
+28.39506%{transform:translate3d(2.2487%,-1.3118%,0) rotate(205.6511deg) scale(1,1)}
+29.62963%{transform:translate3d(2.7284%,-1.5916%,0) rotate(208.4786deg) scale(1,1)}
+30.86420%{transform:translate3d(3.2660%,-1.9052%,0) rotate(211.4460deg) scale(1,1)}
+32.09877%{transform:translate3d(3.8591%,-2.2512%,0) rotate(214.5477deg) scale(1,1)}
+33.33333%{transform:translate3d(4.5034%,-2.6270%,0) rotate(217.7778deg) scale(1,1)}
+34.56790%{transform:translate3d(5.1919%,-3.0286%,0) rotate(221.1298deg) scale(1,1)}
+35.80247%{transform:translate3d(5.9155%,-3.4507%,0) rotate(224.5966deg) scale(1,1)}
+37.03704%{transform:translate3d(6.6628%,-3.8866%,0) rotate(228.1709deg) scale(1,1)}
+38.27160%{transform:translate3d(7.4199%,-4.3283%,0) rotate(231.8447deg) scale(1,1)}
+39.50617%{transform:translate3d(8.1716%,-4.7668%,0) rotate(235.6096deg) scale(1,1)}
+40.74074%{transform:translate3d(8.9010%,-5.1922%,0) rotate(239.4571deg) scale(1,1)}
+41.97531%{transform:translate3d(9.5905%,-5.5944%,0) rotate(243.3782deg) scale(1,1)}
+43.20988%{transform:translate3d(10.2224%,-5.9631%,0) rotate(247.3635deg) scale(1,1)}
+44.44444%{transform:translate3d(10.7797%,-6.2881%,0) rotate(251.4037deg) scale(1,1)}
+45.67901%{transform:translate3d(11.2466%,-6.5605%,0) rotate(255.4891deg) scale(1,1)}
+46.91358%{transform:translate3d(11.6097%,-6.7723%,0) rotate(259.6098deg) scale(1,1)}
+48.14815%{transform:translate3d(11.8580%,-6.9172%,0) rotate(263.7557deg) scale(1,1)}
+49.38272%{transform:translate3d(11.9841%,-6.9908%,0) rotate(267.9169deg) scale(1,1)}
+50.61728%{transform:translate3d(11.9841%,-6.9908%,0) rotate(272.0831deg) scale(1,1)}
+51.85185%{transform:translate3d(11.8580%,-6.9172%,0) rotate(276.2443deg) scale(1,1)}
+53.08642%{transform:translate3d(11.6097%,-6.7723%,0) rotate(280.3902deg) scale(1,1)}
+54.32099%{transform:translate3d(11.2466%,-6.5605%,0) rotate(284.5109deg) scale(1,1)}
+55.55556%{transform:translate3d(10.7797%,-6.2881%,0) rotate(288.5963deg) scale(1,1)}
+56.79012%{transform:translate3d(10.2224%,-5.9631%,0) rotate(292.6365deg) scale(1,1)}
+58.02469%{transform:translate3d(9.5905%,-5.5944%,0) rotate(296.6218deg) scale(1,1)}
+59.25926%{transform:translate3d(8.9010%,-5.1922%,0) rotate(300.5429deg) scale(1,1)}
+60.49383%{transform:translate3d(8.1716%,-4.7668%,0) rotate(304.3904deg) scale(1,1)}
+61.72840%{transform:translate3d(7.4199%,-4.3283%,0) rotate(308.1553deg) scale(1,1)}
+62.96296%{transform:translate3d(6.6628%,-3.8866%,0) rotate(311.8291deg) scale(1,1)}
+64.19753%{transform:translate3d(5.9155%,-3.4507%,0) rotate(315.4034deg) scale(1,1)}
+65.43210%{transform:translate3d(5.1919%,-3.0286%,0) rotate(318.8702deg) scale(1,1)}
+66.66667%{transform:translate3d(4.5034%,-2.6270%,0) rotate(322.2222deg) scale(1,1)}
+67.90123%{transform:translate3d(3.8591%,-2.2512%,0) rotate(325.4523deg) scale(1,1)}
+69.13580%{transform:translate3d(3.2660%,-1.9052%,0) rotate(328.5540deg) scale(1,1)}
+70.37037%{transform:translate3d(2.7284%,-1.5916%,0) rotate(331.5214deg) scale(1,1)}
+71.60494%{transform:translate3d(2.2487%,-1.3118%,0) rotate(334.3489deg) scale(1,1)}
+72.83951%{transform:translate3d(1.8272%,-1.0659%,0) rotate(337.0319deg) scale(1,1)}
+74.07407%{transform:translate3d(1.4627%,-0.8532%,0) rotate(339.5662deg) scale(1,1)}
+75.30864%{transform:translate3d(1.1523%,-0.6722%,0) rotate(341.9483deg) scale(1,1)}
+76.54321%{transform:translate3d(0.8923%,-0.5205%,0) rotate(344.1756deg) scale(1,1)}
+77.77778%{transform:translate3d(0.6783%,-0.3957%,0) rotate(346.2460deg) scale(1,1)}
+79.01235%{transform:translate3d(0.5053%,-0.2948%,0) rotate(348.1584deg) scale(1,1)}
+80.24691%{transform:translate3d(0.3681%,-0.2147%,0) rotate(349.9126deg) scale(1,1)}
+81.48148%{transform:translate3d(0.2616%,-0.1526%,0) rotate(351.5089deg) scale(1,1)}
+82.71605%{transform:translate3d(0.1808%,-0.1055%,0) rotate(352.9490deg) scale(1,1)}
+83.95062%{transform:translate3d(0.1211%,-0.0706%,0) rotate(354.2351deg) scale(1,1)}
+85.18519%{transform:translate3d(0.0782%,-0.0456%,0) rotate(355.3708deg) scale(1,1)}
+86.41975%{transform:translate3d(0.0484%,-0.0282%,0) rotate(356.3603deg) scale(1,1)}
+87.65432%{transform:translate3d(0.0284%,-0.0166%,0) rotate(357.2092deg) scale(1,1)}
+88.88889%{transform:translate3d(0.0157%,-0.0092%,0) rotate(357.9241deg) scale(1,1)}
+90.12346%{transform:translate3d(0.0081%,-0.0047%,0) rotate(358.5126deg) scale(1,1)}
+91.35802%{transform:translate3d(0.0038%,-0.0022%,0) rotate(358.9836deg) scale(1,1)}
+92.59259%{transform:translate3d(0.0016%,-0.0009%,0) rotate(359.3473deg) scale(1,1)}
+93.82716%{transform:translate3d(0.0005%,-0.0003%,0) rotate(359.6149deg) scale(1,1)}
+95.06173%{transform:translate3d(0.0001%,-0.0001%,0) rotate(359.7990deg) scale(1,1)}
+96.29630%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9136deg) scale(1,1)}
+97.53086%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9739deg) scale(1,1)}
+98.76543%{transform:translate3d(0.0000%,-0.0000%,0) rotate(359.9967deg) scale(1,1)}
+100.00000%{transform:translate3d(0.0000%,-0.0000%,0) rotate(360.0000deg) scale(1,1)}
+}
+#headstand-hit{position:absolute;left:1%;right:1%;top:9%;bottom:9%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%}
+@media(prefers-reduced-motion:reduce){#headstand-show{transition:none!important}#headstand-show.upright .hs-flower,#headstand-show.flip-one .hs-one,#headstand-show.flip-two .hs-two{animation:none}}
+
+/* Each blossom is attached to the existing branch; the teapot emerges underneath. */
+#garden{--bud-sheet:url("assets/teekannen-knospen.webp")}
+.pot.growing{transform:scale(1);opacity:1}
+.pot.growing .stem{transform-origin:50% 0;animation:budStem 3000ms ease-in-out both}
+.bud{position:absolute;left:var(--anchor);top:calc(var(--stem) - 1%);aspect-ratio:2/3;background-image:var(--bud-sheet);background-repeat:no-repeat;background-size:300% 200%;opacity:0;pointer-events:none;will-change:transform,opacity;transform-origin:var(--ox) var(--oy);transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1)}
+.bud.closed{width:90%;background-position:var(--column) top;--ox:var(--close-x);--oy:var(--close-y);z-index:2}
+.bud.open{width:105%;background-position:var(--column) bottom;--ox:var(--open-x);--oy:var(--open-y);z-index:3}
+.p0{--column:0%;--close-x:55%;--close-y:27.43%;--open-x:55.26%;--open-y:9.57%}
+.p1{--column:50%;--close-x:49.52%;--close-y:26%;--open-x:50.24%;--open-y:9.41%}
+.p2{--column:100%;--close-x:45.22%;--close-y:27.27%;--open-x:44.02%;--open-y:10.21%}
+.pot.growing .bud.closed{animation:budClosed 3000ms ease-in-out both}
+.pot.growing .bud.open{animation:budOpen 3000ms ease-in-out both}
+.pot.growing .cup{transform-origin:var(--anchor) 0;animation:budCup 3000ms cubic-bezier(.42,0,.24,1) both;will-change:transform,opacity}
+@keyframes budStem{
+ 0%{opacity:0;transform:translateX(-50%) scaleY(.1)}
+ 13%{opacity:1;transform:translateX(-50%) scaleY(1)}
+ 100%{opacity:1;transform:translateX(-50%) scaleY(1)}
+}
+@keyframes budClosed{
+ 0%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.05,.05)}
+ 12%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.10,.10)}
+ 20%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.34,.38)}
+ 39%,43%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1,1)}
+ 60%,100%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1.25,.84)}
+}
+@keyframes budOpen{
+ 0%,40%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.58,.91)}
+ 56%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.87,1)}
+ 69%{opacity:1;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1,1)}
+ 81%{opacity:.64;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(1.08,.87)}
+ 96%,100%{opacity:0;transform:translate3d(calc(0% - var(--ox)),calc(0% - var(--oy)),0) scale(.85,.38)}
+}
+@keyframes budCup{
+ 0%,49%{opacity:0;transform:translate3d(0,0,0) scale(.06)}
+ 58%{opacity:.42;transform:translate3d(0,0,0) scale(.24)}
+ 71%{opacity:1;transform:translate3d(0,0,0) scale(.65)}
+ 91%{opacity:1;transform:translate3d(0,0,0) scale(1.02)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+ .pot.growing .stem,.pot.growing .cup,.pot.growing .bud{animation:none}
+}
+
+/* Mole rig: brush and both paws remain one moving layer. */
+#garden{--mole-sheet:url("assets/maulwurf-spritesheet.webp")}
+#mole,#mole-show{position:absolute;left:43%;top:61%;width:20%;aspect-ratio:1;pointer-events:none;opacity:0}
+#mole.visible,#mole-show.visible{opacity:1}#mole.during-show{opacity:0}
+#mole-show{z-index:7;left:25%;top:5%;width:50%;transform-origin:0 0;transform:translate3d(36%,63.03349%,0) scale(.4);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#mole-show.focused{transform:translate3d(0,0,0) scale(1)}
+.mole-body,.mole-brush,.mole-foam,.mole-float{position:absolute;aspect-ratio:1;background-image:var(--mole-sheet);background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}
+.mole-body{inset:0;background-position:0 0;z-index:1}
+.mole-brush{left:47%;top:35%;width:58%;background-position:100% 0;z-index:2;transform-origin:69% 71%;transform:translate3d(0,7%,0) rotate(-21deg);transition:transform 950ms cubic-bezier(.4,0,.2,1);will-change:transform}
+#mole-show.raised .mole-brush{transform:translate3d(0,0,0) rotate(0deg)}
+
+.mole-foam{left:43%;top:32%;width:30%;background-position:0 100%;z-index:3;opacity:0;transform:scale(.3);transition:opacity 550ms,transform 650ms;will-change:transform,opacity}
+#mole-show.scrubbing .mole-foam{animation:moleFoam 4200ms ease-in-out both}
+.mole-float{left:53%;top:32%;width:16%;background-position:0 100%;opacity:0;z-index:4;will-change:transform,opacity}
+#mole-show.scrubbing .mole-float.a{animation:moleBubbleA 1850ms 900ms ease-out both}
+#mole-show.scrubbing .mole-float.b{animation:moleBubbleB 2100ms 2000ms ease-out both}
+@keyframes moleFoam{
+ 0%,12%{opacity:0;transform:scale(.3)}
+ 32%{opacity:.63;transform:scale(.78)}
+ 56%{opacity:.82;transform:scale(1)}
+ 78%{opacity:.66;transform:scale(.95)}
+ 100%{opacity:0;transform:scale(.6) translateY(-18%)}
+}
+@keyframes moleBubbleA{
+ 0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}
+ 22%{opacity:.85}
+ 70%{opacity:.65}
+ 100%{opacity:0;transform:translate3d(-110%,-150%,0) scale(1)}
+}
+@keyframes moleBubbleB{
+ 0%{opacity:0;transform:translate3d(0,0,0) scale(.3)}
+ 22%{opacity:.8}
+ 74%{opacity:.6}
+ 100%{opacity:0;transform:translate3d(145%,-175%,0) scale(1.05)}
+}
+#mole-hit{position:absolute;left:4%;right:-4%;top:13%;bottom:1%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:5}
+@media(prefers-reduced-motion:reduce){#mole-show,.mole-brush{transition:none!important}#mole-show.scrubbing .mole-brush,#mole-show.scrubbing .mole-foam,#mole-show.scrubbing .mole-float{animation:none}}
+#garden{--mole-arm:url("assets/maulwurf-arm.webp")}
+.mole-arm{position:absolute;height:14%;background-image:var(--mole-arm);background-repeat:no-repeat;background-size:100% 100%;transform-origin:0 50%;pointer-events:none;z-index:2;will-change:transform}
+.mole-arm.arm1{left:33.5%;top:56%;width:40%;transform:rotate(15.83176deg) scaleX(0.91476)}
+.mole-arm.arm2{left:68%;top:61%;width:20%;transform:rotate(35.63720deg) scaleX(1.05742)}
+.mole-brush{z-index:3;transition:none}
+.mole-foam{z-index:4}.mole-float{z-index:5}#mole-hit{z-index:6}
+#mole-show.raised .arm1{transform:rotate(-0.23494deg) scaleX(0.97551)}
+#mole-show.raised .arm2{transform:rotate(23.74060deg) scaleX(0.94387)}
+#mole-show.raising .mole-brush{animation:moleRaise0 950ms linear both}
+@keyframes moleRaise0{
+0.00000%{transform:translate3d(0.00000%,7.00000%,0) rotate(-21.00000deg)}
+1.75439%{transform:translate3d(0.00000%,6.99963%,0) rotate(-20.99890deg)}
+3.50877%{transform:translate3d(0.00000%,6.99713%,0) rotate(-20.99140deg)}
+5.26316%{transform:translate3d(0.00000%,6.99058%,0) rotate(-20.97175deg)}
+7.01754%{transform:translate3d(0.00000%,6.97828%,0) rotate(-20.93485deg)}
+8.77193%{transform:translate3d(0.00000%,6.95875%,0) rotate(-20.87625deg)}
+10.52632%{transform:translate3d(0.00000%,6.93070%,0) rotate(-20.79211deg)}
+12.28070%{transform:translate3d(0.00000%,6.89306%,0) rotate(-20.67918deg)}
+14.03509%{transform:translate3d(0.00000%,6.84493%,0) rotate(-20.53478deg)}
+15.78947%{transform:translate3d(0.00000%,6.78559%,0) rotate(-20.35677deg)}
+17.54386%{transform:translate3d(0.00000%,6.71451%,0) rotate(-20.14352deg)}
+19.29825%{transform:translate3d(0.00000%,6.63129%,0) rotate(-19.89388deg)}
+21.05263%{transform:translate3d(0.00000%,6.53573%,0) rotate(-19.60720deg)}
+22.80702%{transform:translate3d(0.00000%,6.42775%,0) rotate(-19.28324deg)}
+24.56140%{transform:translate3d(0.00000%,6.30739%,0) rotate(-18.92218deg)}
+26.31579%{transform:translate3d(0.00000%,6.17486%,0) rotate(-18.52458deg)}
+28.07018%{transform:translate3d(0.00000%,6.03047%,0) rotate(-18.09140deg)}
+29.82456%{transform:translate3d(0.00000%,5.87463%,0) rotate(-17.62390deg)}
+31.57895%{transform:translate3d(0.00000%,5.70789%,0) rotate(-17.12367deg)}
+33.33333%{transform:translate3d(0.00000%,5.53086%,0) rotate(-16.59259deg)}
+35.08772%{transform:translate3d(0.00000%,5.34427%,0) rotate(-16.03281deg)}
+36.84211%{transform:translate3d(0.00000%,5.14890%,0) rotate(-15.44670deg)}
+38.59649%{transform:translate3d(0.00000%,4.94562%,0) rotate(-14.83686deg)}
+40.35088%{transform:translate3d(0.00000%,4.73536%,0) rotate(-14.20607deg)}
+42.10526%{transform:translate3d(0.00000%,4.51909%,0) rotate(-13.55727deg)}
+43.85965%{transform:translate3d(0.00000%,4.29785%,0) rotate(-12.89356deg)}
+45.61404%{transform:translate3d(0.00000%,4.07271%,0) rotate(-12.21814deg)}
+47.36842%{transform:translate3d(0.00000%,3.84476%,0) rotate(-11.53427deg)}
+49.12281%{transform:translate3d(0.00000%,3.61511%,0) rotate(-10.84532deg)}
+50.87719%{transform:translate3d(0.00000%,3.38489%,0) rotate(-10.15468deg)}
+52.63158%{transform:translate3d(0.00000%,3.15524%,0) rotate(-9.46573deg)}
+54.38596%{transform:translate3d(0.00000%,2.92729%,0) rotate(-8.78186deg)}
+56.14035%{transform:translate3d(0.00000%,2.70215%,0) rotate(-8.10644deg)}
+57.89474%{transform:translate3d(0.00000%,2.48091%,0) rotate(-7.44273deg)}
+59.64912%{transform:translate3d(0.00000%,2.26464%,0) rotate(-6.79393deg)}
+61.40351%{transform:translate3d(0.00000%,2.05438%,0) rotate(-6.16314deg)}
+63.15789%{transform:translate3d(0.00000%,1.85110%,0) rotate(-5.55330deg)}
+64.91228%{transform:translate3d(0.00000%,1.65573%,0) rotate(-4.96719deg)}
+66.66667%{transform:translate3d(0.00000%,1.46914%,0) rotate(-4.40741deg)}
+68.42105%{transform:translate3d(0.00000%,1.29211%,0) rotate(-3.87633deg)}
+70.17544%{transform:translate3d(0.00000%,1.12537%,0) rotate(-3.37610deg)}
+71.92982%{transform:translate3d(0.00000%,0.96953%,0) rotate(-2.90860deg)}
+73.68421%{transform:translate3d(0.00000%,0.82514%,0) rotate(-2.47542deg)}
+75.43860%{transform:translate3d(0.00000%,0.69261%,0) rotate(-2.07782deg)}
+77.19298%{transform:translate3d(0.00000%,0.57225%,0) rotate(-1.71676deg)}
+78.94737%{transform:translate3d(0.00000%,0.46427%,0) rotate(-1.39280deg)}
+80.70175%{transform:translate3d(0.00000%,0.36871%,0) rotate(-1.10612deg)}
+82.45614%{transform:translate3d(0.00000%,0.28549%,0) rotate(-0.85648deg)}
+84.21053%{transform:translate3d(0.00000%,0.21441%,0) rotate(-0.64323deg)}
+85.96491%{transform:translate3d(0.00000%,0.15507%,0) rotate(-0.46522deg)}
+87.71930%{transform:translate3d(0.00000%,0.10694%,0) rotate(-0.32082deg)}
+89.47368%{transform:translate3d(0.00000%,0.06930%,0) rotate(-0.20789deg)}
+91.22807%{transform:translate3d(0.00000%,0.04125%,0) rotate(-0.12375deg)}
+92.98246%{transform:translate3d(0.00000%,0.02172%,0) rotate(-0.06515deg)}
+94.73684%{transform:translate3d(0.00000%,0.00942%,0) rotate(-0.02825deg)}
+96.49123%{transform:translate3d(0.00000%,0.00287%,0) rotate(-0.00860deg)}
+98.24561%{transform:translate3d(0.00000%,0.00037%,0) rotate(-0.00110deg)}
+100.00000%{transform:translate3d(0.00000%,0.00000%,0) rotate(-0.00000deg)}
+}
+#mole-show.raising .arm1{animation:moleRaise1 950ms linear both}
+@keyframes moleRaise1{
+0.00000%{transform:rotate(15.83176deg) scaleX(0.91476)}
+1.75439%{transform:rotate(15.83085deg) scaleX(0.91476)}
+3.50877%{transform:rotate(15.82465deg) scaleX(0.91476)}
+5.26316%{transform:rotate(15.80840deg) scaleX(0.91475)}
+7.01754%{transform:rotate(15.77789deg) scaleX(0.91473)}
+8.77193%{transform:rotate(15.72943deg) scaleX(0.91471)}
+10.52632%{transform:rotate(15.65985deg) scaleX(0.91467)}
+12.28070%{transform:rotate(15.56646deg) scaleX(0.91463)}
+14.03509%{transform:rotate(15.44707deg) scaleX(0.91459)}
+15.78947%{transform:rotate(15.29989deg) scaleX(0.91454)}
+17.54386%{transform:rotate(15.12361deg) scaleX(0.91450)}
+19.29825%{transform:rotate(14.91731deg) scaleX(0.91447)}
+21.05263%{transform:rotate(14.68048deg) scaleX(0.91446)}
+22.80702%{transform:rotate(14.41299deg) scaleX(0.91448)}
+24.56140%{transform:rotate(14.11508deg) scaleX(0.91455)}
+26.31579%{transform:rotate(13.78733deg) scaleX(0.91468)}
+28.07018%{transform:rotate(13.43068deg) scaleX(0.91488)}
+29.82456%{transform:rotate(13.04635deg) scaleX(0.91516)}
+31.57895%{transform:rotate(12.63590deg) scaleX(0.91555)}
+33.33333%{transform:rotate(12.20112deg) scaleX(0.91605)}
+35.08772%{transform:rotate(11.74409deg) scaleX(0.91668)}
+36.84211%{transform:rotate(11.26710deg) scaleX(0.91745)}
+38.59649%{transform:rotate(10.77265deg) scaleX(0.91837)}
+40.35088%{transform:rotate(10.26340deg) scaleX(0.91945)}
+42.10526%{transform:rotate(9.74215deg) scaleX(0.92070)}
+43.85965%{transform:rotate(9.21179deg) scaleX(0.92211)}
+45.61404%{transform:rotate(8.67530deg) scaleX(0.92370)}
+47.36842%{transform:rotate(8.13566deg) scaleX(0.92545)}
+49.12281%{transform:rotate(7.59587deg) scaleX(0.92736)}
+50.87719%{transform:rotate(7.05886deg) scaleX(0.92942)}
+52.63158%{transform:rotate(6.52751deg) scaleX(0.93163)}
+54.38596%{transform:rotate(6.00458deg) scaleX(0.93396)}
+56.14035%{transform:rotate(5.49269deg) scaleX(0.93639)}
+57.89474%{transform:rotate(4.99432deg) scaleX(0.93892)}
+59.64912%{transform:rotate(4.51175deg) scaleX(0.94151)}
+61.40351%{transform:rotate(4.04707deg) scaleX(0.94414)}
+63.15789%{transform:rotate(3.60218deg) scaleX(0.94680)}
+64.91228%{transform:rotate(3.17874deg) scaleX(0.94945)}
+66.66667%{transform:rotate(2.77819deg) scaleX(0.95206)}
+68.42105%{transform:rotate(2.40176deg) scaleX(0.95462)}
+70.17544%{transform:rotate(2.05043deg) scaleX(0.95710)}
+71.92982%{transform:rotate(1.72497deg) scaleX(0.95948)}
+73.68421%{transform:rotate(1.42593deg) scaleX(0.96173)}
+75.43860%{transform:rotate(1.15363deg) scaleX(0.96384)}
+77.19298%{transform:rotate(0.90815deg) scaleX(0.96579)}
+78.94737%{transform:rotate(0.68938deg) scaleX(0.96757)}
+80.70175%{transform:rotate(0.49697deg) scaleX(0.96917)}
+82.45614%{transform:rotate(0.33032deg) scaleX(0.97057)}
+84.21053%{transform:rotate(0.18864deg) scaleX(0.97178)}
+85.96491%{transform:rotate(0.07085deg) scaleX(0.97280)}
+87.71930%{transform:rotate(-0.02439deg) scaleX(0.97364)}
+89.47368%{transform:rotate(-0.09866deg) scaleX(0.97429)}
+91.22807%{transform:rotate(-0.15389deg) scaleX(0.97478)}
+92.98246%{transform:rotate(-0.19230deg) scaleX(0.97513)}
+94.73684%{transform:rotate(-0.21645deg) scaleX(0.97534)}
+96.49123%{transform:rotate(-0.22931deg) scaleX(0.97546)}
+98.24561%{transform:rotate(-0.23422deg) scaleX(0.97550)}
+100.00000%{transform:rotate(-0.23494deg) scaleX(0.97551)}
+}
+#mole-show.raising .arm2{animation:moleRaise2 950ms linear both}
+@keyframes moleRaise2{
+0.00000%{transform:rotate(35.63720deg) scaleX(1.05742)}
+1.75439%{transform:rotate(35.63665deg) scaleX(1.05741)}
+3.50877%{transform:rotate(35.63295deg) scaleX(1.05736)}
+5.26316%{transform:rotate(35.62325deg) scaleX(1.05723)}
+7.01754%{transform:rotate(35.60501deg) scaleX(1.05698)}
+8.77193%{transform:rotate(35.57603deg) scaleX(1.05660)}
+10.52632%{transform:rotate(35.53438deg) scaleX(1.05604)}
+12.28070%{transform:rotate(35.47840deg) scaleX(1.05530)}
+14.03509%{transform:rotate(35.40668deg) scaleX(1.05435)}
+15.78947%{transform:rotate(35.31807deg) scaleX(1.05318)}
+17.54386%{transform:rotate(35.21162deg) scaleX(1.05178)}
+19.29825%{transform:rotate(35.08659deg) scaleX(1.05015)}
+21.05263%{transform:rotate(34.94246deg) scaleX(1.04829)}
+22.80702%{transform:rotate(34.77889deg) scaleX(1.04620)}
+24.56140%{transform:rotate(34.59570deg) scaleX(1.04388)}
+26.31579%{transform:rotate(34.39290deg) scaleX(1.04134)}
+28.07018%{transform:rotate(34.17066deg) scaleX(1.03859)}
+29.82456%{transform:rotate(33.92932deg) scaleX(1.03565)}
+31.57895%{transform:rotate(33.66936deg) scaleX(1.03252)}
+33.33333%{transform:rotate(33.39143deg) scaleX(1.02924)}
+35.08772%{transform:rotate(33.09630deg) scaleX(1.02581)}
+36.84211%{transform:rotate(32.78491deg) scaleX(1.02225)}
+38.59649%{transform:rotate(32.45834deg) scaleX(1.01860)}
+40.35088%{transform:rotate(32.11780deg) scaleX(1.01486)}
+42.10526%{transform:rotate(31.76461deg) scaleX(1.01107)}
+43.85965%{transform:rotate(31.40026deg) scaleX(1.00723)}
+45.61404%{transform:rotate(31.02632deg) scaleX(1.00339)}
+47.36842%{transform:rotate(30.64449deg) scaleX(0.99955)}
+49.12281%{transform:rotate(30.25656deg) scaleX(0.99574)}
+50.87719%{transform:rotate(29.86441deg) scaleX(0.99198)}
+52.63158%{transform:rotate(29.46998deg) scaleX(0.98829)}
+54.38596%{transform:rotate(29.07531deg) scaleX(0.98468)}
+56.14035%{transform:rotate(28.68242deg) scaleX(0.98118)}
+57.89474%{transform:rotate(28.29340deg) scaleX(0.97779)}
+59.64912%{transform:rotate(27.91033deg) scaleX(0.97454)}
+61.40351%{transform:rotate(27.53526deg) scaleX(0.97143)}
+63.15789%{transform:rotate(27.17021deg) scaleX(0.96847)}
+64.91228%{transform:rotate(26.81714deg) scaleX(0.96567)}
+66.66667%{transform:rotate(26.47789deg) scaleX(0.96305)}
+68.42105%{transform:rotate(26.15424deg) scaleX(0.96059)}
+70.17544%{transform:rotate(25.84780deg) scaleX(0.95832)}
+71.92982%{transform:rotate(25.56003deg) scaleX(0.95622)}
+73.68421%{transform:rotate(25.29221deg) scaleX(0.95431)}
+75.43860%{transform:rotate(25.04540deg) scaleX(0.95257)}
+77.19298%{transform:rotate(24.82046deg) scaleX(0.95102)}
+78.94737%{transform:rotate(24.61798deg) scaleX(0.94964)}
+80.70175%{transform:rotate(24.43830deg) scaleX(0.94843)}
+82.45614%{transform:rotate(24.28145deg) scaleX(0.94739)}
+84.21053%{transform:rotate(24.14717deg) scaleX(0.94650)}
+85.96491%{transform:rotate(24.03489deg) scaleX(0.94577)}
+87.71930%{transform:rotate(23.94368deg) scaleX(0.94518)}
+89.47368%{transform:rotate(23.87226deg) scaleX(0.94472)}
+91.22807%{transform:rotate(23.81900deg) scaleX(0.94437)}
+92.98246%{transform:rotate(23.78189deg) scaleX(0.94414)}
+94.73684%{transform:rotate(23.75851deg) scaleX(0.94399)}
+96.49123%{transform:rotate(23.74606deg) scaleX(0.94391)}
+98.24561%{transform:rotate(23.74130deg) scaleX(0.94388)}
+100.00000%{transform:rotate(23.74060deg) scaleX(0.94387)}
+}
+#mole-show.scrubbing .mole-brush{animation:moleScrub0 4200ms linear both}
+@keyframes moleScrub0{
+0.00000%{transform:translate3d(0.00000%,0.00000%,0) rotate(0.00000deg)}
+0.39683%{transform:translate3d(0.00572%,0.00204%,0) rotate(0.00189deg)}
+0.79365%{transform:translate3d(0.04416%,0.01541%,0) rotate(0.01457deg)}
+1.19048%{transform:translate3d(0.14300%,0.04792%,0) rotate(0.04719deg)}
+1.58730%{transform:translate3d(0.32324%,0.10220%,0) rotate(0.10667deg)}
+1.98413%{transform:translate3d(0.59822%,0.17486%,0) rotate(0.19741deg)}
+2.38095%{transform:translate3d(0.97314%,0.25681%,0) rotate(0.32114deg)}
+2.77778%{transform:translate3d(1.44487%,0.33435%,0) rotate(0.47681deg)}
+3.17460%{transform:translate3d(2.00225%,0.39107%,0) rotate(0.66074deg)}
+3.57143%{transform:translate3d(2.62673%,0.41029%,0) rotate(0.86682deg)}
+3.96825%{transform:translate3d(3.29343%,0.37761%,0) rotate(1.08683deg)}
+4.36508%{transform:translate3d(3.97238%,0.28336%,0) rotate(1.31089deg)}
+4.76190%{transform:translate3d(4.63014%,0.12456%,0) rotate(1.52795deg)}
+5.15873%{transform:translate3d(5.23150%,-0.09388%,0) rotate(1.72640deg)}
+5.55556%{transform:translate3d(5.74133%,-0.35891%,0) rotate(1.89464deg)}
+5.95238%{transform:translate3d(6.12646%,-0.65009%,0) rotate(2.02173deg)}
+6.34921%{transform:translate3d(6.35747%,-0.94131%,0) rotate(2.09796deg)}
+6.74603%{transform:translate3d(6.41042%,-1.20334%,0) rotate(2.11544deg)}
+7.14286%{transform:translate3d(6.26833%,-1.40697%,0) rotate(2.06855deg)}
+7.53968%{transform:translate3d(5.92238%,-1.52627%,0) rotate(1.95438deg)}
+7.93651%{transform:translate3d(5.37285%,-1.54183%,0) rotate(1.77304deg)}
+8.33333%{transform:translate3d(4.62963%,-1.44338%,0) rotate(1.52778deg)}
+8.73016%{transform:translate3d(3.71235%,-1.23150%,0) rotate(1.22508deg)}
+9.12698%{transform:translate3d(2.65008%,-0.91837%,0) rotate(0.87453deg)}
+9.52381%{transform:translate3d(1.48061%,-0.52706%,0) rotate(0.48860deg)}
+9.92063%{transform:translate3d(0.24926%,-0.08971%,0) rotate(0.08226deg)}
+10.31746%{transform:translate3d(-0.99568%,0.35666%,0) rotate(-0.32857deg)}
+10.71429%{transform:translate3d(-2.22521%,0.78099%,0) rotate(-0.73432deg)}
+11.11111%{transform:translate3d(-3.42020%,1.15702%,0) rotate(-1.12867deg)}
+11.50794%{transform:translate3d(-4.56211%,1.46149%,0) rotate(-1.50550deg)}
+11.90476%{transform:translate3d(-5.63320%,1.67557%,0) rotate(-1.85896deg)}
+12.30159%{transform:translate3d(-6.61686%,1.78603%,0) rotate(-2.18356deg)}
+12.69841%{transform:translate3d(-7.49781%,1.78603%,0) rotate(-2.47428deg)}
+13.09524%{transform:translate3d(-8.26239%,1.67557%,0) rotate(-2.72659deg)}
+13.49206%{transform:translate3d(-8.89872%,1.46149%,0) rotate(-2.93658deg)}
+13.88889%{transform:translate3d(-9.39693%,1.15702%,0) rotate(-3.10099deg)}
+14.28571%{transform:translate3d(-9.74928%,0.78099%,0) rotate(-3.21726deg)}
+14.68254%{transform:translate3d(-9.95031%,0.35666%,0) rotate(-3.28360deg)}
+15.07937%{transform:translate3d(-9.99689%,-0.08972%,0) rotate(-3.29897deg)}
+15.47619%{transform:translate3d(-9.88831%,-0.53056%,0) rotate(-3.26314deg)}
+15.87302%{transform:translate3d(-9.62624%,-0.93858%,0) rotate(-3.17666deg)}
+16.26984%{transform:translate3d(-9.21476%,-1.28856%,0) rotate(-3.04087deg)}
+16.66667%{transform:translate3d(-8.66025%,-1.55885%,0) rotate(-2.85788deg)}
+17.06349%{transform:translate3d(-7.97133%,-1.73272%,0) rotate(-2.63054deg)}
+17.46032%{transform:translate3d(-7.15867%,-1.79944%,0) rotate(-2.36236deg)}
+17.85714%{transform:translate3d(-6.23490%,-1.75487%,0) rotate(-2.05752deg)}
+18.25397%{transform:translate3d(-5.21435%,-1.60177%,0) rotate(-1.72074deg)}
+18.65079%{transform:translate3d(-4.11287%,-1.34961%,0) rotate(-1.35725deg)}
+19.04762%{transform:translate3d(-2.94755%,-1.01398%,0) rotate(-0.97269deg)}
+19.44444%{transform:translate3d(-1.73648%,-0.61564%,0) rotate(-0.57304deg)}
+19.84127%{transform:translate3d(-0.49846%,-0.17922%,0) rotate(-0.16449deg)}
+20.23810%{transform:translate3d(0.74730%,0.26828%,0) rotate(0.24661deg)}
+20.63492%{transform:translate3d(1.98146%,0.69918%,0) rotate(0.65388deg)}
+21.03175%{transform:translate3d(3.18487%,1.08685%,0) rotate(1.05101deg)}
+21.42857%{transform:translate3d(4.33884%,1.40730%,0) rotate(1.43182deg)}
+21.82540%{transform:translate3d(5.42546%,1.64071%,0) rotate(1.79040deg)}
+22.22222%{transform:translate3d(6.42788%,1.77265%,0) rotate(2.12120deg)}
+22.61905%{transform:translate3d(7.33052%,1.79497%,0) rotate(2.41907deg)}
+23.01587%{transform:translate3d(8.11938%,1.70627%,0) rotate(2.67940deg)}
+23.41270%{transform:translate3d(8.78222%,1.51205%,0) rotate(2.89813deg)}
+23.80952%{transform:translate3d(9.30874%,1.22431%,0) rotate(3.07188deg)}
+24.20635%{transform:translate3d(9.69077%,0.86086%,0) rotate(3.19796deg)}
+24.60317%{transform:translate3d(9.92239%,0.44416%,0) rotate(3.27439deg)}
+25.00000%{transform:translate3d(10.00000%,0.00000%,0) rotate(3.30000deg)}
+25.39683%{transform:translate3d(9.92239%,-0.44416%,0) rotate(3.27439deg)}
+25.79365%{transform:translate3d(9.69077%,-0.86086%,0) rotate(3.19796deg)}
+26.19048%{transform:translate3d(9.30874%,-1.22431%,0) rotate(3.07188deg)}
+26.58730%{transform:translate3d(8.78222%,-1.51205%,0) rotate(2.89813deg)}
+26.98413%{transform:translate3d(8.11938%,-1.70627%,0) rotate(2.67940deg)}
+27.38095%{transform:translate3d(7.33052%,-1.79497%,0) rotate(2.41907deg)}
+27.77778%{transform:translate3d(6.42788%,-1.77265%,0) rotate(2.12120deg)}
+28.17460%{transform:translate3d(5.42546%,-1.64071%,0) rotate(1.79040deg)}
+28.57143%{transform:translate3d(4.33884%,-1.40730%,0) rotate(1.43182deg)}
+28.96825%{transform:translate3d(3.18487%,-1.08685%,0) rotate(1.05101deg)}
+29.36508%{transform:translate3d(1.98146%,-0.69918%,0) rotate(0.65388deg)}
+29.76190%{transform:translate3d(0.74730%,-0.26828%,0) rotate(0.24661deg)}
+30.15873%{transform:translate3d(-0.49846%,0.17922%,0) rotate(-0.16449deg)}
+30.55556%{transform:translate3d(-1.73648%,0.61564%,0) rotate(-0.57304deg)}
+30.95238%{transform:translate3d(-2.94755%,1.01398%,0) rotate(-0.97269deg)}
+31.34921%{transform:translate3d(-4.11287%,1.34961%,0) rotate(-1.35725deg)}
+31.74603%{transform:translate3d(-5.21435%,1.60177%,0) rotate(-1.72074deg)}
+32.14286%{transform:translate3d(-6.23490%,1.75487%,0) rotate(-2.05752deg)}
+32.53968%{transform:translate3d(-7.15867%,1.79944%,0) rotate(-2.36236deg)}
+32.93651%{transform:translate3d(-7.97133%,1.73272%,0) rotate(-2.63054deg)}
+33.33333%{transform:translate3d(-8.66025%,1.55885%,0) rotate(-2.85788deg)}
+33.73016%{transform:translate3d(-9.21476%,1.28856%,0) rotate(-3.04087deg)}
+34.12698%{transform:translate3d(-9.62624%,0.93858%,0) rotate(-3.17666deg)}
+34.52381%{transform:translate3d(-9.88831%,0.53056%,0) rotate(-3.26314deg)}
+34.92063%{transform:translate3d(-9.99689%,0.08972%,0) rotate(-3.29897deg)}
+35.31746%{transform:translate3d(-9.95031%,-0.35666%,0) rotate(-3.28360deg)}
+35.71429%{transform:translate3d(-9.74928%,-0.78099%,0) rotate(-3.21726deg)}
+36.11111%{transform:translate3d(-9.39693%,-1.15702%,0) rotate(-3.10099deg)}
+36.50794%{transform:translate3d(-8.89872%,-1.46149%,0) rotate(-2.93658deg)}
+36.90476%{transform:translate3d(-8.26239%,-1.67557%,0) rotate(-2.72659deg)}
+37.30159%{transform:translate3d(-7.49781%,-1.78603%,0) rotate(-2.47428deg)}
+37.69841%{transform:translate3d(-6.61686%,-1.78603%,0) rotate(-2.18356deg)}
+38.09524%{transform:translate3d(-5.63320%,-1.67557%,0) rotate(-1.85896deg)}
+38.49206%{transform:translate3d(-4.56211%,-1.46149%,0) rotate(-1.50550deg)}
+38.88889%{transform:translate3d(-3.42020%,-1.15702%,0) rotate(-1.12867deg)}
+39.28571%{transform:translate3d(-2.22521%,-0.78099%,0) rotate(-0.73432deg)}
+39.68254%{transform:translate3d(-0.99568%,-0.35666%,0) rotate(-0.32857deg)}
+40.07937%{transform:translate3d(0.24931%,0.08972%,0) rotate(0.08227deg)}
+40.47619%{transform:translate3d(1.49042%,0.53056%,0) rotate(0.49184deg)}
+40.87302%{transform:translate3d(2.70840%,0.93858%,0) rotate(0.89377deg)}
+41.26984%{transform:translate3d(3.88435%,1.28856%,0) rotate(1.28183deg)}
+41.66667%{transform:translate3d(5.00000%,1.55885%,0) rotate(1.65000deg)}
+42.06349%{transform:translate3d(6.03804%,1.73272%,0) rotate(1.99255deg)}
+42.46032%{transform:translate3d(6.98237%,1.79944%,0) rotate(2.30418deg)}
+42.85714%{transform:translate3d(7.81831%,1.75487%,0) rotate(2.58004deg)}
+43.25397%{transform:translate3d(8.53291%,1.60177%,0) rotate(2.81586deg)}
+43.65079%{transform:translate3d(9.11506%,1.34961%,0) rotate(3.00797deg)}
+44.04762%{transform:translate3d(9.55573%,1.01398%,0) rotate(3.15339deg)}
+44.44444%{transform:translate3d(9.84808%,0.61564%,0) rotate(3.24987deg)}
+44.84127%{transform:translate3d(9.98757%,0.17922%,0) rotate(3.29590deg)}
+45.23810%{transform:translate3d(9.97204%,-0.26828%,0) rotate(3.29077deg)}
+45.63492%{transform:translate3d(9.80172%,-0.69918%,0) rotate(3.23457deg)}
+46.03175%{transform:translate3d(9.47927%,-1.08685%,0) rotate(3.12816deg)}
+46.42857%{transform:translate3d(9.00969%,-1.40730%,0) rotate(2.97320deg)}
+46.82540%{transform:translate3d(8.40026%,-1.64071%,0) rotate(2.77209deg)}
+47.22222%{transform:translate3d(7.66044%,-1.77265%,0) rotate(2.52795deg)}
+47.61905%{transform:translate3d(6.80173%,-1.79497%,0) rotate(2.24457deg)}
+48.01587%{transform:translate3d(5.83744%,-1.70627%,0) rotate(1.92635deg)}
+48.41270%{transform:translate3d(4.78254%,-1.51205%,0) rotate(1.57824deg)}
+48.80952%{transform:translate3d(3.65341%,-1.22431%,0) rotate(1.20563deg)}
+49.20635%{transform:translate3d(2.46757%,-0.86086%,0) rotate(0.81430deg)}
+49.60317%{transform:translate3d(1.24344%,-0.44416%,0) rotate(0.41033deg)}
+50.00000%{transform:translate3d(0.00000%,-0.00000%,0) rotate(0.00000deg)}
+50.39683%{transform:translate3d(-1.24344%,0.44416%,0) rotate(-0.41033deg)}
+50.79365%{transform:translate3d(-2.46757%,0.86086%,0) rotate(-0.81430deg)}
+51.19048%{transform:translate3d(-3.65341%,1.22431%,0) rotate(-1.20563deg)}
+51.58730%{transform:translate3d(-4.78254%,1.51205%,0) rotate(-1.57824deg)}
+51.98413%{transform:translate3d(-5.83744%,1.70627%,0) rotate(-1.92635deg)}
+52.38095%{transform:translate3d(-6.80173%,1.79497%,0) rotate(-2.24457deg)}
+52.77778%{transform:translate3d(-7.66044%,1.77265%,0) rotate(-2.52795deg)}
+53.17460%{transform:translate3d(-8.40026%,1.64071%,0) rotate(-2.77209deg)}
+53.57143%{transform:translate3d(-9.00969%,1.40730%,0) rotate(-2.97320deg)}
+53.96825%{transform:translate3d(-9.47927%,1.08685%,0) rotate(-3.12816deg)}
+54.36508%{transform:translate3d(-9.80172%,0.69918%,0) rotate(-3.23457deg)}
+54.76190%{transform:translate3d(-9.97204%,0.26828%,0) rotate(-3.29077deg)}
+55.15873%{transform:translate3d(-9.98757%,-0.17922%,0) rotate(-3.29590deg)}
+55.55556%{transform:translate3d(-9.84808%,-0.61564%,0) rotate(-3.24987deg)}
+55.95238%{transform:translate3d(-9.55573%,-1.01398%,0) rotate(-3.15339deg)}
+56.34921%{transform:translate3d(-9.11506%,-1.34961%,0) rotate(-3.00797deg)}
+56.74603%{transform:translate3d(-8.53291%,-1.60177%,0) rotate(-2.81586deg)}
+57.14286%{transform:translate3d(-7.81831%,-1.75487%,0) rotate(-2.58004deg)}
+57.53968%{transform:translate3d(-6.98237%,-1.79944%,0) rotate(-2.30418deg)}
+57.93651%{transform:translate3d(-6.03804%,-1.73272%,0) rotate(-1.99255deg)}
+58.33333%{transform:translate3d(-5.00000%,-1.55885%,0) rotate(-1.65000deg)}
+58.73016%{transform:translate3d(-3.88435%,-1.28856%,0) rotate(-1.28183deg)}
+59.12698%{transform:translate3d(-2.70840%,-0.93858%,0) rotate(-0.89377deg)}
+59.52381%{transform:translate3d(-1.49042%,-0.53056%,0) rotate(-0.49184deg)}
+59.92063%{transform:translate3d(-0.24931%,-0.08972%,0) rotate(-0.08227deg)}
+60.31746%{transform:translate3d(0.99568%,0.35666%,0) rotate(0.32857deg)}
+60.71429%{transform:translate3d(2.22521%,0.78099%,0) rotate(0.73432deg)}
+61.11111%{transform:translate3d(3.42020%,1.15702%,0) rotate(1.12867deg)}
+61.50794%{transform:translate3d(4.56211%,1.46149%,0) rotate(1.50550deg)}
+61.90476%{transform:translate3d(5.63320%,1.67557%,0) rotate(1.85896deg)}
+62.30159%{transform:translate3d(6.61686%,1.78603%,0) rotate(2.18356deg)}
+62.69841%{transform:translate3d(7.49781%,1.78603%,0) rotate(2.47428deg)}
+63.09524%{transform:translate3d(8.26239%,1.67557%,0) rotate(2.72659deg)}
+63.49206%{transform:translate3d(8.89872%,1.46149%,0) rotate(2.93658deg)}
+63.88889%{transform:translate3d(9.39693%,1.15702%,0) rotate(3.10099deg)}
+64.28571%{transform:translate3d(9.74928%,0.78099%,0) rotate(3.21726deg)}
+64.68254%{transform:translate3d(9.95031%,0.35666%,0) rotate(3.28360deg)}
+65.07937%{transform:translate3d(9.99689%,-0.08972%,0) rotate(3.29897deg)}
+65.47619%{transform:translate3d(9.88831%,-0.53056%,0) rotate(3.26314deg)}
+65.87302%{transform:translate3d(9.62624%,-0.93858%,0) rotate(3.17666deg)}
+66.26984%{transform:translate3d(9.21476%,-1.28856%,0) rotate(3.04087deg)}
+66.66667%{transform:translate3d(8.66025%,-1.55885%,0) rotate(2.85788deg)}
+67.06349%{transform:translate3d(7.97133%,-1.73272%,0) rotate(2.63054deg)}
+67.46032%{transform:translate3d(7.15867%,-1.79944%,0) rotate(2.36236deg)}
+67.85714%{transform:translate3d(6.23490%,-1.75487%,0) rotate(2.05752deg)}
+68.25397%{transform:translate3d(5.21435%,-1.60177%,0) rotate(1.72074deg)}
+68.65079%{transform:translate3d(4.11287%,-1.34961%,0) rotate(1.35725deg)}
+69.04762%{transform:translate3d(2.94755%,-1.01398%,0) rotate(0.97269deg)}
+69.44444%{transform:translate3d(1.73648%,-0.61564%,0) rotate(0.57304deg)}
+69.84127%{transform:translate3d(0.49846%,-0.17922%,0) rotate(0.16449deg)}
+70.23810%{transform:translate3d(-0.74730%,0.26828%,0) rotate(-0.24661deg)}
+70.63492%{transform:translate3d(-1.98146%,0.69918%,0) rotate(-0.65388deg)}
+71.03175%{transform:translate3d(-3.18487%,1.08685%,0) rotate(-1.05101deg)}
+71.42857%{transform:translate3d(-4.33884%,1.40730%,0) rotate(-1.43182deg)}
+71.82540%{transform:translate3d(-5.42546%,1.64071%,0) rotate(-1.79040deg)}
+72.22222%{transform:translate3d(-6.42788%,1.77265%,0) rotate(-2.12120deg)}
+72.61905%{transform:translate3d(-7.33052%,1.79497%,0) rotate(-2.41907deg)}
+73.01587%{transform:translate3d(-8.11938%,1.70627%,0) rotate(-2.67940deg)}
+73.41270%{transform:translate3d(-8.78222%,1.51205%,0) rotate(-2.89813deg)}
+73.80952%{transform:translate3d(-9.30874%,1.22431%,0) rotate(-3.07188deg)}
+74.20635%{transform:translate3d(-9.69077%,0.86086%,0) rotate(-3.19796deg)}
+74.60317%{transform:translate3d(-9.92239%,0.44416%,0) rotate(-3.27439deg)}
+75.00000%{transform:translate3d(-10.00000%,0.00000%,0) rotate(-3.30000deg)}
+75.39683%{transform:translate3d(-9.92239%,-0.44416%,0) rotate(-3.27439deg)}
+75.79365%{transform:translate3d(-9.69077%,-0.86086%,0) rotate(-3.19796deg)}
+76.19048%{transform:translate3d(-9.30874%,-1.22431%,0) rotate(-3.07188deg)}
+76.58730%{transform:translate3d(-8.78222%,-1.51205%,0) rotate(-2.89813deg)}
+76.98413%{transform:translate3d(-8.11938%,-1.70627%,0) rotate(-2.67940deg)}
+77.38095%{transform:translate3d(-7.33052%,-1.79497%,0) rotate(-2.41907deg)}
+77.77778%{transform:translate3d(-6.42788%,-1.77265%,0) rotate(-2.12120deg)}
+78.17460%{transform:translate3d(-5.42546%,-1.64071%,0) rotate(-1.79040deg)}
+78.57143%{transform:translate3d(-4.33884%,-1.40730%,0) rotate(-1.43182deg)}
+78.96825%{transform:translate3d(-3.18487%,-1.08685%,0) rotate(-1.05101deg)}
+79.36508%{transform:translate3d(-1.98146%,-0.69918%,0) rotate(-0.65388deg)}
+79.76190%{transform:translate3d(-0.74730%,-0.26828%,0) rotate(-0.24661deg)}
+80.15873%{transform:translate3d(0.49846%,0.17922%,0) rotate(0.16449deg)}
+80.55556%{transform:translate3d(1.73648%,0.61564%,0) rotate(0.57304deg)}
+80.95238%{transform:translate3d(2.94755%,1.01398%,0) rotate(0.97269deg)}
+81.34921%{transform:translate3d(4.11287%,1.34961%,0) rotate(1.35725deg)}
+81.74603%{transform:translate3d(5.21435%,1.60177%,0) rotate(1.72074deg)}
+82.14286%{transform:translate3d(6.23490%,1.75487%,0) rotate(2.05752deg)}
+82.53968%{transform:translate3d(7.15867%,1.79944%,0) rotate(2.36236deg)}
+82.93651%{transform:translate3d(7.97133%,1.73272%,0) rotate(2.63054deg)}
+83.33333%{transform:translate3d(8.66025%,1.55885%,0) rotate(2.85788deg)}
+83.73016%{transform:translate3d(9.21476%,1.28856%,0) rotate(3.04087deg)}
+84.12698%{transform:translate3d(9.62624%,0.93858%,0) rotate(3.17666deg)}
+84.52381%{transform:translate3d(9.88831%,0.53056%,0) rotate(3.26314deg)}
+84.92063%{transform:translate3d(9.99689%,0.08972%,0) rotate(3.29897deg)}
+85.31746%{transform:translate3d(9.95031%,-0.35666%,0) rotate(3.28360deg)}
+85.71429%{transform:translate3d(9.74928%,-0.78099%,0) rotate(3.21726deg)}
+86.11111%{transform:translate3d(9.39693%,-1.15702%,0) rotate(3.10099deg)}
+86.50794%{transform:translate3d(8.89872%,-1.46149%,0) rotate(2.93658deg)}
+86.90476%{transform:translate3d(8.26239%,-1.67557%,0) rotate(2.72659deg)}
+87.30159%{transform:translate3d(7.49781%,-1.78603%,0) rotate(2.47428deg)}
+87.69841%{transform:translate3d(6.61686%,-1.78603%,0) rotate(2.18356deg)}
+88.09524%{transform:translate3d(5.63320%,-1.67557%,0) rotate(1.85896deg)}
+88.49206%{transform:translate3d(4.56211%,-1.46149%,0) rotate(1.50550deg)}
+88.88889%{transform:translate3d(3.42020%,-1.15702%,0) rotate(1.12867deg)}
+89.28571%{transform:translate3d(2.22521%,-0.78099%,0) rotate(0.73432deg)}
+89.68254%{transform:translate3d(0.99568%,-0.35666%,0) rotate(0.32857deg)}
+90.07937%{transform:translate3d(-0.24926%,0.08971%,0) rotate(-0.08226deg)}
+90.47619%{transform:translate3d(-1.48061%,0.52706%,0) rotate(-0.48860deg)}
+90.87302%{transform:translate3d(-2.65008%,0.91837%,0) rotate(-0.87453deg)}
+91.26984%{transform:translate3d(-3.71235%,1.23150%,0) rotate(-1.22508deg)}
+91.66667%{transform:translate3d(-4.62963%,1.44338%,0) rotate(-1.52778deg)}
+92.06349%{transform:translate3d(-5.37285%,1.54183%,0) rotate(-1.77304deg)}
+92.46032%{transform:translate3d(-5.92238%,1.52627%,0) rotate(-1.95438deg)}
+92.85714%{transform:translate3d(-6.26833%,1.40697%,0) rotate(-2.06855deg)}
+93.25397%{transform:translate3d(-6.41042%,1.20334%,0) rotate(-2.11544deg)}
+93.65079%{transform:translate3d(-6.35747%,0.94131%,0) rotate(-2.09796deg)}
+94.04762%{transform:translate3d(-6.12646%,0.65009%,0) rotate(-2.02173deg)}
+94.44444%{transform:translate3d(-5.74133%,0.35891%,0) rotate(-1.89464deg)}
+94.84127%{transform:translate3d(-5.23150%,0.09388%,0) rotate(-1.72640deg)}
+95.23810%{transform:translate3d(-4.63014%,-0.12456%,0) rotate(-1.52795deg)}
+95.63492%{transform:translate3d(-3.97238%,-0.28336%,0) rotate(-1.31089deg)}
+96.03175%{transform:translate3d(-3.29343%,-0.37761%,0) rotate(-1.08683deg)}
+96.42857%{transform:translate3d(-2.62673%,-0.41029%,0) rotate(-0.86682deg)}
+96.82540%{transform:translate3d(-2.00225%,-0.39107%,0) rotate(-0.66074deg)}
+97.22222%{transform:translate3d(-1.44487%,-0.33435%,0) rotate(-0.47681deg)}
+97.61905%{transform:translate3d(-0.97314%,-0.25681%,0) rotate(-0.32114deg)}
+98.01587%{transform:translate3d(-0.59822%,-0.17486%,0) rotate(-0.19741deg)}
+98.41270%{transform:translate3d(-0.32324%,-0.10220%,0) rotate(-0.10667deg)}
+98.80952%{transform:translate3d(-0.14300%,-0.04792%,0) rotate(-0.04719deg)}
+99.20635%{transform:translate3d(-0.04416%,-0.01541%,0) rotate(-0.01457deg)}
+99.60317%{transform:translate3d(-0.00572%,-0.00204%,0) rotate(-0.00189deg)}
+100.00000%{transform:translate3d(-0.00000%,-0.00000%,0) rotate(-0.00000deg)}
+}
+#mole-show.scrubbing .arm1{animation:moleScrub1 4200ms linear both}
+@keyframes moleScrub1{
+0.00000%{transform:rotate(-0.23494deg) scaleX(0.97551)}
+0.39683%{transform:rotate(-0.23388deg) scaleX(0.97560)}
+0.79365%{transform:rotate(-0.22706deg) scaleX(0.97623)}
+1.19048%{transform:rotate(-0.21115deg) scaleX(0.97786)}
+1.58730%{transform:rotate(-0.18649deg) scaleX(0.98081)}
+1.98413%{transform:rotate(-0.15767deg) scaleX(0.98533)}
+2.38095%{transform:rotate(-0.13307deg) scaleX(0.99149)}
+2.77778%{transform:rotate(-0.12368deg) scaleX(0.99924)}
+3.17460%{transform:rotate(-0.14134deg) scaleX(1.00841)}
+3.57143%{transform:rotate(-0.19667deg) scaleX(1.01868)}
+3.96825%{transform:rotate(-0.29717deg) scaleX(1.02966)}
+4.36508%{transform:rotate(-0.44572deg) scaleX(1.04086)}
+4.76190%{transform:rotate(-0.63965deg) scaleX(1.05172)}
+5.15873%{transform:rotate(-0.87056deg) scaleX(1.06169)}
+5.55556%{transform:rotate(-1.12474deg) scaleX(1.07018)}
+5.95238%{transform:rotate(-1.38417deg) scaleX(1.07664)}
+6.34921%{transform:rotate(-1.62783deg) scaleX(1.08057)}
+6.74603%{transform:rotate(-1.83336deg) scaleX(1.08156)}
+7.14286%{transform:rotate(-1.97880deg) scaleX(1.07931)}
+7.53968%{transform:rotate(-2.04432deg) scaleX(1.07364)}
+7.93651%{transform:rotate(-2.01402deg) scaleX(1.06456)}
+8.33333%{transform:rotate(-1.87760deg) scaleX(1.05222)}
+8.73016%{transform:rotate(-1.63190deg) scaleX(1.03696)}
+9.12698%{transform:rotate(-1.28228deg) scaleX(1.01931)}
+9.52381%{transform:rotate(-0.84357deg) scaleX(0.99993)}
+9.92063%{transform:rotate(-0.34045deg) scaleX(0.97961)}
+10.31746%{transform:rotate(0.19449deg) scaleX(0.95916)}
+10.71429%{transform:rotate(0.73203deg) scaleX(0.93907)}
+11.11111%{transform:rotate(1.24504deg) scaleX(0.91963)}
+11.50794%{transform:rotate(1.70623deg) scaleX(0.90111)}
+11.90476%{transform:rotate(2.08998deg) scaleX(0.88378)}
+12.30159%{transform:rotate(2.37418deg) scaleX(0.86786)}
+12.69841%{transform:rotate(2.54206deg) scaleX(0.85356)}
+13.09524%{transform:rotate(2.58383deg) scaleX(0.84110)}
+13.49206%{transform:rotate(2.49780deg) scaleX(0.83065)}
+13.88889%{transform:rotate(2.29099deg) scaleX(0.82239)}
+14.28571%{transform:rotate(1.97891deg) scaleX(0.81648)}
+14.68254%{transform:rotate(1.58460deg) scaleX(0.81302)}
+15.07937%{transform:rotate(1.13681deg) scaleX(0.81211)}
+15.47619%{transform:rotate(0.66760deg) scaleX(0.81378)}
+15.87302%{transform:rotate(0.20949deg) scaleX(0.81800)}
+16.26984%{transform:rotate(-0.20735deg) scaleX(0.82471)}
+16.66667%{transform:rotate(-0.55763deg) scaleX(0.83379)}
+17.06349%{transform:rotate(-0.82284deg) scaleX(0.84508)}
+17.46032%{transform:rotate(-0.99236deg) scaleX(0.85839)}
+17.85714%{transform:rotate(-1.06371deg) scaleX(0.87350)}
+18.25397%{transform:rotate(-1.04211deg) scaleX(0.89019)}
+18.65079%{transform:rotate(-0.93939deg) scaleX(0.90819)}
+19.04762%{transform:rotate(-0.77248deg) scaleX(0.92724)}
+19.44444%{transform:rotate(-0.56172deg) scaleX(0.94705)}
+19.84127%{transform:rotate(-0.32913deg) scaleX(0.96733)}
+20.23810%{transform:rotate(-0.09670deg) scaleX(0.98778)}
+20.63492%{transform:rotate(0.11498deg) scaleX(1.00806)}
+21.03175%{transform:rotate(0.28798deg) scaleX(1.02787)}
+21.42857%{transform:rotate(0.40785deg) scaleX(1.04689)}
+21.82540%{transform:rotate(0.46424deg) scaleX(1.06480)}
+22.22222%{transform:rotate(0.45116deg) scaleX(1.08133)}
+22.61905%{transform:rotate(0.36711deg) scaleX(1.09621)}
+23.01587%{transform:rotate(0.21486deg) scaleX(1.10923)}
+23.41270%{transform:rotate(0.00118deg) scaleX(1.12017)}
+23.80952%{transform:rotate(-0.26363deg) scaleX(1.12888)}
+24.20635%{transform:rotate(-0.56632deg) scaleX(1.13524)}
+24.60317%{transform:rotate(-0.89131deg) scaleX(1.13915)}
+25.00000%{transform:rotate(-1.22150deg) scaleX(1.14056)}
+25.39683%{transform:rotate(-1.53895deg) scaleX(1.13943)}
+25.79365%{transform:rotate(-1.82576deg) scaleX(1.13576)}
+26.19048%{transform:rotate(-2.06480deg) scaleX(1.12960)}
+26.58730%{transform:rotate(-2.24054deg) scaleX(1.12102)}
+26.98413%{transform:rotate(-2.33978deg) scaleX(1.11014)}
+27.38095%{transform:rotate(-2.35232deg) scaleX(1.09712)}
+27.77778%{transform:rotate(-2.27159deg) scaleX(1.08215)}
+28.17460%{transform:rotate(-2.09516deg) scaleX(1.06548)}
+28.57143%{transform:rotate(-1.82519deg) scaleX(1.04739)}
+28.96825%{transform:rotate(-1.46863deg) scaleX(1.02820)}
+29.36508%{transform:rotate(-1.03736deg) scaleX(1.00823)}
+29.76190%{transform:rotate(-0.54797deg) scaleX(0.98782)}
+30.15873%{transform:rotate(-0.02128deg) scaleX(0.96732)}
+30.55556%{transform:rotate(0.51842deg) scaleX(0.94704)}
+30.95238%{transform:rotate(1.04454deg) scaleX(0.92731)}
+31.34921%{transform:rotate(1.52967deg) scaleX(0.90839)}
+31.74603%{transform:rotate(1.94729deg) scaleX(0.89056)}
+32.14286%{transform:rotate(2.27366deg) scaleX(0.87404)}
+32.53968%{transform:rotate(2.48966deg) scaleX(0.85907)}
+32.93651%{transform:rotate(2.58255deg) scaleX(0.84585)}
+33.33333%{transform:rotate(2.54730deg) scaleX(0.83457)}
+33.73016%{transform:rotate(2.38740deg) scaleX(0.82542)}
+34.12698%{transform:rotate(2.11505deg) scaleX(0.81855)}
+34.52381%{transform:rotate(1.75045deg) scaleX(0.81410)}
+34.92063%{transform:rotate(1.32033deg) scaleX(0.81217)}
+35.31746%{transform:rotate(0.85575deg) scaleX(0.81280)}
+35.71429%{transform:rotate(0.38939deg) scaleX(0.81601)}
+36.11111%{transform:rotate(-0.04732deg) scaleX(0.82173)}
+36.50794%{transform:rotate(-0.42686deg) scaleX(0.82988)}
+36.90476%{transform:rotate(-0.72783deg) scaleX(0.84031)}
+37.30159%{transform:rotate(-0.93637deg) scaleX(0.85284)}
+37.69841%{transform:rotate(-1.04678deg) scaleX(0.86726)}
+38.09524%{transform:rotate(-1.06128deg) scaleX(0.88334)}
+38.49206%{transform:rotate(-0.98923deg) scaleX(0.90085)}
+38.88889%{transform:rotate(-0.84570deg) scaleX(0.91951)}
+39.28571%{transform:rotate(-0.64989deg) scaleX(0.93905)}
+39.68254%{transform:rotate(-0.42336deg) scaleX(0.95918)}
+40.07937%{transform:rotate(-0.18829deg) scaleX(0.97960)}
+40.47619%{transform:rotate(0.03401deg) scaleX(0.99999)}
+40.87302%{transform:rotate(0.22443deg) scaleX(1.02003)}
+41.26984%{transform:rotate(0.36704deg) scaleX(1.03940)}
+41.66667%{transform:rotate(0.44978deg) scaleX(1.05779)}
+42.06349%{transform:rotate(0.46492deg) scaleX(1.07490)}
+42.46032%{transform:rotate(0.40917deg) scaleX(1.09047)}
+42.85714%{transform:rotate(0.28360deg) scaleX(1.10426)}
+43.25397%{transform:rotate(0.09344deg) scaleX(1.11605)}
+43.65079%{transform:rotate(-0.15236deg) scaleX(1.12567)}
+44.04762%{transform:rotate(-0.44165deg) scaleX(1.13299)}
+44.44444%{transform:rotate(-0.75971deg) scaleX(1.13789)}
+44.84127%{transform:rotate(-1.08994deg) scaleX(1.14030)}
+45.23810%{transform:rotate(-1.41466deg) scaleX(1.14018)}
+45.63492%{transform:rotate(-1.71584deg) scaleX(1.13753)}
+46.03175%{transform:rotate(-1.97595deg) scaleX(1.13236)}
+46.42857%{transform:rotate(-2.17874deg) scaleX(1.12474)}
+46.82540%{transform:rotate(-2.30999deg) scaleX(1.11476)}
+47.22222%{transform:rotate(-2.35822deg) scaleX(1.10257)}
+47.61905%{transform:rotate(-2.31533deg) scaleX(1.08835)}
+48.01587%{transform:rotate(-2.17719deg) scaleX(1.07233)}
+48.41270%{transform:rotate(-1.94407deg) scaleX(1.05478)}
+48.80952%{transform:rotate(-1.62099deg) scaleX(1.03599)}
+49.20635%{transform:rotate(-1.21788deg) scaleX(1.01629)}
+49.60317%{transform:rotate(-0.74945deg) scaleX(0.99601)}
+50.00000%{transform:rotate(-0.23494deg) scaleX(0.97551)}
+50.39683%{transform:rotate(0.30265deg) scaleX(0.95510)}
+50.79365%{transform:rotate(0.83748deg) scaleX(0.93512)}
+51.19048%{transform:rotate(1.34228deg) scaleX(0.91584)}
+51.58730%{transform:rotate(1.78995deg) scaleX(0.89754)}
+51.98413%{transform:rotate(2.15541deg) scaleX(0.88047)}
+52.38095%{transform:rotate(2.41748deg) scaleX(0.86486)}
+52.77778%{transform:rotate(2.56068deg) scaleX(0.85092)}
+53.17460%{transform:rotate(2.57675deg) scaleX(0.83884)}
+53.57143%{transform:rotate(2.46573deg) scaleX(0.82882)}
+53.96825%{transform:rotate(2.23636deg) scaleX(0.82102)}
+54.36508%{transform:rotate(1.90578deg) scaleX(0.81559)}
+54.76190%{transform:rotate(1.49832deg) scaleX(0.81264)}
+55.15873%{transform:rotate(1.04363deg) scaleX(0.81224)}
+55.55556%{transform:rotate(0.57407deg) scaleX(0.81442)}
+55.95238%{transform:rotate(0.12193deg) scaleX(0.81915)}
+56.34921%{transform:rotate(-0.28343deg) scaleX(0.82634)}
+56.74603%{transform:rotate(-0.61793deg) scaleX(0.83588)}
+57.14286%{transform:rotate(-0.86459deg) scaleX(0.84759)}
+57.53968%{transform:rotate(-1.01442deg) scaleX(0.86128)}
+57.93651%{transform:rotate(-1.06653deg) scaleX(0.87672)}
+58.33333%{transform:rotate(-1.02758deg) scaleX(0.89369)}
+58.73016%{transform:rotate(-0.91053deg) scaleX(0.91192)}
+59.12698%{transform:rotate(-0.73314deg) scaleX(0.93115)}
+59.52381%{transform:rotate(-0.51623deg) scaleX(0.95108)}
+59.92063%{transform:rotate(-0.28194deg) scaleX(0.97142)}
+60.31746%{transform:rotate(-0.05209deg) scaleX(0.99186)}
+60.71429%{transform:rotate(0.15319deg) scaleX(1.01207)}
+61.11111%{transform:rotate(0.31660deg) scaleX(1.03175)}
+61.50794%{transform:rotate(0.42446deg) scaleX(1.05057)}
+61.90476%{transform:rotate(0.46729deg) scaleX(1.06823)}
+62.30159%{transform:rotate(0.44000deg) scaleX(1.08445)}
+62.69841%{transform:rotate(0.34196deg) scaleX(1.09897)}
+63.09524%{transform:rotate(0.17676deg) scaleX(1.11158)}
+63.49206%{transform:rotate(-0.04808deg) scaleX(1.12209)}
+63.88889%{transform:rotate(-0.32161deg) scaleX(1.13035)}
+64.28571%{transform:rotate(-0.63006deg) scaleX(1.13622)}
+64.68254%{transform:rotate(-0.95750deg) scaleX(1.13964)}
+65.07937%{transform:rotate(-1.28659deg) scaleX(1.14053)}
+65.47619%{transform:rotate(-1.59933deg) scaleX(1.13890)}
+65.87302%{transform:rotate(-1.87791deg) scaleX(1.13473)}
+66.26984%{transform:rotate(-2.10547deg) scaleX(1.12808)}
+66.66667%{transform:rotate(-2.26688deg) scaleX(1.11903)}
+67.06349%{transform:rotate(-2.34949deg) scaleX(1.10770)}
+67.46032%{transform:rotate(-2.34378deg) scaleX(1.09427)}
+67.85714%{transform:rotate(-2.24396deg) scaleX(1.07894)}
+68.25397%{transform:rotate(-2.04850deg) scaleX(1.06196)}
+68.65079%{transform:rotate(-1.76049deg) scaleX(1.04363)}
+69.04762%{transform:rotate(-1.38789deg) scaleX(1.02425)}
+69.44444%{transform:rotate(-0.94352deg) scaleX(1.00417)}
+69.84127%{transform:rotate(-0.44488deg) scaleX(0.98372)}
+70.23810%{transform:rotate(0.08645deg) scaleX(0.96323)}
+70.63492%{transform:rotate(0.62561deg) scaleX(0.94304)}
+71.03175%{transform:rotate(1.14572deg) scaleX(0.92345)}
+71.42857%{transform:rotate(1.61941deg) scaleX(0.90473)}
+71.82540%{transform:rotate(2.02056deg) scaleX(0.88714)}
+72.22222%{transform:rotate(2.32620deg) scaleX(0.87092)}
+72.61905%{transform:rotate(2.51837deg) scaleX(0.85628)}
+73.01587%{transform:rotate(2.58577deg) scaleX(0.84343)}
+73.41270%{transform:rotate(2.52502deg) scaleX(0.83257)}
+73.80952%{transform:rotate(2.34139deg) scaleX(0.82386)}
+74.20635%{transform:rotate(2.04874deg) scaleX(0.81747)}
+74.60317%{transform:rotate(1.66872deg) scaleX(0.81351)}
+75.00000%{transform:rotate(1.22913deg) scaleX(0.81209)}
+75.39683%{transform:rotate(0.76158deg) scaleX(0.81324)}
+75.79365%{transform:rotate(0.29872deg) scaleX(0.81695)}
+76.19048%{transform:rotate(-0.12858deg) scaleX(0.82317)}
+76.58730%{transform:rotate(-0.49389deg) scaleX(0.83179)}
+76.98413%{transform:rotate(-0.77723deg) scaleX(0.84265)}
+77.38095%{transform:rotate(-0.96634deg) scaleX(0.85558)}
+77.77778%{transform:rotate(-1.05714deg) scaleX(0.87035)}
+78.17460%{transform:rotate(-1.05338deg) scaleX(0.88674)}
+78.57143%{transform:rotate(-0.96567deg) scaleX(0.90450)}
+78.96825%{transform:rotate(-0.81005deg) scaleX(0.92336)}
+79.36508%{transform:rotate(-0.60633deg) scaleX(0.94304)}
+79.76190%{transform:rotate(-0.37632deg) scaleX(0.96325)}
+80.15873%{transform:rotate(-0.14216deg) scaleX(0.98369)}
+80.55556%{transform:rotate(0.07521deg) scaleX(1.00403)}
+80.95238%{transform:rotate(0.25722deg) scaleX(1.02396)}
+81.34921%{transform:rotate(0.38869deg) scaleX(1.04316)}
+81.74603%{transform:rotate(0.45839deg) scaleX(1.06132)}
+82.14286%{transform:rotate(0.45947deg) scaleX(1.07815)}
+82.53968%{transform:rotate(0.38953deg) scaleX(1.09338)}
+82.93651%{transform:rotate(0.25050deg) scaleX(1.10678)}
+83.33333%{transform:rotate(0.04838deg) scaleX(1.11815)}
+83.73016%{transform:rotate(-0.20718deg) scaleX(1.12732)}
+84.12698%{transform:rotate(-0.50347deg) scaleX(1.13416)}
+84.52381%{transform:rotate(-0.82533deg) scaleX(1.13857)}
+84.92063%{transform:rotate(-1.15590deg) scaleX(1.14048)}
+85.31746%{transform:rotate(-1.47735deg) scaleX(1.13986)}
+85.71429%{transform:rotate(-1.77169deg) scaleX(1.13670)}
+86.11111%{transform:rotate(-2.02158deg) scaleX(1.13103)}
+86.50794%{transform:rotate(-2.21113deg) scaleX(1.12293)}
+86.90476%{transform:rotate(-2.32659deg) scaleX(1.11250)}
+87.30159%{transform:rotate(-2.35712deg) scaleX(1.09988)}
+87.69841%{transform:rotate(-2.29538deg) scaleX(1.08529)}
+88.09524%{transform:rotate(-2.13807deg) scaleX(1.06893)}
+88.49206%{transform:rotate(-1.88640deg) scaleX(1.05111)}
+88.88889%{transform:rotate(-1.54637deg) scaleX(1.03211)}
+89.28571%{transform:rotate(-1.12886deg) scaleX(1.01227)}
+89.68254%{transform:rotate(-0.64955deg) scaleX(0.99192)}
+90.07937%{transform:rotate(-0.12849deg) scaleX(0.97141)}
+90.47619%{transform:rotate(0.40633deg) scaleX(0.95122)}
+90.87302%{transform:rotate(0.91515deg) scaleX(0.93214)}
+91.26984%{transform:rotate(1.35807deg) scaleX(0.91488)}
+91.66667%{transform:rotate(1.70080deg) scaleX(0.90000)}
+92.06349%{transform:rotate(1.91886deg) scaleX(0.88795)}
+92.46032%{transform:rotate(2.00071deg) scaleX(0.87900)}
+92.85714%{transform:rotate(1.94910deg) scaleX(0.87331)}
+93.25397%{transform:rotate(1.78031deg) scaleX(0.87091)}
+93.65079%{transform:rotate(1.52141deg) scaleX(0.87166)}
+94.04762%{transform:rotate(1.20596deg) scaleX(0.87532)}
+94.44444%{transform:rotate(0.86912deg) scaleX(0.88152)}
+94.84127%{transform:rotate(0.54306deg) scaleX(0.88980)}
+95.23810%{transform:rotate(0.25338deg) scaleX(0.89961)}
+95.63492%{transform:rotate(0.01709deg) scaleX(0.91037)}
+96.03175%{transform:rotate(-0.15790deg) scaleX(0.92149)}
+96.42857%{transform:rotate(-0.27204deg) scaleX(0.93242)}
+96.82540%{transform:rotate(-0.33236deg) scaleX(0.94266)}
+97.22222%{transform:rotate(-0.35034deg) scaleX(0.95180)}
+97.61905%{transform:rotate(-0.33957deg) scaleX(0.95954)}
+98.01587%{transform:rotate(-0.31354deg) scaleX(0.96569)}
+98.41270%{transform:rotate(-0.28384deg) scaleX(0.97020)}
+98.80952%{transform:rotate(-0.25883deg) scaleX(0.97316)}
+99.20635%{transform:rotate(-0.24282deg) scaleX(0.97478)}
+99.60317%{transform:rotate(-0.23600deg) scaleX(0.97541)}
+100.00000%{transform:rotate(-0.23494deg) scaleX(0.97551)}
+}
+#mole-show.scrubbing .arm2{animation:moleScrub2 4200ms linear both}
+@keyframes moleScrub2{
+0.00000%{transform:rotate(23.74060deg) scaleX(0.94387)}
+0.39683%{transform:rotate(23.73966deg) scaleX(0.94405)}
+0.79365%{transform:rotate(23.73273deg) scaleX(0.94522)}
+1.19048%{transform:rotate(23.71204deg) scaleX(0.94822)}
+1.58730%{transform:rotate(23.66664deg) scaleX(0.95363)}
+1.98413%{transform:rotate(23.58230deg) scaleX(0.96177)}
+2.38095%{transform:rotate(23.44275deg) scaleX(0.97267)}
+2.77778%{transform:rotate(23.23197deg) scaleX(0.98610)}
+3.17460%{transform:rotate(22.93691deg) scaleX(1.00160)}
+3.57143%{transform:rotate(22.55023deg) scaleX(1.01849)}
+3.96825%{transform:rotate(22.07231deg) scaleX(1.03600)}
+4.36508%{transform:rotate(21.51253deg) scaleX(1.05326)}
+4.76190%{transform:rotate(20.88958deg) scaleX(1.06937)}
+5.15873%{transform:rotate(20.23096deg) scaleX(1.08347)}
+5.55556%{transform:rotate(19.57183deg) scaleX(1.09476)}
+5.95238%{transform:rotate(18.95334deg) scaleX(1.10252)}
+6.34921%{transform:rotate(18.42059deg) scaleX(1.10616)}
+6.74603%{transform:rotate(18.02023deg) scaleX(1.10525)}
+7.14286%{transform:rotate(17.79795deg) scaleX(1.09951)}
+7.53968%{transform:rotate(17.79557deg) scaleX(1.08889)}
+7.93651%{transform:rotate(18.04805deg) scaleX(1.07357)}
+8.33333%{transform:rotate(18.57995deg) scaleX(1.05400)}
+8.73016%{transform:rotate(19.40172deg) scaleX(1.03084)}
+9.12698%{transform:rotate(20.50551deg) scaleX(1.00498)}
+9.52381%{transform:rotate(21.86122deg) scaleX(0.97748)}
+9.92063%{transform:rotate(23.41337deg) scaleX(0.94945)}
+10.31746%{transform:rotate(25.08416deg) scaleX(0.92191)}
+10.71429%{transform:rotate(26.80625deg) scaleX(0.89532)}
+11.11111%{transform:rotate(28.51816deg) scaleX(0.86980)}
+11.50794%{transform:rotate(30.15583deg) scaleX(0.84538)}
+11.90476%{transform:rotate(31.65609deg) scaleX(0.82205)}
+12.30159%{transform:rotate(32.95994deg) scaleX(0.79980)}
+12.69841%{transform:rotate(34.01556deg) scaleX(0.77863)}
+13.09524%{transform:rotate(34.78081deg) scaleX(0.75865)}
+13.49206%{transform:rotate(35.22556deg) scaleX(0.74008)}
+13.88889%{transform:rotate(35.33396deg) scaleX(0.72328)}
+14.28571%{transform:rotate(35.10665deg) scaleX(0.70871)}
+14.68254%{transform:rotate(34.56286deg) scaleX(0.69693)}
+15.07937%{transform:rotate(33.74146deg) scaleX(0.68855)}
+15.47619%{transform:rotate(32.70009deg) scaleX(0.68416)}
+15.87302%{transform:rotate(31.51141deg) scaleX(0.68427)}
+16.26984%{transform:rotate(30.25621deg) scaleX(0.68924)}
+16.66667%{transform:rotate(29.01426deg) scaleX(0.69927)}
+17.06349%{transform:rotate(27.85489deg) scaleX(0.71436)}
+17.46032%{transform:rotate(26.82943deg) scaleX(0.73432)}
+17.85714%{transform:rotate(25.96732deg) scaleX(0.75881)}
+18.25397%{transform:rotate(25.27605deg) scaleX(0.78733)}
+18.65079%{transform:rotate(24.74441deg) scaleX(0.81929)}
+19.04762%{transform:rotate(24.34749deg) scaleX(0.85399)}
+19.44444%{transform:rotate(24.05222deg) scaleX(0.89069)}
+19.84127%{transform:rotate(23.82231deg) scaleX(0.92857)}
+20.23810%{transform:rotate(23.62229deg) scaleX(0.96681)}
+20.63492%{transform:rotate(23.42027deg) scaleX(1.00456)}
+21.03175%{transform:rotate(23.18971deg) scaleX(1.04102)}
+21.42857%{transform:rotate(22.91032deg) scaleX(1.07541)}
+21.82540%{transform:rotate(22.56845deg) scaleX(1.10706)}
+22.22222%{transform:rotate(22.15704deg) scaleX(1.13539)}
+22.61905%{transform:rotate(21.67543deg) scaleX(1.15990)}
+23.01587%{transform:rotate(21.12897deg) scaleX(1.18026)}
+23.41270%{transform:rotate(20.52867deg) scaleX(1.19623)}
+23.80952%{transform:rotate(19.89069deg) scaleX(1.20768)}
+24.20635%{transform:rotate(19.23580deg) scaleX(1.21460)}
+24.60317%{transform:rotate(18.58872deg) scaleX(1.21704)}
+25.00000%{transform:rotate(17.97728deg) scaleX(1.21514)}
+25.39683%{transform:rotate(17.43154deg) scaleX(1.20907)}
+25.79365%{transform:rotate(16.98261deg) scaleX(1.19907)}
+26.19048%{transform:rotate(16.66150deg) scaleX(1.18540)}
+26.58730%{transform:rotate(16.49776deg) scaleX(1.16836)}
+26.98413%{transform:rotate(16.51807deg) scaleX(1.14830)}
+27.38095%{transform:rotate(16.74477deg) scaleX(1.12562)}
+27.77778%{transform:rotate(17.19435deg) scaleX(1.10074)}
+28.17460%{transform:rotate(17.87592deg) scaleX(1.07414)}
+28.57143%{transform:rotate(18.78980deg) scaleX(1.04634)}
+28.96825%{transform:rotate(19.92619deg) scaleX(1.01784)}
+29.36508%{transform:rotate(21.26429deg) scaleX(0.98914)}
+29.76190%{transform:rotate(22.77201deg) scaleX(0.96068)}
+30.15873%{transform:rotate(24.40640deg) scaleX(0.93282)}
+30.55556%{transform:rotate(26.11510deg) scaleX(0.90583)}
+30.95238%{transform:rotate(27.83870deg) scaleX(0.87987)}
+31.34921%{transform:rotate(29.51377deg) scaleX(0.85501)}
+31.74603%{transform:rotate(31.07638deg) scaleX(0.83125)}
+32.14286%{transform:rotate(32.46548deg) scaleX(0.80857)}
+32.53968%{transform:rotate(33.62604deg) scaleX(0.78696)}
+32.93651%{transform:rotate(34.51177deg) scaleX(0.76649)}
+33.33333%{transform:rotate(35.08748deg) scaleX(0.74732)}
+33.73016%{transform:rotate(35.33132deg) scaleX(0.72976)}
+34.12698%{transform:rotate(35.23706deg) scaleX(0.71423)}
+34.52381%{transform:rotate(34.81631deg) scaleX(0.70127)}
+34.92063%{transform:rotate(34.10004deg) scaleX(0.69145)}
+35.31746%{transform:rotate(33.13866deg) scaleX(0.68540)}
+35.71429%{transform:rotate(31.99947deg) scaleX(0.68366)}
+36.11111%{transform:rotate(30.76103deg) scaleX(0.68665)}
+36.50794%{transform:rotate(29.50468deg) scaleX(0.69465)}
+36.90476%{transform:rotate(28.30497deg) scaleX(0.70773)}
+37.30159%{transform:rotate(27.22115deg) scaleX(0.72577)}
+37.69841%{transform:rotate(26.29162deg) scaleX(0.74850)}
+38.09524%{transform:rotate(25.53241deg) scaleX(0.77547)}
+38.49206%{transform:rotate(24.93926deg) scaleX(0.80613)}
+38.88889%{transform:rotate(24.49209deg) scaleX(0.83983)}
+39.28571%{transform:rotate(24.16043deg) scaleX(0.87582)}
+39.68254%{transform:rotate(23.90875deg) scaleX(0.91333)}
+40.07937%{transform:rotate(23.70086deg) scaleX(0.95153)}
+40.47619%{transform:rotate(23.50315deg) scaleX(0.98957)}
+40.87302%{transform:rotate(23.28680deg) scaleX(1.02664)}
+41.26984%{transform:rotate(23.02895deg) scaleX(1.06195)}
+41.66667%{transform:rotate(22.71329deg) scaleX(1.09477)}
+42.06349%{transform:rotate(22.33013deg) scaleX(1.12449)}
+42.46032%{transform:rotate(21.87629deg) scaleX(1.15058)}
+42.85714%{transform:rotate(21.35475deg) scaleX(1.17263)}
+43.25397%{transform:rotate(20.77432deg) scaleX(1.19038)}
+43.65079%{transform:rotate(20.14917deg) scaleX(1.20364)}
+44.04762%{transform:rotate(19.49828deg) scaleX(1.21237)}
+44.44444%{transform:rotate(18.84489deg) scaleX(1.21659)}
+44.84127%{transform:rotate(18.21569deg) scaleX(1.21641)}
+45.23810%{transform:rotate(17.63997deg) scaleX(1.21199)}
+45.63492%{transform:rotate(17.14856deg) scaleX(1.20353)}
+46.03175%{transform:rotate(16.77266deg) scaleX(1.19129)}
+46.42857%{transform:rotate(16.54258deg) scaleX(1.17556)}
+46.82540%{transform:rotate(16.48631deg) scaleX(1.15667)}
+47.22222%{transform:rotate(16.62812deg) scaleX(1.13498)}
+47.61905%{transform:rotate(16.98700deg) scaleX(1.11092)}
+48.01587%{transform:rotate(17.57522deg) scaleX(1.08495)}
+48.41270%{transform:rotate(18.39676deg) scaleX(1.05757)}
+48.80952%{transform:rotate(19.44601deg) scaleX(1.02929)}
+49.20635%{transform:rotate(20.70665deg) scaleX(1.00062)}
+49.60317%{transform:rotate(22.15109deg) scaleX(0.97201)}
+50.00000%{transform:rotate(23.74060deg) scaleX(0.94387)}
+50.39683%{transform:rotate(25.42638deg) scaleX(0.91651)}
+50.79365%{transform:rotate(27.15148deg) scaleX(0.89013)}
+51.19048%{transform:rotate(28.85369deg) scaleX(0.86482)}
+51.58730%{transform:rotate(30.46884deg) scaleX(0.84063)}
+51.98413%{transform:rotate(31.93435deg) scaleX(0.81752)}
+52.38095%{transform:rotate(33.19242deg) scaleX(0.79547)}
+52.77778%{transform:rotate(34.19299deg) scaleX(0.77453)}
+53.17460%{transform:rotate(34.89612deg) scaleX(0.75481)}
+53.57143%{transform:rotate(35.27438deg) scaleX(0.73657)}
+53.96825%{transform:rotate(35.31502deg) scaleX(0.72017)}
+54.36508%{transform:rotate(35.02225deg) scaleX(0.70611)}
+54.76190%{transform:rotate(34.41920deg) scaleX(0.69496)}
+55.15873%{transform:rotate(33.54864deg) scaleX(0.68734)}
+55.55556%{transform:rotate(32.47162deg) scaleX(0.68381)}
+55.95238%{transform:rotate(31.26306deg) scaleX(0.68487)}
+56.34921%{transform:rotate(30.00433deg) scaleX(0.69084)}
+56.74603%{transform:rotate(28.77384deg) scaleX(0.70189)}
+57.14286%{transform:rotate(27.63782deg) scaleX(0.71797)}
+57.53968%{transform:rotate(26.64340deg) scaleX(0.73887)}
+57.93651%{transform:rotate(25.81551deg) scaleX(0.76421)}
+58.33333%{transform:rotate(25.15758deg) scaleX(0.79347)}
+58.73016%{transform:rotate(24.65522deg) scaleX(0.82603)}
+59.12698%{transform:rotate(24.28145deg) scaleX(0.86120)}
+59.52381%{transform:rotate(24.00217deg) scaleX(0.89820)}
+59.92063%{transform:rotate(23.78100deg) scaleX(0.93622)}
+60.31746%{transform:rotate(23.58298deg) scaleX(0.97442)}
+60.71429%{transform:rotate(23.37719deg) scaleX(1.01198)}
+61.11111%{transform:rotate(23.13827deg) scaleX(1.04808)}
+61.50794%{transform:rotate(22.84726deg) scaleX(1.08198)}
+61.90476%{transform:rotate(22.49184deg) scaleX(1.11301)}
+62.30159%{transform:rotate(22.06625deg) scaleX(1.14061)}
+62.69841%{transform:rotate(21.57105deg) scaleX(1.16432)}
+63.09524%{transform:rotate(21.01277deg) scaleX(1.18381)}
+63.49206%{transform:rotate(20.40348deg) scaleX(1.19888)}
+63.88889%{transform:rotate(19.76032deg) scaleX(1.20942)}
+64.28571%{transform:rotate(19.10491deg) scaleX(1.21544)}
+64.68254%{transform:rotate(18.46264deg) scaleX(1.21700)}
+65.07937%{transform:rotate(17.86189deg) scaleX(1.21425)}
+65.47619%{transform:rotate(17.33300deg) scaleX(1.20738)}
+65.87302%{transform:rotate(16.90718deg) scaleX(1.19662)}
+66.26984%{transform:rotate(16.61526deg) scaleX(1.18225)}
+66.66667%{transform:rotate(16.48631deg) scaleX(1.16458)}
+67.06349%{transform:rotate(16.54627deg) scaleX(1.14396)}
+67.46032%{transform:rotate(16.81645deg) scaleX(1.12080)}
+67.85714%{transform:rotate(17.31196deg) scaleX(1.09554)}
+68.25397%{transform:rotate(18.04028deg) scaleX(1.06866)}
+68.65079%{transform:rotate(18.99978deg) scaleX(1.04068)}
+69.04762%{transform:rotate(20.17853deg) scaleX(1.01210)}
+69.44444%{transform:rotate(21.55349deg) scaleX(0.98342)}
+69.84127%{transform:rotate(23.09030deg) scaleX(0.95505)}
+70.23810%{transform:rotate(24.74401deg) scaleX(0.92735)}
+70.63492%{transform:rotate(26.46062deg) scaleX(0.90055)}
+71.03175%{transform:rotate(28.17965deg) scaleX(0.87481)}
+71.42857%{transform:rotate(29.83731deg) scaleX(0.85017)}
+71.82540%{transform:rotate(31.36995deg) scaleX(0.82663)}
+72.22222%{transform:rotate(32.71749deg) scaleX(0.80416)}
+72.61905%{transform:rotate(33.82647deg) scaleX(0.78277)}
+73.01587%{transform:rotate(34.65262deg) scaleX(0.76254)}
+73.41270%{transform:rotate(35.16324deg) scaleX(0.74367)}
+73.80952%{transform:rotate(35.33941deg) scaleX(0.72648)}
+74.20635%{transform:rotate(35.17833deg) scaleX(0.71142)}
+74.60317%{transform:rotate(34.69536deg) scaleX(0.69903)}
+75.00000%{transform:rotate(33.92543deg) scaleX(0.68992)}
+75.39683%{transform:rotate(32.92264deg) scaleX(0.68469)}
+75.79365%{transform:rotate(31.75710deg) scaleX(0.68387)}
+76.19048%{transform:rotate(30.50865deg) scaleX(0.68785)}
+76.58730%{transform:rotate(29.25804deg) scaleX(0.69686)}
+76.98413%{transform:rotate(28.07739deg) scaleX(0.71095)}
+77.38095%{transform:rotate(27.02207deg) scaleX(0.72996)}
+77.77778%{transform:rotate(26.12602deg) scaleX(0.75357)}
+78.17460%{transform:rotate(25.40094deg) scaleX(0.78133)}
+78.57143%{transform:rotate(24.83901deg) scaleX(0.81265)}
+78.96825%{transform:rotate(24.41761deg) scaleX(0.84687)}
+79.36508%{transform:rotate(24.10487deg) scaleX(0.88323)}
+79.76190%{transform:rotate(23.86480deg) scaleX(0.92094)}
+80.15873%{transform:rotate(23.66150deg) scaleX(0.95917)}
+80.55556%{transform:rotate(23.46220deg) scaleX(0.99709)}
+80.95238%{transform:rotate(23.23917deg) scaleX(1.03387)}
+81.34921%{transform:rotate(22.97085deg) scaleX(1.06873)}
+81.74603%{transform:rotate(22.64225deg) scaleX(1.10098)}
+82.14286%{transform:rotate(22.24501deg) scaleX(1.13001)}
+82.53968%{transform:rotate(21.77719deg) scaleX(1.15532)}
+82.93651%{transform:rotate(21.24300deg) scaleX(1.17653)}
+83.33333%{transform:rotate(20.65233deg) scaleX(1.19339)}
+83.73016%{transform:rotate(20.02036deg) scaleX(1.20575)}
+84.12698%{transform:rotate(19.36699deg) scaleX(1.21357)}
+84.52381%{transform:rotate(18.71621deg) scaleX(1.21690)}
+84.92063%{transform:rotate(18.09530deg) scaleX(1.21586)}
+85.31746%{transform:rotate(17.53394deg) scaleX(1.21061)}
+85.71429%{transform:rotate(17.06315deg) scaleX(1.20138)}
+86.11111%{transform:rotate(16.71404deg) scaleX(1.18842)}
+86.50794%{transform:rotate(16.51658deg) scaleX(1.17202)}
+86.90476%{transform:rotate(16.49813deg) scaleX(1.15254)}
+87.30159%{transform:rotate(16.68203deg) scaleX(1.13034)}
+87.69841%{transform:rotate(17.08604deg) scaleX(1.10586)}
+88.09524%{transform:rotate(17.72090deg) scaleX(1.07957)}
+88.49206%{transform:rotate(18.58876deg) scaleX(1.05197)}
+88.88889%{transform:rotate(19.68194deg) scaleX(1.02357)}
+89.28571%{transform:rotate(20.98191deg) scaleX(0.99488)}
+89.68254%{transform:rotate(22.45881deg) scaleX(0.96633)}
+90.07937%{transform:rotate(24.07172deg) scaleX(0.93833)}
+90.47619%{transform:rotate(25.75635deg) scaleX(0.91136)}
+90.87302%{transform:rotate(27.40974deg) scaleX(0.88620)}
+91.26984%{transform:rotate(28.92257deg) scaleX(0.86343)}
+91.66667%{transform:rotate(30.19416deg) scaleX(0.84343)}
+92.06349%{transform:rotate(31.14328deg) scaleX(0.82644)}
+92.46032%{transform:rotate(31.71693deg) scaleX(0.81268)}
+92.85714%{transform:rotate(31.89599deg) scaleX(0.80238)}
+93.25397%{transform:rotate(31.69700deg) scaleX(0.79579)}
+93.65079%{transform:rotate(31.16968deg) scaleX(0.79313)}
+94.04762%{transform:rotate(30.39001deg) scaleX(0.79453)}
+94.44444%{transform:rotate(29.44944deg) scaleX(0.79995)}
+94.84127%{transform:rotate(28.44210deg) scaleX(0.80911)}
+95.23810%{transform:rotate(27.45255deg) scaleX(0.82149)}
+95.63492%{transform:rotate(26.54669deg) scaleX(0.83633)}
+96.03175%{transform:rotate(25.76735deg) scaleX(0.85275)}
+96.42857%{transform:rotate(25.13447deg) scaleX(0.86975)}
+96.82540%{transform:rotate(24.64871deg) scaleX(0.88637)}
+97.22222%{transform:rotate(24.29680deg) scaleX(0.90173)}
+97.61905%{transform:rotate(24.05718deg) scaleX(0.91510)}
+98.01587%{transform:rotate(23.90502deg) scaleX(0.92598)}
+98.41270%{transform:rotate(23.81611deg) scaleX(0.93412)}
+98.80952%{transform:rotate(23.76943deg) scaleX(0.93952)}
+99.20635%{transform:rotate(23.74850deg) scaleX(0.94252)}
+99.60317%{transform:rotate(23.74155deg) scaleX(0.94370)}
+100.00000%{transform:rotate(23.74060deg) scaleX(0.94387)}
+}
+#mole-show.lowering .mole-brush{animation:moleLower0 950ms linear both}
+@keyframes moleLower0{
+0.00000%{transform:translate3d(0.00000%,0.00000%,0) rotate(-0.00000deg)}
+1.75439%{transform:translate3d(0.00000%,0.00037%,0) rotate(-0.00110deg)}
+3.50877%{transform:translate3d(0.00000%,0.00287%,0) rotate(-0.00860deg)}
+5.26316%{transform:translate3d(0.00000%,0.00942%,0) rotate(-0.02825deg)}
+7.01754%{transform:translate3d(0.00000%,0.02172%,0) rotate(-0.06515deg)}
+8.77193%{transform:translate3d(0.00000%,0.04125%,0) rotate(-0.12375deg)}
+10.52632%{transform:translate3d(0.00000%,0.06930%,0) rotate(-0.20789deg)}
+12.28070%{transform:translate3d(0.00000%,0.10694%,0) rotate(-0.32082deg)}
+14.03509%{transform:translate3d(0.00000%,0.15507%,0) rotate(-0.46522deg)}
+15.78947%{transform:translate3d(0.00000%,0.21441%,0) rotate(-0.64323deg)}
+17.54386%{transform:translate3d(0.00000%,0.28549%,0) rotate(-0.85648deg)}
+19.29825%{transform:translate3d(0.00000%,0.36871%,0) rotate(-1.10612deg)}
+21.05263%{transform:translate3d(0.00000%,0.46427%,0) rotate(-1.39280deg)}
+22.80702%{transform:translate3d(0.00000%,0.57225%,0) rotate(-1.71676deg)}
+24.56140%{transform:translate3d(0.00000%,0.69261%,0) rotate(-2.07782deg)}
+26.31579%{transform:translate3d(0.00000%,0.82514%,0) rotate(-2.47542deg)}
+28.07018%{transform:translate3d(0.00000%,0.96953%,0) rotate(-2.90860deg)}
+29.82456%{transform:translate3d(0.00000%,1.12537%,0) rotate(-3.37610deg)}
+31.57895%{transform:translate3d(0.00000%,1.29211%,0) rotate(-3.87633deg)}
+33.33333%{transform:translate3d(0.00000%,1.46914%,0) rotate(-4.40741deg)}
+35.08772%{transform:translate3d(0.00000%,1.65573%,0) rotate(-4.96719deg)}
+36.84211%{transform:translate3d(0.00000%,1.85110%,0) rotate(-5.55330deg)}
+38.59649%{transform:translate3d(0.00000%,2.05438%,0) rotate(-6.16314deg)}
+40.35088%{transform:translate3d(0.00000%,2.26464%,0) rotate(-6.79393deg)}
+42.10526%{transform:translate3d(0.00000%,2.48091%,0) rotate(-7.44273deg)}
+43.85965%{transform:translate3d(0.00000%,2.70215%,0) rotate(-8.10644deg)}
+45.61404%{transform:translate3d(0.00000%,2.92729%,0) rotate(-8.78186deg)}
+47.36842%{transform:translate3d(0.00000%,3.15524%,0) rotate(-9.46573deg)}
+49.12281%{transform:translate3d(0.00000%,3.38489%,0) rotate(-10.15468deg)}
+50.87719%{transform:translate3d(0.00000%,3.61511%,0) rotate(-10.84532deg)}
+52.63158%{transform:translate3d(0.00000%,3.84476%,0) rotate(-11.53427deg)}
+54.38596%{transform:translate3d(0.00000%,4.07271%,0) rotate(-12.21814deg)}
+56.14035%{transform:translate3d(0.00000%,4.29785%,0) rotate(-12.89356deg)}
+57.89474%{transform:translate3d(0.00000%,4.51909%,0) rotate(-13.55727deg)}
+59.64912%{transform:translate3d(0.00000%,4.73536%,0) rotate(-14.20607deg)}
+61.40351%{transform:translate3d(0.00000%,4.94562%,0) rotate(-14.83686deg)}
+63.15789%{transform:translate3d(0.00000%,5.14890%,0) rotate(-15.44670deg)}
+64.91228%{transform:translate3d(0.00000%,5.34427%,0) rotate(-16.03281deg)}
+66.66667%{transform:translate3d(0.00000%,5.53086%,0) rotate(-16.59259deg)}
+68.42105%{transform:translate3d(0.00000%,5.70789%,0) rotate(-17.12367deg)}
+70.17544%{transform:translate3d(0.00000%,5.87463%,0) rotate(-17.62390deg)}
+71.92982%{transform:translate3d(0.00000%,6.03047%,0) rotate(-18.09140deg)}
+73.68421%{transform:translate3d(0.00000%,6.17486%,0) rotate(-18.52458deg)}
+75.43860%{transform:translate3d(0.00000%,6.30739%,0) rotate(-18.92218deg)}
+77.19298%{transform:translate3d(0.00000%,6.42775%,0) rotate(-19.28324deg)}
+78.94737%{transform:translate3d(0.00000%,6.53573%,0) rotate(-19.60720deg)}
+80.70175%{transform:translate3d(0.00000%,6.63129%,0) rotate(-19.89388deg)}
+82.45614%{transform:translate3d(0.00000%,6.71451%,0) rotate(-20.14352deg)}
+84.21053%{transform:translate3d(0.00000%,6.78559%,0) rotate(-20.35677deg)}
+85.96491%{transform:translate3d(0.00000%,6.84493%,0) rotate(-20.53478deg)}
+87.71930%{transform:translate3d(0.00000%,6.89306%,0) rotate(-20.67918deg)}
+89.47368%{transform:translate3d(0.00000%,6.93070%,0) rotate(-20.79211deg)}
+91.22807%{transform:translate3d(0.00000%,6.95875%,0) rotate(-20.87625deg)}
+92.98246%{transform:translate3d(0.00000%,6.97828%,0) rotate(-20.93485deg)}
+94.73684%{transform:translate3d(0.00000%,6.99058%,0) rotate(-20.97175deg)}
+96.49123%{transform:translate3d(0.00000%,6.99713%,0) rotate(-20.99140deg)}
+98.24561%{transform:translate3d(0.00000%,6.99963%,0) rotate(-20.99890deg)}
+100.00000%{transform:translate3d(0.00000%,7.00000%,0) rotate(-21.00000deg)}
+}
+#mole-show.lowering .arm1{animation:moleLower1 950ms linear both}
+@keyframes moleLower1{
+0.00000%{transform:rotate(-0.23494deg) scaleX(0.97551)}
+1.75439%{transform:rotate(-0.23422deg) scaleX(0.97550)}
+3.50877%{transform:rotate(-0.22931deg) scaleX(0.97546)}
+5.26316%{transform:rotate(-0.21645deg) scaleX(0.97534)}
+7.01754%{transform:rotate(-0.19230deg) scaleX(0.97513)}
+8.77193%{transform:rotate(-0.15389deg) scaleX(0.97478)}
+10.52632%{transform:rotate(-0.09866deg) scaleX(0.97429)}
+12.28070%{transform:rotate(-0.02439deg) scaleX(0.97364)}
+14.03509%{transform:rotate(0.07085deg) scaleX(0.97280)}
+15.78947%{transform:rotate(0.18864deg) scaleX(0.97178)}
+17.54386%{transform:rotate(0.33032deg) scaleX(0.97057)}
+19.29825%{transform:rotate(0.49697deg) scaleX(0.96917)}
+21.05263%{transform:rotate(0.68938deg) scaleX(0.96757)}
+22.80702%{transform:rotate(0.90815deg) scaleX(0.96579)}
+24.56140%{transform:rotate(1.15363deg) scaleX(0.96384)}
+26.31579%{transform:rotate(1.42593deg) scaleX(0.96173)}
+28.07018%{transform:rotate(1.72497deg) scaleX(0.95948)}
+29.82456%{transform:rotate(2.05043deg) scaleX(0.95710)}
+31.57895%{transform:rotate(2.40176deg) scaleX(0.95462)}
+33.33333%{transform:rotate(2.77819deg) scaleX(0.95206)}
+35.08772%{transform:rotate(3.17874deg) scaleX(0.94945)}
+36.84211%{transform:rotate(3.60218deg) scaleX(0.94680)}
+38.59649%{transform:rotate(4.04707deg) scaleX(0.94414)}
+40.35088%{transform:rotate(4.51175deg) scaleX(0.94151)}
+42.10526%{transform:rotate(4.99432deg) scaleX(0.93892)}
+43.85965%{transform:rotate(5.49269deg) scaleX(0.93639)}
+45.61404%{transform:rotate(6.00458deg) scaleX(0.93396)}
+47.36842%{transform:rotate(6.52751deg) scaleX(0.93163)}
+49.12281%{transform:rotate(7.05886deg) scaleX(0.92942)}
+50.87719%{transform:rotate(7.59587deg) scaleX(0.92736)}
+52.63158%{transform:rotate(8.13566deg) scaleX(0.92545)}
+54.38596%{transform:rotate(8.67530deg) scaleX(0.92370)}
+56.14035%{transform:rotate(9.21179deg) scaleX(0.92211)}
+57.89474%{transform:rotate(9.74215deg) scaleX(0.92070)}
+59.64912%{transform:rotate(10.26340deg) scaleX(0.91945)}
+61.40351%{transform:rotate(10.77265deg) scaleX(0.91837)}
+63.15789%{transform:rotate(11.26710deg) scaleX(0.91745)}
+64.91228%{transform:rotate(11.74409deg) scaleX(0.91668)}
+66.66667%{transform:rotate(12.20112deg) scaleX(0.91605)}
+68.42105%{transform:rotate(12.63590deg) scaleX(0.91555)}
+70.17544%{transform:rotate(13.04635deg) scaleX(0.91516)}
+71.92982%{transform:rotate(13.43068deg) scaleX(0.91488)}
+73.68421%{transform:rotate(13.78733deg) scaleX(0.91468)}
+75.43860%{transform:rotate(14.11508deg) scaleX(0.91455)}
+77.19298%{transform:rotate(14.41299deg) scaleX(0.91448)}
+78.94737%{transform:rotate(14.68048deg) scaleX(0.91446)}
+80.70175%{transform:rotate(14.91731deg) scaleX(0.91447)}
+82.45614%{transform:rotate(15.12361deg) scaleX(0.91450)}
+84.21053%{transform:rotate(15.29989deg) scaleX(0.91454)}
+85.96491%{transform:rotate(15.44707deg) scaleX(0.91459)}
+87.71930%{transform:rotate(15.56646deg) scaleX(0.91463)}
+89.47368%{transform:rotate(15.65985deg) scaleX(0.91467)}
+91.22807%{transform:rotate(15.72943deg) scaleX(0.91471)}
+92.98246%{transform:rotate(15.77789deg) scaleX(0.91473)}
+94.73684%{transform:rotate(15.80840deg) scaleX(0.91475)}
+96.49123%{transform:rotate(15.82465deg) scaleX(0.91476)}
+98.24561%{transform:rotate(15.83085deg) scaleX(0.91476)}
+100.00000%{transform:rotate(15.83176deg) scaleX(0.91476)}
+}
+#mole-show.lowering .arm2{animation:moleLower2 950ms linear both}
+@keyframes moleLower2{
+0.00000%{transform:rotate(23.74060deg) scaleX(0.94387)}
+1.75439%{transform:rotate(23.74130deg) scaleX(0.94388)}
+3.50877%{transform:rotate(23.74606deg) scaleX(0.94391)}
+5.26316%{transform:rotate(23.75851deg) scaleX(0.94399)}
+7.01754%{transform:rotate(23.78189deg) scaleX(0.94414)}
+8.77193%{transform:rotate(23.81900deg) scaleX(0.94437)}
+10.52632%{transform:rotate(23.87226deg) scaleX(0.94472)}
+12.28070%{transform:rotate(23.94368deg) scaleX(0.94518)}
+14.03509%{transform:rotate(24.03489deg) scaleX(0.94577)}
+15.78947%{transform:rotate(24.14717deg) scaleX(0.94650)}
+17.54386%{transform:rotate(24.28145deg) scaleX(0.94739)}
+19.29825%{transform:rotate(24.43830deg) scaleX(0.94843)}
+21.05263%{transform:rotate(24.61798deg) scaleX(0.94964)}
+22.80702%{transform:rotate(24.82046deg) scaleX(0.95102)}
+24.56140%{transform:rotate(25.04540deg) scaleX(0.95257)}
+26.31579%{transform:rotate(25.29221deg) scaleX(0.95431)}
+28.07018%{transform:rotate(25.56003deg) scaleX(0.95622)}
+29.82456%{transform:rotate(25.84780deg) scaleX(0.95832)}
+31.57895%{transform:rotate(26.15424deg) scaleX(0.96059)}
+33.33333%{transform:rotate(26.47789deg) scaleX(0.96305)}
+35.08772%{transform:rotate(26.81714deg) scaleX(0.96567)}
+36.84211%{transform:rotate(27.17021deg) scaleX(0.96847)}
+38.59649%{transform:rotate(27.53526deg) scaleX(0.97143)}
+40.35088%{transform:rotate(27.91033deg) scaleX(0.97454)}
+42.10526%{transform:rotate(28.29340deg) scaleX(0.97779)}
+43.85965%{transform:rotate(28.68242deg) scaleX(0.98118)}
+45.61404%{transform:rotate(29.07531deg) scaleX(0.98468)}
+47.36842%{transform:rotate(29.46998deg) scaleX(0.98829)}
+49.12281%{transform:rotate(29.86441deg) scaleX(0.99198)}
+50.87719%{transform:rotate(30.25656deg) scaleX(0.99574)}
+52.63158%{transform:rotate(30.64449deg) scaleX(0.99955)}
+54.38596%{transform:rotate(31.02632deg) scaleX(1.00339)}
+56.14035%{transform:rotate(31.40026deg) scaleX(1.00723)}
+57.89474%{transform:rotate(31.76461deg) scaleX(1.01107)}
+59.64912%{transform:rotate(32.11780deg) scaleX(1.01486)}
+61.40351%{transform:rotate(32.45834deg) scaleX(1.01860)}
+63.15789%{transform:rotate(32.78491deg) scaleX(1.02225)}
+64.91228%{transform:rotate(33.09630deg) scaleX(1.02581)}
+66.66667%{transform:rotate(33.39143deg) scaleX(1.02924)}
+68.42105%{transform:rotate(33.66936deg) scaleX(1.03252)}
+70.17544%{transform:rotate(33.92932deg) scaleX(1.03565)}
+71.92982%{transform:rotate(34.17066deg) scaleX(1.03859)}
+73.68421%{transform:rotate(34.39290deg) scaleX(1.04134)}
+75.43860%{transform:rotate(34.59570deg) scaleX(1.04388)}
+77.19298%{transform:rotate(34.77889deg) scaleX(1.04620)}
+78.94737%{transform:rotate(34.94246deg) scaleX(1.04829)}
+80.70175%{transform:rotate(35.08659deg) scaleX(1.05015)}
+82.45614%{transform:rotate(35.21162deg) scaleX(1.05178)}
+84.21053%{transform:rotate(35.31807deg) scaleX(1.05318)}
+85.96491%{transform:rotate(35.40668deg) scaleX(1.05435)}
+87.71930%{transform:rotate(35.47840deg) scaleX(1.05530)}
+89.47368%{transform:rotate(35.53438deg) scaleX(1.05604)}
+91.22807%{transform:rotate(35.57603deg) scaleX(1.05660)}
+92.98246%{transform:rotate(35.60501deg) scaleX(1.05698)}
+94.73684%{transform:rotate(35.62325deg) scaleX(1.05723)}
+96.49123%{transform:rotate(35.63295deg) scaleX(1.05736)}
+98.24561%{transform:rotate(35.63665deg) scaleX(1.05741)}
+100.00000%{transform:rotate(35.63720deg) scaleX(1.05742)}
+}
+@media(prefers-reduced-motion:reduce){#mole-show.raising .mole-arm,#mole-show.scrubbing .mole-arm,#mole-show.lowering .mole-arm,#mole-show.raising .mole-brush,#mole-show.scrubbing .mole-brush,#mole-show.lowering .mole-brush{animation:none}}
+
+
+/* Frog in a deckchair: real page curl as a separate layer, umbrella sway. */
+#garden{--frog-sheet:url("assets/frosch-spritesheet.webp")}
+#frog,#frog-show{position:absolute;left:37.5%;top:27%;width:17.5%;aspect-ratio:1;pointer-events:none;opacity:0}
+#frog.visible,#frog-show.visible{opacity:1}#frog.during-show{opacity:0}
+#frog-show{z-index:8;left:28.5%;top:12%;width:43%;transform-origin:0 0;transform:translate3d(20.93023%,19.63252%,0) scale(.40697674);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#frog-show.focused{transform:translate3d(0,0,0) scale(1)}
+.frog-body,.frog-umbrella,.frog-book,.frog-page{position:absolute;aspect-ratio:1;background-image:var(--frog-sheet);background-repeat:no-repeat;background-size:200% 200%;pointer-events:none}
+.frog-body{left:11%;top:45%;width:68%;background-position:0 0;z-index:2}
+.frog-umbrella{left:2%;top:-13%;width:100%;background-position:100% 0;z-index:1;transform-origin:50% 91%;transform:rotate(0deg) scaleX(1);transition:transform 1100ms cubic-bezier(.25,.65,.25,1);will-change:transform}
+#frog-show.folded .frog-umbrella{transform:rotate(0deg) scaleX(.10)}
+#frog-show.swaying .frog-umbrella{animation:frogUmbrella 5700ms ease-in-out both}
+@keyframes frogUmbrella{
+ 0%,100%{transform:rotate(0deg) scaleX(1)}
+ 24%{transform:rotate(-2.2deg) scaleX(1)}
+ 66%{transform:rotate(2.4deg) scaleX(1)}
+}
+.frog-reader{position:absolute;left:28%;top:64%;width:40.12%;aspect-ratio:1;z-index:3;transform-origin:50% 57%;will-change:transform}
+.frog-book,.frog-page{inset:0;width:100%}
+.frog-book{background-position:0 100%}
+.frog-page{background-position:100% 100%;clip-path:polygon(47.7% 41.5%,48% 32%,53% 24%,60% 17%,69% 12.5%,76% 10.2%,79% 7%,80% 12%,76% 20%,70% 26%,66% 31%,61% 36%,55% 40%,50% 42%);transform-origin:49.5% 40%;opacity:0;transform:scaleX(1) scaleY(.02);will-change:transform,opacity}
+#frog-show.turning .frog-page{animation:frogTurn 1500ms linear both}
+#frog-show.turning .frog-reader{animation:frogBookMove 1500ms ease-in-out both}
+@keyframes frogBookMove{
+ 0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+ 47%{transform:translate3d(0,-1.3%,0) rotate(-1.6deg)}
+}
+#frog-hit{position:absolute;left:5%;right:5%;top:-10%;bottom:-12%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:5}
+@media(prefers-reduced-motion:reduce){#frog-show,.frog-umbrella{transition:none!important}#frog-show.swaying .frog-umbrella,#frog-show.turning .frog-page,#frog-show.turning .frog-reader{animation:none}}
+@keyframes frogTurn{
+0.00000%{opacity:0.00000;transform:scaleX(1.00000) scaleY(0.02000)}
+1.11111%{opacity:0.11111;transform:scaleX(0.99939) scaleY(0.13068)}
+2.22222%{opacity:0.22222;transform:scaleX(0.99756) scaleY(0.19360)}
+3.33333%{opacity:0.33333;transform:scaleX(0.99452) scaleY(0.24580)}
+4.44444%{opacity:0.44444;transform:scaleX(0.99027) scaleY(0.29198)}
+5.55556%{opacity:0.55556;transform:scaleX(0.98481) scaleY(0.33406)}
+6.66667%{opacity:0.66667;transform:scaleX(0.97815) scaleY(0.37306)}
+7.77778%{opacity:0.77778;transform:scaleX(0.97030) scaleY(0.40960)}
+8.88889%{opacity:0.88889;transform:scaleX(0.96126) scaleY(0.44408)}
+10.00000%{opacity:1.00000;transform:scaleX(0.95106) scaleY(0.47679)}
+11.11111%{opacity:1.00000;transform:scaleX(0.93969) scaleY(0.50793)}
+12.22222%{opacity:1.00000;transform:scaleX(0.92718) scaleY(0.53767)}
+13.33333%{opacity:1.00000;transform:scaleX(0.91355) scaleY(0.56611)}
+14.44444%{opacity:1.00000;transform:scaleX(0.89879) scaleY(0.59335)}
+15.55556%{opacity:1.00000;transform:scaleX(0.88295) scaleY(0.61948)}
+16.66667%{opacity:1.00000;transform:scaleX(0.86603) scaleY(0.64453)}
+17.77778%{opacity:1.00000;transform:scaleX(0.84805) scaleY(0.66858)}
+18.88889%{opacity:1.00000;transform:scaleX(0.82904) scaleY(0.69165)}
+20.00000%{opacity:1.00000;transform:scaleX(0.80902) scaleY(0.71377)}
+21.11111%{opacity:1.00000;transform:scaleX(0.78801) scaleY(0.73499)}
+22.22222%{opacity:1.00000;transform:scaleX(0.76604) scaleY(0.75531)}
+23.33333%{opacity:1.00000;transform:scaleX(0.74314) scaleY(0.77476)}
+24.44444%{opacity:1.00000;transform:scaleX(0.71934) scaleY(0.79335)}
+25.55556%{opacity:1.00000;transform:scaleX(0.69466) scaleY(0.81110)}
+26.66667%{opacity:1.00000;transform:scaleX(0.66913) scaleY(0.82802)}
+27.77778%{opacity:1.00000;transform:scaleX(0.64279) scaleY(0.84412)}
+28.88889%{opacity:1.00000;transform:scaleX(0.61566) scaleY(0.85941)}
+30.00000%{opacity:1.00000;transform:scaleX(0.58779) scaleY(0.87388)}
+31.11111%{opacity:1.00000;transform:scaleX(0.55919) scaleY(0.88756)}
+32.22222%{opacity:1.00000;transform:scaleX(0.52992) scaleY(0.90044)}
+33.33333%{opacity:1.00000;transform:scaleX(0.50000) scaleY(0.91253)}
+34.44444%{opacity:1.00000;transform:scaleX(0.46947) scaleY(0.92382)}
+35.55556%{opacity:1.00000;transform:scaleX(0.43837) scaleY(0.93433)}
+36.66667%{opacity:1.00000;transform:scaleX(0.40674) scaleY(0.94406)}
+37.77778%{opacity:1.00000;transform:scaleX(0.37461) scaleY(0.95300)}
+38.88889%{opacity:1.00000;transform:scaleX(0.34202) scaleY(0.96117)}
+40.00000%{opacity:1.00000;transform:scaleX(0.30902) scaleY(0.96855)}
+41.11111%{opacity:1.00000;transform:scaleX(0.27564) scaleY(0.97515)}
+42.22222%{opacity:1.00000;transform:scaleX(0.24192) scaleY(0.98098)}
+43.33333%{opacity:1.00000;transform:scaleX(0.20791) scaleY(0.98603)}
+44.44444%{opacity:1.00000;transform:scaleX(0.17365) scaleY(0.99030)}
+45.55556%{opacity:1.00000;transform:scaleX(0.13917) scaleY(0.99379)}
+46.66667%{opacity:1.00000;transform:scaleX(0.10453) scaleY(0.99651)}
+47.77778%{opacity:1.00000;transform:scaleX(0.06976) scaleY(0.99845)}
+48.88889%{opacity:1.00000;transform:scaleX(0.03490) scaleY(0.99961)}
+50.00000%{opacity:1.00000;transform:scaleX(0.00000) scaleY(1.00000)}
+51.11111%{opacity:1.00000;transform:scaleX(-0.03490) scaleY(0.99961)}
+52.22222%{opacity:1.00000;transform:scaleX(-0.06976) scaleY(0.99845)}
+53.33333%{opacity:1.00000;transform:scaleX(-0.10453) scaleY(0.99651)}
+54.44444%{opacity:1.00000;transform:scaleX(-0.13917) scaleY(0.99379)}
+55.55556%{opacity:1.00000;transform:scaleX(-0.17365) scaleY(0.99030)}
+56.66667%{opacity:1.00000;transform:scaleX(-0.20791) scaleY(0.98603)}
+57.77778%{opacity:1.00000;transform:scaleX(-0.24192) scaleY(0.98098)}
+58.88889%{opacity:1.00000;transform:scaleX(-0.27564) scaleY(0.97515)}
+60.00000%{opacity:1.00000;transform:scaleX(-0.30902) scaleY(0.96855)}
+61.11111%{opacity:1.00000;transform:scaleX(-0.34202) scaleY(0.96117)}
+62.22222%{opacity:1.00000;transform:scaleX(-0.37461) scaleY(0.95300)}
+63.33333%{opacity:1.00000;transform:scaleX(-0.40674) scaleY(0.94406)}
+64.44444%{opacity:1.00000;transform:scaleX(-0.43837) scaleY(0.93433)}
+65.55556%{opacity:1.00000;transform:scaleX(-0.46947) scaleY(0.92382)}
+66.66667%{opacity:1.00000;transform:scaleX(-0.50000) scaleY(0.91253)}
+67.77778%{opacity:1.00000;transform:scaleX(-0.52992) scaleY(0.90044)}
+68.88889%{opacity:1.00000;transform:scaleX(-0.55919) scaleY(0.88756)}
+70.00000%{opacity:1.00000;transform:scaleX(-0.58779) scaleY(0.87388)}
+71.11111%{opacity:1.00000;transform:scaleX(-0.61566) scaleY(0.85941)}
+72.22222%{opacity:1.00000;transform:scaleX(-0.64279) scaleY(0.84412)}
+73.33333%{opacity:1.00000;transform:scaleX(-0.66913) scaleY(0.82802)}
+74.44444%{opacity:1.00000;transform:scaleX(-0.69466) scaleY(0.81110)}
+75.55556%{opacity:1.00000;transform:scaleX(-0.71934) scaleY(0.79335)}
+76.66667%{opacity:1.00000;transform:scaleX(-0.74314) scaleY(0.77476)}
+77.77778%{opacity:1.00000;transform:scaleX(-0.76604) scaleY(0.75531)}
+78.88889%{opacity:1.00000;transform:scaleX(-0.78801) scaleY(0.73499)}
+80.00000%{opacity:1.00000;transform:scaleX(-0.80902) scaleY(0.71377)}
+81.11111%{opacity:1.00000;transform:scaleX(-0.82904) scaleY(0.69165)}
+82.22222%{opacity:1.00000;transform:scaleX(-0.84805) scaleY(0.66858)}
+83.33333%{opacity:1.00000;transform:scaleX(-0.86603) scaleY(0.64453)}
+84.44444%{opacity:1.00000;transform:scaleX(-0.88295) scaleY(0.61948)}
+85.55556%{opacity:1.00000;transform:scaleX(-0.89879) scaleY(0.59335)}
+86.66667%{opacity:1.00000;transform:scaleX(-0.91355) scaleY(0.56611)}
+87.77778%{opacity:1.00000;transform:scaleX(-0.92718) scaleY(0.53767)}
+88.88889%{opacity:1.00000;transform:scaleX(-0.93969) scaleY(0.50793)}
+90.00000%{opacity:1.00000;transform:scaleX(-0.95106) scaleY(0.47679)}
+91.11111%{opacity:0.88889;transform:scaleX(-0.96126) scaleY(0.44408)}
+92.22222%{opacity:0.77778;transform:scaleX(-0.97030) scaleY(0.40960)}
+93.33333%{opacity:0.66667;transform:scaleX(-0.97815) scaleY(0.37306)}
+94.44444%{opacity:0.55556;transform:scaleX(-0.98481) scaleY(0.33406)}
+95.55556%{opacity:0.44444;transform:scaleX(-0.99027) scaleY(0.29198)}
+96.66667%{opacity:0.33333;transform:scaleX(-0.99452) scaleY(0.24580)}
+97.77778%{opacity:0.22222;transform:scaleX(-0.99756) scaleY(0.19360)}
+98.88889%{opacity:0.11111;transform:scaleX(-0.99939) scaleY(0.13068)}
+100.00000%{opacity:0.00000;transform:scaleX(-1.00000) scaleY(0.02000)}
+}
+/* The impossible rain moves ONLY upwards, from the frog to the umbrella. */
+.frog-rain{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 550ms ease;overflow:visible}
+#frog-show.raining .frog-rain{opacity:1}#frog-show.drying .frog-rain{opacity:0}
+.rain-track{position:absolute;inset:0;opacity:0;pointer-events:none;will-change:transform,opacity}
+.rain-track i{position:absolute;left:var(--rx);top:var(--ry);width:1.65%;height:4.1%;border-radius:65% 65% 48% 48%;background:radial-gradient(ellipse at 34% 22%,#fff 0%,#d1f6ff 20%,#69c9f4 47%,#2582ba 78%,#1976a4 100%);box-shadow:0 0 1px 1px #effaff88,0 1px 3px #204a6280;transform:translate(-50%,-50%);pointer-events:none}
+.rain-track i::after{content:"";position:absolute;left:32%;top:75%;width:36%;height:130%;background:linear-gradient(to bottom,#91dcfaad,transparent);border-radius:0 0 100% 100%}
+#frog-show.raining .rain-track{animation:rainUp var(--flight) linear var(--lag) infinite}
+@keyframes rainUp{
+ 0%{opacity:0;transform:translate3d(0,0,0)}
+ 8%{opacity:1}
+ 83%{opacity:1}
+ 100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}
+}
+@media(prefers-reduced-motion:reduce){#frog-show.raining .rain-track{animation:none;opacity:0}}
+
+/* Candy cane shed: the pieces rise from the same fixed foundation, then roof settles. */
+#garden{--house-art:url("assets/zuckerstangenhaus.webp")}
+#house,#house-show{position:absolute;left:75%;top:18%;width:23%;aspect-ratio:1;pointer-events:none;opacity:0}
+#house.visible,#house-show.visible{opacity:1}#house.during-show{opacity:0}
+#house-show{z-index:9;left:26%;top:7%;width:48%;transform-origin:0 0;transform:translate3d(102.08333%,12.89773%,0) scale(.47916667);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#house-show.focused{transform:translate3d(0,0,0) scale(1)}
+.house-finished,.house-piece{position:absolute;inset:0;background-image:var(--house-art);background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
+#house-show .house-finished{opacity:0;transition:opacity 300ms ease;z-index:2}
+#house-show.assembled .house-finished{opacity:1}
+.house-build{position:absolute;inset:0;opacity:1;transition:opacity 350ms ease;pointer-events:none}
+#house-show.assembled .house-build{opacity:0}
+.house-piece{opacity:0;will-change:transform,opacity}
+.house-base{clip-path:polygon(0 84%,38% 89%,100% 85%,100% 100%,0 100%);transform-origin:50% 95%}
+.house-walls{position:absolute;inset:0;clip-path:polygon(0 39.5%,34% 37.5%,68.5% 13%,100% 40%,100% 91%,37.5% 96%,0 91%);pointer-events:none}
+.house-wall{clip-path:inset(0 var(--right) 0 var(--left));transform-origin:50% 92%}
+.house-roof{clip-path:polygon(0 0,100% 0,100% 45.5%,92% 43.5%,68.5% 14.5%,35.2% 40.2%,0 45%);transform-origin:50% 50%}
+#house-show.building .house-base{animation:houseBase 690ms ease-out both}
+#house-show.building .house-wall{animation:houseCane 850ms cubic-bezier(.22,.7,.25,1) var(--lag) both}
+#house-show.building .house-roof{animation:houseRoof 1100ms cubic-bezier(.2,.7,.25,1) 3350ms both}
+@keyframes houseBase{
+ 0%{opacity:0;transform:translate3d(0,6%,0) scale(.2,.6)}
+ 35%{opacity:1}
+ 85%{opacity:1;transform:translate3d(0,0,0) scale(1.02,1)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1,1)}
+}
+@keyframes houseCane{
+ 0%{opacity:0;transform:translate3d(0,2%,0) scaleY(.035)}
+ 20%{opacity:1}
+ 82%{opacity:1;transform:translate3d(0,0,0) scaleY(1.025)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scaleY(1)}
+}
+@keyframes houseRoof{
+ 0%{opacity:0;transform:translate3d(0,-18%,0) scale(.93)}
+ 35%{opacity:1}
+ 83%{opacity:1;transform:translate3d(0,1%,0) scale(1)}
+ 100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.house-glint{position:absolute;left:var(--x);top:var(--y);width:7%;aspect-ratio:1;opacity:0;z-index:3;pointer-events:none;transform:translate(-50%,-50%) scale(.1);background:radial-gradient(ellipse at center,#fff 0%,#fff5b0 22%,#ffd98090 38%,transparent 68%)}
+.house-glint::before,.house-glint::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:100%;background:linear-gradient(transparent,#fffcea 50%,transparent);transform:translate(-50%,-50%);border-radius:100%}
+.house-glint::after{transform:translate(-50%,-50%) rotate(90deg)}
+#house-show.sparkling .house-glint{animation:houseGlint 1050ms ease-in-out var(--lag) both}
+@keyframes houseGlint{
+ 0%,100%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(0deg)}
+ 45%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(15deg)}
+}
+#house-hit{position:absolute;left:4%;right:4%;top:3%;bottom:3%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:5}
+@media(prefers-reduced-motion:reduce){#house-show{transition:none!important}#house-show.building .house-piece{animation:none;opacity:1}#house-show.sparkling .house-glint{animation:none}}
+
+
+/* Articulated gnomes: exactly the same character size, physically continuous motion. */
+#gnomes,#gnomes-show{position:absolute;left:75%;top:18%;width:23%;aspect-ratio:1;pointer-events:none;opacity:0}
+#gnomes.visible,#gnomes-show.visible{opacity:1}#gnomes.during-show{opacity:0}
+#gnomes-show{z-index:10;left:26%;top:7%;width:48%;transform-origin:0 0;transform:translate3d(102.08333%,12.89773%,0) scale(.47916667);transition:transform 1050ms cubic-bezier(.45,0,.2,1);will-change:transform}
+#gnomes-show.focused{transform:translate3d(0,0,0) scale(1)}
+.gnome-canvas{position:absolute;left:-60.833333%;top:-13.333333%;width:166.666667%;height:130%;pointer-events:none;display:block;transition:opacity 220ms ease}
+#gnomes-show.restarting .gnome-canvas{opacity:0}
+#scene:has(#gnomes.visible) #house .house-finished{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 41.833%,2.1667% 41.833%,14.1667% 33.5%,12.1667% 31.1667%,0 39.6667%)}
+.gnome-hit{position:absolute;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:6}
+#gnome-hit-ground{left:-29%;top:65%;width:37%;height:34%}
+#gnome-hit-middle{left:-26%;top:42%;width:38%;height:35%}
+#gnome-hit-roof{left:-8%;top:6%;width:35%;height:42%}
+@media(prefers-reduced-motion:reduce){#gnomes-show,.gnome-canvas{transition:none!important}}
+
+/* Paper kite, individual unlock/replay; stays in the sky between the existing motifs. */
+#kite{position:absolute;left:53.875%;top:.2%;width:17.0625%;aspect-ratio:780/920;pointer-events:none;opacity:0}
+#kite-show{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:11}
+#kite.visible,#kite-show.visible{opacity:1}#kite.during-show{opacity:0}
+#garden.kite-spotlight{background:#c9c9c9}
+#scene{transition:transform 900ms cubic-bezier(.45,0,.2,1),filter 700ms ease,opacity 700ms ease}
+#scene.kite-muted{filter:grayscale(1) brightness(.86) blur(2px);opacity:.40}
+.kite-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;transition:opacity 200ms ease}
+#kite-show.restarting .kite-canvas{opacity:0}
+.kite-hit{position:absolute;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:20%;z-index:6}
+#kite-hit{left:23.6%;top:2%;width:64%;height:48%;clip-path:polygon(48% 0,85% 35%,100% 83%,89% 87%,49% 100%,8% 60%,0 58%,19% 34%)}
+#kite-tail-hit{left:42%;top:49%;width:25.5%;height:44%}
+@media(prefers-reduced-motion:reduce){#kite-show,.kite-canvas{transition:none!important}}
+
+#wurst{position:absolute;left:9.785714%;top:50.253807%;width:9.714286%;aspect-ratio:340/570;pointer-events:none;opacity:0}
+#wurst-show{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:12}
+#wurst.visible,#wurst-show.visible{opacity:1}#wurst.during-show{opacity:0}
+.wurst-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#wurst-hit{position:absolute;left:15%;right:15%;top:5%;bottom:1%;border:0;background:transparent;cursor:pointer;pointer-events:auto;border-radius:30%;z-index:6}
+#scene.wurst-focus{filter:brightness(.92) blur(1px)}
+
+/* Embedded view scales the entire landscape to the actual iframe viewport. */
+html.integrated,html.integrated body{background:#edf1df;min-height:100%;height:100%;overflow:auto}
+html.integrated body{padding:6px;display:grid;place-items:center}
+html.integrated main{width:min(100%,calc((100dvh - 55px) * 1.7778));max-width:1120px}
+html.integrated h1{display:none}html.integrated #hint{margin:5px 0 0;min-height:1.45em;font-size:clamp(13px,2.4vw,16px)}
+</style></head><body><main><h1>Der verrückte Garten</h1><div id="garden"><div id="scene"><img id="background" alt="Sonnige Blumenwiese mit großem Baum" src="assets/garten.webp"><div class="pot p0" id="pot0"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.webp" alt="" draggable="false"></span><button class="hotspot" id="hit0" aria-label="Rote Teekanne: Animation wiederholen" hidden></button></div><div class="pot p1" id="pot1"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.webp" alt="" draggable="false"></span><button class="hotspot" id="hit1" aria-label="Weiße Teekanne: Animation wiederholen" hidden></button></div><div class="pot p2" id="pot2"><span class="stem"></span><span class="bud closed" aria-hidden="true"></span><span class="bud open" aria-hidden="true"></span><span class="cup"><img src="assets/teekannen.webp" alt="" draggable="false"></span><button class="hotspot" id="hit2" aria-label="Lilae Teekanne: Animation wiederholen" hidden></button></div><div id="house" role="img" aria-label="Gartenhaus aus Zuckerstangen"><span class="house-finished"></span><button id="house-hit" aria-label="Gartenhaus-Animation wiederholen" hidden></button></div><div id="frog" role="img" aria-label="Frosch mit Gummistiefeln und Regenschirm liest im Liegestuhl"><span class="frog-umbrella" aria-hidden="true"></span><span class="frog-body" aria-hidden="true"></span><span class="frog-reader" aria-hidden="true"><span class="frog-book"></span><span class="frog-page"></span></span><button id="frog-hit" aria-label="Frosch-Animation wiederholen" hidden></button></div><div id="snail"><div id="snail-art"><img id="snail-still" draggable="false" alt="Schnecke mit geöffneter Tür" src="assets/schnecke-offen.webp"></div><button id="snail-hit" aria-label="Schnecken-Animation wiederholen" hidden></button></div><div id="flower"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><button id="flower-hit" aria-label="Blumen-Animation wiederholen" hidden></button></div><div id="headstand" role="img" aria-label="Zwei Blumen machen Kopfstand"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span><button id="headstand-hit" aria-label="Kopfstand-Animation wiederholen" hidden></button></div><div id="mole" role="img" aria-label="Maulwurf mit Schrubber"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><button id="mole-hit" aria-label="Maulwurf-Animation wiederholen" hidden></button></div><div id="gnomes" role="img" aria-label="Drei Zwerge bilden eine Räuberleiter"><canvas class="gnome-canvas" id="gnome-final" width="1000" height="780" aria-hidden="true"></canvas><button id="gnome-hit-ground" class="gnome-hit" aria-label="Zwergenanimation wiederholen" hidden></button><button id="gnome-hit-middle" class="gnome-hit" aria-label="Zwergenanimation wiederholen" hidden></button><button id="gnome-hit-roof" class="gnome-hit" aria-label="Zwergenanimation wiederholen" hidden></button></div><div id="kite" role="img" aria-label="Papierdrachen mit Schleifenschwanz"><canvas id="kite-final" class="kite-canvas" width="780" height="920" aria-hidden="true"></canvas><button id="kite-hit" class="kite-hit" aria-label="Papierdrachen-Animation wiederholen" hidden></button><button id="kite-tail-hit" class="kite-hit" aria-label="Papierdrachen-Animation wiederholen" hidden></button></div><div id="wurst" role="img" aria-label="Würstchen freut sich im Garten"><canvas id="wurst-final" class="wurst-canvas" width="340" height="570" aria-hidden="true"></canvas><button id="wurst-hit" aria-label="Würstchen-Animation wiederholen" hidden></button></div></div><div id="wurst-show" aria-hidden="true"><canvas id="wurst-motion" class="wurst-canvas" width="1400" height="788"></canvas></div><div id="kite-show" aria-hidden="true"><canvas id="kite-motion" class="kite-canvas" width="1400" height="788"></canvas></div><div id="snail-show" aria-hidden="true"><video id="snail-video" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow.mp4"></video><video id="snail-video-late" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture src="assets/schnecke-flow-mit-blume.mp4"></video></div><div id="flower-show" aria-hidden="true"><span class="rig-body" aria-hidden="true"></span><span class="rig-arm" aria-hidden="true"></span><span class="flier one" aria-hidden="true"><span class="wing"></span></span><span class="flier two orange" aria-hidden="true"><span class="wing"></span></span><span class="flier three yellow" aria-hidden="true"><span class="wing"></span></span></div><div id="headstand-show" aria-hidden="true"><span class="hs-flower hs-one" aria-hidden="true"></span><span class="hs-flower hs-two" aria-hidden="true"></span></div><div id="mole-show" aria-hidden="true"><span class="mole-body" aria-hidden="true"></span><span class="mole-arm arm1" aria-hidden="true"></span><span class="mole-arm arm2" aria-hidden="true"></span><span class="mole-brush" aria-hidden="true"></span><span class="mole-foam"></span><span class="mole-float a"></span><span class="mole-float b"></span></div><div id="frog-show" aria-hidden="true"><span class="frog-umbrella" aria-hidden="true"></span><span class="frog-body" aria-hidden="true"></span><span class="frog-reader" aria-hidden="true"><span class="frog-book"></span><span class="frog-page"></span></span><span class="frog-rain" aria-hidden="true"><span class="rain-track" style="--rx:20%;--ry:88%;--dx:-10%;--dy:-53%;--lag:0ms;--flight:1240ms"><i></i></span><span class="rain-track" style="--rx:29%;--ry:85%;--dx:-7%;--dy:-43%;--lag:170ms;--flight:1400ms"><i></i></span><span class="rain-track" style="--rx:34%;--ry:73%;--dx:-6%;--dy:-29%;--lag:330ms;--flight:1160ms"><i></i></span><span class="rain-track" style="--rx:43%;--ry:70%;--dx:-6%;--dy:-27%;--lag:80ms;--flight:1130ms"><i></i></span><span class="rain-track" style="--rx:54%;--ry:77%;--dx:-2%;--dy:-34%;--lag:490ms;--flight:1320ms"><i></i></span><span class="rain-track" style="--rx:61%;--ry:85%;--dx:2%;--dy:-40%;--lag:230ms;--flight:1270ms"><i></i></span><span class="rain-track" style="--rx:68%;--ry:92%;--dx:8%;--dy:-51%;--lag:390ms;--flight:1500ms"><i></i></span><span class="rain-track" style="--rx:77%;--ry:92%;--dx:14%;--dy:-56%;--lag:560ms;--flight:1400ms"><i></i></span><span class="rain-track" style="--rx:22%;--ry:74%;--dx:-8%;--dy:-35%;--lag:660ms;--flight:1220ms"><i></i></span><span class="rain-track" style="--rx:37%;--ry:91%;--dx:-9%;--dy:-48%;--lag:780ms;--flight:1500ms"><i></i></span><span class="rain-track" style="--rx:48%;--ry:83%;--dx:-2%;--dy:-40%;--lag:950ms;--flight:1380ms"><i></i></span><span class="rain-track" style="--rx:70%;--ry:78%;--dx:12%;--dy:-39%;--lag:820ms;--flight:1150ms"><i></i></span><span class="rain-track" style="--rx:18%;--ry:95%;--dx:-5%;--dy:-60%;--lag:1050ms;--flight:1430ms"><i></i></span><span class="rain-track" style="--rx:58%;--ry:93%;--dx:7%;--dy:-50%;--lag:1120ms;--flight:1390ms"><i></i></span><span class="rain-track" style="--rx:80%;--ry:88%;--dx:14%;--dy:-54%;--lag:1200ms;--flight:1350ms"><i></i></span><span class="rain-track" style="--rx:32%;--ry:65%;--dx:-8%;--dy:-25%;--lag:470ms;--flight:1070ms"><i></i></span><span class="rain-track" style="--rx:50%;--ry:59%;--dx:-2%;--dy:-17%;--lag:720ms;--flight:1050ms"><i></i></span><span class="rain-track" style="--rx:66%;--ry:66%;--dx:8%;--dy:-23%;--lag:980ms;--flight:1100ms"><i></i></span><span class="rain-track" style="--rx:24%;--ry:81%;--dx:-6%;--dy:-41%;--lag:102ms;--flight:1280ms"><i></i></span><span class="rain-track" style="--rx:76%;--ry:100%;--dx:10%;--dy:-62%;--lag:690ms;--flight:1460ms"><i></i></span><span class="rain-track" style="--rx:43%;--ry:91%;--dx:-3%;--dy:-47%;--lag:590ms;--flight:1580ms"><i></i></span></span></div><div id="house-show" aria-hidden="true"><span class="house-build"><span class="house-piece house-base"></span><span class="house-walls"><span class="house-piece house-wall" style="--left:0%;--right:85%;--lag:450ms"></span><span class="house-piece house-wall" style="--left:14.6%;--right:77%;--lag:740ms"></span><span class="house-piece house-wall" style="--left:22.6%;--right:68%;--lag:1030ms"></span><span class="house-piece house-wall" style="--left:31.6%;--right:58%;--lag:1320ms"></span><span class="house-piece house-wall" style="--left:41.6%;--right:47%;--lag:1610ms"></span><span class="house-piece house-wall" style="--left:52.6%;--right:24%;--lag:1900ms"></span><span class="house-piece house-wall" style="--left:75.6%;--right:13%;--lag:2190ms"></span><span class="house-piece house-wall" style="--left:86.6%;--right:0%;--lag:2480ms"></span></span><span class="house-piece house-roof"></span></span><span class="house-finished"></span><span class="house-glint" style="--x:34%;--y:34%;--lag:0ms"></span><span class="house-glint" style="--x:70%;--y:7%;--lag:160ms"></span><span class="house-glint" style="--x:83%;--y:43%;--lag:330ms"></span><span class="house-glint" style="--x:59%;--y:66%;--lag:540ms"></span><span class="house-glint" style="--x:23%;--y:76%;--lag:670ms"></span></div><div id="gnomes-show" aria-hidden="true"><canvas class="gnome-canvas" id="gnome-motion" width="1000" height="780"></canvas></div><button id="unlock" aria-label="Teekannen freischalten"></button></div><p id="hint" aria-live="polite">Tippe auf den Garten.</p><button id="next" hidden>Nächstes Element</button> <button id="reset" hidden>Von vorne</button></main>
+<script>
+const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),mole=document.getElementById('mole'),moleShow=document.getElementById('mole-show'),moleHit=document.getElementById('mole-hit'),frog=document.getElementById('frog'),frogShow=document.getElementById('frog-show'),frogHit=document.getElementById('frog-hit'),house=document.getElementById('house'),houseShow=document.getElementById('house-show'),houseHit=document.getElementById('house-hit'),gnomes=document.getElementById('gnomes'),gnomeShow=document.getElementById('gnomes-show'),gnomeHitGround=document.getElementById('gnome-hit-ground'),gnomeHitRoof=document.getElementById('gnome-hit-roof'),gnomeHitMiddle=document.getElementById('gnome-hit-middle'),kite=document.getElementById('kite'),kiteShow=document.getElementById('kite-show'),kiteHits=['kite-hit','kite-tail-hit'].map(id=>document.getElementById(id)),wurst=document.getElementById('wurst'),wurstShow=document.getElementById('wurst-show'),wurstHit=document.getElementById('wurst-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
+const parameters=new URLSearchParams(location.search),integrated=parameters.get("integrated")==="1";
+let stage=0, busy=false;let earned=0;const delay=ms=>new Promise(r=>setTimeout(r,ms));
+function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
+function sync(){
+ unlock.hidden=integrated||busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<7;moleHit.hidden=busy||stage<4;frogHit.hidden=busy||stage<5;houseHit.hidden=busy||stage<6;gnomeHitGround.hidden=busy||stage<8;gnomeHitRoof.hidden=busy||stage<8;gnomeHitMiddle.hidden=busy||stage<8;kiteHits.forEach(h=>h.hidden=busy||stage<9);wurstHit.hidden=busy||stage<10;next.hidden=integrated||busy||stage===0||stage>=10;reset.hidden=integrated||busy||stage===0;
+ if(integrated){hint.textContent=busy?'':stage===0?'Hier wächst dein verrückter Garten.':stage===10?'Dein Garten ist vollständig! Tippe auf ein Motiv.':'Tippe auf ein freigeschaltetes Motiv.';const status=document.getElementById('garden');status.dataset.stage=String(stage);status.dataset.busy=String(busy);return;}
+ hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte den Maulwurf frei.':stage===4?'Tippe auf ein Motiv oder schalte den Frosch frei.':stage===5?'Tippe auf ein Motiv oder schalte das Zuckerstangenhaus frei.':stage===6?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':stage===7?'Tippe auf ein Motiv oder schalte die Zwerge frei.':stage===8?'Tippe auf ein Motiv oder schalte den Papierdrachen frei.':stage===9?'Tippe auf ein Motiv oder schalte Würstchen frei.':'Dein verrückter Garten ist fertig! Tippe auf ein Motiv, um seine Animation zu wiederholen.';
+}
+async function playPots(){
+ if(busy)return;busy=true;sync();scene.classList.add('zoomed');await delay(940);hidePots();
+ for(const p of pots){p.classList.add('grown','growing');await delay(3100);p.classList.remove('growing');}
+ pots.forEach(p=>p.classList.add('sway'));await delay(1250);pots.forEach(p=>p.classList.remove('sway'));
+ scene.classList.remove('zoomed');await delay(940);stage=Math.max(stage,1);busy=false;sync();
+}
+function filmEnded(video){
+ return new Promise((resolve,reject)=>{
+  const finish=()=>{clearTimeout(timer);video.removeEventListener('ended',end);video.removeEventListener('error',fail);resolve();};
+  const end=()=>finish();
+  const fail=()=>{clearTimeout(timer);video.removeEventListener('ended',end);video.removeEventListener('error',fail);reject(Error('Schneckenfilm konnte nicht abgespielt werden'));};
+  const timer=setTimeout(()=>{if(video.ended)finish();else fail();}, Math.max(10000,((video.duration||10)+3)*1000));
+  video.addEventListener('ended',end,{once:true});video.addEventListener('error',fail,{once:true});
+ });
+}
+async function playSnail(){
+ if(busy||stage<1)return;busy=true;sync();const before=stage;
+ const video=before>=3?snailVideoLate:snailVideo;
+ try{
+  snailShow.classList.remove('late');
+  if(before>=3)snailShow.classList.add('late');
+  video.pause();video.muted=true;video.currentTime=0;
+  // A continuous Flow movie with our garden already composited behind it.
+  await video.play();
+  snailShow.classList.add('visible');
+  if(!video.ended)await filmEnded(video);
+  snail.classList.add('visible');
+  snailShow.classList.remove('visible');await delay(600);
+  stage=Math.max(stage,2);
+ }catch(error){
+  console.warn('Schneckenanimation:',error);
+  video.pause();snailShow.classList.remove('visible','late');
+  if(integrated&&earned>=2){snail.classList.add('visible');stage=Math.max(before,2);}else{if(before<2)snail.classList.remove('visible');stage=before;}busy=false;sync();hint.textContent='Der Schneckenfilm konnte nicht abgespielt werden. Bitte tippe erneut.';return;
+ }
+ busy=false;sync();
+}
+async function playFlower(){
+ if(busy||stage<2)return;busy=true;sync();
+ // Transfer the same picture to a separate foreground layer at exactly its original position.
+ flower.classList.add('visible','during-show');show.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');show.classList.add('focused');
+ await delay(900);show.classList.add('raised');await delay(850);
+ show.classList.add('tipping');await delay(270);show.classList.add('pouring');
+ await delay(3650);show.classList.remove('pouring','tipping','raised');await delay(850);
+ show.classList.remove('focused');scene.classList.remove('flower-blur');await delay(900);
+ show.classList.remove('visible');flower.classList.remove('during-show');
+ stage=Math.max(stage,3);busy=false;sync();
+}
+async function playHeadstand(){
+ if(busy||stage<6)return;busy=true;sync();const replay=stage>=7;
+ hs.classList.add('during-show');
+ hsShow.classList.remove('focused','inverted','upright','left-done','right-done','flip-one','flip-two');
+ if(replay)hsShow.classList.add('inverted');
+ hsShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');hsShow.classList.add('focused');
+ await delay(1120);
+ if(replay){
+  hsShow.classList.remove('inverted');hsShow.classList.add('upright');await delay(1450);hsShow.classList.remove('upright');
+ }
+ hsShow.classList.add('flip-one');await delay(2800);
+ hsShow.classList.add('left-done');hsShow.classList.remove('flip-one');
+ await delay(180);
+ hsShow.classList.add('flip-two');await delay(2800);
+ hsShow.classList.add('right-done');hsShow.classList.remove('flip-two');
+ await delay(700);
+ hsShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ hs.classList.add('visible');hs.classList.remove('during-show');
+ hsShow.classList.remove('visible','left-done','right-done');
+ stage=Math.max(stage,7);busy=false;sync();
+}
+async function playMole(){
+ if(busy||stage<3)return;busy=true;sync();
+ mole.classList.add('during-show');moleShow.classList.remove('focused','raised','scrubbing','raising','lowering');
+ moleShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');moleShow.classList.add('focused');
+ await delay(1120);moleShow.classList.add('raised','raising');await delay(1030);moleShow.classList.remove('raising');
+ moleShow.classList.add('scrubbing');await delay(4300);
+ moleShow.classList.remove('scrubbing','raised');moleShow.classList.add('lowering');await delay(1050);moleShow.classList.remove('lowering');
+ await delay(480);
+ moleShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ mole.classList.add('visible');mole.classList.remove('during-show');moleShow.classList.remove('visible');
+ stage=Math.max(stage,4);busy=false;sync();
+}
+async function playFrog(){
+ if(busy||stage<4)return;busy=true;sync();const replay=stage>=5;
+ frog.classList.add('during-show');frogShow.classList.remove('focused','folded','swaying','turning','raining','drying');
+ if(!replay)frogShow.classList.add('folded');
+ frogShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');frogShow.classList.add('focused');
+ await delay(1120);
+ frogShow.classList.remove('folded');await delay(1200);
+ frogShow.classList.add('swaying','raining');await delay(500);
+ frogShow.classList.add('turning');await delay(1600);frogShow.classList.remove('turning');
+ await delay(650);
+ frogShow.classList.add('turning');await delay(1600);frogShow.classList.remove('turning');
+ await delay(1350);frogShow.classList.remove('swaying');frogShow.classList.add('drying');await delay(600);frogShow.classList.remove('raining','drying');
+ frogShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ frog.classList.add('visible');frog.classList.remove('during-show');frogShow.classList.remove('visible');
+ stage=Math.max(stage,5);busy=false;sync();
+}
+async function playHouse(){
+ if(busy||stage<5)return;busy=true;sync();const replay=stage>=6;
+ gnomes.classList.add('during-show');house.classList.add('during-show');houseShow.classList.remove('focused','assembled','building','sparkling');
+ if(replay)houseShow.classList.add('assembled');
+ houseShow.classList.add('visible');
+ await delay(50);scene.classList.add('flower-blur');houseShow.classList.add('focused');
+ await delay(1120);
+ if(replay){houseShow.classList.remove('assembled');await delay(400);}
+ houseShow.classList.add('building');await delay(4530);
+ houseShow.classList.add('assembled','sparkling');await delay(1800);
+ houseShow.classList.remove('building','sparkling');
+ houseShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+ gnomes.classList.remove('during-show');house.classList.add('visible');house.classList.remove('during-show');houseShow.classList.remove('visible','assembled');
+ stage=Math.max(stage,6);busy=false;sync();
+}
+const GNOME_ATLAS="assets/zwerge-gelenke.webp",GNOME_HOUSE="assets/zuckerstangenhaus.webp";
+/* One articulated rig per dwarf, fixed scale and continuous joint positions.
+   Shared by the offline Canvas preview and frame renderer. */
+const GnomeFilm=(()=>{
+const W=1000,H=780, HX=365,HY=80,HS=600,FLOOR=668,S=0.40, Z=1.28, AX=320, duration=18.9;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t*t*(3-2*t);
+const P=(x,y)=>[x,y];
+const mixP=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+const rotate=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a)];
+const rad=x=>x*Math.PI/180;
+function pose(x,y,a,fn,ff,hn,hf,head=0){return {x,y,a,fn,ff,hn,hf,head};}
+function mix(a,b,t){return pose(lerp(a.x,b.x,t),lerp(a.y,b.y,t),lerp(a.a,b.a,t),mixP(a.fn,b.fn,t),mixP(a.ff,b.ff,t),mixP(a.hn,b.hn,t),mixP(a.hf,b.hf,t),lerp(a.head,b.head,t))}
+function at(keys,t){
+ if(t<=keys[0][0])return keys[0][1];
+ for(let i=1;i<keys.length;i++)if(t<=keys[i][0]){
+  let u=(t-keys[i-1][0])/(keys[i][0]-keys[i-1][0]);return mix(keys[i-1][1],keys[i][1],ease(u));
+ }return keys.at(-1)[1];
+}
+function stand(x,ground=FLOOR){return pose(x,ground-76,0,P(x-9,ground),P(x+13,ground),P(x-31,ground-72),P(x+32,ground-69));}
+function walk(t,start,end,d){
+ const u=clamp(t/d), x=lerp(start,end,u), period=0.76, dist=(end-start)*period/d;
+ function feet(off){let q=t/period+off,n=Math.floor(q),z=q-n;let plant=start+dist*(n-off+.29);
+  return z<.58?P(plant,FLOOR):P(plant+dist*ease((z-.58)/.42),FLOOR-18*Math.sin(Math.PI*(z-.58)/.42));
+ }
+ let q=2*Math.PI*t/period, b= Math.sin(q);const n=pose(x,FLOOR-76-Math.abs(Math.sin(q))*2,4,feet(0),feet(.5),P(x-14+24*b,FLOOR-80+5*Math.cos(q)),P(x+13-24*b,FLOOR-80-5*Math.cos(q)));
+ if(u<.11)return mix(stand(start),n,ease(u/.11));if(u>.85)return mix(n,stand(end),ease((u-.85)/.15));return n;
+}
+const greenDown=pose(238,614,101,P(220,FLOOR),P(246,FLOOR),P(298,FLOOR),P(313,FLOOR),-3);
+const goldDown=pose(252,516,101,P(238,574),P(260,574),P(308,571),P(321,571),-3);
+const goldRise=[
+ [0,stand(142)],
+ [.40,pose(166,585,25,P(144,FLOOR),P(181,FLOOR),P(230,583),P(242,582),-6)],
+ [.90,pose(192,574,45,P(182,FLOOR),P(240,576),P(261,574),P(279,574),-5)],
+ [1.45,pose(217,538,58,P(199,624),P(248,574),P(286,571),P(302,571),-6)],
+ [1.98,pose(240,518,86,P(231,574),P(255,574),P(307,570),P(327,570),-3)],
+ [2.4,goldDown]
+];
+const redClimb=[
+ [0,stand(133)],
+ [.40,pose(157,585,25,P(130,FLOOR),P(175,FLOOR),P(221,580),P(245,576),-5)],
+ [.92,pose(183,574,40,P(161,FLOOR),P(224,574),P(253,571),P(265,568),-4)],
+ [1.38,pose(213,540,40,P(182,621),P(224,574),P(255,530),P(270,520),-7)],
+ [1.85,pose(229,502,31,P(224,574),P(257,533),P(267,476),P(288,475),-5)],
+ [2.30,pose(243,475,33,P(224,574),P(267,477),P(284,465),P(300,465),-6)],
+ [2.73,pose(267,426,24,P(243,529),P(267,477),P(296,463),P(315,464),-4)],
+ [3.20,pose(281,405,3,P(264,477),P(289,477),P(246,413),P(318,411),0)]
+];
+const topStand=redClimb.at(-1)[1];
+function wobble(t){
+  // Feet anchored to the second gnome's back. Arms and hips counterbalance.
+  let q=2*Math.PI*t/1.10, env=Math.sin(Math.PI*clamp(t/2.2));
+  let a=14*Math.sin(q)*env, dx=8*Math.sin(q)*env, dy=5*Math.abs(Math.sin(q))*env;
+  const p=pose(281+dx,405+dy,a,P(264,477),P(289,477),
+   P(197+dx,366-35*Math.sin(q)*env),P(356+dx,352+35*Math.sin(q)*env),-a*.45);
+  const blend=ease(clamp(Math.min(t,2.2-t)/.18));return mix(topStand,p,blend);
+}
+// Same scale and world anchor for all three: roof contacts converted to enlarged rig space.
+const redRoof=[
+ [0,topStand],
+ [.48,pose(294,409,20,P(264,477),P(289,477),P(334,396),P(346,393),-6)],
+ [.98,pose(306,391,35,P(289,466),P(334,396),P(337,396),P(350,392),-8)],
+ [1.49,pose(322,370,24,P(294,434),P(337,396),P(345,395),P(359,391),-6)],
+ [1.95,pose(338,363,20,P(321,423),P(346,396),P(353,392),P(368,390),-6)],
+ [2.38,pose(352,383,0,P(374,432),P(388,430),P(335,395),P(381,396),0)]
+];
+const seat=redRoof.at(-1)[1];
+const munch=pose(352,383,0,P(374,432),P(388,430),P(393,324),P(343,396),-3);
+function shift(p,dx){if(!p)return p;return {...p,x:p.x+dx,fn:P(p.fn[0]+dx,p.fn[1]),ff:P(p.ff[0]+dx,p.ff[1]),hn:P(p.hn[0]+dx,p.hn[1]),hf:P(p.hf[0]+dx,p.hf[1])}}
+function get(t){let g=null,y=null,r=null;
+ if(t<0)return {g,y,r,chip:0};
+ if(t<2.1)g=walk(t,48,238,2.1);
+ else if(t<3.0)g=mix(stand(238),greenDown,ease((t-2.1)/.9));else g=greenDown;
+ if(t>=3.05&&t<4.65)y=walk(t-3.05,35,142,1.60);
+ else if(t>=4.65&&t<7.05)y=at(goldRise,t-4.65);
+ else if(t>=7.05)y=goldDown;
+ if(t>=7.15&&t<8.65)r=walk(t-7.15,33,133,1.50);
+ else if(t>=8.65&&t<11.85)r=at(redClimb,t-8.65);
+ else if(t>=11.85&&t<14.05)r=wobble(t-11.85);
+ else if(t>=14.05&&t<16.43)r=at(redRoof,t-14.05);
+ else if(t>=16.43&&t<16.76)r=seat;
+ else if(t>=16.76){r=mix(seat,munch,ease(clamp((t-16.76)/.72)));if(t>17.48){let b=Math.sin((t-17.48)*9)*2;r={...r,head:-3+b};}}
+ g=shift(g,34);y=shift(y,34);r=shift(r,34);
+ return {g,y,r,chip:clamp((t-16.76)/.72),broken:t>=16.76};
+}
+function IK(a,b,l1,l2,sign){
+ let x=b[0]-a[0],y=b[1]-a[1],d0=Math.hypot(x,y)||1,ux=x/d0,uy=y/d0,d=clamp(d0,Math.abs(l1-l2)+.01,l1+l2-.05);
+ const reach=P(a[0]+ux*d,a[1]+uy*d);
+ const m=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-m*m));
+ return [P(a[0]+ux*m-uy*h*sign,a[1]+uy*m+ux*h*sign),reach];
+}
+const CELL=418;
+function imagePart(ctx,atlas,col,row,x,y,w,h,dx,dy,dw,dh){ctx.drawImage(atlas,col*CELL+x,row*CELL+y,w,h,dx,dy,dw,dh)}
+function segment(ctx,atlas,col,row,source,a,b,width,pad=6){
+ let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+ ctx.save();ctx.translate(a[0],a[1]);ctx.rotate(Math.atan2(dy,dx)-Math.PI/2);
+ imagePart(ctx,atlas,col,row,...source,-width/2,-pad,width,l+pad*2);ctx.restore();
+}
+function boot(ctx,atlas,ankle,dim=1){ctx.save();ctx.translate(...ankle);imagePart(ctx,atlas,2,2,85,191,265,207,-13,-13,36*dim,26*dim);ctx.restore()}
+function arm(ctx,atlas,col,shoulder,hand,near){let [elbow,tip]=IK(shoulder,hand,32,34,1);ctx.save();if(!near)ctx.globalAlpha=.92;
+ // One connected forearm and one sleeve per arm. Sleeve hides the elbow seam.
+ segment(ctx,atlas,0,2,[105,20,225,370],elbow,tip,23,5);
+ segment(ctx,atlas,col,1,[105,38,202,350],shoulder,elbow,29,7);
+ ctx.restore();return tip;
+}
+function leg(ctx,atlas,hip,foot,near){
+ let ankle=P(foot[0]-10,foot[1]-13);let [knee,end]=IK(hip,ankle,37,35,-1);ctx.save();if(!near)ctx.globalAlpha=.92;
+ segment(ctx,atlas,2,2,[88,17,185,221],knee,end,26,6);
+ boot(ctx,atlas,end);
+ segment(ctx,atlas,1,2,[80,22,244,378],hip,knee,29,8);
+ ctx.restore();return end;
+}
+function sourceBody(ctx,atlas,col,hip,angle){
+ ctx.save();ctx.translate(...hip);ctx.rotate(angle);ctx.scale(S,S);ctx.translate(-219,-350);
+ ctx.beginPath();[[89,207],[142,200],[191,208],[220,221],[248,254],[282,281],[314,286],[345,327],[345,418],[80,418],[80,247]].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();
+ imagePart(ctx,atlas,col,0,0,0,418,418,0,0,418,418);ctx.restore();
+}
+function sourceHead(ctx,atlas,col,shoulder,headAngle){
+ ctx.save();ctx.translate(shoulder[0]+20,shoulder[1]-17);ctx.rotate(rad(headAngle));ctx.scale(S,S);ctx.translate(-218,-211);
+ ctx.beginPath();[[0,0],[418,0],[418,310],[286,297],[254,275],[230,237],[195,213],[150,224],[113,222],[91,207],[0,205]].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();
+ imagePart(ctx,atlas,col,0,0,0,418,418,0,0,418,418);ctx.restore();
+}
+function drawDwarf(ctx,atlas,col,p){
+ if(!p)return null;
+ const theta=rad(p.a),h=P(p.x,p.y),d=rotate((167-219)*S,(254-350)*S,theta),sh=P(h[0]+d[0],h[1]+d[1]);
+ const fh=P(h[0]+8,h[1]+2),fsh=P(sh[0]+12,sh[1]-3);
+ leg(ctx,atlas,fh,p.ff,false);arm(ctx,atlas,col,fsh,p.hf,false);
+ leg(ctx,atlas,h,p.fn,true);
+ sourceBody(ctx,atlas,col,h,theta);sourceHead(ctx,atlas,col,sh,p.head);const tip=arm(ctx,atlas,col,sh,p.hn,true);
+ return {tip,other:p.hf,shoulder:sh};
+}
+function candy(ctx,x,y,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+ ctx.beginPath();ctx.roundRect(-42,-9,84,18,8);ctx.fillStyle='#fff0c8';ctx.fill();ctx.clip();
+ ctx.fillStyle='#cf3438';for(let i=-54;i<55;i+=18){ctx.beginPath();ctx.moveTo(i,-11);ctx.lineTo(i+8,-11);ctx.lineTo(i-2,11);ctx.lineTo(i-10,11);ctx.closePath();ctx.fill()}
+ const gloss=ctx.createLinearGradient(0,-9,0,9);gloss.addColorStop(0,'rgba(255,255,255,.52)');gloss.addColorStop(.4,'rgba(255,255,255,0)');gloss.addColorStop(1,'rgba(117,48,20,.25)');ctx.fillStyle=gloss;ctx.fillRect(-42,-9,84,18);
+ ctx.restore();
+}
+function draw(ctx,atlas,house,t,withHouse=true){
+ ctx.clearRect(0,0,W,H);const s=get(t);
+ if(withHouse){ctx.save();if(s.broken){ctx.beginPath();ctx.rect(0,0,W,H);ctx.moveTo(365,318);ctx.lineTo(438,267);ctx.lineTo(450,281);ctx.lineTo(378,331);ctx.closePath();ctx.clip("evenodd");}ctx.drawImage(house,HX,HY,HS,HS);ctx.restore();}
+ ctx.save();ctx.translate(AX*(1-Z),FLOOR*(1-Z));ctx.scale(Z,Z);
+ drawDwarf(ctx,atlas,0,s.g);drawDwarf(ctx,atlas,1,s.y);const red=drawDwarf(ctx,atlas,2,s.r);
+ if(s.broken&&red){
+  // The oversized candy cane is pulled from the diagonal roof strip and turned across the mouth.
+  const u=ease(s.chip),a=lerp(-.61,-.04,u)+Math.sin(Math.PI*u)*.27;
+  const x=lerp(AX+(409-AX)/Z,red.tip[0]-7,u),y=lerp(FLOOR+(298-FLOOR)/Z,red.tip[1]-13,u)-8*Math.sin(Math.PI*u);
+  candy(ctx,x,y,a);
+  if(s.chip<.9){ctx.fillStyle='#f9deaa';for(let i=0;i<5;i++){let p=clamp(s.chip*1.6-i*.07);ctx.beginPath();ctx.arc(AX+(390-AX)/Z+i*2-15*p,FLOOR+(310-FLOOR)/Z+(25+i*6)*p*p,2*(1-p)+.5,0,Math.PI*2);ctx.fill();}}
+ }
+ ctx.restore();return s;
+}
+return {W,H,HX,HY,HS,duration,get,draw};
+})();
+
+let gnomeAssetPromise;
+function loadGnomeAsset(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Zwergenbild konnte nicht geladen werden'));img.src=src;});}
+function gnomeAssets(){
+ if(!gnomeAssetPromise)gnomeAssetPromise=Promise.all([loadGnomeAsset(GNOME_ATLAS),loadGnomeAsset(GNOME_HOUSE)]).catch(e=>{gnomeAssetPromise=null;throw e;});
+ return gnomeAssetPromise;
+}
+function gnomePaint(id,assets,t,house){const c=document.getElementById(id);GnomeFilm.draw(c.getContext('2d'),assets[0],assets[1],t,house);}
+function playGnomeFrames(assets){
+ return new Promise((resolve,reject)=>{
+  let start=null;
+  function tick(now){try{if(start===null)start=now;let t=Math.min(GnomeFilm.duration,(now-start)/1000);gnomePaint('gnome-motion',assets,t,true);if(t<GnomeFilm.duration)requestAnimationFrame(tick);else resolve();}catch(e){reject(e)}}
+  requestAnimationFrame(tick);
+ });
+}
+async function playGnomes(){
+ if(busy||stage<7)return;busy=true;sync();const replay=stage>=8;
+ try{
+  const assets=await gnomeAssets();
+  gnomeShow.classList.remove('focused','restarting');
+  gnomePaint('gnome-motion',assets,replay?GnomeFilm.duration:-1,true);
+  house.classList.add('during-show');gnomes.classList.add('during-show');gnomeShow.classList.add('visible');
+  await delay(50);scene.classList.add('flower-blur');gnomeShow.classList.add('focused');await delay(1120);
+  if(replay){gnomeShow.classList.add('restarting');await delay(270);gnomePaint('gnome-motion',assets,-1,true);gnomeShow.classList.remove('restarting');await delay(270);}
+  await playGnomeFrames(assets);
+  gnomePaint('gnome-final',assets,GnomeFilm.duration,false);
+  gnomeShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
+  gnomes.classList.add('visible');stage=Math.max(stage,8);
+ }catch(e){console.error('Zwergenanimation:',e);hint.textContent='Die Zwergenanimation konnte nicht abgespielt werden. Bitte versuche es erneut.';}
+ finally{house.classList.remove('during-show');gnomes.classList.remove('during-show');gnomeShow.classList.remove('visible','focused','restarting');scene.classList.remove('flower-blur');busy=false;sync();}
+}
+const KITE_ATLAS="assets/papierdrachen.webp",KITE_FROG_ATLAS="assets/frosch-spritesheet.webp";
+/* Whimsical kite: attached tail, can held by its hand, continuous water and glow. */
+const KiteFilm=(()=>{
+const W=780,H=920,C=627,duration=10.4;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rad=d=>d*Math.PI/180;
+function rot(x,y,a){return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]}
+function sprite(ctx,atlas,col,row,x,y,w,h=w){ctx.drawImage(atlas,col*C,row*C,C,C,x,y,w,h)}
+function flame(ctx,x,y,t,s){
+ if(s<=.003)return;
+ ctx.save();ctx.translate(x,y);
+ // Flame rises further up the tail before the water reaches it.
+ const rise=1+0.43*ease((t-1.6)/1.45);ctx.scale(s*1.08,s*rise);
+ const f=Math.sin(t*12),g=Math.sin(t*17+2);
+ const glow=ctx.createRadialGradient(0,-29,2,0,-29,80);
+ glow.addColorStop(0,'rgba(255,215,59,.55)');glow.addColorStop(1,'rgba(255,115,22,0)');ctx.fillStyle=glow;ctx.fillRect(-85,-110,170,150);
+ ctx.beginPath();ctx.moveTo(-2,14);ctx.bezierCurveTo(-40,-7,-45,-36,-16,-50);
+ ctx.bezierCurveTo(-20,-70,-2,-90-f*8,5+f*10,-108-g*8);ctx.bezierCurveTo(16,-75,10,-55,23,-54);ctx.bezierCurveTo(42,-30,42,-5,9,14);ctx.closePath();
+ const grad=ctx.createLinearGradient(0,-106,0,15);grad.addColorStop(0,'#ffb326');grad.addColorStop(.52,'#f97521');grad.addColorStop(1,'#e34520');ctx.fillStyle=grad;ctx.fill();
+ ctx.beginPath();ctx.moveTo(-1,11);ctx.bezierCurveTo(-21,-3,-12,-30,-7,-40);ctx.bezierCurveTo(3,-53,7,-59+g*6,7,-70);ctx.bezierCurveTo(25,-35,24,-3,6,11);ctx.closePath();ctx.fillStyle='#ffdc64';ctx.fill();
+ ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(-11,-10,3,-34+f*5);ctx.quadraticCurveTo(16,-9,4,8);ctx.closePath();ctx.fillStyle='#fff9bc';ctx.fill();
+ for(let i=0;i<5;i++){const u=(t*1.6+i*.21)%1;ctx.globalAlpha=(1-u)*.85;ctx.fillStyle=i%2?'#ffeb8c':'#ff922f';ctx.beginPath();ctx.arc(Math.sin(i*2.7+t*.7)*26*u,-20-u*100,2.7*(1-u)+.7,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+function smoke(ctx,x,y,t){
+ if(t<5.55||t>7.1)return;
+ for(let i=0;i<6;i++){let p=(t-5.55-i*.11)/1.2;if(p<0||p>1)continue;ctx.save();ctx.globalAlpha=(1-p)*.70;let dx=Math.sin(i*3+t)*16*p,dy=-30-98*p;const r=8+19*p;const gradient=ctx.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,r);gradient.addColorStop(0,'rgba(244,251,255,.95)');gradient.addColorStop(1,'rgba(175,193,201,0)');ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(x+dx,y+dy,r,0,Math.PI*2);ctx.fill();ctx.restore();}
+}
+const SW=1400,SH=788, durationScene=11.4;
+const F0={x:.375*SW,y:.27*SH,size:.175*SW};
+const F1={x:215,y:231,size:465};
+const K0={x:.53875*SW,y:.002*SH,size:.170625*SW/W};
+const K1={x:846,y:22,size:.66}, K2={x:470,y:14,size:.66};
+function mixPos(a,b,u){return {x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),size:lerp(a.size,b.size,u)}}
+function kiteAt(ctx,atlas,p,t,angle,fire,worried,steam){
+ const bodyX=62,bodyY=8,B=500,TW=350,TH=425;
+ const join=[bodyX+B*.5125,bodyY+B*.875];
+ const R=rot((.4875-.51)*TW,(.95-.033)*TH,angle);
+ const end=[join[0]+R[0],join[1]+R[1]];
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.size,p.size);ctx.translate(120,0);
+ ctx.save();ctx.translate(...join);ctx.rotate(angle);sprite(ctx,atlas,0,1,-.51*TW,-.033*TH,TW,TH);ctx.restore();
+ if(fire>0)flame(ctx,end[0],end[1],t,fire);
+ if(steam)smoke(ctx,end[0],end[1],t);
+ sprite(ctx,atlas,worried?1:0,0,bodyX,bodyY,B);
+ ctx.restore();return [p.x+(end[0]+120)*p.size,p.y+end[1]*p.size];
+}
+function draw(ctx,atlas,t,final=false){ctx.clearRect(0,0,W,H);kiteAt(ctx,atlas,{x:0,y:0,size:1},t,rad(2),0,false,false)}
+function frogAt(ctx,atlas,p,tilt){
+ let z=p.size,ux=p.x+.02*z,uy=p.y-.13*z,px=ux+.50*z,py=uy+.91*z;
+ ctx.save();ctx.translate(px,py);ctx.rotate(tilt);sprite(ctx,atlas,1,0,-.50*z,-.91*z,z);ctx.restore();
+ sprite(ctx,atlas,0,0,p.x+.11*z,p.y+.45*z,.68*z);
+ sprite(ctx,atlas,0,1,p.x+.28*z,p.y+.64*z,.4012*z);
+}
+function upRain(ctx,p,end,t,power,opening,hit){
+ if(power<.005)return;let z=p.size;
+ ctx.save();ctx.lineCap='round';
+ for(let i=0;i<33;i++){
+  const lane=(i%11)/10, phase=(t*(.68+(i%5)*.045)+i*.137)%1;
+  let sx=p.x+z*(.22+.56*lane),sy=p.y+z*(.71+.20*((i*7)%11)/10);
+  let tx0=p.x+z*(.19+.65*lane),ty0=p.y+z*(.29+.08*Math.abs(lane-.5));
+  // Once the umbrella clears the path, drops rise into the sky and reach the tail.
+  let tx1=p.x+z*(.42+.42*lane),ty1=p.y-z*(.11+.12*((i*3)%7)/6);
+  if(hit>0&&i%3!==0){tx1=lerp(tx1,end[0]+(lane-.5)*60,hit);ty1=lerp(ty1,end[1]-45-35*(i%3),hit);}
+  let tx=lerp(tx0,tx1,opening),ty=lerp(ty0,ty1,opening),u=phase;
+  let x=lerp(sx,tx,u)+Math.sin(Math.PI*u)*8*Math.sin(i*2.7),y=lerp(sy,ty,u);
+  ctx.globalAlpha=power*Math.min(1,u*7,(1-u)*7);ctx.strokeStyle='rgba(102,207,250,.72)';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(x,y+5);ctx.lineTo(x,y+18+(i%3)*3);ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y,4.0+(i%3)*.65,7.0+(i%4),0,0,Math.PI*2);ctx.fillStyle=i%4?'#24bcec':'#c3f4ff';ctx.fill();ctx.strokeStyle='#e2f9ff';ctx.lineWidth=.9;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x-1.3,y-2.8,1.3,2.4,0,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+ }
+ if(hit>0){for(let i=0;i<9;i++){let u=(t*2.7+i/9)%1;ctx.globalAlpha=power*hit*(1-u);let a=-Math.PI*.9+i*Math.PI*.12;ctx.fillStyle=i%2?'#b8efff':'#35bfec';ctx.beginPath();ctx.arc(end[0]+Math.cos(a)*u*35,end[1]+Math.sin(a)*u*30,2.7,0,Math.PI*2);ctx.fill();}}
+ ctx.restore();
+}
+function drawScene(ctx,ka,fa,t){
+ ctx.clearRect(0,0,SW,SH);t=clamp(t,0,durationScene);
+ let focus=ease(t/1.10)*(1-ease((t-10.05)/1.35));
+ let fp=mixPos(F0,F1,focus);
+ let approach=ease((t-2.18)/1.77),retreat=ease((t-7.92)/1.50);
+ let kp=mixPos(K0,mixPos(K1,K2,approach*(1-retreat)),focus);
+ // A relieved dip followed by two soft, buoyant jumps, before flying away.
+ let dip=ease((t-5.95)/.30)*(1-ease((t-7.92)/.75));
+ let joy=clamp((t-6.25)/1.54);
+ let bounce=Math.sin(Math.PI*2*joy)**2;
+ kp.y+=42*dip-50*bounce;
+ kp.x+=12*Math.sin(Math.PI*2*joy)*Math.sin(Math.PI*joy);
+ let angle=rad(2+focus*(4*Math.sin(t*2.5)+60*approach*(1-retreat))+11*Math.sin(Math.PI*4*joy)*Math.sin(Math.PI*joy));
+ let umbrella=ease((t-2.72)/.90)*(1-ease((t-6.35)/.90));
+ let fire=ease((t-1.25)/.72)*(1-ease((t-4.34)/1.42));
+ let worried=t>=1.85&&t<5.95;
+ let rain=ease((t-1.0)/.50)*(1-ease((t-7.25)/.65));
+ let hit=ease((t-4.0)/.28)*(1-ease((t-6.0)/.55));
+ frogAt(ctx,fa,fp,rad(-34*umbrella));
+ let end=kiteAt(ctx,ka,kp,t,angle,fire,worried,t>=5.55);
+ upRain(ctx,fp,end,t,rain,umbrella,hit);
+ return {fire,umbrella,rain,hit,fp,kp,end,worried,bounce};
+}
+return {W,H,SW,SH,duration:durationScene,draw,drawScene};
+})();
+
+let kiteAssetPromise;
+function kiteAsset(){if(!kiteAssetPromise)kiteAssetPromise=Promise.all([loadGnomeAsset(KITE_ATLAS),loadGnomeAsset(KITE_FROG_ATLAS)]).catch(e=>{kiteAssetPromise=null;throw e;});return kiteAssetPromise}
+function kitePaint(id,assets,t,final=false){const c=document.getElementById(id);return id==='kite-motion'?KiteFilm.drawScene(c.getContext('2d'),assets[0],assets[1],t):KiteFilm.draw(c.getContext('2d'),assets[0],t,final)}
+function playKiteFrames(assets){
+ return new Promise((resolve,reject)=>{let start=null;let tick=now=>{try{if(start===null)start=now;let t=Math.min(KiteFilm.duration,(now-start)/1000);kitePaint('kite-motion',assets,t);if(t<KiteFilm.duration)requestAnimationFrame(tick);else resolve();}catch(e){reject(e)}};requestAnimationFrame(tick)})
+}
+async function playKite(){
+ if(busy||stage<8)return;busy=true;sync();const gardenEl=document.getElementById('garden');
+ try{
+  const assets=await kiteAsset();
+  kitePaint('kite-motion',assets,0);
+  frog.classList.add('during-show');kite.classList.add('during-show');kiteShow.classList.add('visible');
+  gardenEl.classList.add('kite-spotlight');scene.classList.add('kite-muted');
+  await delay(240);await playKiteFrames(assets);
+  kitePaint('kite-final',assets,KiteFilm.duration,true);
+  kite.classList.add('visible');stage=Math.max(stage,9);
+ }catch(e){console.error('Papierdrachen:',e);hint.textContent='Der Papierdrachen konnte nicht abgespielt werden. Bitte versuche es erneut.';}
+ finally{frog.classList.remove('during-show');kite.classList.remove('during-show');kiteShow.classList.remove('visible');scene.classList.remove('kite-muted');gardenEl.classList.remove('kite-spotlight');await delay(700);busy=false;sync();}
+}
+const WURST_ATLAS="assets/wuerstchen.webp";
+const WurstFilm=(()=>{
+const SW=1400,SH=788,duration=10.6,W=340,H=570,COL=6;
+const clamp=t=>Math.max(0,Math.min(1,t));
+const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const last={x:205,y:620,s:.40};
+function mix(a,b,u){return {x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),s:lerp(a.s,b.s,u)}}
+function state(t){
+ t=Math.max(0,Math.min(duration,t));
+ // Continuous position, a right-facing hand-painted eight-pose walk cycle,
+ // and a planted-foot stop before the reveal.
+ const enter=clamp(t/3.2),u=enter<.88?enter:.88+.12*(1-(1-(enter-.88)/.12)**2);
+ let p=mix({x:-115,y:654,s:.59},{x:435,y:675,s:.70},u);
+ const phase=t/.76,walk=t<3.12;
+ let pose=walk?Math.floor(phase*8)%8:8;
+ // After stopping, stay oriented towards the garden. The eyes follow the
+ // kite above and the plants below; no pose looks out at the viewer.
+ const timeline=[[3.44,9],[4.02,10],[4.27,11],[4.54,12],[5.10,13],[6.02,12],[6.22,14],[7.03,15],[7.40,16],[8.46,17]];
+ for(let [at,id] of timeline)if(t>=at)pose=id;
+ const final=ease((t-9.15)/1.45);
+ p=mix(p,last,final);
+ // Small natural body bounce accompanying the full drawn gait.
+ let bob=walk?3.7*Math.sin(Math.PI*2*phase)**2*(1-ease((enter-.90)/.10)):0;
+ let delight=ease((t-7.28)/.2)*(1-ease((t-8.28)/.18));
+ bob+=delight*3*Math.sin((t-7.28)*10)**2;
+ return {p,pose,bob,final,t};
+}
+function sprite(ctx,a,pose){ctx.drawImage(a,(pose%COL)*W,Math.floor(pose/COL)*H,W,H,-W/2,-560,W,H)}
+function shade(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,1);const g=ctx.createRadialGradient(0,0,1,0,0,100);g.addColorStop(0,'rgba(61,49,26,.30)');g.addColorStop(1,'rgba(61,49,26,0)');ctx.scale(1,.17);ctx.fillStyle=g;ctx.fillRect(-100,-100,200,200);ctx.restore()}
+function drawScene(ctx,a,t){ctx.clearRect(0,0,SW,SH);let st=state(t);shade(ctx,st.p.x,st.p.y,st.p.s);ctx.save();ctx.translate(st.p.x,st.p.y-st.bob);ctx.scale(st.p.s,st.p.s);sprite(ctx,a,st.pose);ctx.restore();return st}
+function drawFinal(ctx,a){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H-10);sprite(ctx,a,17);ctx.restore()}
+return {SW,SH,W,H,duration,last,state,drawScene,drawFinal};
+})();
+
+let wurstAssetPromise;
+function wurstAsset(){if(!wurstAssetPromise)wurstAssetPromise=loadGnomeAsset(WURST_ATLAS).catch(e=>{wurstAssetPromise=null;throw e;});return wurstAssetPromise}
+function wurstPaint(id,atlas,t){const ctx=document.getElementById(id).getContext('2d');return id==='wurst-motion'?WurstFilm.drawScene(ctx,atlas,t):WurstFilm.drawFinal(ctx,atlas)}
+function playWurstFrames(atlas){return new Promise((resolve,reject)=>{let start=null;function tick(now){try{if(start===null)start=now;let t=Math.min(WurstFilm.duration,(now-start)/1000);wurstPaint('wurst-motion',atlas,t);if(t<WurstFilm.duration)requestAnimationFrame(tick);else resolve()}catch(e){reject(e)}}requestAnimationFrame(tick)})}
+async function playWurst(){
+ if(busy||stage<9)return;busy=true;sync();
+ try{const atlas=await wurstAsset();wurstPaint('wurst-motion',atlas,0);wurst.classList.add('during-show');wurstShow.classList.add('visible');scene.classList.add('wurst-focus');await playWurstFrames(atlas);wurstPaint('wurst-final',atlas,WurstFilm.duration);wurst.classList.add('visible');stage=Math.max(stage,10)}
+ catch(e){console.error('Würstchen:',e);hint.textContent='Würstchen konnte nicht abgespielt werden. Bitte versuche es erneut.'}
+ finally{wurst.classList.remove('during-show');wurstShow.classList.remove('visible');scene.classList.remove('wurst-focus');busy=false;sync()}
+}
+unlock.addEventListener('click',()=>{if(!integrated&&stage===0)return playPots()});
+hits.forEach(h=>h.addEventListener('click',()=>{if(stage>=1)return playPots()}));
+next.addEventListener('click',()=>{if(integrated)return;if(stage===1)return playSnail();if(stage===2)return playFlower();if(stage===3)return playMole();if(stage===4)return playFrog();if(stage===5)return playHouse();if(stage===6)return playHeadstand();if(stage===7)return playGnomes();if(stage===8)return playKite();if(stage===9)return playWurst()});
+snailHit.addEventListener('click',()=>{if(stage>=2)return playSnail()});
+flowerHit.addEventListener('click',()=>{if(stage>=3)return playFlower()});
+hsHit.addEventListener('click',()=>{if(stage>=7)return playHeadstand()});
+moleHit.addEventListener('click',()=>{if(stage>=4)return playMole()});
+frogHit.addEventListener('click',()=>{if(stage>=5)return playFrog()});
+houseHit.addEventListener('click',()=>{if(stage>=6)return playHouse()});
+gnomeHitGround.addEventListener('click',()=>{if(stage>=8)return playGnomes()});
+gnomeHitRoof.addEventListener('click',()=>{if(stage>=8)return playGnomes()});
+gnomeHitMiddle.addEventListener('click',()=>{if(stage>=8)return playGnomes()});
+kiteHits.forEach(h=>h.addEventListener('click',()=>{if(stage>=9)return playKite()}));
+wurstHit.addEventListener('click',()=>{if(stage>=10)return playWurst()});
+reset.addEventListener('click',()=>{if(integrated||busy)return;stage=0;hidePots();wurst.classList.remove('visible','during-show');wurstShow.classList.remove('visible');scene.classList.remove('wurst-focus');kite.classList.remove('visible','during-show');kiteShow.classList.remove('visible');scene.classList.remove('kite-muted');document.getElementById('garden').classList.remove('kite-spotlight');frog.classList.remove('during-show');gnomes.classList.remove('visible','during-show');gnomeShow.classList.remove('visible','focused','restarting');house.classList.remove('visible','during-show');houseShow.classList.remove('visible','focused','assembled','building','sparkling');frog.classList.remove('visible','during-show');frogShow.classList.remove('visible','focused','folded','swaying','turning','raining','drying');mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing','raising','lowering');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
+const ordered=[playPots,playSnail,playFlower,playMole,playFrog,playHouse,playHeadstand,playGnomes,playKite,playWurst];
+async function revealTo(level){
+ if(level>=1)pots.forEach(p=>p.classList.add('grown'));
+ if(level>=2)snail.classList.add('visible');
+ if(level>=3)flower.classList.add('visible');
+ if(level>=4)mole.classList.add('visible');
+ if(level>=5)frog.classList.add('visible');
+ if(level>=6)house.classList.add('visible');
+ if(level>=7)hs.classList.add('visible');
+ if(level>=8){const assets=await gnomeAssets();gnomePaint('gnome-final',assets,GnomeFilm.duration,false);gnomes.classList.add('visible');}
+ if(level>=9){const assets=await kiteAsset();kitePaint('kite-final',assets,KiteFilm.duration,true);kite.classList.add('visible');}
+ if(level>=10){const atlas=await wurstAsset();wurstPaint('wurst-final',atlas,WurstFilm.duration);wurst.classList.add('visible');}
+ stage=level;sync();
+}
+async function initializeIntegrated(){
+ document.documentElement.classList.add('integrated');const n=Number(parameters.get('count'));earned=Number.isInteger(n)?Math.max(0,Math.min(10,n)):0;
+ const fresh=earned>0&&parameters.get('new')==='1';
+ busy=true;sync();
+ try{await revealTo(fresh?earned-1:earned);busy=false;sync();if(fresh)await ordered[earned-1]();if(stage<earned)await revealTo(earned);}
+ catch(error){console.error('Garten:',error);busy=false;sync();hint.textContent='Ein Gartenmotiv konnte nicht geladen werden. Öffne deinen Garten erneut.';return;}
+ busy=false;sync();
+}
+sync();if(integrated)initializeIntegrated();
+</script></body></html>
