@@ -11,7 +11,7 @@
  async function verify(){if(!registration?.active)return;const result=await ask(registration.active);status(result?.ready?'Offline bereit – alle vier Spiele':'Das vollständige Offline-Paket wird vorbereitet …',!!result?.ready);}
  function activate(){if(!inMenu||!registration?.waiting)return;note('Die neue Version ist vollständig geladen und wird jetzt geöffnet.');reloading=true;registration.waiting.postMessage('SKIP_WAITING');}
  function observe(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){verify();if(registration.waiting){note('Eine neue Version ist bereit. Tippe auf „Auf Aktualisierung prüfen“.');if(activateRequested)activate();}}if(worker.state==='redundant')status('Offline-Paket unvollständig. Die bisherige Version bleibt erhalten. Bitte mit Internet erneut versuchen.');});}
- status('Alle drei Spiele werden für offline vorbereitet …');
+ status('Alle vier Spiele werden für offline vorbereitet …');
  const ready=navigator.serviceWorker.register(workerURL.href,{scope,updateViaCache:'none'}).then(async reg=>{
   registration=reg;
   // Retire the old nested registration; only the complete collection owns offline files.
