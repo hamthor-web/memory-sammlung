@@ -1,3 +1,10 @@
 # Eingangsanimationen
 
-Hier die beiden Videos `fuehlmemory.mp4` und `wortmemory.mp4` hochladen. Nach jedem Video bleibt das Schlussbild zwei Sekunden stehen, dann öffnet sich das ausgewählte Spiel.
+Vier Intros: Fühl-Memory, Wortmemory, Synonymmemory und Begleiter-Memory.
+Nach jedem Video bleibt das Schlussbild zwei Sekunden stehen, dann öffnet sich das ausgewählte Spiel.
+
+Der Koshi-Klang ist ein Ausschnitt aus Heikes bereitgestellter Originalaufnahme
+„Koshi Wind Chime Soundscape_Audio.mp3“. Beide AAC-Dateien beginnen mit demselben Klang
+und blenden sanft aus (9,2 Sekunden bzw. 3,0 Sekunden für das kurze Wortmemory-Intro).
+Videos bleiben unverändert. Der Ton startet mit dem Spiel-Klick und stoppt beim
+Überspringen, bei Navigation oder Videofehlern. Offline-Paket enthält beide Dateien.
