@@ -1,12 +1,12 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf Frosch und Zuckerstangenhaus von Heike freigegeben.
+Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf, Frosch, Zuckerstangenhaus, Zwerge und Papierdrachen von Heike freigegeben.
 Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau mit Knospen; ersetzt die ursprüngliche Wachstumsanimation.
-- `index.html`: freigegebene gemeinsame Vorschau mit sieben Motiven.
+- `index.html`: freigegebene gemeinsame Vorschau mit neun Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
   (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
@@ -62,18 +62,25 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    auf dem Rücken des zweiten, klettert erst dann aufs Dach und nascht
    von einer überdimensionalen Zuckerstange quer im Mund. Alle drei
    Zwerge können dieselbe Animation gezielt wiederholen.
-9. Papierdrachen löscht brennenden Schwanz mit Gießkanne.
+9. **Freigegeben:** Papierdrachen und Frosch werden im Vordergrund farbig
+   vergrößert, der übrige Garten verblasst grau. Der brennende Schleifenschwanz
+   wird durch den aufwärts steigenden Regen des Frosches gelöscht, dessen
+   Schirm schräg zur Seite schwenkt. Zwei freudige Luftsprünge, dann fliegt
+   der Drachen zurück. Keine Gießkanne. Gezielte Wiederholung über Drachenkörper
+   oder Schleifenschwanz; die eigene Froschanimation bleibt unverändert.
 10. Würstchen kommt mit den Händen vor den Augen herein, bleibt stehen, nimmt
     sie weg, blickt erstaunt um sich und freut sich (Originalfigur, zuletzt).
 
 ## Prüfstatus
 
-- Gestaltung 1–8 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–9 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
   Einzelne Farbreste an der Kontur sind akzeptiert.
 - Zwergenfilm als 30-fps-Referenz gerendert; Zustands-/Klicktest einschließlich
   drei unabhängiger Trefferflächen, Freischaltung, Wiederholung und Reset bestanden.
+- Papierdrachen: gerenderte Zwischenbilder und Zustands-/Klicktest einschließlich
+  gemeinsamer Vordergrundszene, Rückkehr und unabhängiger Wiederholung bestanden.
 - Vollständige Browser-/Geräte-, Offline- und Integrationstests noch offen.
 - Produktivspiel / App nicht geändert oder veröffentlicht.
