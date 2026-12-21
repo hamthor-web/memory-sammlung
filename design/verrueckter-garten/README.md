@@ -1,12 +1,12 @@
 # Der verrückte Garten – Gestaltungsprototyp
 
-Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf, Frosch, Zuckerstangenhaus, Zwerge und Papierdrachen von Heike freigegeben.
+Stand: 21.12.2026. Teekannen, Schnecke, Gießkannen-Blume Kopfstand-Blumen Maulwurf, Frosch, Zuckerstangenhaus, Zwerge Papierdrachen und Würstchen von Heike freigegeben.
 Keine Integration in die Memory-App und keine Veröffentlichung beauftragt.
 
 ## Vorschauen
 
 - `teekannen.html`: freigegebene Einzelvorschau mit Knospen; ersetzt die ursprüngliche Wachstumsanimation.
-- `index.html`: freigegebene gemeinsame Vorschau mit neun Motiven.
+- `index.html`: freigegebene gemeinsame Vorschau mit zehn Motiven.
 - `assets/`: lokale Originalgarten- und Animationsdateien. Beide Schneckenfilme
   sind Versionen desselben von Heike bereitgestellten Google-Flow-Videos
   (8 s, 24 fps, H.264, stumm) mit weichgezeichneter Gartenkulisse, je nach
@@ -68,12 +68,15 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
    Schirm schräg zur Seite schwenkt. Zwei freudige Luftsprünge, dann fliegt
    der Drachen zurück. Keine Gießkanne. Gezielte Wiederholung über Drachenkörper
    oder Schleifenschwanz; die eigene Froschanimation bleibt unverändert.
-10. Würstchen kommt mit den Händen vor den Augen herein, bleibt stehen, nimmt
-    sie weg, blickt erstaunt um sich und freut sich (Originalfigur, zuletzt).
+10. **Freigegeben:** Würstchen läuft im rechten Dreiviertelprofil mit beiden
+    Händen vor den Augen hinein (acht Laufposen), hält an, nimmt die Hände
+    weg und schaut zum Drachen hinauf und zu den Blumen hinunter. Es freut
+    sich dem Garten zugewandt und bleibt dort stehen. Gezielte Wiederholung
+    durch Antippen der Figur.
 
 ## Prüfstatus
 
-- Gestaltung 1–9 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
+- Gestaltung 1–10 einschließlich neuer Knospen-Animation durch Nutzerin anhand der Vorschau bestätigt.
 - Standalone-Logik (Freischaltung, getrennte Wiederholung, Rücksetzen,
   Fehlerbehandlung): JavaScript-Zustandstest bestanden. Beide Filme vollständig
   dekodiert, jeweils 192 Frames. Originalbewegung des Flow-Videos erhalten.
@@ -82,5 +85,7 @@ Malerisch-märchenhafte Illustration passend zur Waldlichtung, keine Knetoptik.
   drei unabhängiger Trefferflächen, Freischaltung, Wiederholung und Reset bestanden.
 - Papierdrachen: gerenderte Zwischenbilder und Zustands-/Klicktest einschließlich
   gemeinsamer Vordergrundszene, Rückkehr und unabhängiger Wiederholung bestanden.
+- Würstchen: gerenderte Zwischenbilder und Zustands-/Klicktest einschließlich
+  zehnter Freischaltung, Wiederholung und Reset bestanden.
 - Vollständige Browser-/Geräte-, Offline- und Integrationstests noch offen.
 - Produktivspiel / App nicht geändert oder veröffentlicht.
