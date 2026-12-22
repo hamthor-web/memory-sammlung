@@ -2026,22 +2026,31 @@ html.integrated h1{display:none}html.integrated #garden-footer{margin:5px 0 0;ga
 const scene=document.getElementById('scene'),unlock=document.getElementById('unlock'),hint=document.getElementById('hint'),reset=document.getElementById('reset'),next=document.getElementById('next'),snail=document.getElementById('snail'),snailVideo=document.getElementById('snail-video'),snailVideoLate=document.getElementById('snail-video-late'),snailShow=document.getElementById('snail-show'),snailHit=document.getElementById('snail-hit'),flower=document.getElementById('flower'),show=document.getElementById('flower-show'),flowerHit=document.getElementById('flower-hit'),hs=document.getElementById('headstand'),hsShow=document.getElementById('headstand-show'),hsHit=document.getElementById('headstand-hit'),mole=document.getElementById('mole'),moleShow=document.getElementById('mole-show'),moleHit=document.getElementById('mole-hit'),frog=document.getElementById('frog'),frogShow=document.getElementById('frog-show'),frogHit=document.getElementById('frog-hit'),house=document.getElementById('house'),houseShow=document.getElementById('house-show'),houseHit=document.getElementById('house-hit'),gnomes=document.getElementById('gnomes'),gnomeShow=document.getElementById('gnomes-show'),gnomeHitGround=document.getElementById('gnome-hit-ground'),gnomeHitRoof=document.getElementById('gnome-hit-roof'),gnomeHitMiddle=document.getElementById('gnome-hit-middle'),kite=document.getElementById('kite'),kiteShow=document.getElementById('kite-show'),kiteHits=['kite-hit','kite-tail-hit'].map(id=>document.getElementById(id)),wurst=document.getElementById('wurst'),wurstShow=document.getElementById('wurst-show'),wurstHit=document.getElementById('wurst-hit'),pots=[0,1,2].map(i=>document.getElementById('pot'+i)),hits=[0,1,2].map(i=>document.getElementById('hit'+i));
 const parameters=new URLSearchParams(location.search),integrated=parameters.get("integrated")==="1";
 let stage=0, busy=false;let earned=0;const delay=ms=>new Promise(r=>setTimeout(r,ms));
-const gardenSound=new Audio('../../assets/intro/koshi-intro-kurz.m4a');gardenSound.preload='auto';
+// Each local AAC cue covers the full animation plus a baked-in 1.25s fade.
+// No device volume changes; normal completion leaves the fade playing.
+const gardenCueTimes=[12430,8600,7470,8770,10220,9150,9790,8620,9020,21190,21730,12340,10600];
+const gardenCues=new Map(gardenCueTimes.map(ms=>{
+ const cue=new Audio('assets/koshi-garten-'+ms+'.m4a');cue.preload='auto';return [ms,cue];
+}));
+let gardenSound=null;
 const gardenAudio=document.getElementById('garden-audio');
-function stopGardenSound(){gardenSound.pause();gardenSound.currentTime=0;}
-function playGardenSound(){stopGardenSound();if(gardenAudio.checked)gardenSound.play().catch(()=>{});}
+function stopGardenSound(){if(gardenSound){gardenSound.pause();gardenSound.currentTime=0;}}
+function playGardenSound(ms){
+ stopGardenSound();if(!gardenAudio.checked||document.hidden)return;
+ const cue=gardenCues.get(ms);gardenSound=cue;cue.currentTime=0;
+ cue.play().catch(()=>{if(gardenSound===cue)stopGardenSound();});
+}
 gardenAudio.addEventListener('change',()=>{if(!gardenAudio.checked)stopGardenSound();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGardenSound();});
 window.addEventListener('pagehide',stopGardenSound);
 function hidePots(){pots.forEach(p=>p.classList.remove('grown','growing','sway'));}
 function sync(){
- if(!busy)stopGardenSound();
  unlock.hidden=integrated||busy||stage>0;hits.forEach(h=>h.hidden=busy||stage<1);snailHit.hidden=busy||stage<2;flowerHit.hidden=busy||stage<3;hsHit.hidden=busy||stage<7;moleHit.hidden=busy||stage<4;frogHit.hidden=busy||stage<5;houseHit.hidden=busy||stage<6;gnomeHitGround.hidden=busy||stage<8;gnomeHitRoof.hidden=busy||stage<8;gnomeHitMiddle.hidden=busy||stage<8;kiteHits.forEach(h=>h.hidden=busy||stage<9);wurstHit.hidden=busy||stage<10;next.hidden=integrated||busy||stage===0||stage>=10;reset.hidden=integrated||busy||stage===0;
  if(integrated){hint.textContent=busy?'':stage===0?'Hier wächst dein verrückter Garten.':stage===10?'Dein Garten ist vollständig! Tippe auf ein Motiv.':'Tippe auf ein freigeschaltetes Motiv.';const status=document.getElementById('garden');status.dataset.stage=String(stage);status.dataset.busy=String(busy);return;}
  hint.textContent=busy?'':stage===0?'Tippe auf den Garten.':stage===1?'Tippe auf eine Teekanne oder schalte die Schnecke frei.':stage===2?'Tippe auf ein Motiv oder schalte die Blume frei.':stage===3?'Tippe auf ein Motiv oder schalte den Maulwurf frei.':stage===4?'Tippe auf ein Motiv oder schalte den Frosch frei.':stage===5?'Tippe auf ein Motiv oder schalte das Zuckerstangenhaus frei.':stage===6?'Tippe auf ein Motiv oder schalte die Kopfstand-Blumen frei.':stage===7?'Tippe auf ein Motiv oder schalte die Zwerge frei.':stage===8?'Tippe auf ein Motiv oder schalte den Papierdrachen frei.':stage===9?'Tippe auf ein Motiv oder schalte Würstchen frei.':'Dein verrückter Garten ist fertig! Tippe auf ein Motiv, um seine Animation zu wiederholen.';
 }
 async function playPots(){
- if(busy)return;busy=true;sync();playGardenSound();scene.classList.add('zoomed');await delay(940);hidePots();
+ if(busy)return;busy=true;sync();playGardenSound(12430);scene.classList.add('zoomed');await delay(940);hidePots();
  for(const p of pots){p.classList.add('grown','growing');await delay(3100);p.classList.remove('growing');}
  pots.forEach(p=>p.classList.add('sway'));await delay(1250);pots.forEach(p=>p.classList.remove('sway'));
  scene.classList.remove('zoomed');await delay(940);stage=Math.max(stage,1);busy=false;sync();
@@ -2056,7 +2065,7 @@ function filmEnded(video){
  });
 }
 async function playSnail(){
- if(busy||stage<1)return;busy=true;sync();playGardenSound();const before=stage;
+ if(busy||stage<1)return;busy=true;sync();const before=stage;
  const video=before>=3?snailVideoLate:snailVideo;
  try{
   snailShow.classList.remove('late');
@@ -2064,20 +2073,20 @@ async function playSnail(){
   video.pause();video.muted=true;video.currentTime=0;
   // A continuous Flow movie with our garden already composited behind it.
   await video.play();
-  snailShow.classList.add('visible');
+  playGardenSound(8600);snailShow.classList.add('visible');
   if(!video.ended)await filmEnded(video);
   snail.classList.add('visible');
   snailShow.classList.remove('visible');await delay(600);
   stage=Math.max(stage,2);
  }catch(error){
-  console.warn('Schneckenanimation:',error);
+  stopGardenSound();console.warn('Schneckenanimation:',error);
   video.pause();snailShow.classList.remove('visible','late');
   if(integrated&&earned>=2){snail.classList.add('visible');stage=Math.max(before,2);}else{if(before<2)snail.classList.remove('visible');stage=before;}busy=false;sync();hint.textContent='Der Schneckenfilm konnte nicht abgespielt werden. Bitte tippe erneut.';return;
  }
  busy=false;sync();
 }
 async function playFlower(){
- if(busy||stage<2)return;busy=true;sync();playGardenSound();
+ if(busy||stage<2)return;busy=true;sync();playGardenSound(7470);
  // Transfer the same picture to a separate foreground layer at exactly its original position.
  flower.classList.add('visible','during-show');show.classList.add('visible');
  await delay(50);scene.classList.add('flower-blur');show.classList.add('focused');
@@ -2089,7 +2098,7 @@ async function playFlower(){
  stage=Math.max(stage,3);busy=false;sync();
 }
 async function playHeadstand(){
- if(busy||stage<6)return;busy=true;sync();playGardenSound();const replay=stage>=7;
+ if(busy||stage<6)return;busy=true;sync();const replay=stage>=7;playGardenSound(replay?10220:8770);
  hs.classList.add('during-show');
  hsShow.classList.remove('focused','inverted','upright','left-done','right-done','flip-one','flip-two');
  if(replay)hsShow.classList.add('inverted');
@@ -2111,7 +2120,7 @@ async function playHeadstand(){
  stage=Math.max(stage,7);busy=false;sync();
 }
 async function playMole(){
- if(busy||stage<3)return;busy=true;sync();playGardenSound();
+ if(busy||stage<3)return;busy=true;sync();playGardenSound(9150);
  mole.classList.add('during-show');moleShow.classList.remove('focused','raised','scrubbing','raising','lowering');
  moleShow.classList.add('visible');
  await delay(50);scene.classList.add('flower-blur');moleShow.classList.add('focused');
@@ -2124,7 +2133,7 @@ async function playMole(){
  stage=Math.max(stage,4);busy=false;sync();
 }
 async function playFrog(){
- if(busy||stage<4)return;busy=true;sync();playGardenSound();const replay=stage>=5;
+ if(busy||stage<4)return;busy=true;sync();playGardenSound(9790);const replay=stage>=5;
  frog.classList.add('during-show');frogShow.classList.remove('focused','folded','swaying','turning','raining','drying');
  if(!replay)frogShow.classList.add('folded');
  frogShow.classList.add('visible');
@@ -2141,7 +2150,7 @@ async function playFrog(){
  stage=Math.max(stage,5);busy=false;sync();
 }
 async function playHouse(){
- if(busy||stage<5)return;busy=true;sync();playGardenSound();const replay=stage>=6;
+ if(busy||stage<5)return;busy=true;sync();const replay=stage>=6;playGardenSound(replay?9020:8620);
  gnomes.classList.add('during-show');house.classList.add('during-show');houseShow.classList.remove('focused','assembled','building','sparkling');
  if(replay)houseShow.classList.add('assembled');
  houseShow.classList.add('visible');
@@ -2325,10 +2334,10 @@ function playGnomeFrames(assets){
  });
 }
 async function playGnomes(){
- if(busy||stage<7)return;busy=true;sync();playGardenSound();const replay=stage>=8;
+ if(busy||stage<7)return;busy=true;sync();const replay=stage>=8;
  try{
   const assets=await gnomeAssets();
-  gnomeShow.classList.remove('focused','restarting');
+  playGardenSound(replay?21730:21190);gnomeShow.classList.remove('focused','restarting');
   gnomePaint('gnome-motion',assets,replay?GnomeFilm.duration:-1,true);
   house.classList.add('during-show');gnomes.classList.add('during-show');gnomeShow.classList.add('visible');
   await delay(50);scene.classList.add('flower-blur');gnomeShow.classList.add('focused');await delay(1120);
@@ -2337,7 +2346,7 @@ async function playGnomes(){
   gnomePaint('gnome-final',assets,GnomeFilm.duration,false);
   gnomeShow.classList.remove('focused');scene.classList.remove('flower-blur');await delay(1120);
   gnomes.classList.add('visible');stage=Math.max(stage,8);
- }catch(e){console.error('Zwergenanimation:',e);hint.textContent='Die Zwergenanimation konnte nicht abgespielt werden. Bitte versuche es erneut.';}
+ }catch(e){stopGardenSound();console.error('Zwergenanimation:',e);hint.textContent='Die Zwergenanimation konnte nicht abgespielt werden. Bitte versuche es erneut.';}
  finally{house.classList.remove('during-show');gnomes.classList.remove('during-show');gnomeShow.classList.remove('visible','focused','restarting');scene.classList.remove('flower-blur');busy=false;sync();}
 }
 const KITE_ATLAS="assets/papierdrachen.webp",KITE_FROG_ATLAS="assets/frosch-spritesheet.webp";
@@ -2448,16 +2457,16 @@ function playKiteFrames(assets){
  return new Promise((resolve,reject)=>{let start=null;let tick=now=>{try{if(start===null)start=now;let t=Math.min(KiteFilm.duration,(now-start)/1000);kitePaint('kite-motion',assets,t);if(t<KiteFilm.duration)requestAnimationFrame(tick);else resolve();}catch(e){reject(e)}};requestAnimationFrame(tick)})
 }
 async function playKite(){
- if(busy||stage<8)return;busy=true;sync();playGardenSound();const gardenEl=document.getElementById('garden');
+ if(busy||stage<8)return;busy=true;sync();const gardenEl=document.getElementById('garden');
  try{
   const assets=await kiteAsset();
-  kitePaint('kite-motion',assets,0);
+  playGardenSound(12340);kitePaint('kite-motion',assets,0);
   frog.classList.add('during-show');kite.classList.add('during-show');kiteShow.classList.add('visible');
   gardenEl.classList.add('kite-spotlight');scene.classList.add('kite-muted');
   await delay(240);await playKiteFrames(assets);
   kitePaint('kite-final',assets,KiteFilm.duration,true);
   kite.classList.add('visible');stage=Math.max(stage,9);
- }catch(e){console.error('Papierdrachen:',e);hint.textContent='Der Papierdrachen konnte nicht abgespielt werden. Bitte versuche es erneut.';}
+ }catch(e){stopGardenSound();console.error('Papierdrachen:',e);hint.textContent='Der Papierdrachen konnte nicht abgespielt werden. Bitte versuche es erneut.';}
  finally{frog.classList.remove('during-show');kite.classList.remove('during-show');kiteShow.classList.remove('visible');scene.classList.remove('kite-muted');gardenEl.classList.remove('kite-spotlight');await delay(700);busy=false;sync();}
 }
 const WURST_ATLAS="assets/wuerstchen.webp";
@@ -2500,9 +2509,9 @@ function wurstAsset(){if(!wurstAssetPromise)wurstAssetPromise=loadGnomeAsset(WUR
 function wurstPaint(id,atlas,t){const ctx=document.getElementById(id).getContext('2d');return id==='wurst-motion'?WurstFilm.drawScene(ctx,atlas,t):WurstFilm.drawFinal(ctx,atlas)}
 function playWurstFrames(atlas){return new Promise((resolve,reject)=>{let start=null;function tick(now){try{if(start===null)start=now;let t=Math.min(WurstFilm.duration,(now-start)/1000);wurstPaint('wurst-motion',atlas,t);if(t<WurstFilm.duration)requestAnimationFrame(tick);else resolve()}catch(e){reject(e)}}requestAnimationFrame(tick)})}
 async function playWurst(){
- if(busy||stage<9)return;busy=true;sync();playGardenSound();
- try{const atlas=await wurstAsset();wurstPaint('wurst-motion',atlas,0);wurst.classList.add('during-show');wurstShow.classList.add('visible');scene.classList.add('wurst-focus');await playWurstFrames(atlas);wurstPaint('wurst-final',atlas,WurstFilm.duration);wurst.classList.add('visible');stage=Math.max(stage,10)}
- catch(e){console.error('Würstchen:',e);hint.textContent='Würstchen konnte nicht abgespielt werden. Bitte versuche es erneut.'}
+ if(busy||stage<9)return;busy=true;sync();
+ try{const atlas=await wurstAsset();playGardenSound(10600);wurstPaint('wurst-motion',atlas,0);wurst.classList.add('during-show');wurstShow.classList.add('visible');scene.classList.add('wurst-focus');await playWurstFrames(atlas);wurstPaint('wurst-final',atlas,WurstFilm.duration);wurst.classList.add('visible');stage=Math.max(stage,10)}
+ catch(e){stopGardenSound();console.error('Würstchen:',e);hint.textContent='Würstchen konnte nicht abgespielt werden. Bitte versuche es erneut.'}
  finally{wurst.classList.remove('during-show');wurstShow.classList.remove('visible');scene.classList.remove('wurst-focus');busy=false;sync()}
 }
 unlock.addEventListener('click',()=>{if(!integrated&&stage===0)return playPots()});
@@ -2519,7 +2528,7 @@ gnomeHitRoof.addEventListener('click',()=>{if(stage>=8)return playGnomes()});
 gnomeHitMiddle.addEventListener('click',()=>{if(stage>=8)return playGnomes()});
 kiteHits.forEach(h=>h.addEventListener('click',()=>{if(stage>=9)return playKite()}));
 wurstHit.addEventListener('click',()=>{if(stage>=10)return playWurst()});
-reset.addEventListener('click',()=>{if(integrated||busy)return;stage=0;hidePots();wurst.classList.remove('visible','during-show');wurstShow.classList.remove('visible');scene.classList.remove('wurst-focus');kite.classList.remove('visible','during-show');kiteShow.classList.remove('visible');scene.classList.remove('kite-muted');document.getElementById('garden').classList.remove('kite-spotlight');frog.classList.remove('during-show');gnomes.classList.remove('visible','during-show');gnomeShow.classList.remove('visible','focused','restarting');house.classList.remove('visible','during-show');houseShow.classList.remove('visible','focused','assembled','building','sparkling');frog.classList.remove('visible','during-show');frogShow.classList.remove('visible','focused','folded','swaying','turning','raining','drying');mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing','raising','lowering');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
+reset.addEventListener('click',()=>{if(integrated||busy)return;stopGardenSound();stage=0;hidePots();wurst.classList.remove('visible','during-show');wurstShow.classList.remove('visible');scene.classList.remove('wurst-focus');kite.classList.remove('visible','during-show');kiteShow.classList.remove('visible');scene.classList.remove('kite-muted');document.getElementById('garden').classList.remove('kite-spotlight');frog.classList.remove('during-show');gnomes.classList.remove('visible','during-show');gnomeShow.classList.remove('visible','focused','restarting');house.classList.remove('visible','during-show');houseShow.classList.remove('visible','focused','assembled','building','sparkling');frog.classList.remove('visible','during-show');frogShow.classList.remove('visible','focused','folded','swaying','turning','raining','drying');mole.classList.remove('visible','during-show');moleShow.classList.remove('visible','focused','raised','scrubbing','raising','lowering');hs.classList.remove('visible','during-show');hsShow.classList.remove('visible','focused','inverted','upright','left-done','right-done','flip-one','flip-two');snail.classList.remove('visible');snailVideo.pause();snailVideoLate.pause();snailVideo.currentTime=0;snailVideoLate.currentTime=0;snailShow.classList.remove('visible','late');flower.classList.remove('visible');show.classList.remove('visible','focused','raised','tipping','pouring');flower.classList.remove('during-show');scene.classList.remove('zoomed','flower-blur');sync();});
 const ordered=[playPots,playSnail,playFlower,playMole,playFrog,playHouse,playHeadstand,playGnomes,playKite,playWurst];
 async function revealTo(level){
  if(level>=1)pots.forEach(p=>p.classList.add('grown'));
