@@ -17,10 +17,13 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   const tap=async()=>{const b=await target.boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)};
   await tap();
   await page.waitForFunction(i=>active?.i===i&&playingMusic===koshiMusic&&playingMusic.currentTime>.05,i,{timeout:5000});
-  assert(await page.evaluate(()=>koshiMusic.currentSrc.endsWith('/koshi-intro-kurz.m4a')&&!koshiMusic.paused));
+  assert(await page.evaluate(()=>koshiMusic.currentSrc.endsWith('/koshi-intro.m4a')&&!koshiMusic.paused));
   // Complete the greeting, then replay without unlocking or changing collection count.
-  await page.evaluate(()=>{active.start=performance.now()-defs[active.i][3]-10});
-  await page.waitForFunction(()=>active===null&&playingMusic===null);
+  if(i===9||i===3){
+   // Real elapsed playback: check the cue close to the animation's end, not just at its start.
+   await page.waitForFunction(()=>active&&performance.now()-active.start>=defs[active.i][3]-450&&koshiMusic.currentTime>3&&!koshiMusic.paused,null,{timeout:12000});
+  }else await page.evaluate(()=>{active.start=performance.now()-defs[active.i][3]-10});
+  await page.waitForFunction(()=>active===null&&playingMusic===null&&koshiMusic.paused&&koshiMusic.currentTime===0);
   await tap();await page.waitForFunction(i=>active?.i===i&&playingMusic?.currentTime>.05,i);
   await page.evaluate(()=>stop());
  }

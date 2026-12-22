@@ -15,7 +15,7 @@ async function setup(count,fresh=false){
  vm.createContext(c);vm.runInContext(source,c);await new Promise(setImmediate);return{c,d,size,run:s=>vm.runInContext(s,c),setNow:v=>now=v,draws:()=>drawCalls};
 }
 (async()=>{
-const e=await setup(10);const {run,size,d}=e;assert.equal(run('hitButtons.length'),10);assert(run('koshiMusic.paused'));assert(run('koshiMusic.src.endsWith("koshi-intro-kurz.m4a")'));
+const e=await setup(10);const {run,size,d}=e;assert.equal(run('hitButtons.length'),10);assert(run('koshiMusic.paused'));assert(run('koshiMusic.src.endsWith("koshi-intro.m4a")'));assert(run('koshiMusic.loop'));
 let hits=0,frames=0;
 for(const [width,height] of [[350,437],[800,500],[730,456],[980,612],[510,638],[1360,850]]){
  size.width=width;size.height=height;run('resize()');
@@ -26,8 +26,8 @@ for(const [width,height] of [[350,437],[800,500],[730,456],[980,612],[510,638],[
   run('stop()');assert(run('koshiMusic.paused'));hits++;
  }
 }
-for(let i=0;i<10;i++){run('begin('+i+')');assert.equal(run('active.i'),i);run('frame(active.start+defs[active.i][3]+1)');assert.equal(run('active'),null);run('begin('+i+')');assert.equal(run('active.i'),i);run('stop()');}
+for(let i=0;i<10;i++){run('begin('+i+')');assert.equal(run('active.i'),i);run('frame(active.start+defs[active.i][3]-1)');assert(run('!koshiMusic.paused'));run('frame(active.start+defs[active.i][3]+1)');assert.equal(run('active'),null);assert(run('koshiMusic.paused&&koshiMusic.currentTime===0'));run('begin('+i+')');assert.equal(run('active.i'),i);run('stop()');}
 const locked=await setup(3);assert.equal(locked.run('hitButtons.length'),3);assert.equal(locked.run('hitAt(boxes[9].x,boxes[9].y)'),-1);locked.run('begin(9)');assert.equal(locked.run('active'),null);
-const fresh=await setup(4,true);assert.equal(fresh.run('arrival.i'),3);assert(fresh.run('!koshiMusic.paused'));fresh.run('frame(arrival.start+1001)');assert.equal(fresh.run('arrival'),null);assert.equal(fresh.run('active.i'),3);assert(fresh.run('!koshiMusic.paused'));fresh.d.querySelector('#audio').checked=false;fresh.d.querySelector('#audio').listeners.change({target:{checked:false}});assert(fresh.run('koshiMusic.paused'));fresh.run('begin(3)');assert(fresh.run('koshiMusic.paused'));
+const fresh=await setup(4,true);assert.equal(fresh.run('arrival.i'),3);assert(fresh.run('!koshiMusic.paused'));fresh.run('koshiMusic.currentTime=.9');fresh.run('frame(arrival.start+1001)');assert.equal(fresh.run('arrival'),null);assert.equal(fresh.run('active.i'),3);assert(fresh.run('!koshiMusic.paused&&koshiMusic.currentTime===.9'));fresh.d.querySelector('#audio').checked=false;fresh.d.querySelector('#audio').listeners.change({target:{checked:false}});assert(fresh.run('koshiMusic.paused'));fresh.run('begin(3)');assert(fresh.run('koshiMusic.paused'));
 assert(e.draws()>0);console.log('PASS '+hits+' pointer hits at six screen/zoom sizes, '+frames+' sampled animation frames, repeats, fresh arrival and locked figures');
 })().catch(e=>{console.error(e);process.exit(1)});
