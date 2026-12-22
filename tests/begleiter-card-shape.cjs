@@ -4,13 +4,16 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROME_BIN});
   try {
-    const page = await browser.newPage({viewport:{width:360,height:780}});
-    await page.goto(base);
-    await page.locator('#name').fill('Kartentest');
-    await page.locator('#newProfile button').click();
-    await page.locator('.begleiter-link').click();
-    await page.locator('#introSkip').click();
-    await page.waitForURL('**/prototypen/begleiter-memory/index.html');
+    const context = await browser.newContext({viewport:{width:360,height:780}});
+    const page = await context.newPage();
+    await page.goto(base+'index.html?menu=1');
+    await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+    if(await page.locator('#login').evaluate(e=>e.open)){
+      await page.locator('#name').fill('Kartentest');
+      await page.locator('#newProfile button').click();
+    }
+    await context.setOffline(true);
+    await page.goto(base+'prototypen/begleiter-memory/index.html');
     await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
     await page.locator('#visibility').click();
     assert.equal(await page.locator('#visibility-options [data-value="memory"]').textContent(),'Karten verdeckt spielen');
