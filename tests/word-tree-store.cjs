@@ -17,3 +17,13 @@ assert.equal(s.select('ben','mond'),true);assert.equal(s.load('anna').selected,'
 let errors=0;const failing=createStore({getItem:storage.getItem,setItem:()=>{throw Error('quota');}},()=>errors++);assert.equal(failing.award('ben','failed','mond'),null);assert.equal(errors,1);assert.equal(s.count(s.load('ben'),'mond'),0);
 storage.setItem('memory-progress-v1:broken','invalid json');assert.equal(s.award('broken','test','herbst'),null);assert.equal(storage.getItem('memory-progress-v1:broken'),'invalid json');
 console.log('PASS: 40 single grants, reload, pending protection, duplicate protection, ten-element limit, child isolation, preserved other progress, failed storage');
+for(const id of ids){
+ assert.equal(s.completions(s.load('anna'),id),1);
+ assert(s.select('anna',id));
+ assert.equal(s.count(s.load('anna'),id),0);
+ for(let i=0;i<10;i++){const r=s.award('anna','second-'+id+i,id);assert.equal(r.after,i+1);s.seen('anna',r.run);}
+ assert.equal(s.completions(s.load('anna'),id),2);
+ assert.equal(s.award('anna',id+0,id).after,1);
+ assert.equal(s.count(s.load('anna'),id),10);
+}
+console.log('PASS every tree repeated, legacy completion and duplicate receipts preserved');

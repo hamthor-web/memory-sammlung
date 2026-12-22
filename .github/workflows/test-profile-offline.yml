@@ -100,6 +100,9 @@ jobs:
         run: node tests/browser-production-assets.cjs
       - name: First-ever offline start of all three games
         run: node tests/browser-offline.cjs
+        # Repeat regression runs as a separate step to exercise the cached production app.
+      - name: Repeat every completed reward online and offline
+        run: node tests/browser-reward-repeat.cjs
 
   puzzle-touch:
     runs-on: ubuntu-latest
