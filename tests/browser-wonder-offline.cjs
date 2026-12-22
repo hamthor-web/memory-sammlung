@@ -16,8 +16,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await target.scrollIntoViewIfNeeded();
   const tap=async()=>{const b=await target.boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)};
   await tap();
-  await page.waitForFunction(i=>active?.i===i&&playingMusic===creatureMusic[i]&&playingMusic.currentTime>.05,i,{timeout:5000});
-  assert.equal(await page.evaluate(()=>creatureMusic.filter(a=>!a.paused).length),1);
+  await page.waitForFunction(i=>active?.i===i&&playingMusic===koshiMusic&&playingMusic.currentTime>.05,i,{timeout:5000});
+  assert(await page.evaluate(()=>koshiMusic.currentSrc.endsWith('/koshi-intro-kurz.m4a')&&!koshiMusic.paused));
   // Complete the greeting, then replay without unlocking or changing collection count.
   await page.evaluate(()=>{active.start=performance.now()-defs[active.i][3]-10});
   await page.waitForFunction(()=>active===null&&playingMusic===null);
@@ -30,5 +30,5 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  assert.equal(await page.locator('#count').innerText(),'10 von 10');
  await page.screenshot({path:'/tmp/wonder-offline.png',fullPage:true});
  assert.deepEqual(errors,[]);
- console.log('PASS first-ever offline clearing: all 10 tracks really playing and replaying, no overlap, artwork, offline Andika, mute, unchanged count');
+ console.log('PASS first-ever offline clearing: Koshi really playing and replaying for all ten figures, artwork, offline Andika, mute, unchanged count');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
