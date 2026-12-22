@@ -166,7 +166,8 @@
    if(round.mode===1&&before<10&&state.completed?.[id]?.length===10)(state.completions??={})[id]=total+1;
   };
   const options=renderPictureOptions;
-  renderPictureOptions=function(){options();get('choose-picture').disabled=false;};
+  renderPictureOptions=function(){options();get('choose-picture').disabled=false;get('random-picture').disabled=false;const total=completed(checkpoint(),selectedPicture());if(total)get('chosen-picture').textContent+=' · '+total+'x gelöst';};
+  get('random-picture').addEventListener('click',event=>{if(unfinishedPictures().length)return;event.stopImmediatePropagation();const id=pictureIds[Math.floor(Math.random()*pictureIds.length)];if(restart(id))renderPictureOptions();},true);
   const launch=startRound;
   startRound=function(){if(setup.mode===1&&progressStage(selectedPicture())===10&&!restart(selectedPicture()))return;launch();};
   const again=get('again'),other=document.createElement('button');
@@ -181,7 +182,7 @@
   get('search-example').hidden=true;get('search-example').setAttribute('aria-hidden','true');get('direction').removeAttribute('aria-describedby');
   showPictureGallery=function(id){
    const n=completed(checkpoint(),id)?10:progressStage(id);
-   get('view-title').textContent=pictures[id].title;openPicture(get('picture-frame'),id,n);
+   const total=completed(checkpoint(),id);get('view-title').textContent=pictures[id].title+(total?' · '+total+'x gelöst':'');openPicture(get('picture-frame'),id,n);
    document.querySelector('main').hidden=true;get('picture-view').hidden=false;window.scrollTo(0,0);get('close-picture-view').focus();
   };
   openPictureChoices=function(kind){
@@ -189,15 +190,15 @@
    const buttons=pictureIds.map(id=>{
     const button=document.createElement('button'),status=document.createElement('small'),n=progressStage(id),total=completed(checkpoint(),id);
     button.type='button';button.className='sign-button';
-    button.textContent=pictures[id].title+(kind==='view'&&total?' ('+total+')':'');
-    status.textContent=kind==='view'&&total?total+'-mal fertiggestellt':n+' von 10';
-    if(kind==='continue'){button.disabled=n===0||n===10;if(n===0)status.textContent+=' · Noch nicht begonnen';if(n===10)status.textContent+=' · Fertig';}
+    button.textContent=pictures[id].title+(total?' ('+total+')':'');
+    status.textContent=(total?total+'x gelöst · ':'')+(n===10?(kind==='view'?'Fertig':'Noch einmal spielen'):n+' von 10');
+    if(kind==='continue'){button.disabled=n===0&&!total;if(n===0&&!total)status.textContent+=' · Noch nicht begonnen';}
     button.append(status);button.addEventListener('click',()=>{get('picture-dialog').close();if(kind==='view')showPictureGallery(id);else if(n===10){if(restart(id))renderPictureOptions();}else selectPicture(id);});return button;
    });
    get('picture-title').textContent=titles[kind];get('picture-choices').replaceChildren(...buttons);get('picture-dialog').showModal();
   };
   renderPictureOptions();
  }
- function ready(){rewriteAssets(document);badge();alignBegleiter();installBegleiterReplay();}
+ function ready(){installBegleiterReplay();rewriteAssets(document);badge();alignBegleiter();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();

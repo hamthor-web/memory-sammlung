@@ -14,7 +14,7 @@
  function picture(id,n,freshFrom=6,interactive=false,showZoom=true){
   const p=byId(id),ns='http://www.w3.org/2000/svg',prefix='puzzle'+(++serial)+'-',child=owner();
   function el(tag,attributes={}){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attributes))e.setAttribute(k,v);return e;}
-  const wrap=document.createElement('div');wrap.className='puzzle-table';
+  const wrap=document.createElement('div');wrap.className='puzzle-table'+(interactive?'':' puzzle-table-preview');
   const svg=el('svg',{viewBox:`0 0 ${p.width*1.8} ${p.height*1.8}`,role:'group','aria-label':`${p.title}: ${n} von 6 Teilen gesammelt`});svg.classList.add('puzzle-picture');const viewport=document.createElement('div');viewport.className='puzzle-board-viewport';viewport.append(svg);wrap.append(viewport);
   const defs=el('defs');svg.append(defs);
   const current=state(),saved=(current.layouts?.[id]||[]).map((q,i)=>{
@@ -61,7 +61,9 @@
   function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());}
   p.paths.slice(0,n).forEach((d,i)=>{
    const clip=el('clipPath',{id:prefix+i});clip.append(el('path',{d}));defs.append(clip);
-   const g=el('g',{'data-piece':i}),image=el('image',{href:p.image,width:p.width,height:p.height,'clip-path':`url(#${prefix+i})`});
+   const source=new URL(p.image,document.baseURI).href;
+   const g=el('g',{'data-piece':i}),image=el('image',{href:source,width:p.width,height:p.height,'clip-path':`url(#${prefix+i})`});
+   image.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',source);
    const path=el('path',{d,fill:'transparent',stroke:'#fff','stroke-width':Math.max(p.width,p.height)/500});
    g.append(image,path);g.classList.add('puzzle-piece');if(i>=freshFrom)g.classList.add('puzzle-new');svg.append(g);
    // The outline bounds are measured only after mounting; never draw target contours.
@@ -95,13 +97,14 @@
   svg.onpointerdown=e=>{if(e.target!==svg||selected===null)return;const v=point(e),i=selected,b=nodes[i].box;drop(i,v.x-b.width/2,v.y-b.height/2,group(i));nodes[i].g.classList.remove('puzzle-selected');selected=null;};
   return wrap;
  }
+ function thumbnail(p){const img=document.createElement('img');img.className='puzzle-thumbnail';img.src=new URL(p.image,document.baseURI).href;img.alt=p.title;img.width=p.width;img.height=p.height;img.decoding='async';return img;}
  function openAssembly(id){$('puzzleImageTitle').textContent=byId(id).title;$('puzzleImageMount').replaceChildren(picture(id,count(state(),id),6,true));$('puzzleImageDialog').showModal();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
  function refresh(){
   const s=state(),id=s.selected,active=byId(id);$('puzzleToggle').hidden=duo;
   $('puzzleResume').disabled=!partial(s).length;
   const chosen=active?active:null;
-  $('puzzleCurrent').textContent=chosen?`Dein Puzzle: ${chosen.title} · ${count(s,id)} von 6 Teilen`:'Wähle dein Puzzle oder lass dich überraschen.';
-  $('puzzlePreview').replaceChildren();if(chosen&&!$('puzzleSetup').hidden){$('puzzlePreview').append(picture(id,count(s,id)));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
+  $('puzzleCurrent').textContent=chosen?`Dein Puzzle: ${chosen.title} · ${count(s,id)} von 6 Teilen${store.completed(s,id)?' · '+store.completed(s,id)+'x gelöst':''}`:'Wähle dein Puzzle oder lass dich überraschen.';
+  $('puzzlePreview').replaceChildren();if(chosen&&!$('puzzleSetup').hidden){$('puzzlePreview').append(thumbnail(chosen));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
   for(const [button,value]of [['puzzleManual','choose'],['puzzleRandom','random'],['puzzleResume','resume']])$(button).setAttribute('aria-pressed',String(mode===value));
  }
  function restartPicture(id,startNew=false){const s=state(),n=count(s,id);if(n>0&&!assembled(s,id)&&!confirm('Dieses Bild ist schon angefangen. Möchtest du es wirklich von vorne entdecken?'))return;if(!store.restart(owner(),id))return;if($('puzzleImageDialog').open)$('puzzleImageDialog').close();if($('puzzleDialog').open)$('puzzleDialog').close();mode='resume';reset();refresh();if(startNew)$('startGame').click();}
@@ -112,9 +115,9 @@
   $('puzzleDialogHint').textContent=kind==='gallery'?'Öffne deine gesammelten Teile und setze dein Puzzle zusammen.':kind==='resume'?'Deine Teile und dein Legestand bleiben erhalten.':'Nach jeder fertigen Runde bekommst du neue Teile zum Puzzeln.';
   const items=kind==='resume'?partial(s):kind==='replay'?catalog.filter(p=>p.id!==replayFrom):catalog;
   for(const p of items){const n=count(s,p.id),card=document.createElement('button');card.type='button';card.className='puzzle-choice';
-   const total=store.completed(s,p.id);if(kind==='gallery'&&total){const img=document.createElement('img');img.src=p.image;img.alt='';img.style.width='100%';card.append(img);}else card.append(picture(p.id,n));
-   const label=document.createElement('strong');label.textContent=p.title+(kind==='gallery'&&total?' ('+total+')':'');const status=document.createElement('span');status.textContent=kind==='gallery'&&total?total+'-mal fertiggestellt':assembled(s,p.id)?'Fertig!':`${n} von 6 Teilen gesammelt`;card.append(label,status);
-   if(kind==='gallery'){card.classList.toggle('puzzle-unsolved',n<6);card.disabled=n===0&&!total;card.onclick=()=>{if(total){$('puzzleImageTitle').textContent=p.title+' ('+total+')';const img=document.createElement('img');img.src=p.image;img.alt=p.title;img.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(img);$('puzzleImageDialog').showModal();}else openAssembly(p.id);};}
+   const total=store.completed(s,p.id);card.append(thumbnail(p));
+   const label=document.createElement('strong');label.textContent=p.title+(total?' ('+total+')':'');const status=document.createElement('span');status.textContent=(total?total+'x gelöst · ':'')+(assembled(s,p.id)?(kind==='gallery'?'Fertig!':'Noch einmal legen'):`${n} von 6 Teilen gesammelt`);card.append(label,status);
+   if(kind==='gallery'){card.classList.toggle('puzzle-unsolved',n<6);card.disabled=n===0&&!total;card.onclick=()=>{if(total){$('puzzleImageTitle').textContent=p.title+' ('+total+')';const img=thumbnail(p);$('puzzleImageMount').replaceChildren(img);$('puzzleImageDialog').showModal();}else openAssembly(p.id);};}
    else{card.disabled=kind!=='resume'&&kind!=='replay'&&n===6&&!assembled(s,p.id);card.setAttribute('aria-pressed',String(s.selected===p.id));card.onclick=()=>{if(kind==='resume'){openAssembly(p.id);}else if(kind==='replay'||assembled(s,p.id)){restartPicture(p.id,kind==='replay');}else choose(p.id);};}
    grid.append(card);
   }

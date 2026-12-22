@@ -43,3 +43,10 @@
   .puzzle-board-viewport{max-height:65dvh;min-height:150px}
   .puzzle-dialog{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
+
+/* A list of passive artwork previews must scroll as one dialog, even in Android WebView. */
+.puzzle-dialog{box-sizing:border-box;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.puzzle-choice{touch-action:pan-y}
+.puzzle-thumbnail{display:block;width:100%;height:auto;max-height:200px;object-fit:contain;pointer-events:none;border-radius:12px;background:#f5efe3}
+#puzzleImageMount>.puzzle-thumbnail{max-height:none}
+.puzzle-table-preview,.puzzle-table-preview .puzzle-board-viewport,.puzzle-table-preview .puzzle-picture,.puzzle-table-preview .puzzle-piece{overflow:visible;max-height:none;touch-action:pan-y;pointer-events:none;overscroll-behavior:auto}
