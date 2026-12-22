@@ -8,6 +8,10 @@ const key='fuehlmemory-profiles-v1';
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+'index.html');
   assert(await p.locator('#landing').isVisible());assert(await p.locator('#game-menu').isHidden());
+  assert(await p.locator('#login').isHidden());
+  assert(await p.locator('#coverUpdate').isVisible());
+  assert(await p.locator('#coverUpdateStatus').isHidden());
+  await p.locator('#coverProfile').click();
   assert(await p.locator('#login').isVisible());
   await p.locator('#appInfoFromLogin').click();await p.locator('#appInfo').waitFor({state:'visible'});
   assert.equal(await p.locator('#appInfoTitle').innerText(),'Informationen für Erwachsene');
@@ -33,7 +37,7 @@ const key='fuehlmemory-profiles-v1';
   assert.equal(await p.locator('#coverProfile').innerText(),'Profil: Testkind');
   for(const [width,height] of [[320,568],[393,780],[780,393],[768,1024],[1024,768]]){
    await p.setViewportSize({width,height});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+'x'+height+' horizontal clipping');
-   for(const selector of ['#play','#coverInfo','#intro-ton']){const r=await p.locator(selector).boundingBox();assert(r&&r.width>=40&&r.height>=40&&r.x>=0&&r.x+r.width<=width+1,selector+' '+width+'x'+height);}
+   for(const selector of ['#play','#coverInfo','#intro-ton','#coverUpdate']){const r=await p.locator(selector).boundingBox();assert(r&&r.width>=40&&r.height>=40&&r.x>=0&&r.x+r.width<=width+1,selector+' '+width+'x'+height);}
   }
   await p.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
   await c.setOffline(true);

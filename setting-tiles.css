@@ -87,3 +87,11 @@
  border-color:#afb5b1;
  box-shadow:none;
 }
+
+/* Wie im Fühl-Memory stehen die beiden Spielmodi nebeneinander.
+   Bei besonders hoher Zoomstufe darf die zweite Wahl umbrechen. */
+#selection .mode-picker {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#synonym-demo #syn-setup .row.mode {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:350px) {
+ #selection .mode-picker,#synonym-demo #syn-setup .row.mode {grid-template-columns:minmax(0,1fr)!important}
+}

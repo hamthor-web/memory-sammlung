@@ -3,7 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const prepareRuntime=require('./prepare-runtime.cjs'),{root,productionFiles}=require('./production-files.cjs');
 const aliases=prepareRuntime(),files=productionFiles(),hash=crypto.createHash('sha256'),hashes={};let bytes=0;
 function addFile(file,data){
- hash.update(file);hash.update(data);hashes[file]=crypto.createHash('sha256').update(data).digest('hex');bytes+=data.length;
+ // Fingerprint the ordered inventory of names and cryptographic content digests.
+ hashes[file]=crypto.createHash('sha256').update(data).digest('hex');
+ hash.update(file);hash.update(hashes[file]);bytes+=data.length;
 }
 for(const file of files.filter(p=>p!=='./'&&p!=='offline-files.js'))addFile(file,fs.readFileSync(path.join(root,file)));
 hashes['./']=hashes['index.html'];

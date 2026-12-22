@@ -38,4 +38,3 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1')).profiles.length),0);assert.equal(await page.evaluate(()=>localStorage.getItem('memory-progress-v1:anna')),null);page.off('dialog',accept);
  assert.deepEqual(errors,[]);console.log('PASS central legal/contact info before login and via game menu; no duplicate info/install buttons; all four game instructions retained; Back/Escape and unchanged profiles');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
-

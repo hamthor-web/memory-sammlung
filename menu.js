@@ -6,15 +6,26 @@ function show(){const list=document.getElementById('profiles');list.replaceChild
 document.getElementById('newProfile').onsubmit=event=>{event.preventDefault();try{choose(store.create(document.getElementById('name').value));}catch(error){document.getElementById('error').textContent=error.message;}};
 document.getElementById('changeProfile').onclick=show;document.getElementById('closeLogin').onclick=()=>{CollectionCover.cancelProfile();dialog.close();};dialog.addEventListener('cancel',event=>{if(!store.active()&&!CollectionCover.visible())event.preventDefault();else CollectionCover.cancelProfile();});
 CollectionCover.init({active:()=>store.active(),openProfile:show,onMenu:()=>setTimeout(()=>{if(!dialog.open)CollectionSession.offerLegacy();},0)});
-if(store.active())choose(store.active());if(!store.active()||new URLSearchParams(location.search).has('kind'))show();
+if(store.active())choose(store.active());if((!store.active()&&!CollectionCover.visible())||new URLSearchParams(location.search).has('kind'))show();
 // Die App-Verwaltung gehoert in den Profil-Dialog und funktioniert auch ohne Profil.
 const installButton=document.getElementById('install');
 const updateButton=document.getElementById('update');
 const updateStatus=document.getElementById('updateStatus');
+const coverUpdate=document.getElementById('coverUpdate'),coverStatus=document.getElementById('coverUpdateStatus'),coverRecovery=document.getElementById('coverUpdateRecovery');
+if(window.CollectionNative)coverUpdate.hidden=true;
 let installPrompt=null,updating=false;
 const status=text=>{updateStatus.textContent=text;};
+let coverCheck=false;
+function mirrorUpdateStatus(){
+ if(!coverCheck)return;
+ const text=updateStatus.textContent;
+ coverStatus.hidden=false;coverStatus.textContent=text;
+ coverRecovery.hidden=!/nicht möglich|antwortet nicht|unvollständig|konnte nicht geladen|unterbrochen/i.test(text);
+}
+new MutationObserver(mirrorUpdateStatus).observe(updateStatus,{childList:true,characterData:true,subtree:true});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
 installButton.onclick=async()=>{
+ coverCheck=false;
  if(installPrompt){
   try{await installPrompt.prompt();status('Beachte die Installationshinweise deines Gerätes.');}
   catch{status('Installation über das Browsermenü versuchen.');}
@@ -22,12 +33,17 @@ installButton.onclick=async()=>{
   status(/iPhone|iPad/i.test(navigator.userAgent)?'iPhone/iPad: Öffne Safari, tippe auf Teilen und dann auf „Zum Home-Bildschirm“.':'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.');
  }
 };
-updateButton.onclick=async()=>{
+async function checkUpdate(fromCover){
  if(updating)return;
+ coverCheck=fromCover;
+ if(fromCover){coverStatus.hidden=false;coverRecovery.hidden=true;}
+ status('Suche nach Updates …');
  if(!window.CollectionOffline){status('Offline-Dienst noch nicht bereit. Bitte kurz warten.');return;}
- updating=true;updateButton.disabled=true;
- let timer;try{await Promise.race([CollectionOffline.checkForUpdate(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),15000);})]);}catch{status('Die Aktualisierung antwortet nicht. Öffne „Aktualisierung erneut starten“.');}finally{clearTimeout(timer);updating=false;updateButton.disabled=false;}
-};
+ updating=true;updateButton.disabled=coverUpdate.disabled=true;
+ let timer;try{await Promise.race([CollectionOffline.checkForUpdate(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),15000);})]);}catch{status('Die Aktualisierung antwortet nicht. Öffne „Aktualisierung erneut starten“.');}finally{clearTimeout(timer);updating=false;updateButton.disabled=coverUpdate.disabled=false;}
+}
+updateButton.onclick=()=>checkUpdate(false);
+coverUpdate.onclick=()=>checkUpdate(true);
 
 // Management is reachable without mixing system actions into game choices.
 let management=document.getElementById('appManagement');

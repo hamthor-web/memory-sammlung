@@ -35,5 +35,169 @@
  addEventListener('pageshow',()=>{const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}});
  addEventListener('storage',event=>{if(event.key===MemoryProfiles.KEY){const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}}});
  document.addEventListener('click',event=>{if(event.target.closest('a[href]'))flush();},true);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{rewriteAssets(document);badge();},{once:true});else{rewriteAssets(document);badge();}
+ function alignBegleiter(){
+  const homeLink=document.getElementById('collection-home'),setup=document.getElementById('setup');
+  if(!homeLink||!setup)return;
+  // Read the original two layers before the new layout overrides them.
+  const source=document.getElementById('visibility');
+  const visibilityOptions=document.getElementById('visibility-options');
+  const visibilityNames={memory:'Karten verdeckt spielen',open:'Mit offenen Karten spielen'};
+  for(const option of visibilityOptions.querySelectorAll('[data-value]')){
+   option.textContent=visibilityNames[option.dataset.value];
+   if(option.getAttribute('aria-pressed')==='true')source.textContent=option.textContent;
+  }
+  for(const paragraph of setup.querySelectorAll('.instructions p')){
+   paragraph.textContent=paragraph.textContent.replace('„Offene Karten“','„Mit offenen Karten spielen“').replace('„Karten merken“','„Karten verdeckt spielen“');
+  }
+  const paper=getComputedStyle(source,'::before').backgroundImage;
+  const figures=getComputedStyle(source,'::after').backgroundImage;
+  document.body.classList.add('begleiter-layout');
+  const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
+  homeLink.textContent='← Alle Spiele';nav.append(homeLink);
+  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Einstellungen';nav.append(back);
+  const profile=document.getElementById('collectionProfile');(profile||document.body.querySelector('main')).before(nav);
+  if(profile){
+   profile.after(nav);
+   const font=document.createElement('button');font.type='button';font.className='collection-font-button';font.textContent='Aa';font.setAttribute('aria-label','Schriftgröße');
+   font.onclick=()=>{const panel=document.querySelector('main>section:not([hidden]) .size-panel');if(panel){panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'nearest'});}};
+   profile.append(font);
+  }
+  const options=setup.querySelector('.setup-options');
+  function tile(wrapper,trigger,label,panel){
+   wrapper.classList.add('begleiter-tile');
+   const art=document.createElement('div');art.className='begleiter-tile-art';art.style.backgroundImage=paper;
+   const picture=document.createElement('span');picture.className='begleiter-figures';picture.style.backgroundImage=figures;picture.setAttribute('aria-hidden','true');
+   art.append(picture,label);wrapper.prepend(art);
+   // The whole illustrated surface operates the existing accessible button.
+   art.addEventListener('click',()=>trigger.click());
+   options.append(panel);
+  }
+  for(const wrapper of [...options.querySelectorAll('.setup-dropdown')]){
+   const trigger=wrapper.querySelector('button'),label=wrapper.querySelector('span');
+   tile(wrapper,trigger,label,document.getElementById(trigger.getAttribute('aria-controls')));
+  }
+  const progress=document.getElementById('progress-toggle'),wrapper=document.createElement('div'),label=document.createElement('span');
+  label.textContent='Fortschrittsbilder';label.id='begleiter-progress-label';
+  progress.setAttribute('aria-labelledby',label.id);progress.textContent='Auswählen';
+  wrapper.append(progress);options.insertBefore(wrapper,options.querySelector('#search-example'));
+  // The existing dedicated click handler already opens this dropdown; do not
+  // invoke the delegated settings click handler a second time.
+  progress.addEventListener('click',event=>event.stopPropagation());
+  tile(wrapper,progress,label,document.getElementById('progress-options'));
+
+  // Insert the expanded panel directly after the opener's visual row.
+  // Compute rows without the panel itself so reopening/reflow cannot shift
+  // a panel to the wrong row. Each tile has a fixed flex basis; only the
+  // width, menu zoom and hidden tiles determine the rows.
+  let lastOpen=null;
+  function placeDropdown(){
+   const tiles=[...options.children].filter(el=>el.classList.contains('begleiter-tile')&&el.getClientRects().length);
+   const opener=tiles.map(el=>el.querySelector('button[aria-expanded=true]:not([hidden])')).find(button=>button&&!document.getElementById(button.getAttribute('aria-controls')).hidden);
+   if(!opener){
+    // After committing a choice, retain the original opener in view.
+    if(lastOpen&&document.activeElement===lastOpen)lastOpen.scrollIntoView({block:'nearest'});
+    lastOpen=null;
+    return;
+   }
+   const panel=document.getElementById(opener.getAttribute('aria-controls'));
+   const containerStyle=getComputedStyle(options);
+   const width=options.getBoundingClientRect().width-
+    ['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+(parseFloat(containerStyle[key])||0),0);
+   const gap=parseFloat(containerStyle.columnGap)||0;
+   let row=[],used=0,anchor=null;
+   for(const tile of tiles){
+    const w=tile.getBoundingClientRect().width;
+    if(row.length&&used+gap+w>width+.5){
+     if(row.includes(opener.closest('.begleiter-tile'))){anchor=row.at(-1);break;}
+     row=[];used=0;
+    }
+    used+=(row.length?gap:0)+w;row.push(tile);
+   }
+   anchor=anchor||row.at(-1);
+   if(!anchor)return;
+   // Do not move an already correctly placed panel (especially if an
+   // option inside it currently has keyboard focus).
+   if(anchor.nextElementSibling!==panel){
+    const focused=panel.contains(document.activeElement)?document.activeElement:null;
+    anchor.after(panel);
+    if(focused)focused.focus({preventScroll:true});
+   }
+   if(lastOpen!==opener){
+    lastOpen=opener;
+    // Reveal the beginning of the choices if they fall below the fold,
+    // without jumping the whole menu up to the top of the screen.
+    requestAnimationFrame(()=>{
+     if(lastOpen!==opener||panel.hidden)return;
+     const first=panel.querySelector('button:not([disabled]):not([hidden])')||panel;
+     const viewport=window.visualViewport;
+     const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+     const overflow=first.getBoundingClientRect().bottom+12-bottom;
+     if(overflow>0)window.scrollBy({top:overflow,behavior:'auto'});
+    });
+   }
+  }
+  new MutationObserver(placeDropdown).observe(options,{subtree:true,attributes:true,attributeFilter:['aria-expanded','hidden']});
+  new MutationObserver(placeDropdown).observe(setup,{attributes:true,attributeFilter:['style','hidden']});
+  if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(placeDropdown);
+   observer.observe(options);
+   for(const el of options.querySelectorAll('.begleiter-tile'))observer.observe(el);
+  }
+  placeDropdown();
+ }
+ // Begleiter's standalone page embeds its existing picture artwork. Keep that
+ // large document untouched; extend the classic game entry points after it initializes.
+ function installBegleiterReplay(){
+  if(!document.getElementById('reward-frame')||typeof finishProgress!=='function'||typeof pictureIds==='undefined')return;
+  const get=id=>document.getElementById(id);
+  const completed=(state,id)=>state.completions?.[id]??Number((state.completed?.[id]?.length||0)===10);
+  function restart(id){
+   const state=checkpoint(),n=progressStage(id);
+   if(!pictureIds.includes(id))return false;
+   if(n>0&&n<10&&!confirm('Dieses Bild ist schon angefangen. Möchtest du es wirklich von vorne entdecken?'))return false;
+   (state.completions??={})[id]=completed(state,id);
+   (state.completed??={})[id]=[];(state.units??={})[id]=0;state.picture=id;
+   return CollectionSession.save(gameKey,state);
+  }
+  const settle=finishProgress;
+  finishProgress=function(state,round){
+   const id=round.picture||'maschine',before=state.completed?.[id]?.length||0,total=completed(state,id);
+   settle(state,round);
+   if(round.mode===1&&before<10&&state.completed?.[id]?.length===10)(state.completions??={})[id]=total+1;
+  };
+  const options=renderPictureOptions;
+  renderPictureOptions=function(){options();get('choose-picture').disabled=false;};
+  const launch=startRound;
+  startRound=function(){if(setup.mode===1&&progressStage(selectedPicture())===10&&!restart(selectedPicture()))return;launch();};
+  const again=get('again'),other=document.createElement('button');
+  other.type='button';other.id='other-picture';other.className='sign-button';other.textContent='Ein anderes Bild entdecken';other.hidden=true;again.after(other);
+  again.removeEventListener('click',launch);
+  again.addEventListener('click',()=>{const id=game.picture||'maschine';if(game.mode===1&&progressStage(id)===10&&!restart(id))return;startRound();});
+  other.addEventListener('click',()=>{const id=pictureIds.find(p=>p!==(game.picture||'maschine'));if(restart(id))startRound();});
+  const result=renderFinish;
+  renderFinish=function(){result();const full=game.mode===1&&progressStage(game.picture||'maschine')===10;again.textContent=full?'Dieses Bild noch einmal':'Noch einmal spielen';other.hidden=!full;};
+  get('view-pictures').textContent='Meine Erfolgsbilder';
+  // The selected search-direction label already describes the next task.
+  get('search-example').hidden=true;get('search-example').setAttribute('aria-hidden','true');get('direction').removeAttribute('aria-describedby');
+  showPictureGallery=function(id){
+   const n=completed(checkpoint(),id)?10:progressStage(id);
+   get('view-title').textContent=pictures[id].title;openPicture(get('picture-frame'),id,n);
+   document.querySelector('main').hidden=true;get('picture-view').hidden=false;window.scrollTo(0,0);get('close-picture-view').focus();
+  };
+  openPictureChoices=function(kind){
+   const titles={choose:'Fortschrittsbild wählen',continue:'Fortschrittsbild fortführen',view:'Meine Erfolgsbilder'};
+   const buttons=pictureIds.map(id=>{
+    const button=document.createElement('button'),status=document.createElement('small'),n=progressStage(id),total=completed(checkpoint(),id);
+    button.type='button';button.className='sign-button';
+    button.textContent=pictures[id].title+(kind==='view'&&total?' ('+total+')':'');
+    status.textContent=kind==='view'&&total?total+'-mal fertiggestellt':n+' von 10';
+    if(kind==='continue'){button.disabled=n===0||n===10;if(n===0)status.textContent+=' · Noch nicht begonnen';if(n===10)status.textContent+=' · Fertig';}
+    button.append(status);button.addEventListener('click',()=>{get('picture-dialog').close();if(kind==='view')showPictureGallery(id);else if(n===10){if(restart(id))renderPictureOptions();}else selectPicture(id);});return button;
+   });
+   get('picture-title').textContent=titles[kind];get('picture-choices').replaceChildren(...buttons);get('picture-dialog').showModal();
+  };
+  renderPictureOptions();
+ }
+ function ready(){rewriteAssets(document);badge();alignBegleiter();installBegleiterReplay();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();

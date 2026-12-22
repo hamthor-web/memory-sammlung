@@ -435,6 +435,7 @@ function showFinish() {
   }
   panel.querySelector('#again').onclick=()=>{ closeModal(); build(); };
   panel.querySelector('#back').onclick=showSelection;
+  if(playerMode===1)window.WordTrees?.replayActions(treeRun,panel.querySelector('.finish-actions'),panel.querySelector('#again'));
 }
 
 function closeModal() {

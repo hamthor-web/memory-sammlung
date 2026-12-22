@@ -19,4 +19,3 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  }
  assert.equal((await context.serviceWorkers()).length,0);await context.close();console.log('PASS native file bridge, save/cancel/import preview, no web download/update, external mail, Back, minimize and background checkpoints (mocked Android bridge)');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
-
