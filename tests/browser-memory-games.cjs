@@ -23,13 +23,44 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
   assert(await page.locator('.collection-font-button').isVisible());
   assert.equal(await page.locator('.begleiter-tile-art').first().evaluate(e=>getComputedStyle(e).backgroundImage.startsWith('url(')),true);
   assert.equal(await page.locator('.begleiter-figures').first().evaluate(e=>getComputedStyle(e).backgroundImage.startsWith('url(')),true);
-  await page.locator('#variant').click();
-  assert(await page.locator('#variant-options').isVisible());
-  await page.locator('#variant-options [data-value="articles"]').click();
+  async function adjacentPanel(trigger,panel){
+    await page.waitForFunction(({trigger,panel})=>{
+      const opener=document.querySelector(trigger).closest('.begleiter-tile');
+      const p=document.querySelector(panel);
+      if(p.hidden)return false;
+      const rect=opener.getBoundingClientRect(),pr=p.getBoundingClientRect();
+      const tiles=[...opener.parentElement.querySelectorAll('.begleiter-tile')].filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
+      const gap=parseFloat(getComputedStyle(opener.parentElement).rowGap)||0;
+      const sameRow=tiles.filter(t=>Math.abs(t.top-rect.top)<2);
+      return Math.abs(pr.top-Math.max(...sameRow.map(t=>t.bottom))-gap)<3 &&
+        tiles.filter(t=>t.top>rect.top+2).every(t=>t.top>=pr.bottom+gap-3) &&
+        [...opener.parentElement.querySelectorAll('.dropdown-panel')].filter(el=>el.getClientRects().length).length===1;
+    },{trigger,panel});
+  }
+  for(const [trigger,panel,value] of [
+    ['#visibility','#visibility-options','memory'],['#variant','#variant-options','articles'],
+    ['#direction','#direction-options','word'],['#count','#count-options','4']]){
+    await page.locator(trigger).click();
+    await adjacentPanel(trigger,panel);
+    await page.locator(panel+' [data-value="'+value+'"]').click();
+    assert(await page.locator(panel).isHidden());
+  }
   await page.locator('#progress-toggle').click();
-  assert(await page.locator('#progress-options').isVisible());
+  await adjacentPanel('#progress-toggle','#progress-options');
   await page.locator('#progress-toggle').click();
   assert.equal(await page.locator('#progress-options').isVisible(),false);
+  // With larger menu controls the same panel follows its newly wrapped row.
+  await page.locator('#direction').click();
+  await adjacentPanel('#direction','#direction-options');
+  await page.locator('#setup .size-panel summary').click();
+  await page.getByRole('button',{name:'Menügröße vergrößern',exact:true}).click();
+  await page.getByRole('button',{name:'Menügröße vergrößern',exact:true}).click();
+  await adjacentPanel('#direction','#direction-options');
+  await page.locator('#setup .size-row[aria-label="Menügröße"] button[data-step="0"]').click();
+  await adjacentPanel('#direction','#direction-options');
+  await page.locator('#setup .size-panel summary').click();
+  await page.locator('#direction').click();
+  assert(await page.locator('#direction-options').isHidden());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));
   assert(await page.evaluate(async()=>{const r=await fetch('../../assets/backs/begleiter-rueckseite.webp');return r.ok&&r.headers.get('content-type').includes('image');}));
   await page.locator('#start').click();
@@ -41,8 +72,15 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
   await page.goto(base+'index.html');
   await page.evaluate(()=>localStorage.removeItem('fuehlmemory-profiles-v1'));
   await page.reload();
-  assert.equal(await page.locator('#login').evaluate(el=>el.open),true);
+  assert.equal(await page.locator('#login').evaluate(el=>el.open),false);
+  assert(await page.locator('#coverUpdate').isVisible());
   assert.equal(await page.locator('#update').isVisible(),false);
+  await page.locator('#coverUpdate').click();
+  await page.waitForFunction(()=>document.getElementById('coverUpdateStatus').textContent==='Du verwendest die aktuelle Version.');
+  assert(await page.locator('#coverUpdateStatus').isVisible());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),null);
+  await page.locator('#coverProfile').click();
+  assert.equal(await page.locator('#login').evaluate(el=>el.open),true);
   await page.locator('#manageAppFromLogin').click();
   assert.equal(await page.locator('#update').isVisible(),true);
   assert.equal(await page.locator('#install').isVisible(),true);

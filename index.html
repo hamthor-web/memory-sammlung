@@ -1,10 +1,13 @@
 <!doctype html><html lang="de"><head><script src="native-shell.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24776b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png?v=crown-hero-1"><link rel="icon" href="icon-192.png?v=crown-hero-1" type="image/png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="menu.css"><title>Lesen mit Memories · Unsere Lernspiele</title><link rel="stylesheet" href="button-schilder.css"><link rel="stylesheet" href="intro-animations.css"><link rel="stylesheet" href="menu-layered-buttons.css"><link rel="stylesheet" href="collection-session.css"><link rel="stylesheet" href="app-info.css"><link rel="stylesheet" href="backup.css"><link rel="stylesheet" href="deckblatt.css"></head><body><script src="profile-store.js"></script><script src="progress-store.js"></script><script src="collection-session.js"></script><div class="landing" id="landing" hidden>
   <div class="parent-tools">
     <button class="parent-info profile-button" id="coverProfile" type="button">Profil wählen</button>
+    <button class="parent-info" id="coverUpdate" type="button" aria-describedby="coverUpdateStatus">Auf Updates prüfen</button>
     <button class="parent-info" id="eltern-button" type="button" aria-controls="eltern-informationen" aria-expanded="false">Warum ist hier ein Würstchen?</button>
 
     <button class="parent-info info-button" id="coverInfo" type="button" aria-label="Informationen, Datenschutz und Impressum" title="Informationen, Datenschutz und Impressum"><span aria-hidden="true">i</span></button>
   </div>
+  <p class="status cover-update-status" id="coverUpdateStatus" role="status" aria-live="polite" hidden></p>
+  <a id="coverUpdateRecovery" href="aktualisierung-retten.html" hidden>Aktualisierung erneut starten</a>
   <div class="landing-content">
     <div class="page-heading"><h1>Lesen mit Memories</h1></div>
     <div class="cover-main">
