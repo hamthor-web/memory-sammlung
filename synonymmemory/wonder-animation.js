@@ -74,7 +74,7 @@ function begin(i){
  if(!loaded||i<0||i>=count)return;unlock();
  if(active){hitButtons[active.i]?.classList.remove('greeting');positionButton(active.i,boxes[active.i]);}if(arrival){hitButtons[arrival.i]?.classList.remove('arriving');arrival=null;}
  playCreatureMusic(i);active={i,start:performance.now(),id:++serial};hitButtons[i]?.classList.add('greeting');
- status.textContent=defs[i][0]+', '+defs[i][1];detail.textContent=defs[i][2];
+ status.textContent=defs[i][0]+', '+defs[i][1];
 }
 function stop(){stopCreatureMusic();if(active){hitButtons[active.i]?.classList.remove('greeting');positionButton(active.i,boxes[active.i]);}active=null;if(arrival){hitButtons[arrival.i]?.classList.remove('arriving');arrival=null;}detail.textContent='Tippe ein Wunderwesen an, um es wieder zum Leben zu erwecken.';}
 document.getElementById('boardZoom').oninput=e=>{scene.style.width=e.target.value+'%';resize()};

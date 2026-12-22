@@ -35,5 +35,47 @@
  addEventListener('pageshow',()=>{const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}});
  addEventListener('storage',event=>{if(event.key===MemoryProfiles.KEY){const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}}});
  document.addEventListener('click',event=>{if(event.target.closest('a[href]'))flush();},true);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{rewriteAssets(document);badge();},{once:true});else{rewriteAssets(document);badge();}
+ function alignBegleiter(){
+  const homeLink=document.getElementById('collection-home'),setup=document.getElementById('setup');
+  if(!homeLink||!setup)return;
+  // Read the original two layers before the new layout overrides them.
+  const source=document.getElementById('visibility');
+  const paper=getComputedStyle(source,'::before').backgroundImage;
+  const figures=getComputedStyle(source,'::after').backgroundImage;
+  document.body.classList.add('begleiter-layout');
+  const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
+  homeLink.textContent='← Alle Spiele';nav.append(homeLink);
+  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Einstellungen';nav.append(back);
+  const profile=document.getElementById('collectionProfile');(profile||document.body.querySelector('main')).before(nav);
+  if(profile){
+   profile.after(nav);
+   const font=document.createElement('button');font.type='button';font.className='collection-font-button';font.textContent='Aa';font.setAttribute('aria-label','Schriftgröße');
+   font.onclick=()=>{const panel=document.querySelector('main>section:not([hidden]) .size-panel');if(panel){panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'nearest'});}};
+   profile.append(font);
+  }
+  const options=setup.querySelector('.setup-options');
+  function tile(wrapper,trigger,label,panel){
+   wrapper.classList.add('begleiter-tile');
+   const art=document.createElement('div');art.className='begleiter-tile-art';art.style.backgroundImage=paper;
+   const picture=document.createElement('span');picture.className='begleiter-figures';picture.style.backgroundImage=figures;picture.setAttribute('aria-hidden','true');
+   art.append(picture,label);wrapper.prepend(art);
+   // The whole illustrated surface operates the existing accessible button.
+   art.addEventListener('click',()=>trigger.click());
+   options.append(panel);
+  }
+  for(const wrapper of [...options.querySelectorAll('.setup-dropdown')]){
+   const trigger=wrapper.querySelector('button'),label=wrapper.querySelector('span');
+   tile(wrapper,trigger,label,document.getElementById(trigger.getAttribute('aria-controls')));
+  }
+  const progress=document.getElementById('progress-toggle'),wrapper=document.createElement('div'),label=document.createElement('span');
+  label.textContent='Fortschrittsbilder';label.id='begleiter-progress-label';
+  progress.setAttribute('aria-labelledby',label.id);progress.textContent='Auswählen';
+  wrapper.append(progress);options.insertBefore(wrapper,options.querySelector('#search-example'));
+  // The existing dedicated click handler already opens this dropdown; do not
+  // invoke the delegated settings click handler a second time.
+  progress.addEventListener('click',event=>event.stopPropagation());
+  tile(wrapper,progress,label,document.getElementById('progress-options'));
+ }
+ function ready(){rewriteAssets(document);badge();alignBegleiter();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();
