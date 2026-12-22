@@ -19,3 +19,15 @@ const backup=await Backup.parse(await Backup.create(storage));assert.equal(backu
 const before=data.get('memory-progress-v1:b'),blocked=Success.createStore({getItem:storage.getItem,setItem(){throw Error('quota')}});assert(!blocked.award('b',{world:'garden',roundId:'x',complete:true}).ok);assert.equal(data.get('memory-progress-v1:b'),before);
 storage.setItem('memory-progress-v1:b','broken');assert(!store.load('b').ok);assert(!store.select('b','garden').ok);assert.equal(storage.getItem('memory-progress-v1:b'),'broken');
 console.log('PASS garden and clearing; legacy house retained, fresh garden, completion-only, duplicate prevention, profile isolation, cap, checkpoint and backup');})().catch(e=>{console.error(e);process.exit(1)});
+{
+ const data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},s=Success.createStore(storage);
+ for(const world of ['garden','clearing']){
+  for(let i=0;i<10;i++)assert(s.award('a',{world,roundId:world+i,complete:true}).added);
+  assert.equal(Success.completions(s.load('a')[world]),1);
+  assert(s.select('a',world).ok);assert.equal(s.begin('a').world,world);
+  assert.equal(s.load('a')[world].count,0);
+  assert(!s.award('a',{world,roundId:world+0,complete:true}).added);
+  for(let i=0;i<10;i++)assert(s.award('a',{world,roundId:world+'2-'+i,complete:true}).added);
+  assert.equal(Success.completions(s.load('a')[world]),2);
+ }
+}

@@ -8,7 +8,10 @@
   function transaction(id,change){try{const profile=read(id),s=state(profile),result=change(s);profile.propertyPuzzles=s;storage.setItem(prefix+id,JSON.stringify(profile));return result;}catch(error){onError(error);return null;}}
   function load(id){try{return JSON.parse(JSON.stringify(state(read(id))));}catch(error){onError(error);return {version:1,selected:null,pieces:{},receipts:{}};}}
   function count(s,id){return Math.min(6,Math.max(0,Number(s.pieces[id])||0));}
-  function select(id,puzzle){if(!valid.has(puzzle))return false;return transaction(id,s=>{s.selected=puzzle;return true;})===true;}
+  const assembled=(s,p)=>count(s,p)===6&&s.layouts?.[p]?.slice(0,6).filter(q=>q.placed).length===6;
+  const completed=(s,p)=>s.cycleCompleted?.[p]??assembled(s,p);
+  const completions=(s,p)=>s.completions?.[p]??Number(completed(s,p));
+  function select(id,puzzle){if(!valid.has(puzzle))return false;return transaction(id,s=>{if(completed(s,puzzle)){s.completions??={};s.completions[puzzle]=completions(s,puzzle);s.cycleCompleted??={};s.cycleCompleted[puzzle]=false;s.pieces[puzzle]=0;if(s.layouts)delete s.layouts[puzzle];if(s.layoutVersions)delete s.layoutVersions[puzzle];}s.selected=puzzle;return true;})===true;}
   function award(id,run){
    if(!run||!run.id||!valid.has(run.puzzle)||![1,2,3].includes(run.level)||run.duo||!run.complete)return null;
    return transaction(id,s=>{
@@ -25,9 +28,9 @@
   }
   function layout(id,puzzle,positions,revision=1){
    if(!valid.has(puzzle)||!Array.isArray(positions)||positions.length>6)return false;
-   return transaction(id,s=>{s.layouts=s.layouts||{};s.layouts[puzzle]=positions.map(p=>({x:Number(p.x)||0,y:Number(p.y)||0,placed:p.placed===true}));s.layoutVersions=s.layoutVersions||{};s.layoutVersions[puzzle]=revision;return true;})===true;
+   return transaction(id,s=>{const was=completed(s,puzzle);const prior=completions(s,puzzle);s.layouts=s.layouts||{};s.layouts[puzzle]=positions.map(p=>({x:Number(p.x)||0,y:Number(p.y)||0,placed:p.placed===true}));s.layoutVersions=s.layoutVersions||{};s.layoutVersions[puzzle]=revision;if(was||assembled(s,puzzle)){s.cycleCompleted??={};s.cycleCompleted[puzzle]=true;s.completions??={};s.completions[puzzle]=prior+(was?0:1);}return true;})===true;
   }
-  return {load,count,select,award,layout};
+  return {load,count,completions,completed,select,award,layout};
  }
  const api={createStore};root.PropertyPuzzleStore=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

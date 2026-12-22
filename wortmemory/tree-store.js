@@ -8,10 +8,11 @@
   function load(owner){try{return JSON.parse(JSON.stringify(state(read(owner))));}catch(e){onError(e);return empty();}}
   function change(owner,fn){try{const p=read(owner),s=state(p),result=fn(s);p.wordTrees=s;storage.setItem('memory-progress-v1:'+owner,JSON.stringify(p));return result;}catch(e){onError(e);return null;}}
   const count=(s,id)=>Math.min(10,Math.max(0,Number(s.counts[id])||0));
-  function select(owner,id){if(!ids.includes(id))return false;return change(owner,s=>{s.selected=id;return true;})===true;}
-  function award(owner,run,id){if(typeof run!=='string'||!run||!ids.includes(id))return null;return change(owner,s=>{if(s.receipts[run])return s.receipts[run];if(s.pending)return null;const before=count(s,id);if(before>=10)return null;const receipt={run,tree:id,before,after:before+1,seen:false};s.counts[id]=receipt.after;s.receipts[run]=receipt;s.pending=receipt;s.selected=id;return receipt;});}
+  const completions=(s,id)=>s.completions?.[id]??Number(count(s,id)===10);
+  function select(owner,id){if(!ids.includes(id))return false;return change(owner,s=>{if(count(s,id)===10){if(s.pending)return false;s.completions??={};s.completions[id]=completions(s,id);s.counts[id]=0;}s.selected=id;return true;})===true;}
+  function award(owner,run,id){if(typeof run!=='string'||!run||!ids.includes(id))return null;return change(owner,s=>{if(s.receipts[run])return s.receipts[run];if(s.pending)return null;const before=count(s,id);if(before>=10)return null;const receipt={run,tree:id,before,after:before+1,seen:false};if(receipt.after===10){s.completions??={};s.completions[id]=completions(s,id)+1;}s.counts[id]=receipt.after;s.receipts[run]=receipt;s.pending=receipt;s.selected=id;return receipt;});}
   function seen(owner,run){return change(owner,s=>{if(s.receipts[run])s.receipts[run].seen=true;if(s.pending?.run===run)s.pending=null;return true;});}
-  return {load,count,select,award,seen};
+  return {load,count,completions,select,award,seen};
  }
  const api={ids,createStore};root.WordTreeStore=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
