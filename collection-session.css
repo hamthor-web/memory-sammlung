@@ -69,7 +69,29 @@ dialog.collection-dialog button,dialog.collection-dialog select{box-sizing:borde
 .begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true]) {border-color:#116e62;background:#d6f3e8}
 .begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true])>button {background:#d6f3e8}
 .begleiter-layout #setup .begleiter-tile:focus-within {outline:3px solid #a34a10;outline-offset:2px}
-.begleiter-layout #setup .setup-options>.dropdown-panel {flex:0 0 100%;order:100;width:100%;margin:0}
+/* The active choice panel occupies the full width immediately after its
+   own row; all subsequent illustrated tiles move below it. */
+.begleiter-layout #setup .setup-options>.dropdown-panel {
+ flex:0 0 100%;width:100%;min-width:0;margin:0;
+ padding:clamp(8px,2vw,14px);border:2px solid #8da99e;
+ border-radius:16px;background:#fffdf6;
+}
+.begleiter-layout #setup .setup-options>.dropdown-actions,
+.begleiter-layout #setup .setup-options>.dropdown-panel .dropdown-actions {display:grid;gap:8px}
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button,
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button {
+ display:block;width:100%;min-height:48px;
+ padding:.65em .8em;border:1px solid #b6cdc4;border-radius:14px;
+ background:#fff;color:inherit;text-align:left;line-height:1.35;
+}
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button[aria-pressed=true],
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button[aria-pressed=true] {
+ border:2px solid #116e62;background:#d6f3e8;box-shadow:none;
+}
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button:disabled,
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button:disabled {
+ background:#f0f0eb;color:#5d645e;border-color:#afb5b1;
+}
 .begleiter-layout #setup #search-example {flex:0 0 100%;order:101}
 .begleiter-layout #setup>.actions {width:min(100%,42rem);margin:18px auto 8px;display:grid;grid-template-columns:minmax(0,1fr)}
 .begleiter-layout #setup>.actions button {width:min(100%,28rem);margin:0 auto;min-height:64px;font-size:1.2em}

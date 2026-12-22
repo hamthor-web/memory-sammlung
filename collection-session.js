@@ -75,6 +75,66 @@
   // invoke the delegated settings click handler a second time.
   progress.addEventListener('click',event=>event.stopPropagation());
   tile(wrapper,progress,label,document.getElementById('progress-options'));
+
+  // Insert the expanded panel directly after the opener's visual row.
+  // Compute rows without the panel itself so reopening/reflow cannot shift
+  // a panel to the wrong row. Each tile has a fixed flex basis; only the
+  // width, menu zoom and hidden tiles determine the rows.
+  let lastOpen=null;
+  function placeDropdown(){
+   const tiles=[...options.children].filter(el=>el.classList.contains('begleiter-tile')&&el.getClientRects().length);
+   const opener=tiles.map(el=>el.querySelector('button[aria-expanded=true]:not([hidden])')).find(button=>button&&!document.getElementById(button.getAttribute('aria-controls')).hidden);
+   if(!opener){
+    // After committing a choice, retain the original opener in view.
+    if(lastOpen&&document.activeElement===lastOpen)lastOpen.scrollIntoView({block:'nearest'});
+    lastOpen=null;
+    return;
+   }
+   const panel=document.getElementById(opener.getAttribute('aria-controls'));
+   const containerStyle=getComputedStyle(options);
+   const width=options.getBoundingClientRect().width-
+    ['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+(parseFloat(containerStyle[key])||0),0);
+   const gap=parseFloat(containerStyle.columnGap)||0;
+   let row=[],used=0,anchor=null;
+   for(const tile of tiles){
+    const w=tile.getBoundingClientRect().width;
+    if(row.length&&used+gap+w>width+.5){
+     if(row.includes(opener.closest('.begleiter-tile'))){anchor=row.at(-1);break;}
+     row=[];used=0;
+    }
+    used+=(row.length?gap:0)+w;row.push(tile);
+   }
+   anchor=anchor||row.at(-1);
+   if(!anchor)return;
+   // Do not move an already correctly placed panel (especially if an
+   // option inside it currently has keyboard focus).
+   if(anchor.nextElementSibling!==panel){
+    const focused=panel.contains(document.activeElement)?document.activeElement:null;
+    anchor.after(panel);
+    if(focused)focused.focus({preventScroll:true});
+   }
+   if(lastOpen!==opener){
+    lastOpen=opener;
+    // Reveal the beginning of the choices if they fall below the fold,
+    // without jumping the whole menu up to the top of the screen.
+    requestAnimationFrame(()=>{
+     if(lastOpen!==opener||panel.hidden)return;
+     const first=panel.querySelector('button:not([disabled]):not([hidden])')||panel;
+     const viewport=window.visualViewport;
+     const bottom=viewport?viewport.offsetTop+viewport.height:window.innerHeight;
+     const overflow=first.getBoundingClientRect().bottom+12-bottom;
+     if(overflow>0)window.scrollBy({top:overflow,behavior:'auto'});
+    });
+   }
+  }
+  new MutationObserver(placeDropdown).observe(options,{subtree:true,attributes:true,attributeFilter:['aria-expanded','hidden']});
+  new MutationObserver(placeDropdown).observe(setup,{attributes:true,attributeFilter:['style','hidden']});
+  if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(placeDropdown);
+   observer.observe(options);
+   for(const el of options.querySelectorAll('.begleiter-tile'))observer.observe(el);
+  }
+  placeDropdown();
  }
  function ready(){rewriteAssets(document);badge();alignBegleiter();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
