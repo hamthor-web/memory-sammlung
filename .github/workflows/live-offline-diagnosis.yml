@@ -1,56 +1,20 @@
-name: Temporary live offline diagnosis
+name: Temporary live interrupted-update diagnosis
 on:
   push:
     branches: [diagnose/live-offline-20261222]
 permissions:
   contents: read
 jobs:
-  live:
+  live-recovery:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Compare every published file against the checked-in SHA-256 manifest
-        run: |
-          node <<'JS'
-          const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
-          const sandbox={self:{}};
-          vm.runInNewContext(fs.readFileSync('offline-files.js','utf8'),sandbox);
-          const {OFFLINE_FILES:files,OFFLINE_HASHES:hashes,OFFLINE_VERSION:version}=sandbox.self;
-          const root='https://hamthor-web.github.io/memory-sammlung/';
-          const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-          let i=0,passed=0,bytes=0;const failures=[],retries=[];
-          async function check(path,query=''){
-            const url=new URL(path,root);if(query)url.searchParams.set('offline',query);
-            const response=await fetch(url,{signal:AbortSignal.timeout(60000),cache:'no-store'});
-            const content=Buffer.from(await response.arrayBuffer());
-            const digest=sha(content),expected=hashes[path];
-            if(!response.ok||expected&&digest!==expected||path==='offline-files.js'&&!content.toString().includes('self.OFFLINE_VERSION='+JSON.stringify(version))){
-              throw Error(JSON.stringify({status:response.status,bytes:content.length,digest,expected,type:response.headers.get('content-type'),etag:response.headers.get('etag')}));
-            }
-            return content.length;
-          }
-          (async()=>{
-            console.log('Expected live release',version,'files',files.length);
-            await Promise.all(Array.from({length:5},async()=>{while(i<files.length){
-              const path=files[i++];
-              try{bytes+=await check(path);passed++;}
-              catch(first){try{bytes+=await check(path,version);passed++;retries.push({path,first:first.message});}catch(second){failures.push({path,first:first.message,second:second.message});}}
-            }}));
-            console.log('VERIFIED',passed,'/',files.length,'files;',bytes,'bytes');
-            console.log('RETRIED',JSON.stringify(retries,null,2));
-            console.log('FAILURES',JSON.stringify(failures,null,2));
-            if(failures.length)process.exitCode=1;
-          })().catch(e=>{console.error(e);process.exitCode=1;});
-          JS
-      - name: Install browser automation
-        if: always()
-        run: npm install --no-save --no-package-lock playwright
-      - name: Independent fresh Chromium live service-worker installation
-        if: always()
+      - run: npm install --no-save --no-package-lock playwright
+      - name: Interrupt the actual live offline download, then retry with the profile intact
         run: |
           CHROME=$(command -v google-chrome || command -v chromium || true)
           if [ -z "$CHROME" ]; then
@@ -59,34 +23,44 @@ jobs:
           fi
           export CHROME_BIN="$CHROME"
           node <<'JS'
-          const {chromium}=require('playwright');
+          const {chromium}=require('playwright'),assert=require('node:assert/strict');
+          const origin='https://hamthor-web.github.io/memory-sammlung/';
+          const profileKey='fuehlmemory-profiles-v1';
+          const testProfile=JSON.stringify({activeId:'qa-live-restore',profiles:[{id:'qa-live-restore',name:'Testkind',level:1,count:6}]});
           (async()=>{
-            const root='https://hamthor-web.github.io/memory-sammlung/';
             const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
             try{
               const ctx=await browser.newContext();
-              const page=await ctx.newPage();
-              const session=await ctx.newCDPSession(page);
+              await ctx.addInitScript(({key,value})=>{
+                if(!localStorage.getItem(key))localStorage.setItem(key,value);
+                window.__downloadCount=0;
+                navigator.serviceWorker.addEventListener('message',e=>{
+                  if(e.data?.type==='COLLECTION_DOWNLOAD')window.__downloadCount=e.data.completed;
+                });
+              },{key:profileKey,value:testProfile});
+              const page=await ctx.newPage(),session=await ctx.newCDPSession(page);
               await session.send('ServiceWorker.enable');
               session.on('ServiceWorker.workerErrorReported',({error})=>console.log('WORKER_ERROR',JSON.stringify(error)));
-              session.on('ServiceWorker.workerVersionUpdated',({versions})=>console.log('WORKER_VERSIONS',versions.map(v=>({status:v.status,runningStatus:v.runningStatus,scriptURL:v.scriptURL}))));
-              ctx.on('requestfailed',r=>console.log('REQUEST_FAILED',r.url(),r.failure()));
-              ctx.on('response',r=>{if(r.status()>=400)console.log('HTTP_ERROR',r.status(),r.url());});
-              page.on('pageerror',e=>console.log('PAGE_ERROR',e.message));
-              await page.goto(root,{waitUntil:'domcontentloaded'});
-              await page.waitForFunction(()=>document.getElementById('offline')?.textContent?.includes('Offline bereit')||/unvollständig|konnte nicht geladen/.test(document.getElementById('offline')?.textContent||''),null,{timeout:180000});
-              console.log('OFFLINE_STATUS',await page.locator('#offline').textContent());
-              console.log('WORKER_REGISTRATION',await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,controlled:!!navigator.serviceWorker.controller}}));
-              const installed=await page.locator('#offline').textContent();
-              if(!installed.includes('Offline bereit'))throw Error('Live installation did not complete');
-              await page.locator('#coverUpdate').click();
-              await page.waitForFunction(()=>/aktuelle Version|nicht möglich|antwortet nicht/.test(document.getElementById('coverUpdateStatus')?.textContent||''),null,{timeout:30000});
-              const status=await page.locator('#coverUpdateStatus').textContent();console.log('UPDATE_STATUS',status);
-              if(!status.includes('aktuelle Version'))throw Error('Live update check did not succeed');
+              await page.goto(origin,{waitUntil:'domcontentloaded'});
+              await page.waitForFunction(()=>window.__downloadCount>=40,null,{timeout:60000});
+              console.log('INTERRUPTED_AFTER',await page.evaluate(()=>window.__downloadCount));
               await ctx.setOffline(true);
-              await page.goto(root,{waitUntil:'domcontentloaded'});
-              await page.locator('#coverUpdate').waitFor();
-              console.log('PASS published app loads offline after verified installation');
+              await page.waitForFunction(()=>/unvollständig|konnte nicht geladen/.test(document.getElementById('offline')?.textContent||''),null,{timeout:60000});
+              console.log('INTERRUPTED_STATUS',await page.locator('#offline').textContent());
+              console.log('PARTIAL_CACHE',await page.evaluate(async()=>{const out=[];for(const key of await caches.keys())out.push({key,count:(await (await caches.open(key)).keys()).length});return out;}));
+              const before=await page.evaluate(key=>localStorage.getItem(key),profileKey);
+              await ctx.setOffline(false);
+              await page.goto(origin+'aktualisierung-retten.html',{waitUntil:'domcontentloaded'});
+              await page.locator('#retry').click();
+              await page.waitForURL('**/index.html?menu=1',{timeout:120000});
+              await page.waitForFunction(()=>document.getElementById('offline')?.textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+              assert.equal(await page.evaluate(key=>localStorage.getItem(key),profileKey),before);
+              console.log('RECOVERY_STATUS',await page.locator('#offline').textContent(),'PROFILE_PRESERVED',true);
+              await ctx.setOffline(true);
+              for(const p of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html']){
+                await page.goto(origin+p,{waitUntil:'domcontentloaded'});assert(await page.locator('h1').first().textContent());console.log('OFFLINE_GAME',p,await page.title());
+              }
+              console.log('PASS live interrupted download recovered, all four games open offline, profile unchanged');
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
