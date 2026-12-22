@@ -37,5 +37,29 @@ await page.goto(base+'index.html?menu=1');await page.evaluate(()=>{const p=JSON.
 // Ten saved creatures, two independent zooms and four screen formats.
 await page.locator('#syn-wonder-close').click();await page.evaluate(()=>{const state=JSON.parse(localStorage.getItem('memory-progress-v1:ben')||'{}');state.wonderClearing={version:1,count:10,roundIds:Array.from({length:10},(_,i)=>'test-'+i)};localStorage.setItem('memory-progress-v1:ben',JSON.stringify(state))});await page.locator('#syn-success-toggle').click();await page.locator('#syn-view-clearing').click();frame=page.frameLocator('#syn-wonder-frame');await frame.locator('.creature').last().waitFor();assert.equal(await frame.locator('.creature').count(),10);
 for(const viewport of [{width:393,height:852},{width:852,height:393},{width:768,height:1024},{width:1024,height:768}]){await page.setViewportSize(viewport);await page.waitForTimeout(150);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const before=await frame.locator('#scene').evaluate(e=>e.getBoundingClientRect().width);await frame.locator('#fontZoom').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}))});const after=await frame.locator('#scene').evaluate(e=>e.getBoundingClientRect().width);assert(Math.abs(before-after)<1,'text zoom keeps picture width');const font=await frame.locator('#message').evaluate(e=>getComputedStyle(e).fontSize);await frame.locator('#boardZoom').evaluate(e=>{e.value='170';e.dispatchEvent(new Event('input',{bubbles:true}))});assert.equal(await frame.locator('#message').evaluate(e=>getComputedStyle(e).fontSize),font);assert(await frame.locator('#scene').evaluate(e=>e.getBoundingClientRect().width)>before*1.6);await frame.locator('#boardZoom').evaluate(e=>{e.value='100';e.dispatchEvent(new Event('input',{bubbles:true}))});await frame.locator('#fontZoom').evaluate(e=>{e.value='100';e.dispatchEvent(new Event('input',{bubbles:true}))});await page.screenshot({path:'/tmp/wonder-'+viewport.width+'x'+viewport.height+'.png',fullPage:true});}
+// Physical pointer events, not forced DOM events. The coordinate hit test must identify
+// every creature on all four formats, regardless of overlapping transparent rectangles.
+const touch=await browser.newContext({hasTouch:true,viewport:{width:393,height:852},serviceWorkers:'block'});
+const clearing=await touch.newPage();clearing.on('pageerror',e=>errors.push(e.message));
+await clearing.goto(base+'synonymmemory/wonder-clearing.html?count=10');
+await clearing.waitForFunction(()=>loaded);
+for(const [width,height] of [[393,852],[852,393],[768,1024],[1024,768]]){
+ await clearing.setViewportSize({width,height});await clearing.waitForTimeout(100);
+ for(let i=0;i<10;i++){
+  const creature=clearing.locator('.creature').nth(i);
+  await creature.scrollIntoViewIfNeeded();
+  const b=await creature.boundingBox();await clearing.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+  assert.equal(await clearing.evaluate(()=>active?.i),i,'tap selects correct creature '+i+' at '+width+'x'+height);
+  assert(await creature.evaluate(e=>e.classList.contains('greeting')));
+  await clearing.evaluate(()=>stop());
+ }
+}
+await clearing.locator('.creature').nth(9).focus();await clearing.keyboard.press('Enter');
+assert.equal(await clearing.evaluate(()=>active?.i),9,'keyboard replays Flirr');
+await clearing.evaluate(()=>stop());
+await clearing.goto(base+'synonymmemory/wonder-clearing.html?count=3');await clearing.waitForFunction(()=>loaded);
+assert.equal(await clearing.locator('.creature').count(),3,'locked creatures are not interactive');
+assert.equal(await clearing.evaluate(()=>hitAt(boxes[9].x,boxes[9].y)),-1);
+await touch.close();
 assert.deepEqual(errors,[]);console.log('PASS actual six-pair solo rounds, completed-round resume, one-second single arrival, no duplicate awards, duo, child isolation and four-format independent zooms');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
