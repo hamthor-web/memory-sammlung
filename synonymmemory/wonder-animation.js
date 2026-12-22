@@ -22,7 +22,9 @@ const params=new URLSearchParams(location.search);
 const total=Math.max(0,Math.min(10,Math.floor(Number(params.get('count'))||0)));
 const fresh=params.get('new')==='1'&&total>0;
 let count=total,loaded=false,arrival=null;
-const koshiMusic=new Audio('../assets/intro/koshi-intro-kurz.m4a');koshiMusic.preload='auto';
+// Use the full 9.2-second Koshi cue (up to 9 seconds for arrival + greeting).
+// Loop only as a guard against delayed render frames; the animation owns the stop.
+const koshiMusic=new Audio('../assets/intro/koshi-intro.m4a');koshiMusic.preload='auto';koshiMusic.loop=true;
 let playingMusic=null;
 function stopCreatureMusic(){if(playingMusic){playingMusic.pause();playingMusic.currentTime=0;playingMusic=null}}
 function playCreatureMusic(){stopCreatureMusic();if(!document.querySelector('#audio').checked)return;playingMusic=koshiMusic;playingMusic.currentTime=0;playingMusic.play().catch(()=>{});}
