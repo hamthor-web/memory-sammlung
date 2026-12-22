@@ -1,0 +1,57 @@
+name: Live Begleiter release verification
+on:
+  push:
+    branches: [diagnose/begleiter-live-20261222]
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - name: Verify the deployed game in an independent browser, online and offline
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          export CHROME_BIN="$CHROME"
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict');
+          const origin='https://hamthor-web.github.io/memory-sammlung/';
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--no-sandbox']});
+            try{
+              const ctx=await browser.newContext({viewport:{width:360,height:780}});
+              await ctx.addInitScript(()=>localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'qa-live',profiles:[{id:'qa-live',name:'Kartentest',level:1,count:6}]})));
+              const page=await ctx.newPage(),session=await ctx.newCDPSession(page);
+              await session.send('ServiceWorker.enable');
+              session.on('ServiceWorker.workerErrorReported',({error})=>console.log('WORKER_ERROR',JSON.stringify(error)));
+              await page.goto(origin+'index.html?menu=1');
+              await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offline')?.textContent==='Offline bereit – alle vier Spiele',null,{timeout:150000});
+              assert((await page.evaluate(()=>caches.keys())).some(k=>k.endsWith('v76-fa3a994ed5fa1eb5')));
+              await ctx.setOffline(true);
+              await page.goto(origin+'prototypen/begleiter-memory/index.html');
+              await page.locator('#visibility').click();
+              assert.equal(await page.locator('#visibility-options [data-value="memory"]').textContent(),'Karten verdeckt spielen');
+              assert.equal(await page.locator('#visibility-options [data-value="open"]').textContent(),'Mit offenen Karten spielen');
+              await page.locator('#visibility-options [data-value="open"]').click();
+              await page.locator('#variant').click();
+              await page.locator('#variant-options [data-value="mixed"]').click();
+              await page.locator('#start').click();
+              const cards=await page.locator('#board .card').evaluateAll(nodes=>nodes.map(node=>{
+                const r=node.getBoundingClientRect(),s=getComputedStyle(node);
+                return {width:r.width,height:r.height,word:node.textContent,picture:!!node.querySelector('img'),shadow:s.boxShadow,parchment:s.backgroundImage!=='none'};
+              }));
+              assert.equal(cards.length,4);
+              assert(cards.every(c=>Math.abs(c.width-c.height)<1&&c.shadow!=='none'));
+              assert(cards.filter(c=>!c.picture).every(c=>c.parchment));
+              console.log('PASS LIVE v76-fa3a994ed5fa1eb5: offline ready, two exact labels, square mixed cards, parchment, shadow',JSON.stringify(cards));
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
