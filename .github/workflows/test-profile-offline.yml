@@ -81,6 +81,7 @@ jobs:
         run: |
           node tests/browser-knurpsel-migration.cjs
           node tests/browser-puzzle-assembly.cjs
+          node tests/browser-puzzle-scroll.cjs
       - name: Check the approved deckblatt online and offline
         run: node tests/browser-deckblatt.cjs
       - name: Check all menu transitions

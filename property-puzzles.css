@@ -43,3 +43,9 @@
   .puzzle-board-viewport{max-height:65dvh;min-height:150px}
   .puzzle-dialog{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
+
+/* Puzzle selection is a scrollable list, not an interactive tabletop. */
+#puzzleChoices .puzzle-choice{touch-action:pan-y}
+#puzzleChoices .puzzle-table{pointer-events:none}
+#puzzleChoices .puzzle-board-viewport{overflow:hidden;touch-action:pan-y}
+#puzzleChoices .puzzle-piece,#puzzleChoices .puzzle-piece path{pointer-events:none;touch-action:pan-y;cursor:inherit}
