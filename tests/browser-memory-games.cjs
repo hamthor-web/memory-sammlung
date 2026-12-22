@@ -14,6 +14,29 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:768,
     await page.locator('#name').fill('Testkind');
     await page.locator('#newProfile button').click();
   }
+  // The new reverse is installed with the rest of the game and is usable
+  // on an offline first visit; all Begleiter choices retain their behavior.
+  await context.setOffline(true);
+  await page.goto(base+'prototypen/begleiter-memory/index.html');
+  await page.locator('.begleiter-navigation').waitFor();
+  assert.equal(await page.locator('.begleiter-tile:visible').count(),5);
+  assert(await page.locator('.collection-font-button').isVisible());
+  assert.equal(await page.locator('.begleiter-tile-art').first().evaluate(e=>getComputedStyle(e).backgroundImage.startsWith('url(')),true);
+  assert.equal(await page.locator('.begleiter-figures').first().evaluate(e=>getComputedStyle(e).backgroundImage.startsWith('url(')),true);
+  await page.locator('#variant').click();
+  assert(await page.locator('#variant-options').isVisible());
+  await page.locator('#variant-options [data-value="articles"]').click();
+  await page.locator('#progress-toggle').click();
+  assert(await page.locator('#progress-options').isVisible());
+  await page.locator('#progress-toggle').click();
+  assert.equal(await page.locator('#progress-options').isVisible(),false);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3));
+  assert(await page.evaluate(async()=>{const r=await fetch('../../assets/backs/begleiter-rueckseite.webp');return r.ok&&r.headers.get('content-type').includes('image');}));
+  await page.locator('#start').click();
+  await page.locator('#ready').click();
+  assert(await page.locator('.card[data-state="covered"]').first().evaluate(e=>getComputedStyle(e).backgroundImage.includes('begleiter-rueckseite.webp')));
+  await context.setOffline(false);
+  await page.goto(base+'index.html?menu=1');
   // Management stays available without putting installation actions inside the name chooser.
   await page.goto(base+'index.html');
   await page.evaluate(()=>localStorage.removeItem('fuehlmemory-profiles-v1'));
