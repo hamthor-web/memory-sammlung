@@ -44,8 +44,10 @@
   .puzzle-dialog{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
 
-/* Puzzle selection is a scrollable list, not an interactive tabletop. */
-#puzzleChoices .puzzle-choice{touch-action:pan-y}
-#puzzleChoices .puzzle-table{pointer-events:none}
-#puzzleChoices .puzzle-board-viewport{overflow:hidden;touch-action:pan-y}
-#puzzleChoices .puzzle-piece,#puzzleChoices .puzzle-piece path{pointer-events:none;touch-action:pan-y;cursor:inherit}
+/* All read-only puzzle pictures delegate touch gestures to their page or dialog.
+   Never create a nested scroll area or capture a piece gesture in a preview. */
+.puzzle-table--preview,.puzzle-table--preview *, .puzzle-table--preview .puzzle-piece path{pointer-events:none;touch-action:pan-y}
+.puzzle-table--preview .puzzle-board-viewport{max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto}
+.puzzle-table--preview .puzzle-picture{width:100%;border-radius:12px}
+#puzzleChoices .puzzle-choice,.puzzle-completed-preview{touch-action:pan-y}
+.puzzle-completed-preview{pointer-events:none}
