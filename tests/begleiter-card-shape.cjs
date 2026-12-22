@@ -12,6 +12,14 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await page.locator('#introSkip').click();
     await page.waitForURL('**/prototypen/begleiter-memory/index.html');
     await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
+    await page.locator('#visibility').click();
+    assert.equal(await page.locator('#visibility-options [data-value="memory"]').textContent(),'Karten verdeckt spielen');
+    assert.equal(await page.locator('#visibility-options [data-value="open"]').textContent(),'Mit offenen Karten spielen');
+    await page.locator('#visibility-options [data-value="open"]').click();
+    assert.equal(await page.locator('#visibility').textContent(),'Mit offenen Karten spielen');
+    await page.locator('#visibility').click();
+    await page.locator('#visibility-options [data-value="memory"]').click();
+    assert.equal(await page.locator('#visibility').textContent(),'Karten verdeckt spielen');
     let checks=0;
     for(const viewport of [{width:360,height:780},{width:412,height:915},{width:915,height:412},{width:1024,height:768}]) {
       await page.setViewportSize(viewport);
