@@ -40,6 +40,15 @@
   if(!homeLink||!setup)return;
   // Read the original two layers before the new layout overrides them.
   const source=document.getElementById('visibility');
+  const visibilityOptions=document.getElementById('visibility-options');
+  const visibilityNames={memory:'Karten verdeckt spielen',open:'Mit offenen Karten spielen'};
+  for(const option of visibilityOptions.querySelectorAll('[data-value]')){
+   option.textContent=visibilityNames[option.dataset.value];
+   if(option.getAttribute('aria-pressed')==='true')source.textContent=option.textContent;
+  }
+  for(const paragraph of setup.querySelectorAll('.instructions p')){
+   paragraph.textContent=paragraph.textContent.replace('„Offene Karten“','„Mit offenen Karten spielen“').replace('„Karten merken“','„Karten verdeckt spielen“');
+  }
   const paper=getComputedStyle(source,'::before').backgroundImage;
   const figures=getComputedStyle(source,'::after').backgroundImage;
   document.body.classList.add('begleiter-layout');
