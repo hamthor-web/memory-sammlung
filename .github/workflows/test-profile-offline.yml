@@ -43,6 +43,7 @@ jobs:
           node tests/backup-store.cjs
           node tests/profile-store.cjs
           node tests/wonder-clearing-store.cjs
+          node tests/wonder-animation.cjs
           node tests/garden-store.cjs
           node tests/garden-animation.cjs
           node tests/reward-history.cjs
@@ -65,7 +66,9 @@ jobs:
           path: /tmp/branding/*.png
           retention-days: 14
       - name: Check per-child Wunderwesen collection and responsive display
-        run: node tests/browser-wonder-clearing.cjs
+        run: |
+          node tests/browser-wonder-clearing.cjs
+          node tests/browser-wonder-offline.cjs
       - name: Check the ten garden stages, per-child rewards and responsive display
         run: |
           node tests/browser-garden.cjs
