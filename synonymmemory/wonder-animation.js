@@ -22,12 +22,20 @@ const params=new URLSearchParams(location.search);
 const total=Math.max(0,Math.min(10,Math.floor(Number(params.get('count'))||0)));
 const fresh=params.get('new')==='1'&&total>0;
 let count=total,loaded=false,arrival=null;
-// Use the full 9.2-second Koshi cue (up to 9 seconds for arrival + greeting).
-// Loop only as a guard against delayed render frames; the animation owns the stop.
-const koshiMusic=new Audio('../assets/intro/koshi-intro.m4a');koshiMusic.preload='auto';koshiMusic.loop=true;
-let playingMusic=null;
+// Audio clips are trimmed at the audible onset and have their fade baked in.
+const fadeDuration=1250,arrivalDuration=()=>reduced?150:1000;
+const cues=new Map();
+function cueFor(ms){
+ if(!cues.has(ms)){const cue=new Audio('wonder-assets/koshi-lichtung-'+ms+'.m4a');cue.preload='auto';cues.set(ms,cue);cue.addEventListener('ended',()=>{if(playingMusic===cue)stopCreatureMusic()});}
+ return cues.get(ms);
+}
+let koshiMusic=null,playingMusic=null;
 function stopCreatureMusic(){if(playingMusic){playingMusic.pause();playingMusic.currentTime=0;playingMusic=null}}
-function playCreatureMusic(){stopCreatureMusic();if(!document.querySelector('#audio').checked)return;playingMusic=koshiMusic;playingMusic.currentTime=0;playingMusic.play().catch(()=>{});}
+function playCreatureMusic(i,arrivalMs=0){
+ stopCreatureMusic();if(!document.querySelector('#audio').checked)return;
+ koshiMusic=cueFor(defs[i][3]+arrivalMs);playingMusic=koshiMusic;koshiMusic.currentTime=0;
+ const cue=koshiMusic;cue.play().catch(()=>{if(playingMusic===cue)stopCreatureMusic()});
+}
 document.querySelector('#audio').addEventListener('change',e=>{if(!e.target.checked)stopCreatureMusic()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCreatureMusic()});
 window.addEventListener('pagehide',stopCreatureMusic);
@@ -73,7 +81,7 @@ scene.addEventListener('click',e=>{if(!loaded||e.detail===0)return;const r=scene
 function begin(i,fromArrival=false){
  if(!loaded||i<0||i>=count)return;
  if(active){hitButtons[active.i]?.classList.remove('greeting');positionButton(active.i,boxes[active.i]);}if(arrival){hitButtons[arrival.i]?.classList.remove('arriving');arrival=null;}
- if(!fromArrival)playCreatureMusic();active={i,start:performance.now(),id:++serial};hitButtons[i]?.classList.add('greeting');
+ if(!fromArrival)playCreatureMusic(i);active={i,start:performance.now(),id:++serial};hitButtons[i]?.classList.add('greeting');
  status.textContent=defs[i][0]+', '+defs[i][1];
 }
 function stop(){stopCreatureMusic();if(active){hitButtons[active.i]?.classList.remove('greeting');positionButton(active.i,boxes[active.i]);}active=null;if(arrival){hitButtons[arrival.i]?.classList.remove('arriving');arrival=null;}detail.textContent='Tippe ein Wunderwesen an, um es wieder zum Leben zu erwecken.';}
@@ -299,10 +307,11 @@ function frame(time){if(w&&h&&loaded&&!document.hidden){
  const sorted=boxes.map((b,i)=>i).filter(i=>i<count).sort((a,b)=>boxes[a].y-boxes[b].y);
  for(let i of sorted){positionButton(i,visualBox(i,time));if(i!==active?.i&&i!==arrival?.i)drawCreature(i,time,false,0)}
  if(arrival){const i=arrival.i,b=boxes[i],t=clamp((time-arrival.start)/(reduced?150:1000));ctx.save();ctx.globalAlpha=smooth(t*3);let s=lerp(.5,1,smooth(t)),x=lerp(w*.5,b.x,smooth(t)),y=lerp(h*.5,b.y,smooth(t));ctx.drawImage(imgs[i],x-b.dw*s/2,y-b.dh*s/2,b.dw*s,b.dh*s);ctx.restore();if(t>=1){hitButtons[i].classList.remove('arriving');arrival=null;begin(i,true)}}
- if(active){let t=clamp((time-active.start)/defs[active.i][3]);drawCreature(active.i,time,true,t);if(t>=1){stopCreatureMusic();hitButtons[active.i].classList.remove('greeting');positionButton(active.i,boxes[active.i]);active=null;detail.textContent='Tippe ein Wunderwesen an, um es wieder zum Leben zu erwecken.'}}
+ if(active){let t=clamp((time-active.start)/defs[active.i][3]);drawCreature(active.i,time,true,t);if(t>=1){hitButtons[active.i].classList.remove('greeting');positionButton(active.i,boxes[active.i]);active=null;detail.textContent='Tippe ein Wunderwesen an, um es wieder zum Leben zu erwecken.'}}
  }requestAnimationFrame(frame)}
 document.getElementById('count').textContent=count+' von 10';
 status.textContent=count===10?'Alle zehn Wunderwesen sind angekommen!':count?'Deine Wunderwesen warten auf dich.':'Hier zieht nach jeder Runde ein Wesen ein.';
-Promise.all([...imgs,...Object.values(sheets),...flirrSheets].map(im=>im.decode().catch(()=>{}))).then(()=>{preparePoses();prepareMasks();resize();loaded=true;if(fresh){arrival={i:count-1,start:performance.now()};playCreatureMusic();hitButtons[count-1].classList.add('arriving');status.textContent=defs[count-1][0]+', '+defs[count-1][1];}requestAnimationFrame(frame);reportSize()});
+for(let i=0;i<total;i++)cueFor(defs[i][3]);if(fresh)cueFor(defs[count-1][3]+arrivalDuration());
+Promise.all([...imgs,...Object.values(sheets),...flirrSheets].map(im=>im.decode().catch(()=>{}))).then(()=>{preparePoses();prepareMasks();resize();loaded=true;if(fresh){arrival={i:count-1,start:performance.now()};playCreatureMusic(count-1,arrivalDuration());hitButtons[count-1].classList.add('arriving');status.textContent=defs[count-1][0]+', '+defs[count-1][1];}requestAnimationFrame(frame);reportSize()});
 function reportSize(){parent.postMessage({type:'syn-wonder-height',height:Math.ceil(document.documentElement.scrollHeight)},location.origin);}
 new ResizeObserver(reportSize).observe(document.body);addEventListener('load',reportSize);addEventListener('resize',reportSize);
