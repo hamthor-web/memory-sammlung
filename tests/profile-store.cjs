@@ -16,3 +16,15 @@ assert.deepEqual(deletion.remove('anna'),{activeDeleted:true});assert.equal(dele
 local.setItem(Profiles.KEY,JSON.stringify({activeId:'anna',profiles:[p('anna','Anna')]}));local.setItem('memory-progress-v1:anna','keep');local.setItem('memory-profile-delete-pending-v1','anna');Profiles.recoverDeletion(local);assert.equal(local.getItem('memory-progress-v1:anna'),'keep');
 local.setItem(Profiles.KEY,JSON.stringify({activeId:null,profiles:[]}));local.setItem('memory-profile-delete-pending-v1','anna');Profiles.recoverDeletion(local);assert.equal(local.getItem('memory-progress-v1:anna'),null);
 console.log('PASS profile deletion, active/nonactive/last, assigned legacy, other profile isolation, interrupted deletion recovery');
+
+const Progress=require('../progress-store.js'),Puzzles=require('../puzzle-store.js'),Synonym=require('../synonymmemory/success-store.js'),Wonder=require('../synonymmemory/wonder-store.js'),Trees=require('../wortmemory/tree-store.js');
+local.setItem(Profiles.KEY,JSON.stringify({activeId:'anna',profiles:[p('anna','Anna'),p('ben','Ben')]}));
+local.setItem('memory-progress-v1:anna','{}');const others=local.getItem('memory-progress-v1:anna');
+const live=Profiles.createStore(local);live.remove('ben');
+assert.equal(Progress.createStore(local).saveRound('ben','wortmemory',{}),false);
+assert.equal(Puzzles.createStore(local,['birne']).select('ben','birne'),false);
+assert.equal(Synonym.createStore(local).award('ben',{world:'garden',roundId:'old',complete:true}).ok,false);
+assert.equal(Wonder.createStore(local).award('ben','old').ok,false);
+assert.equal(Trees.createStore(local).award('ben','old','herbst'),null);
+assert.equal(local.getItem('memory-progress-v1:ben'),null);assert.equal(local.getItem('memory-progress-v1:anna'),others);
+console.log('PASS stale progress and reward writers cannot recreate a deleted profile');

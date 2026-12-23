@@ -834,13 +834,28 @@ function selectedPicture() {
 
 function selectPicture(id) {
   if (!activeProfile || !pictureIds.includes(id)) return;
-  CollectionSession.save(gameKey, { ...checkpoint(), picture: id });
+  const state = checkpoint();
+  restartPicture(state,id);
+  CollectionSession.save(gameKey, { ...state, picture: id });
   renderPictureOptions();
 }
 
 function progressStage(picture = 'maschine') {
   return checkpoint().completed?.[picture]?.length || 0;
 }
+
+function pictureCompletions(state,id) { return state.pictureCompletions?.[id] ?? Number(state.completed?.[id]?.length === 10); }
+function restartPicture(state,id) {
+  if (state.completed?.[id]?.length !== 10) return;
+  state.pictureCompletions ??= {};
+  state.pictureCompletions[id] = pictureCompletions(state,id);
+  state.pastCompleted ??= {};
+  state.pastCompleted[id] = [...(state.pastCompleted[id] || []), ...state.completed[id]];
+  state.completed[id] = [];
+  state.units ??= {};
+  state.units[id] = 0;
+}
+function pictureLabel(id) { const state=checkpoint(), n=pictureCompletions(state,id); return (n ? n+'× fertiggestellt · ' : '')+progressStage(id)+' von 10'; }
 
 // One element costs twelve units. A correct answer earns 6, 4 or 3 units.
 function roundUnits(round) {
@@ -869,9 +884,9 @@ function unfinishedPictures() {
 function renderPictureOptions() {
   const id = selectedPicture();
   const stage = progressStage(id);
-  $('chosen-picture').textContent = pictures[id].title + ' · ' + stage + ' von 10' +
+  $('chosen-picture').textContent = pictures[id].title + ' · ' + pictureLabel(id) +
     (stage < 10 ? '. ' + partHint(id, setup.visibility === 'open' ? 4 : setup.count, pendingUnits(checkpoint(), id), false) : '');
-  $('choose-picture').disabled = $('random-picture').disabled = !unfinishedPictures().length;
+  $('choose-picture').disabled = $('random-picture').disabled = false;
 }
 
 function finishProgress(state, round) {
@@ -882,8 +897,8 @@ function finishProgress(state, round) {
     const earned = roundUnits(round);
     state.units ??= {};
     const total = (state.units[picture] || 0) + earned;
-    round.newPart = earned > 0 && total >= 12 && ids.length < 10 && !ids.includes(round.id);
-    if (round.newPart) ids.push(round.id);
+    round.newPart = earned > 0 && total >= 12 && ids.length < 10 && !ids.includes(round.id) && !state.pastCompleted?.[picture]?.includes(round.id);
+    if (round.newPart) { if(ids.length===9){state.pictureCompletions ??= {};state.pictureCompletions[picture]=pictureCompletions(state,picture)+1;} ids.push(round.id); }
     state.units[picture] = ids.length === 10 ? 0 : total - (round.newPart ? 12 : 0);
   }
 }
@@ -953,6 +968,7 @@ function startRound() {
       state.units[picture] = pendingUnits(state, picture);
     }
   }
+  if(setup.mode===1)restartPicture(state,selectedPicture());
   game = {
     ...setup,
     count: setup.visibility === 'open' ? 4 : setup.count,
@@ -1323,7 +1339,7 @@ function showRoundPicture(id, stage) {
 }
 
 function showPictureGallery(id) {
-  const stage = progressStage(id);
+  const stage = pictureCompletions(checkpoint(),id)?10:progressStage(id);
   $('view-title').textContent = pictures[id].title;
   openPicture($('picture-frame'), id, stage);
   document.querySelector('main').hidden = true;
@@ -1334,7 +1350,7 @@ function showPictureGallery(id) {
 
 function openPictureChoices(kind) {
   const titles = { choose: 'Fortschrittsbild wählen', continue: 'Fortschrittsbild fortführen', view: 'Fortschrittsbilder ansehen' };
-  const candidates = kind === 'choose' ? unfinishedPictures() : pictureIds;
+  const candidates = pictureIds;
   const buttons = candidates.map(id => {
     const button = document.createElement('button');
     const status = document.createElement('small');
@@ -1342,7 +1358,8 @@ function openPictureChoices(kind) {
     button.className = 'sign-button';
     button.textContent = pictures[id].title;
     const stage = progressStage(id);
-    status.textContent = stage + ' von 10';
+    status.textContent = pictureLabel(id);
+    if(kind==='choose' && stage===10)status.textContent+=' · erneut aufbauen möglich';
     if (kind === 'continue') {
       button.disabled = stage === 0 || stage === 10;
       if (stage === 0) status.textContent += ' · Noch nicht begonnen';
@@ -1373,7 +1390,7 @@ $('choose-picture').addEventListener('click', () => openPictureChoices('choose')
 $('continue-picture').addEventListener('click', () => openPictureChoices('continue'));
 $('view-pictures').addEventListener('click', () => openPictureChoices('view'));
 $('random-picture').addEventListener('click', () => {
-  const available = unfinishedPictures();
+  const available = unfinishedPictures().length ? unfinishedPictures() : pictureIds;
   if (available.length) selectPicture(available[Math.floor(Math.random() * available.length)]);
 });
 $('setup').addEventListener('keydown', event => {

@@ -46,3 +46,16 @@ console.log('PASS 1/2/3 pieces, aborted/duo exclusions, profile isolation, idemp
  assert.equal(store.load('anna').receipts.round.total,3);
  console.log('PASS puzzle layout persistence, child isolation, and retained awards');
 }
+{
+ const data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},s=createStore(storage,['a']);
+ const layout=Array.from({length:6},()=>({x:0,y:0,placed:true}));
+ for(let i=0;i<2;i++){
+  assert(s.select('a','a'));
+  assert.equal(s.count(s.load('a'),'a'),0);
+  for(let n=0;n<2;n++)assert.equal(s.award('a',run('cycle'+i+'-'+n,3)).total,3);
+  assert(s.layout('a','a',layout));assert(s.layout('a','a',layout));
+  assert.equal(s.completions(s.load('a'),'a'),i+1);
+ }
+ assert(s.select('a','a'));assert.equal(s.completions(s.load('a'),'a'),2);assert.equal(s.count(s.load('a'),'a'),0);
+ assert.equal(s.award('a',run('cycle0-0',3)).total,3);assert.equal(s.count(s.load('a'),'a'),0);
+}

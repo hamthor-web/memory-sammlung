@@ -145,60 +145,6 @@
   }
   placeDropdown();
  }
- // Begleiter's standalone page embeds its existing picture artwork. Keep that
- // large document untouched; extend the classic game entry points after it initializes.
- function installBegleiterReplay(){
-  if(!document.getElementById('reward-frame')||typeof finishProgress!=='function'||typeof pictureIds==='undefined')return;
-  const get=id=>document.getElementById(id);
-  const completed=(state,id)=>state.completions?.[id]??Number((state.completed?.[id]?.length||0)===10);
-  function restart(id){
-   const state=checkpoint(),n=progressStage(id);
-   if(!pictureIds.includes(id))return false;
-   if(n>0&&n<10&&!confirm('Dieses Bild ist schon angefangen. Möchtest du es wirklich von vorne entdecken?'))return false;
-   (state.completions??={})[id]=completed(state,id);
-   (state.completed??={})[id]=[];(state.units??={})[id]=0;state.picture=id;
-   return CollectionSession.save(gameKey,state);
-  }
-  const settle=finishProgress;
-  finishProgress=function(state,round){
-   const id=round.picture||'maschine',before=state.completed?.[id]?.length||0,total=completed(state,id);
-   settle(state,round);
-   if(round.mode===1&&before<10&&state.completed?.[id]?.length===10)(state.completions??={})[id]=total+1;
-  };
-  const options=renderPictureOptions;
-  renderPictureOptions=function(){options();get('choose-picture').disabled=false;get('random-picture').disabled=false;const total=completed(checkpoint(),selectedPicture());if(total)get('chosen-picture').textContent+=' · '+total+'x gelöst';};
-  get('random-picture').addEventListener('click',event=>{if(unfinishedPictures().length)return;event.stopImmediatePropagation();const id=pictureIds[Math.floor(Math.random()*pictureIds.length)];if(restart(id))renderPictureOptions();},true);
-  const launch=startRound;
-  startRound=function(){if(setup.mode===1&&progressStage(selectedPicture())===10&&!restart(selectedPicture()))return;launch();};
-  const again=get('again'),other=document.createElement('button');
-  other.type='button';other.id='other-picture';other.className='sign-button';other.textContent='Ein anderes Bild entdecken';other.hidden=true;again.after(other);
-  again.removeEventListener('click',launch);
-  again.addEventListener('click',()=>{const id=game.picture||'maschine';if(game.mode===1&&progressStage(id)===10&&!restart(id))return;startRound();});
-  other.addEventListener('click',()=>{const id=pictureIds.find(p=>p!==(game.picture||'maschine'));if(restart(id))startRound();});
-  const result=renderFinish;
-  renderFinish=function(){result();const full=game.mode===1&&progressStage(game.picture||'maschine')===10;again.textContent=full?'Dieses Bild noch einmal':'Noch einmal spielen';other.hidden=!full;};
-  get('view-pictures').textContent='Meine Erfolgsbilder';
-  // The selected search-direction label already describes the next task.
-  get('search-example').hidden=true;get('search-example').setAttribute('aria-hidden','true');get('direction').removeAttribute('aria-describedby');
-  showPictureGallery=function(id){
-   const n=completed(checkpoint(),id)?10:progressStage(id);
-   const total=completed(checkpoint(),id);get('view-title').textContent=pictures[id].title+(total?' · '+total+'x gelöst':'');openPicture(get('picture-frame'),id,n);
-   document.querySelector('main').hidden=true;get('picture-view').hidden=false;window.scrollTo(0,0);get('close-picture-view').focus();
-  };
-  openPictureChoices=function(kind){
-   const titles={choose:'Fortschrittsbild wählen',continue:'Fortschrittsbild fortführen',view:'Meine Erfolgsbilder'};
-   const buttons=pictureIds.map(id=>{
-    const button=document.createElement('button'),status=document.createElement('small'),n=progressStage(id),total=completed(checkpoint(),id);
-    button.type='button';button.className='sign-button';
-    button.textContent=pictures[id].title+(total?' ('+total+')':'');
-    status.textContent=(total?total+'x gelöst · ':'')+(n===10?(kind==='view'?'Fertig':'Noch einmal spielen'):n+' von 10');
-    if(kind==='continue'){button.disabled=n===0&&!total;if(n===0&&!total)status.textContent+=' · Noch nicht begonnen';}
-    button.append(status);button.addEventListener('click',()=>{get('picture-dialog').close();if(kind==='view')showPictureGallery(id);else if(n===10){if(restart(id))renderPictureOptions();}else selectPicture(id);});return button;
-   });
-   get('picture-title').textContent=titles[kind];get('picture-choices').replaceChildren(...buttons);get('picture-dialog').showModal();
-  };
-  renderPictureOptions();
- }
- function ready(){installBegleiterReplay();rewriteAssets(document);badge();alignBegleiter();}
+ function ready(){rewriteAssets(document);badge();alignBegleiter();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();

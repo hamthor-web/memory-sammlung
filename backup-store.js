@@ -43,7 +43,8 @@
     if(s.round?.misses!==undefined&&![0,1,2].includes(s.round.misses))fail();
     if(s.selectedCount!==undefined&&![4,6,8].includes(s.selectedCount))fail();
     if(s.picture!==undefined&&!pictures.includes(s.picture))fail();
-    if(s.completions!==undefined&&(!object(s.completions)||Object.entries(s.completions).some(([id,n])=>!pictures.includes(id)||!Number.isSafeInteger(n)||n<0)))fail();
+    if(s.pictureCompletions!==undefined&&(!object(s.pictureCompletions)||Object.entries(s.pictureCompletions).some(([id,n])=>!pictures.includes(id)||!Number.isSafeInteger(n)||n<0)))fail();
+    if(s.pastCompleted!==undefined&&(!object(s.pastCompleted)||Object.entries(s.pastCompleted).some(([id,ids])=>!pictures.includes(id)||!Array.isArray(ids)||ids.some(v=>typeof v!=='string')||new Set(ids).size!==ids.length)))fail();
     if(s.completed!==undefined&&(!object(s.completed)||Object.entries(s.completed).some(([key,ids])=>!pictures.includes(key)||!Array.isArray(ids)||ids.length>10||ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)))fail();
     const r=s.round;
     if(r!==undefined&&(!object(r)||typeof r.id!=='string'||!['articles','verbs','mixed'].includes(r.variant)||!['word','partner'].includes(r.direction)||![1,2].includes(r.mode)||!names(r.names)||!scores(r.points)||!Array.isArray(r.cards)||![4,6,8].includes(r.cards.length)||r.cards.some(c=>!object(c)||!['noun','verb'].includes(c.kind)||typeof c.word!=='string')))fail();

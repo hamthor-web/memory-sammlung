@@ -47,7 +47,6 @@ jobs:
           node tests/garden-store.cjs
           node tests/garden-animation.cjs
           node tests/reward-history.cjs
-          node tests/repeated-success-pictures.cjs
           node tests/service-worker-update.cjs
           node tests/puzzle-cut-coverage.cjs
       - name: Require the checked-in offline manifest to match the application
@@ -84,8 +83,6 @@ jobs:
           node tests/browser-puzzle-assembly.cjs
       - name: Check the approved deckblatt online and offline
         run: node tests/browser-deckblatt.cjs
-      - name: Check replay buttons and archived completion counts
-        run: node tests/browser-repeated-success-pictures.cjs
       - name: Check all menu transitions
         run: node tests/browser-memory-games.cjs
       - name: Check all four Koshi intros online and offline
@@ -103,3 +100,36 @@ jobs:
         run: node tests/browser-production-assets.cjs
       - name: First-ever offline start of all three games
         run: node tests/browser-offline.cjs
+        # Repeat regression runs as a separate step to exercise the cached production app.
+      - name: Repeat every completed reward online and offline
+        run: node tests/browser-reward-repeat.cjs
+
+  puzzle-touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser automation
+        run: npm install --no-save --no-package-lock playwright
+      - name: Select Chromium
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+      - name: Prepare production and confirm manifest
+        run: |
+          node scripts/build-production.cjs
+          git diff --exit-code -- sw.js offline-files.js collection-session.js
+          node verify-pwa.cjs
+          python3 -m http.server 8765 --directory dist --bind 127.0.0.1 > /tmp/puzzle-touch-server.log 2>&1 &
+          sleep 2
+      - name: Swipe and tap puzzle preview online and offline
+        run: node tests/browser-puzzle-scroll.cjs
+      - name: Verify assembly drag and touch remain intact
+        run: node tests/browser-puzzle-assembly.cjs
