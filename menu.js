@@ -20,7 +20,7 @@ function mirrorUpdateStatus(){
  if(!coverCheck)return;
  const text=updateStatus.textContent;
  coverStatus.hidden=false;coverStatus.textContent=text;
- coverRecovery.hidden=!/nicht möglich|antwortet nicht|unvollständig|konnte nicht geladen/i.test(text);
+ coverRecovery.hidden=!/nicht möglich|antwortet nicht|unvollständig|konnte nicht geladen|unterbrochen/i.test(text);
 }
 new MutationObserver(mirrorUpdateStatus).observe(updateStatus,{childList:true,characterData:true,subtree:true});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
@@ -48,9 +48,9 @@ coverUpdate.onclick=()=>checkUpdate(true);
 // Management is reachable without mixing system actions into game choices.
 let management=document.getElementById('appManagement');
 if(!management){management=document.createElement('dialog');management.id='appManagement';management.setAttribute('aria-labelledby','managementTitle');const title=document.createElement('h2');title.id='managementTitle';title.textContent='App verwalten';management.append(title);const actions=document.querySelector('.profile-system-actions');if(actions){actions.querySelector('h3')?.remove();management.append(actions);}const close=document.createElement('button');close.type='button';close.textContent='Schließen';close.onclick=()=>management.close();management.append(close);document.body.append(management);}
-let manageButton=document.getElementById('manageApp');if(!manageButton){manageButton=document.createElement('button');manageButton.id='manageApp';manageButton.type='button';manageButton.textContent='App verwalten';document.querySelector('header').append(manageButton);}manageButton.onclick=()=>management.showModal();
-const manageFromLogin=document.createElement('button');manageFromLogin.id='manageAppFromLogin';manageFromLogin.type='button';manageFromLogin.textContent='App verwalten';manageFromLogin.onclick=()=>management.showModal();dialog.append(manageFromLogin);
-const retryLink=document.createElement('a');retryLink.href='aktualisierung-retten.html';retryLink.textContent='Aktualisierung erneut starten';management.append(retryLink);
+let manageButton=document.getElementById('manageApp');if(!manageButton){manageButton=document.createElement('button');manageButton.id='manageApp';manageButton.type='button';manageButton.textContent='App verwalten';document.querySelector('header').append(manageButton);}manageButton.onclick=()=>openManagement();
+const manageFromLogin=document.createElement('button');manageFromLogin.id='manageAppFromLogin';manageFromLogin.type='button';manageFromLogin.textContent='App verwalten';manageFromLogin.onclick=()=>openManagement();dialog.append(manageFromLogin);
+const retryLink=document.createElement('a');retryLink.href='aktualisierung-retten.html';retryLink.textContent='Aktualisierung erneut starten';retryLink.id='updateRecovery';if(!window.CollectionNative)management.append(retryLink);
 
 // Route clicks on the tile through its existing game link and intro controller.
 for (const tile of document.querySelectorAll('.games .game')) {
@@ -60,3 +60,25 @@ for (const tile of document.querySelectorAll('.games .game')) {
   link.click();
  });
 }
+
+// Deletion is an adult action, separate from the child picker and the games.
+const deletion=document.createElement('section');deletion.id='profileDeletion';deletion.className='profile-system-actions';
+deletion.innerHTML='<h3>Kinderprofile verwalten</h3><label for="deleteProfileSelect">Profil auswählen</label><select id="deleteProfileSelect"></select><button type="button" id="deleteProfile">Kinderprofil löschen</button><p id="deleteProfileStatus" role="status" aria-live="polite"></p>';
+management.insertBefore(deletion,Array.from(management.children).find(e=>e.tagName==='BUTTON')||null);
+const deleteSelect=document.getElementById('deleteProfileSelect'),deleteButton=document.getElementById('deleteProfile'),deleteStatus=document.getElementById('deleteProfileStatus');
+function refreshDeletion(){deleteSelect.replaceChildren(new Option('Bitte ein Profil auswählen',''));for(const p of store.list())deleteSelect.add(new Option(p.name,p.id));deleteButton.disabled=true;}
+function openManagement(){refreshDeletion();deleteStatus.textContent='';management.showModal();}
+deleteSelect.onchange=()=>{deleteButton.disabled=!deleteSelect.value;};
+deleteButton.onclick=async()=>{
+ const p=store.list().find(p=>p.id===deleteSelect.value);if(!p)return;
+ if(!confirm('Nur für Erwachsene: Möchtest du ein Kinderprofil verwalten?'))return;
+ if(!confirm('Profil „'+p.name+'“ und alle zugehörigen Spielstände und Fortschrittsbilder endgültig löschen? Bereits exportierte Sicherungen bleiben erhalten.'))return;
+ deleteButton.disabled=true;
+ try{
+  const remove=()=>{CollectionSession.flush();window.MemoryBackup?.recover(storage);return store.remove(p.id);};
+  const result=navigator.locks?await navigator.locks.request('memory-backup-import',remove):remove();
+  if(result.activeDeleted){location.replace(new URL('index.html?menu=1&kind=1',location.href));return;}
+  refreshDeletion();deleteStatus.textContent='Das Profil wurde gelöscht. Die anderen Profile bleiben erhalten.';
+  if(dialog.open)show();
+ }catch(error){refreshDeletion();deleteStatus.textContent='Die Löschung konnte nicht vollständig abgeschlossen werden. Bitte öffne die App erneut und prüfe die Profile.';}
+};

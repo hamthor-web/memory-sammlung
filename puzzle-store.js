@@ -5,7 +5,7 @@
   const valid=new Set(ids),prefix='memory-progress-v1:';
   function read(id){if(!id)throw Error('Bitte zuerst ein Kind auswählen.');return JSON.parse(storage.getItem(prefix+id)||'{}');}
   function state(profile){const s=profile.propertyPuzzles;return s&&s.version===1?s:{version:1,selected:null,pieces:{},receipts:{}};}
-  function transaction(id,change){try{const profile=read(id),s=state(profile),result=change(s);profile.propertyPuzzles=s;storage.setItem(prefix+id,JSON.stringify(profile));return result;}catch(error){onError(error);return null;}}
+  function transaction(id,change){try{if(globalThis.MemoryProfiles&&!globalThis.MemoryProfiles.registered(storage,id))throw Error('Dieses Profil wurde gelöscht.');const profile=read(id),s=state(profile),result=change(s);profile.propertyPuzzles=s;storage.setItem(prefix+id,JSON.stringify(profile));return result;}catch(error){onError(error);return null;}}
   function load(id){try{return JSON.parse(JSON.stringify(state(read(id))));}catch(error){onError(error);return {version:1,selected:null,pieces:{},receipts:{}};}}
   function count(s,id){return Math.min(6,Math.max(0,Number(s.pieces[id])||0));}
   const assembled=(s,p)=>count(s,p)===6&&s.layouts?.[p]?.slice(0,6).filter(q=>q.placed).length===6;

@@ -6,7 +6,7 @@
   function read(owner){if(!owner)throw Error('Bitte ein Kind auswählen.');return JSON.parse(storage.getItem('memory-progress-v1:'+owner)||'{}');}
   function state(p){if(p.wordTrees===undefined)return empty();const s=p.wordTrees;if(s?.version!==1||!s.counts||!s.receipts)throw Error('Baumfortschritt konnte nicht gelesen werden.');return s;}
   function load(owner){try{return JSON.parse(JSON.stringify(state(read(owner))));}catch(e){onError(e);return empty();}}
-  function change(owner,fn){try{const p=read(owner),s=state(p),result=fn(s);p.wordTrees=s;storage.setItem('memory-progress-v1:'+owner,JSON.stringify(p));return result;}catch(e){onError(e);return null;}}
+  function change(owner,fn){try{if(globalThis.MemoryProfiles&&!globalThis.MemoryProfiles.registered(storage,owner))throw Error('Dieses Profil wurde gelöscht.');const p=read(owner),s=state(p),result=fn(s);p.wordTrees=s;storage.setItem('memory-progress-v1:'+owner,JSON.stringify(p));return result;}catch(e){onError(e);return null;}}
   const count=(s,id)=>Math.min(10,Math.max(0,Number(s.counts[id])||0));
   const completions=(s,id)=>s.completions?.[id]??Number(count(s,id)===10);
   function select(owner,id){if(!ids.includes(id))return false;return change(owner,s=>{if(count(s,id)===10){if(s.pending)return false;s.completions??={};s.completions[id]=completions(s,id);s.counts[id]=0;}s.selected=id;return true;})===true;}

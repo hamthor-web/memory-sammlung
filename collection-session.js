@@ -12,8 +12,8 @@
  const profiles=MemoryProfiles.createStore(storage),progress=MemoryProgress.createStore(storage,warn);
  let owner=profiles.active(),tracked=null,paused=false,modal=null;
  const home=new URL('index.html?menu=1',assetRoot);
- function save(game,state){return !paused&&owner&&progress.saveRound(owner.id,game,state);}
- function clear(game){return owner&&progress.clearRound(owner.id,game);}
+ function save(game,state){return !paused&&owner&&MemoryProfiles.registered(storage,owner.id)&&progress.saveRound(owner.id,game,state);}
+ function clear(game){return owner&&MemoryProfiles.registered(storage,owner.id)&&progress.clearRound(owner.id,game);}
  function flush(){if(!owner||!tracked||paused)return;const state=tracked.capture();if(state)save(tracked.game,state);}
  function dialog(title,kind='notice'){if(modal){modal.close();modal.remove();}const d=document.createElement('dialog');d.className='collection-dialog';d.id='collectionDialog';d.dataset.kind=kind;const h=document.createElement('h2');h.id='collectionDialogTitle';h.textContent=title;d.setAttribute('aria-labelledby',h.id);d.append(h);d.addEventListener('cancel',e=>e.preventDefault());document.body.append(d);modal=d;return d;}
  function button(d,label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{b.disabled=true;action();};d.append(b);return b;}
@@ -28,8 +28,8 @@
   track(game,capture){tracked={game,capture};},
   requireProfile(){if(owner)return true;location.replace(home.href);return false;},
   rewards:()=>owner?progress.rewards(owner.id):{used:[],finished:{}},
-  saveRewards:value=>owner&&progress.saveRewards(owner.id,value),
-  completeReward:(story,completion)=>owner&&progress.completeReward(owner.id,story,completion),
+  saveRewards:value=>owner&&MemoryProfiles.registered(storage,owner.id)&&progress.saveRewards(owner.id,value),
+  completeReward:(story,completion)=>owner&&MemoryProfiles.registered(storage,owner.id)&&progress.completeReward(owner.id,story,completion),
   escape:value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))};
  addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
  addEventListener('pageshow',()=>{const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}});

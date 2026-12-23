@@ -7,3 +7,7 @@ for(const file of ['index.html','eigenschaften.html','wortmemory/index.html','sy
 }
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));assert.equal(new URL(manifest.id,expected).href,base);assert.equal(new URL(manifest.start_url,expected).href,base);assert.equal(new URL(manifest.scope,expected).href,base);
 console.log('PASS one collection identity, installation entry and shared icons from all four pages');
+
+const androidManifest=fs.readFileSync(path.join(root,'android/app/src/main/AndroidManifest.xml'),'utf8');
+assert.match(androidManifest, /android:name="android\.permission\.INTERNET"\s+tools:node="remove"/);
+console.log('PASS explicit removal of Android INTERNET permission from merged manifest');

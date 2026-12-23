@@ -4,7 +4,7 @@
  const Backup=window.MemoryBackup,host=document.getElementById('appManagement');if(!Backup||!host)return;
  const root=new URL('./',document.currentScript.src),gameRoot=new URL('verrueckt-gesucht/',root);
  const section=document.createElement('section');section.id='backupManagement';section.setAttribute('aria-labelledby','backupTitle');
- section.innerHTML='<h3 id="backupTitle">Sicherung &amp; Wiederherstellung</h3><p>Für Erwachsene: Sichere alle Kinderprofile, laufenden Runden und Fortschrittsbilder in einer Datei.</p><button type="button" id="exportBackup">Sicherung speichern</button><button type="button" id="chooseBackup" aria-describedby="backupFileName">Sicherung auswählen</button><input type="file" id="importBackup" accept=".json,application/json" hidden><p id="backupFileName"></p><p class="backup-note">Die Datei enthält Namen und Bilder. Bewahre sie privat auf. Es wird nichts automatisch hochgeladen.</p><p id="backupStatus" role="status" aria-live="polite"></p><a id="backupDownloadLink" hidden>Datei erneut zum Speichern öffnen</a><section id="backupPreview" hidden aria-labelledby="backupPreviewTitle"><h4 id="backupPreviewTitle">Diese Sicherung enthält</h4><p id="backupDate"></p><ul id="backupProfiles"></ul><p id="backupSkipped"></p><p id="backupCleanNotice" hidden></p><p>Vorhandene Profile und Bilder bleiben erhalten. Gleiche Namen erhalten den Zusatz „Sicherung“.</p><button type="button" id="restoreBackup">Profile hinzufügen</button><button type="button" id="cancelBackup">Abbrechen</button></section><section id="backupResult" hidden><p id="backupResultText"></p><button type="button" id="finishBackup">Zu den Spielen</button></section>';
+ section.innerHTML='<h3 id="backupTitle">Sicherung &amp; Wiederherstellung</h3><p>Für Erwachsene: Sichere alle Kinderprofile, laufenden Runden und Fortschrittsbilder in einer Datei.</p><button type="button" id="exportBackup">Sicherung speichern</button><button type="button" id="chooseBackup" aria-describedby="backupFileName">Sicherung auswählen</button><input type="file" id="importBackup" accept=".json,application/json" hidden><p id="backupFileName"></p><p class="backup-note">Die Datei ist unverschlüsselt und enthält Namen und Bilder. Bewahre sie privat auf. Es wird nichts automatisch hochgeladen.</p><p id="backupStatus" role="status" aria-live="polite"></p><a id="backupDownloadLink" hidden>Datei erneut zum Speichern öffnen</a><section id="backupPreview" hidden aria-labelledby="backupPreviewTitle"><h4 id="backupPreviewTitle">Diese Sicherung enthält</h4><p id="backupDate"></p><ul id="backupProfiles"></ul><p id="backupSkipped"></p><p id="backupCleanNotice" hidden></p><p>Vorhandene Profile und Bilder bleiben erhalten. Gleiche Namen erhalten den Zusatz „Sicherung“.</p><button type="button" id="restoreBackup">Profile hinzufügen</button><button type="button" id="cancelBackup">Abbrechen</button></section><section id="backupResult" hidden><p id="backupResultText"></p><button type="button" id="finishBackup">Zu den Spielen</button></section>';
  const closeButton=Array.from(host.children).find(e=>e.tagName==='BUTTON');host.insertBefore(section,closeButton||null);
  const $=id=>document.getElementById(id),status=$('backupStatus'),input=$('importBackup');let plan=null,generation=0,busy=false,restored=false,removedParts=0,downloadURL=null;
  function tell(message,error=false){status.textContent=message;status.setAttribute('role',error?'alert':'status');}
@@ -48,7 +48,7 @@
    else{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),link=$('backupDownloadLink');downloadURL=url;link.href=url;link.hidden=false;link.download=filename;link.click();tell('Die Sicherungsdatei wurde zum Speichern geöffnet. Prüfe bitte im Download-Ordner oder im Speicherdialog deines Geräts, ob sie gespeichert wurde.');}
   }catch(error){tell(error.message||'Die Sicherung konnte nicht erstellt werden.',true);}finally{lock(false);}
  }
- $('exportBackup').onclick=download;
+ $('exportBackup').onclick=()=>{if(window.confirm('Nur für Erwachsene: Ich bin erwachsen und möchte eine unverschlüsselte Sicherungsdatei speichern.'))download();};
  async function inspect(text,name,size){
   if(busy||restored)return;reset(false);$('backupFileName').textContent=name;const run=generation;lock(true);tell('Die Sicherung wird geprüft …');
   try{if(size>Backup.MAX_BYTES)throw Error('Die Sicherungsdatei darf höchstens 32 MB groß sein.');const document=await Backup.parse(text);const next=await Backup.prepare(localStorage,document,{sanitizeHTML:safeHTML});if(run!==generation)return;plan=next;
@@ -64,6 +64,7 @@
 
  }
  $('chooseBackup').onclick=async()=>{
+  if(!window.confirm('Nur für Erwachsene: Ich bin erwachsen und möchte eine Sicherungsdatei auswählen.'))return;
   if(!window.CollectionNative){input.click();return;}
   if(busy||restored)return;reset();lock(true);tell('Bitte eine Sicherungsdatei auswählen …');
   let selected;
@@ -78,7 +79,7 @@
  };
  $('cancelBackup').onclick=()=>{reset();tell('Wiederherstellung abgebrochen. Es wurde nichts verändert.');};
  $('restoreBackup').onclick=async()=>{
-  if(busy||!plan||restored)return;lock(true);tell('Die Profile werden hinzugefügt …');
+  if(busy||!plan||restored)return;if(!window.confirm('Nur für Erwachsene: Ich bin erwachsen und möchte die ausgewählten Profile hinzufügen.'))return;lock(true);tell('Die Profile werden hinzugefügt …');
   try{const apply=()=>Backup.apply(localStorage,plan),result=navigator.locks?await navigator.locks.request('memory-backup-import',apply):apply();restored=true;$('backupPreview').hidden=true;$('backupResult').hidden=false;$('backupResultText').textContent=result.added+(result.added===1?' Profil wurde hinzugefügt.':' Profile wurden hinzugefügt.')+' Vorhandene Daten sind erhalten geblieben.';tell('Wiederherstellung erfolgreich. Öffne jetzt die Spielauswahl.');$('finishBackup').focus();
   }catch(error){reset();tell(error.message||'Die Wiederherstellung konnte nicht abgeschlossen werden.',true);}finally{lock(false);if(restored){$('exportBackup').disabled=true;input.disabled=true;$('chooseBackup').disabled=true;}}
  };

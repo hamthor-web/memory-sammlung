@@ -19,7 +19,7 @@
 
  function createStore(storage,onError=()=>{}){
   function read(key,fallback){try{const value=storage.getItem(key);return value?JSON.parse(value):fallback;}catch(error){onError(error);return fallback;}}
-  function write(key,value){try{storage.setItem(key,JSON.stringify(value));return true;}catch(error){onError(error);return false;}}
+  function write(key,value){try{const id=key.startsWith(PREFIX)?key.slice(PREFIX.length):key===ASSIGNMENT?value.ownerId:null;if(id&&root.MemoryProfiles&&!root.MemoryProfiles.registered(storage,id))throw Error("Dieses Profil wurde gelöscht.");storage.setItem(key,JSON.stringify(value));return true;}catch(error){onError(error);return false;}}
   function profile(id){if(!id)throw Error('Bitte zuerst ein Kind auswählen.');const value=read(PREFIX+id,{});return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}
   function assignedLegacy(id){const assignment=read(ASSIGNMENT,null);if(assignment?.ownerId!==id)return emptyRewards();return read(LEGACY,emptyRewards())||emptyRewards();}
   function rewards(id){const state=profile(id),legacy=assignedLegacy(id),current=state.rewards||emptyRewards();const finished={...legacy.finished};for(const [key,entry] of Object.entries(current.finished))finished[key]=unpackLegacy(entry,legacy.finished?.[key]);return clone({used:state.legacyImported?current.used:[...new Set([...(legacy.used||[]),...current.used])],finished});}
