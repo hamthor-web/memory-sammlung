@@ -12,7 +12,7 @@
    const href=el.getAttribute('href');if(href)urls.add(href);
   }
   await Promise.all([...urls].map(src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=resolve;img.onerror=()=>reject(Error('Bild fehlt'));img.src=src;})));
-  if(data.reveal&&step<10){if(oak)await advance();else await reveal();}
+  if(data.reveal&&step<10){send('revealing');if(oak)await advance();else await reveal();}
   send('shown');
  }
  addEventListener('message',event=>{if(event.source===parent&&event.origin===location.origin&&event.data?.channel==='memory-tree'&&event.data.type==='initialize')initialize(event.data).catch(()=>send('error'));});

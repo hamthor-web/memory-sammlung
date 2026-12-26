@@ -4,6 +4,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
 try{for(const offline of [false,true]){
  const ctx=await browser.newContext({viewport:{width:1024,height:768}});
  await ctx.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'repeat',name:'Test',level:1,count:6}],activeId:'repeat'}));});
+ await ctx.addInitScript(()=>{window.rewardAudioStarts=0;window.rewardAudioStops=0;const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){window.rewardAudioStarts++;return start.apply(this,args);};AudioBufferSourceNode.prototype.stop=function(...args){window.rewardAudioStops++;return stop.apply(this,args);};});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const click=s=>page.locator(s).click(),nav=p=>page.goto(base+p);
  await nav('index.html?menu=1');
@@ -36,9 +37,17 @@ try{for(const offline of [false,true]){
  const result=await page.evaluate(id=>{const s=PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(p=>p.id));let before=s.count(s.load('repeat'),id);s.award('repeat',{id:'repeat-puzzle-1',level:3,puzzle:id,complete:true});s.layout('repeat',id,[{x:10,y:15,placed:false}]);const partial=s.load('repeat');s.award('repeat',{id:'repeat-puzzle-2',level:3,puzzle:id,complete:true});const layout=Array.from({length:6},()=>({x:0,y:0,placed:true}));s.layout('repeat',id,layout);s.layout('repeat',id,layout);return [before,partial.layouts[id][0].x,s.count(s.load('repeat'),id),s.completions(s.load('repeat'),id)];},puzzle);assert.deepEqual(result,[0,10,6,2]);
  await page.reload();if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');await click('#puzzleManual');assert.match(await page.locator('#puzzleChoices button').first().textContent(),/2× gelöst/);
  await page.locator('#puzzleDialogClose').click();await click('#startGame');
- const previousPuzzle=await page.evaluate(()=>{const s=roundSnapshot();restoreRound({...s,found:s.field,stage:'finish'});return {puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length};});
+ const previousPuzzle=await page.evaluate(()=>{const s=roundSnapshot();restoreRound({...s,found:s.field,correctId:s.field[0],stage:'success'});return {puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length};});
+ await click('#successReadNext');
+ await page.waitForFunction(()=>stage==='reward'&&typeof document.getElementById('rewardVideo').onended==='function');
+ await page.evaluate(()=>{document.getElementById('rewardVideo').dispatchEvent(new Event('ended'));});
+ await page.waitForFunction(()=>rewardAudioStarts===1);
+ await page.evaluate(()=>PropertyPuzzles.complete(puzzleRun));
+ assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'An already granted reward is silent');
+
  assert(await page.locator('#again').isVisible());await click('#again');
  const nextPuzzle=await page.evaluate(()=>({puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length,found:found.size,stage}));
+ assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'Repeat must not start another reward sound');
  assert.equal(nextPuzzle.puzzle,previousPuzzle.puzzle);assert.notEqual(nextPuzzle.id,previousPuzzle.id);assert.equal(nextPuzzle.level,previousPuzzle.level);assert.equal(nextPuzzle.count,previousPuzzle.count);assert.equal(nextPuzzle.found,0);assert.equal(nextPuzzle.stage,'study');
  await nav('prototypen/begleiter-memory/index.html');await click('#progress-toggle');
  for(const [id,title] of [['maschine','Die verrückte Maschine'],['orchester','Das Tierorchester']]){
