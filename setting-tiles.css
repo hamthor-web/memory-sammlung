@@ -95,3 +95,6 @@
 @media(max-width:350px) {
  #selection .mode-picker,#synonym-demo #syn-setup .row.mode {grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Keep the current selection readable even when its label wraps. */
+.setting-tile-label > span {min-width:0;max-width:100%;overflow-wrap:anywhere;}

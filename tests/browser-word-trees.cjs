@@ -7,6 +7,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}],activeId:'anna'}));});
  await page.goto(base+'wortmemory/index.html');assert.equal(await page.locator('#treeResume').isDisabled(),true);
  const pairsToggle=page.locator('#wordPairsToggle'),treesToggle=page.locator('#wordTreesToggle');
+ assert.equal(await page.locator('#selectedPairs').innerText(),'Bitte wählen');
+ assert.equal(await page.locator('#selectedTree').innerText(),'Zufall beim Start');
  for(const [width,height] of [[393,780],[780,393],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});
   assert.equal(await page.locator('.setting-panel:visible').count(),0);
@@ -32,14 +34,19 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.locator('#collectionFontDialog').getByRole('button',{name:'Fertig'}).click();
  }
  await page.setViewportSize({width:393,height:780});
- await page.locator('#wordTreesToggle').click();await page.locator('#treeChoose').click();await page.locator('#treeChoices button').filter({hasText:'Mondlichtbaum'}).click();await page.locator('#wordPairsToggle').click();await page.locator('[data-count="6"]').click();assert.equal(await page.locator('#selectedPairs').textContent(),'6 Paare');await page.locator('#startWordMemory').click();
+ await page.locator('#wordTreesToggle').click();await page.locator('#treeChoose').click();await page.locator('#treeChoices button').filter({hasText:'Mondlichtbaum'}).click();assert.equal(await page.locator('#selectedTree').innerText(),'Mondlichtbaum');await page.locator('#wordPairsToggle').click();await page.locator('[data-count="6"]').click();assert.equal(await page.locator('#selectedPairs').textContent(),'6 Paare');await page.locator('#startWordMemory').click();
  const run=await page.evaluate(()=>treeRun);assert.equal(run.tree,'mond');await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.deepEqual(await page.evaluate(()=>treeRun),run);
  for(let n=0;n<6;n++){
   const indexes=await page.evaluate(()=>{const els=[...document.querySelectorAll('#grid .card')],first=els.find(e=>!e.classList.contains('matched'));return els.map((el,i)=>el.dataset.pair===first.dataset.pair?i:-1).filter(i=>i>=0);});
   await page.locator('#grid .card').nth(indexes[0]).click();await page.locator('#grid .card').nth(indexes[1]).click();await page.locator('#choices button').first().waitFor();const answer=await page.evaluate(()=>pendingQuiz.question.answer);await page.locator('#choices button').nth(answer==='a'?0:1).click();await page.waitForTimeout(850);
  }
  await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);
- await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();await page.locator('#back').click();assert.equal(await page.locator('#treeResume').isDisabled(),false);
+ await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();
+ const last=await page.evaluate(()=>({id:treeRun.id,names:playerNames,zoom:boardZoom}));
+ await page.locator('#again').click();assert(await page.locator('#grid').isVisible());
+ const next=await page.evaluate(()=>({id:treeRun.id,tree:treeRun.tree,names:playerNames,zoom:boardZoom,count:currentPairs.length,found}));
+ assert.notEqual(next.id,last.id);assert.equal(next.tree,'mond');assert.deepEqual(next.names,last.names);assert.equal(next.zoom,last.zoom);assert.equal(next.count,6);assert.equal(next.found,0);
+ await page.evaluate(()=>{showSelection();CollectionSession.clear('wortmemory');});assert.equal(await page.locator('#treeResume').isDisabled(),false);
  await page.locator('#wordTreesToggle').click();
  console.log('PASS full six-pair game, quiz, jubel, saved round, unseen reward reload, once-only reveal');
  for(const [width,height] of [[393,780],[780,393],[768,1024],[1024,768]]){

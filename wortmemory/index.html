@@ -44,11 +44,11 @@
         <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
           <button id="wordPairsToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="wordPairsSetup" aria-describedby="selectedPairs">
             <img src="../assets/menu/word-pairs.webp" alt="Wie viele Paare?" width="1000" height="1000">
-            <span class="setting-tile-label" aria-hidden="true"><span id="selectedPairs"></span></span>
+            <span class="setting-tile-label"><span id="selectedPairs">Bitte wählen</span></span>
           </button>
-          <button id="wordTreesToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="treeChoice" hidden>
+          <button id="wordTreesToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="treeChoice" aria-describedby="selectedTree" hidden>
             <img src="../assets/menu/word-trees.webp" alt="Deine Bäume" width="1000" height="1000">
-            <span class="setting-tile-label" aria-hidden="true"></span>
+            <span class="setting-tile-label"><span id="selectedTree">Zufall beim Start</span></span>
           </button>
         </div>
         <div id="wordPairsSetup" class="setting-panel" role="group" aria-labelledby="wordPairsToggle" hidden>
