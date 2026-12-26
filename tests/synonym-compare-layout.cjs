@@ -30,14 +30,18 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     const words=zoom===100?cases[0]:cases[1];
     // Stable comparison of real original cards via the existing resume mechanism.
     // The test does not modify the source images, stylesheet, or game logic.
-    await page.evaluate(({original,words})=>{
+    const fixture=await page.evaluate(({original,words})=>{
      const indices=words.map(w=>WORD_PAIRS.findIndex(p=>p.words.includes(w)));
      const ids=[...indices,...WORD_PAIRS.map((_,i)=>i).filter(i=>!indices.includes(i)).slice(0,4)];
      const selected=indices.map((id,i)=>({id,word:words[i]}));
      const others=ids.flatMap(id=>WORD_PAIRS[id].words.map(word=>({id,word}))).filter(c=>!selected.some(s=>s.id===c.id&&s.word===c.word));
-     if(!CollectionSession.progress.saveRound('anna','synonymmemory',{...original,deck:[...selected,...others],open:[],found:[],phase:'picking',turn:0,scores:[0,0],font:'100'}))throw Error('Round fixture not persisted');
+     return {...original,deck:[...selected,...others],open:[],found:[],phase:'picking',turn:0,scores:[0,0],font:'100'};
     },{original,words});
-    await page.reload();
+    // Leaving the old round flushes its snapshot. Save from the menu only
+    // after that flush, so the round cannot overwrite the fixture on pagehide.
+    await page.goto(base+'index.html?menu=1');
+    await page.evaluate(fixture=>{if(!MemoryProgress.createStore(localStorage).saveRound('anna','synonymmemory',fixture))throw Error('Round fixture not persisted');},fixture);
+    await page.goto(base+'synonymmemory/index.html');
     await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();
     await page.locator('#collectionFont').click();
     await page.locator('#syn-font').fill(String(zoom));
