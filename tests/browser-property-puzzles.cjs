@@ -5,6 +5,7 @@ try{
  await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}],activeId:'anna'}));});
  await context.addInitScript(()=>{window.rewardAudioStarts=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.rewardAudioStarts++;return start.apply(this,args);};});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await context.addInitScript(()=>{window.previewRuns=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this instanceof HTMLAudioElement&&this.src.includes('/assets/intro/koshi-intro-kurz.m4a')){const audio=this,run={gesture:navigator.userActivation.isActive,played:false,progress:false,audio};window.previewRuns.push(run);const playing=()=>{run.played=!audio.muted&&audio.volume>0;};const progress=()=>{if(run.played&&audio.currentTime>.05){run.progress=true;audio.removeEventListener('timeupdate',progress);}};audio.addEventListener('playing',playing,{once:true});audio.addEventListener('timeupdate',progress);}return play.apply(this,args);};});
  await page.goto('http://127.0.0.1:8765/eigenschaften.html');
  async function openSettings(id) {
   const tile=page.locator('#'+id+'Toggle');
@@ -65,7 +66,7 @@ try{
   }
   await page.locator('#finish').waitFor({state:'visible'});console.log('PASS complete level',level,'duo',await page.evaluate(()=>duo));
  }
- await complete(1);await page.waitForTimeout(1700);await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-reward.png`,fullPage:true});assert.match(await page.locator('#puzzleReward').innerText(),/1 von 6/);assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),1);
+ await complete(1);await page.waitForFunction(()=>previewRuns.some(r=>r.progress));await page.waitForTimeout(1700);await page.screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-reward.png`,fullPage:true});assert.match(await page.locator('#puzzleReward').innerText(),/1 von 6/);assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),1);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('memory-progress-v1:anna')).propertyPuzzles.pieces[PROPERTY_PUZZLES[0].id]),1);
  await page.locator('#puzzleMenu').click();assert(await page.locator('#puzzleResume').isEnabled());
  await page.locator('#startGame').click();await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();
@@ -109,16 +110,17 @@ try{
  // Open each of the eight earned picture previews using real browser gestures.
  await page.locator('#puzzleMenu').click();
  await page.evaluate(()=>{const ids=PROPERTY_PUZZLES.map(p=>p.id),s=PropertyPuzzleStore.createStore(localStorage,ids);for(const id of ids){if(!s.count(s.load(CollectionSession.profile().id),id))s.award(CollectionSession.profile().id,{id:'preview-qa-'+id,puzzle:id,level:1,complete:true,duo:false});}});
+ await page.evaluate(()=>{window.AudioContext=undefined;window.webkitAudioContext=undefined;});
  await openSettings('puzzle');await page.locator('#puzzleGallery').click();
  assert.equal(await page.locator('#puzzleChoices button:enabled').count(),8);
  for(let i=0;i<8;i++){
-  const before=await page.evaluate(()=>rewardAudioStarts);
+  const before=await page.evaluate(()=>previewRuns.length);
   await page.locator('#puzzleChoices button').nth(i).click();
   await page.locator('#puzzleImageDialog').waitFor({state:'visible'});
-  await page.waitForFunction(n=>rewardAudioStarts===n+1,before);
-  await page.locator('#puzzleImageClose').click();
+  await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress,before);
+  await page.locator('#puzzleImageClose').click();await page.waitForFunction(n=>previewRuns[n].audio.paused,before);
  }
  await page.locator('#puzzleDialogClose').click();
- console.log('PASS all eight puzzle previews start Koshi once');
+ console.log('PASS all eight puzzle previews play real Koshi media with advancing position independently of WebAudio');
  assert.deepEqual(errors,[]);console.log('PASS complete solo levels 1/2/3, interruption/resume, final checkpoint, gallery, profile switch, duo scoring, four formats at enlarged text');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

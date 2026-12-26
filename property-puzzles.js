@@ -101,7 +101,7 @@
   }
   return wrap;
  }
- function openAssembly(id){const s=state(),n=count(s,id);$('puzzleImageTitle').textContent=byId(id).title;if(!n&&store.completions(s,id)){const image=document.createElement('img');image.src=byId(id).image;image.alt=byId(id).title;image.className='puzzle-completed-preview';image.draggable=false;image.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(image);}else $('puzzleImageMount').replaceChildren(picture(id,n,6,true));$('puzzleImageDialog').showModal();window.CollectionRewardSound?.play();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
+ function openAssembly(id){const s=state(),n=count(s,id);$('puzzleImageTitle').textContent=byId(id).title;if(!n&&store.completions(s,id)){const image=document.createElement('img');image.src=byId(id).image;image.alt=byId(id).title;image.className='puzzle-completed-preview';image.draggable=false;image.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(image);}else $('puzzleImageMount').replaceChildren(picture(id,n,6,true));$('puzzleImageDialog').showModal();window.CollectionRewardSound?.playPreview();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
  function refresh(){
   const s=state(),id=s.selected,active=byId(id);$('puzzleToggle').hidden=duo;
   $('puzzleResume').disabled=!partial(s).length;
@@ -144,7 +144,7 @@
   for(const g of receipt.grants){const figure=document.createElement('figure'),caption=document.createElement('figcaption');figure.append(picture(g.id,g.after,g.before,true,false));caption.textContent=`${byId(g.id).title} · ${g.after} von 6 Teilen${g.after===6?' · Alle Teile gesammelt!':''}`;figure.append(caption);mount.append(figure);}
   const prompt=document.createElement('p');prompt.textContent=!receipt.total?'Du hast schon alle Puzzleteile gesammelt! Noch ein Spiel?':receipt.grants.at(-1)?.after===6?'Alle Teile sind da. Jetzt kannst du dein Bild zusammensetzen!':'Setze deine Teile zusammen! Noch ein Spiel?';mount.append(prompt);
   const confetti=$('puzzleConfetti');confetti.replaceChildren();for(let i=0;i<26;i++){const bit=document.createElement('i');bit.style.setProperty('--x',Math.random()*100+'%');bit.style.setProperty('--delay',Math.random()*.7+'s');bit.style.setProperty('--color',['#c2dd8f','#dd97c6','#97c6dd','#efc568'][i%4]);confetti.append(bit);}
-  refresh();if(receipt.total&&!alreadyAwarded)window.CollectionRewardSound?.play();return true;
+  refresh();if(receipt.total&&!alreadyAwarded)window.CollectionRewardSound?.playPreview();return true;
  }
  $('puzzleManual').onclick=()=>{mode='choose';refresh();open('choose');};
  $('puzzleRandom').onclick=()=>{if(!owner())return;const id=random(state());if(store.select(owner(),id)){mode='random';refresh();}};
