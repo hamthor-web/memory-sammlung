@@ -117,6 +117,8 @@
   // invoke the delegated settings click handler a second time.
   progress.addEventListener('click',event=>event.stopPropagation());
   tile(wrapper,progress,label,document.getElementById('progress-options'));
+  // The example describes the search direction, not the reward selection.
+  document.getElementById('direction').after(document.getElementById('search-example'));
 
   // Insert the expanded panel directly after the opener's visual row.
   // Compute rows without the panel itself so reopening/reflow cannot shift

@@ -62,6 +62,32 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     assert(await page.locator(start).isEnabled());
     assert((await measure()).start.borderImage===normal.start.borderImage);
   }
+  async function checkSearchExample(){
+    assert(await page.locator('#direction + #search-example').isVisible());
+    assert.equal(await page.locator('#direction').getAttribute('aria-describedby'),'search-example');
+    assert(await page.locator('#search-example').evaluate(e=>{
+      const r=e.getBoundingClientRect(),b=e.previousElementSibling.getBoundingClientRect(),t=e.parentElement.getBoundingClientRect();
+      return b.bottom<=r.top+1 && r.left>=t.left-1 && r.right<=t.right+1 && r.bottom<=t.bottom+1 &&
+        getComputedStyle(e,'::before').content.includes('Beispiel:');
+    }));
+    assert.match(await page.locator('#search-example').innerText(),/→/);
+  }
+  if(href.startsWith('prototypen/begleiter-memory/')) {
+    for(const variant of ['articles','verbs','mixed']){
+      await page.locator('#variant').click();
+      await page.locator('#variant-options [data-value="'+variant+'"]').click();
+      await page.locator('#direction').click();
+      await page.locator('#direction-options [data-value="word"]').click();
+      await checkSearchExample();
+      const word=await page.locator('#search-example').innerText();
+      await page.locator('#direction').click();
+      await page.locator('#direction-options [data-value="partner"]').click();
+      await checkSearchExample();
+      assert.notEqual(await page.locator('#search-example').innerText(),word);
+    }
+    await page.locator('#direction').click();
+    await page.locator('#direction-options [data-value="word"]').click();
+  }
   const enabled=await measure();
   const prefix='/tmp/branding/setup-'+href.split('/')[0]+'-'+viewport.width+'x'+viewport.height;
   await page.screenshot({path:prefix+'-normal.png',fullPage:true});
@@ -77,6 +103,7 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     e.style.setProperty('--type-size','1.4');
     e.style.setProperty('--field-size','1.4');
   });
+  if(href.startsWith('prototypen/begleiter-memory/')) await checkSearchExample();
   const large=await measure();
   assert(large.tiles.every(t=>t.w<=large.grid+2 && t.w>0),JSON.stringify({href,viewport,large}));
   assert(large.overflow<=3,JSON.stringify({href,viewport,large}));
