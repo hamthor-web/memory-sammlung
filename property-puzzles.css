@@ -30,17 +30,22 @@
 #puzzleReward figure{max-width:880px;flex-basis:560px}#finish{overflow:visible}
 
 
-/* Fortschrittspuzzle: bei Querformat und Bildzoom die gesamte Tafel erreichen. */
+/* Die Tafel bleibt in voller Höhe im Seiten-/Dialogfluss. Freie Flächen
+   scrollen die Seite; nur ein echter Puzzleteil-Treffer fängt Ziehen ab.
+   Bei Bildzoom darf die Tafel weiterhin horizontal verschoben werden. */
 .puzzle-board-viewport{
-  max-height:min(70dvh,680px);
-  overflow:auto;
-  overscroll-behavior:contain;
+  max-height:none;
+  min-height:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  overscroll-behavior-x:contain;
+  overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-x pan-y;
   scrollbar-width:thin;
 }
+.puzzle-table .puzzle-picture{touch-action:pan-x pan-y}
 @media (orientation:landscape) and (max-height:600px){
-  .puzzle-board-viewport{max-height:65dvh;min-height:150px}
   .puzzle-dialog{max-height:calc(100dvh - 12px);overflow-y:auto}
 }
 
