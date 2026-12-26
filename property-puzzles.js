@@ -101,7 +101,7 @@
   }
   return wrap;
  }
- function openAssembly(id){const s=state(),n=count(s,id);$('puzzleImageTitle').textContent=byId(id).title;if(!n&&store.completions(s,id)){const image=document.createElement('img');image.src=byId(id).image;image.alt=byId(id).title;image.className='puzzle-completed-preview';image.draggable=false;image.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(image);}else $('puzzleImageMount').replaceChildren(picture(id,n,6,true));$('puzzleImageDialog').showModal();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
+ function openAssembly(id){const s=state(),n=count(s,id);$('puzzleImageTitle').textContent=byId(id).title;if(!n&&store.completions(s,id)){const image=document.createElement('img');image.src=byId(id).image;image.alt=byId(id).title;image.className='puzzle-completed-preview';image.draggable=false;image.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(image);}else $('puzzleImageMount').replaceChildren(picture(id,n,6,true));$('puzzleImageDialog').showModal();window.CollectionRewardSound?.play();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}
  function refresh(){
   const s=state(),id=s.selected,active=byId(id);$('puzzleToggle').hidden=duo;
   $('puzzleResume').disabled=!partial(s).length;
@@ -150,6 +150,7 @@
  $('puzzleRandom').onclick=()=>{if(!owner())return;const id=random(state());if(store.select(owner(),id)){mode='random';refresh();}};
  $('puzzleResume').onclick=()=>{mode='resume';refresh();open('resume');};
  $('puzzleGallery').onclick=()=>open('gallery');$('puzzleDialogClose').onclick=()=>$('puzzleDialog').close();$('puzzleImageClose').onclick=()=>{$('puzzleImageDialog').close();refresh();if($('puzzleDialog').open)open(view);};
+ $('puzzleImageDialog').addEventListener('close',()=>window.CollectionRewardSound?.stop());
  $('puzzleMenu').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};
  window.PropertyPuzzles={refresh,begin,complete,picture};refresh();
 })();

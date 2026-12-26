@@ -34,10 +34,10 @@
   const panel=document.getElementById('panel'),options=questions.map((_,i)=>i).filter(i=>i!==lastQuestion);lastQuestion=options[Math.floor(Math.random()*options.length)];
   panel.innerHTML='<h2>Schau dir an, was zu deinem Baum dazukommt!</h2><p class="quiztext"></p><div class="finish-actions"><button type="button" id="treeWant" class="primary">Will ich sehen</button></div>';
   panel.querySelector('p').textContent=questions[lastQuestion];document.getElementById('modal').classList.add('show');panel.focus();
-  panel.querySelector('#treeWant').onclick=()=>{window.CollectionRewardSound?.unlock();document.getElementById('modal').classList.remove('show');view(receipt.tree,receipt.before,true,receipt,done);};
+  panel.querySelector('#treeWant').onclick=()=>{document.getElementById('modal').classList.remove('show');view(receipt.tree,receipt.before,true,receipt,done);};
  }
  function view(id,n,reveal,receipt,done){
-  if(dialog)return;const name=catalog.find(c=>c[0]===id)?.[1]||'Dein Baum';
+  if(dialog)return;window.CollectionRewardSound?.unlock();const name=catalog.find(c=>c[0]===id)?.[1]||'Dein Baum';
   dialog=document.createElement('dialog');dialog.className='tree-dialog';dialog.setAttribute('aria-label',name);dialog.innerHTML='<div class="tree-dialog-top"><h2></h2><button type="button" id="treeClose" disabled>Weiter</button></div><p class="tree-loading" role="status">Dein Baum wird geladen …</p><iframe title="Dein gespeicherter Baum"></iframe>';
   dialog.querySelector('h2').textContent=name;frame=dialog.querySelector('iframe');const close=dialog.querySelector('#treeClose');close.textContent=reveal?'Weiter spielen':'Zurück';onExit=done;
   const finish=()=>{if(close.disabled)return;window.CollectionRewardSound?.stop();dialog.close();dialog.remove();dialog=null;frame=null;frameInit=null;const exit=onExit;onExit=null;render();const pending=state().pending;if(receipt&&pending?.run===receipt.run)prompt(pending,exit);else exit?.();};
@@ -52,6 +52,9 @@
    dialog.dataset.soundPlayed='1';window.CollectionRewardSound?.play();
   }
   if(event.data.type==='shown'){
+   if(!frameInit.reveal&&!dialog.dataset.soundPlayed){
+    dialog.dataset.soundPlayed='1';window.CollectionRewardSound?.play();
+   }
    if(dialog.dataset.run&&!store.seen(owner,dialog.dataset.run))return;
    dialog.querySelector('.tree-loading').hidden=true;dialog.querySelector('#treeClose').disabled=false;
   }
