@@ -87,3 +87,38 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
 #synonym-demo .row.mode > button[data-mode]:focus-visible{
  outline:3px solid #b56f27;outline-offset:3px;
 }
+
+/* Bildvergleich: gleiche quadratische Bildfelder, unabhängig vom
+   Seitenverhältnis der Originalillustrationen. Die Textzeile darf wachsen;
+   die höher benötigte Beschriftung bestimmt die Höhe beider Karten. */
+#synonym-demo #syn-images {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ max-width: min(100%, max(440px, calc(72dvh + 70px), calc(340px * var(--fontzoom))));
+ margin-inline: auto;
+ align-items: stretch;
+}
+#synonym-demo #syn-images > figure {
+ display: grid;
+ grid-template-rows: auto 1fr;
+ align-items: start;
+}
+#synonym-demo #syn-images > figure > img {
+ width: min(100%, 36dvh);
+ height: auto;
+ aspect-ratio: 1 / 1;
+ min-height: 0;
+ max-height: none;
+ object-fit: contain;
+ object-position: center;
+ justify-self: center;
+}
+#synonym-demo #syn-images > figure > figcaption {
+ line-height: 1.25;
+ hyphens: none;
+ overflow-wrap: anywhere;
+ align-self: stretch;
+}
+@media (max-width: 450px) {
+ #synonym-demo #syn-images { gap: 10px; }
+ #synonym-demo #syn-images > figure { padding: 8px; }
+}

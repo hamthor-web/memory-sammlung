@@ -2,7 +2,9 @@
 
 Stand 10.12.2026
 
-**Status** · Spielbarer Prototyp auf `prototyp/begleiter-memory-karten`. Veröffentlichung nur mit gesonderter Freigabe.
+**Historischer Status (09.12.2026)** · Spielbarer Prototyp auf `prototyp/begleiter-memory-karten`. Veröffentlichung damals nur mit gesonderter Freigabe.
+
+**Aktualisierung 27.12.2026:** Das inzwischen veröffentlichte Begleiter-Memory gehört verbindlich als reguläres viertes Spiel zum vorgesehenen Paket „Lesen mit Memories“. Aktueller Menüname: „Wörter und ihre Begleiter“. Der bisherige URL-Pfad bleibt erhalten; Änderungen am Speicher- und Offline-Aufbau sind nicht Bestandteil dieser Festlegung. Sie ersetzt die damalige Prototyp-/Umfangssperre, aber nicht die technischen Prüfungen oder die Freigabe der erstmaligen Play-Store-Veröffentlichung. Siehe [Gestaltungsfestlegungen](Memory_Gestaltung_2026-12-27.md).
 
 ## Verbindliche Spiellogik vom 10.12.2026
 

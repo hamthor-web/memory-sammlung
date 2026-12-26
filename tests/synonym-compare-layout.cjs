@@ -1,0 +1,133 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
+const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
+const profile={activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6}]};
+const cases=[['Pfannkuchen','Zündholz'],['Gummistiefel','Zündholz']];
+const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});
+ try{
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await context.addInitScript(state=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(state));},profile);
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  // Populate the actual production cache; subsequent navigation uses only cached files.
+  await page.goto(base+'index.html?menu=1');
+  await page.waitForFunction(()=>document.querySelector('#offline')?.textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+  await context.setOffline(true);
+  await page.goto(base+'synonymmemory/index.html');
+  // Create a valid round through the real setup and persist its actual snapshot.
+  await page.locator('[data-mode="2"]').click();
+  await page.locator('#syn-name2').fill('Ben');
+  await page.locator('#syn-start').click();
+  const original=await page.evaluate(()=>{CollectionSession.flush();return CollectionSession.progress.loadRound('anna','synonymmemory');});
+  assert.equal(original.deck.length,12);
+  for(const [width,height] of views){
+   await page.setViewportSize({width,height});
+   for(const zoom of [100,180]){
+    const words=zoom===100?cases[0]:cases[1];
+    // Stable comparison of real original cards via the existing resume mechanism.
+    // The test does not modify the source images, stylesheet, or game logic.
+    await page.evaluate(({original,words})=>{
+     const indices=words.map(w=>WORD_PAIRS.findIndex(p=>p.words.includes(w)));
+     const ids=[...indices,...WORD_PAIRS.map((_,i)=>i).filter(i=>!indices.includes(i)).slice(0,4)];
+     const selected=indices.map((id,i)=>({id,word:words[i]}));
+     const others=ids.flatMap(id=>WORD_PAIRS[id].words.map(word=>({id,word}))).filter(c=>!selected.some(s=>s.id===c.id&&s.word===c.word));
+     if(!CollectionSession.progress.saveRound('anna','synonymmemory',{...original,deck:[...selected,...others],open:[],found:[],phase:'picking',turn:0,scores:[0,0],font:'100'}))throw Error('Round fixture not persisted');
+    },{original,words});
+    await page.reload();
+    await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();
+    await page.locator('#collectionFont').click();
+    await page.locator('#syn-font').fill(String(zoom));
+    await page.locator('#syn-settings-done').click();
+    await page.locator('#syn-board button').nth(0).click();
+    await page.locator('#syn-board button').nth(1).click();
+    await page.locator('#syn-no').click();
+    await page.locator('#syn-reveal').waitFor();
+    const m=await page.evaluate(async()=>{
+     await Promise.all([...document.querySelectorAll('#syn-images img')].map(img=>img.decode()));
+     await Promise.all([document.fonts.load('400 24px Andika'),document.fonts.load('700 24px Andika')]);
+     await document.fonts.ready;
+     const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
+     const cards=[...document.querySelectorAll('#syn-images figure')].map(f=>{
+      const i=f.querySelector('img'),c=f.querySelector('figcaption');
+      return {figure:rect(f),image:rect(i),caption:rect(c),word:c.textContent,fit:getComputedStyle(i).objectFit,
+       natural:[i.naturalWidth,i.naturalHeight],font:getComputedStyle(c).fontFamily,size:parseFloat(getComputedStyle(c).fontSize),
+       scrollWidth:c.scrollWidth,clientWidth:c.clientWidth,scrollHeight:c.scrollHeight,clientHeight:c.clientHeight};
+     });
+     const dialog=document.querySelector('#syn-modal');
+     return {cards,fontFaces:[...document.fonts].filter(f=>f.family==='Andika').map(f=>f.status),
+      navFont:getComputedStyle(document.querySelector('#collectionFont')).fontFamily,
+      nextFont:getComputedStyle(document.querySelector('#syn-next')).fontFamily,
+      dialogFont:getComputedStyle(dialog).fontFamily,dialog:rect(dialog),dialogScrollWidth:dialog.scrollWidth,dialogClientWidth:dialog.clientWidth,
+      viewport:innerWidth,zoom:getComputedStyle(document.querySelector('#synonym-demo')).getPropertyValue('--fontzoom')};
+    });
+    const [a,b]=m.cards;
+    assert.deepEqual(m.cards.map(c=>c.word),words);
+    assert.notEqual(a.natural[0]/a.natural[1],b.natural[0]/b.natural[1],'Original images must have different ratios');
+    assert(m.fontFaces.length>=2&&m.fontFaces.every(status=>status==='loaded'),'Andika must really load offline');
+    assert.equal(Number(m.zoom),zoom/100);
+    for(const c of m.cards){
+     near(c.image.w,c.image.h,'square image box');
+     assert.equal(c.fit,'contain');
+     assert(c.natural.every(n=>n>0));
+     assert.match(c.font,/^Andika/);
+     assert(c.size>=20*zoom/100);
+     assert(c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1,'caption must not clip');
+     assert(c.figure.x>=m.dialog.x&&c.figure.right<=m.dialog.right+1,'card must stay in dialog');
+    }
+    for(const k of ['w','h','y'])near(a.figure[k],b.figure[k],'equal cards '+k);
+    for(const k of ['w','h','y'])near(a.image[k],b.image[k],'equal image fields '+k);
+    for(const k of ['w','h','y'])near(a.caption[k],b.caption[k],'equal caption areas '+k);
+    for(const font of [m.navFont,m.nextFont,m.dialogFont])assert.match(font,/^Andika/);
+    assert(m.dialog.x>=0&&m.dialog.right<=m.viewport+1);
+    assert(m.dialogScrollWidth<=m.dialogClientWidth+1,'no horizontal dialog overflow');
+    // Capture the actual comparison before clicking; the button can scroll into view.
+    if(process.env.SYN_LAYOUT_SCREENSHOTS){
+     fs.mkdirSync(process.env.SYN_LAYOUT_SCREENSHOTS,{recursive:true});
+     await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'.png'});
+    }
+    // Exercise every original illustration and both labels in the real,
+    // already-open comparison layout. Keep the actual game state unchanged
+    // and restore the original revealed pair before the normal Next action.
+    const all=await page.evaluate(async()=>{
+     const figs=[...document.querySelectorAll('#syn-images figure')];
+     const nodes=figs.map(f=>({img:f.querySelector('img'),cap:f.querySelector('figcaption')}));
+     const old=nodes.map(n=>({src:n.img.src,word:n.cap.textContent}));
+     const bad=[],seen=new Set();
+     const close=(a,b)=>Math.abs(a-b)<1.1;
+     try {
+      for(let i=0;i<WORD_PAIRS.length;i++){
+       const pairs=[WORD_PAIRS[i],WORD_PAIRS[(i+Math.floor(WORD_PAIRS.length/2))%WORD_PAIRS.length]];
+       for(let j=0;j<2;j++){
+        nodes[j].img.src=pairs[j].image;
+        nodes[j].cap.textContent=pairs[j].words[j];
+        seen.add(pairs[j].words[j]);
+       }
+       await Promise.all(nodes.map(n=>n.img.decode()));
+       const [a,b]=nodes.map((n,j)=>({i:n.img.getBoundingClientRect(),c:n.cap.getBoundingClientRect(),f:figs[j].getBoundingClientRect(),node:n}));
+       if(![a,b].every(x=>close(x.i.width,x.i.height)&&x.node.img.naturalWidth>0&&x.node.img.naturalHeight>0&&getComputedStyle(x.node.img).objectFit==='contain'&&
+        x.node.cap.scrollWidth<=x.node.cap.clientWidth+1&&x.node.cap.scrollHeight<=x.node.cap.clientHeight+1&&
+        x.i.top>=x.f.top&&x.c.bottom<=x.f.bottom+1)&&!bad.length)bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': clipping or image sizing');
+       if(!close(a.i.width,b.i.width)||!close(a.i.top,b.i.top)||!close(a.c.top,b.c.top)||!close(a.c.height,b.c.height)||!close(a.f.height,b.f.height))bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': unequal cards');
+      }
+     } finally {
+      nodes.forEach((n,j)=>{n.img.src=old[j].src;n.cap.textContent=old[j].word;});
+      await Promise.all(nodes.map(n=>n.img.decode()));
+     }
+     return {bad,labels:seen.size,expected:new Set(WORD_PAIRS.flatMap(p=>p.words)).size};
+    });
+    assert.deepEqual(all.bad,[],'all original images and words use the same layout');
+    assert.equal(all.labels,all.expected,'all original words must be exercised');
+    await page.locator('#syn-next').click();
+    await page.locator('#collectionDialog').getByRole('button',{name:'Ich bin bereit',exact:true}).click();
+    assert.match(await page.locator('#syn-turn').innerText(),/Ben/);
+    console.log('PASS offline original image comparison, Andika, equal square images and text, all original images/labels, Next + handoff: '+width+'x'+height+', Aa '+zoom+'%');
+   }
+  }
+  assert.deepEqual(errors,[]);
+  await context.close();
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
