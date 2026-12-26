@@ -144,7 +144,7 @@
   for(const g of receipt.grants){const figure=document.createElement('figure'),caption=document.createElement('figcaption');figure.append(picture(g.id,g.after,g.before,true,false));caption.textContent=`${byId(g.id).title} · ${g.after} von 6 Teilen${g.after===6?' · Alle Teile gesammelt!':''}`;figure.append(caption);mount.append(figure);}
   const prompt=document.createElement('p');prompt.textContent=!receipt.total?'Du hast schon alle Puzzleteile gesammelt! Noch ein Spiel?':receipt.grants.at(-1)?.after===6?'Alle Teile sind da. Jetzt kannst du dein Bild zusammensetzen!':'Setze deine Teile zusammen! Noch ein Spiel?';mount.append(prompt);
   const confetti=$('puzzleConfetti');confetti.replaceChildren();for(let i=0;i<26;i++){const bit=document.createElement('i');bit.style.setProperty('--x',Math.random()*100+'%');bit.style.setProperty('--delay',Math.random()*.7+'s');bit.style.setProperty('--color',['#c2dd8f','#dd97c6','#97c6dd','#efc568'][i%4]);confetti.append(bit);}
-  refresh();if(receipt.total&&!alreadyAwarded)window.CollectionRewardSound?.play();return true;
+  refresh();if(receipt.total&&!alreadyAwarded)window.CollectionRewardSound?.playPreview();return true;
  }
  $('puzzleManual').onclick=()=>{mode='choose';refresh();open('choose');};
  $('puzzleRandom').onclick=()=>{if(!owner())return;const id=random(state());if(store.select(owner(),id)){mode='random';refresh();}};

@@ -62,12 +62,13 @@
         <section id="treeChoice" class="setting-panel" aria-labelledby="wordTreesToggle" hidden>
           <div class="setting-options">
             <button type="button" id="treeRandom">Zufälliger Baum</button>
-            <button type="button" id="treeResume">Baum fortsetzen</button>
-            <button type="button" id="treeChoose">Meinen Baum wählen</button>
-            <button type="button" id="treeGallery">Meine Bäume ansehen</button>
+            <button type="button" id="treeResume" aria-expanded="false" aria-controls="treeChoices">Baum fortsetzen</button>
+            <button type="button" id="treeChoose" aria-expanded="false" aria-controls="treeChoices">Meinen Baum wählen</button>
+            <button type="button" id="treeGallery" aria-expanded="false" aria-controls="treeChoices">Meine Bäume ansehen</button>
           </div>
           <p id="treeSelected" role="status"></p>
-          <div id="treeChoices" class="setting-options tree-choices" hidden></div>
+          <h3 id="treeChoicesTitle" hidden></h3>
+          <div id="treeChoices" class="setting-options tree-choices" role="group" aria-labelledby="treeChoicesTitle" hidden></div>
         </section>
       </div>
       <div class="controls start-action">

@@ -51,13 +51,13 @@ try{for(const offline of [false,true]){
  await click('#successReadNext');
  await page.waitForFunction(()=>stage==='reward'&&typeof document.getElementById('rewardVideo').onended==='function');
  await page.evaluate(()=>{document.getElementById('rewardVideo').dispatchEvent(new Event('ended'));});
- await page.waitForFunction(()=>rewardAudioStarts===1);
+ await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].progress);
  await page.evaluate(()=>PropertyPuzzles.complete(puzzleRun));
- assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'An already granted reward is silent');
+ assert.equal(await page.evaluate(()=>previewRuns.length),1,'An already granted reward is silent');
 
  assert(await page.locator('#again').isVisible());await click('#again');
  const nextPuzzle=await page.evaluate(()=>({puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length,found:found.size,stage}));
- assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'Repeat must not start another reward sound');
+ assert.equal(await page.evaluate(()=>previewRuns.length),1,'Repeat must not start another reward sound');
  assert.equal(nextPuzzle.puzzle,previousPuzzle.puzzle);assert.notEqual(nextPuzzle.id,previousPuzzle.id);assert.equal(nextPuzzle.level,previousPuzzle.level);assert.equal(nextPuzzle.count,previousPuzzle.count);assert.equal(nextPuzzle.found,0);assert.equal(nextPuzzle.stage,'study');
  await nav('prototypen/begleiter-memory/index.html');await click('#progress-toggle');
  for(const [id,title] of [['maschine','Die verrückte Maschine'],['orchester','Das Tierorchester']]){

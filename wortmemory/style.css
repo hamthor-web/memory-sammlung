@@ -303,7 +303,8 @@ body.choosing-pairs #selection .controls {
   border:1px solid #b6cdc4;
   color:inherit;
 }
-#wordSettings .setting-options button[aria-pressed="true"] {border-color:#116e62}
+#wordSettings .setting-options button[aria-pressed="true"],
+#wordSettings .setting-options button[aria-expanded="true"] {border-color:#116e62}
 #wordSettings .setting-options button:disabled {border-color:#afb5b1;color:#5d645e}
 #wordSettings button:focus-visible {outline:3px solid #b56f27;outline-offset:3px}
 #treeSelected {

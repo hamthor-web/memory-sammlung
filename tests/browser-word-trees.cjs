@@ -36,14 +36,14 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.locator('#collectionFontDialog').getByRole('button',{name:'Fertig'}).click();
  }
  await page.setViewportSize({width:393,height:780});
- await page.locator('#wordTreesToggle').click();await page.locator('#treeChoose').click();await page.locator('#treeChoices button').filter({hasText:'Mondlichtbaum'}).click();assert.equal(await page.locator('#selectedTree').innerText(),'Mondlichtbaum');await page.locator('#wordPairsToggle').click();await page.locator('[data-count="6"]').click();assert.equal(await page.locator('#selectedPairs').textContent(),'6 Paare');await page.locator('#startWordMemory').click();
+ await page.locator('#wordTreesToggle').click();await page.locator('#treeChoose').click();assert.equal(await page.locator('#treeChoicesTitle').innerText(),'Welchen Baum möchtest du wählen?');assert.equal(await page.locator('#treeChoose').getAttribute('aria-expanded'),'true');assert.equal(await page.locator('#treeGallery').getAttribute('aria-expanded'),'false');await page.locator('#treeChoices button').filter({hasText:'Mondlichtbaum'}).click();assert.equal(await page.locator('#selectedTree').innerText(),'Mondlichtbaum');await page.locator('#wordPairsToggle').click();await page.locator('[data-count="6"]').click();assert.equal(await page.locator('#selectedPairs').textContent(),'6 Paare');await page.locator('#startWordMemory').click();
  const run=await page.evaluate(()=>treeRun);assert.equal(run.tree,'mond');await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.deepEqual(await page.evaluate(()=>treeRun),run);
  for(let n=0;n<6;n++){
   const indexes=await page.evaluate(()=>{const els=[...document.querySelectorAll('#grid .card')],first=els.find(e=>!e.classList.contains('matched'));return els.map((el,i)=>el.dataset.pair===first.dataset.pair?i:-1).filter(i=>i>=0);});
   await page.locator('#grid .card').nth(indexes[0]).click();await page.locator('#grid .card').nth(indexes[1]).click();await page.locator('#choices button').first().waitFor();const answer=await page.evaluate(()=>pendingQuiz.question.answer);await page.locator('#choices button').nth(answer==='a'?0:1).click();await page.waitForTimeout(850);
  }
  await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);
- await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();await page.waitForFunction(()=>rewardAudioStarts===1);let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();
+ await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress);let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();
  const last=await page.evaluate(()=>({id:treeRun.id,names:playerNames,zoom:boardZoom}));
  await page.locator('#again').click();assert(await page.locator('#grid').isVisible());
  const next=await page.evaluate(()=>({id:treeRun.id,tree:treeRun.tree,names:playerNames,zoom:boardZoom,count:currentPairs.length,found}));
@@ -57,7 +57,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   for(const [id,label] of [['herbst','Herbstbaum'],['mond','Mondlichtbaum'],['rosa','Rosa Zauberbaum'],['zauber','Erster Zauberbaum']]){
    await page.evaluate(id=>{const s=WordTreeStore.createStore(localStorage);for(let i=0;i<10;i++){const r=s.award('anna','qa-'+id+i,id);if(r)s.seen('anna',r.run);}},id);
    const before=await page.evaluate(()=>previewRuns.length);
-   await page.locator('#treeGallery').click();await page.locator('#treeChoices button').filter({hasText:new RegExp('^'+label+' ·')}).click();await page.locator('#treeClose:enabled').waitFor();art=page.frameLocator('.tree-dialog iframe');const oak=id==='zauber';assert.equal(await art.locator(oak?'.reward.shown':'.item.visible').count(),10);
+   await page.locator('#treeGallery').click();assert.equal(await page.locator('#treeChoicesTitle').innerText(),'Meine gesammelten Bäume');assert.equal(await page.locator('#treeGallery').getAttribute('aria-expanded'),'true');await page.locator('#treeChoices button').filter({hasText:new RegExp('^'+label+' ·')}).click();await page.locator('#treeClose:enabled').waitFor();art=page.frameLocator('.tree-dialog iframe');const oak=id==='zauber';assert.equal(await art.locator(oak?'.reward.shown':'.item.visible').count(),10);
    await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress,before);
    await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-normal.png`});
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
@@ -72,16 +72,16 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await page.locator('#treeClose').click();await page.waitForFunction(n=>previewRuns[n].audio.paused,before);
   }
  }
- assert.equal(await page.evaluate(()=>previewRuns.length),16,'Sixteen actual audible media previews');assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'Preview use never starts another Web Audio reward');
+ assert.equal(await page.evaluate(()=>previewRuns.length),17,'One earned reveal plus sixteen actual media previews');assert.equal(await page.evaluate(()=>rewardAudioStarts),0,'Native audio does not duplicate Web Audio');
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1'));p.activeId='ben';localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(p));});await page.reload();assert.equal(await page.locator('#treeResume').isDisabled(),true);
  await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:393,height:780});
  for(const id of ['herbst','mond','rosa','zauber']){
-  const before=await page.evaluate(()=>rewardAudioStarts);
+  const before=await page.evaluate(()=>previewRuns.length);
   await page.evaluate(id=>WordTrees.finish({id:'animation-'+id,tree:id},()=>{}),id);
   await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();
   const art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator(id==='zauber'?'.reward.shown':'.item.visible').count(),1);
   assert.equal(await page.evaluate(()=>WordTrees.pending()),null);
-  await page.waitForFunction(n=>rewardAudioStarts===n+1,before);
+  await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress,before);
   await page.locator('#treeClose').click();
  }
  console.log('PASS original arrival animations with normal motion in all four trees');
