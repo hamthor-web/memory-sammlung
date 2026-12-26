@@ -98,9 +98,9 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
  align-items: stretch;
 }
 #synonym-demo #syn-images > figure {
- display: grid;
- grid-template-rows: auto 1fr;
- align-items: start;
+ display: flex;
+ flex-direction: column;
+ align-items: stretch;
 }
 #synonym-demo #syn-images > figure > img {
  width: min(100%, 36dvh);
@@ -110,13 +110,16 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
  max-height: none;
  object-fit: contain;
  object-position: center;
- justify-self: center;
+ align-self: center;
+ flex: 0 0 auto;
 }
 #synonym-demo #syn-images > figure > figcaption {
- line-height: 1.25;
+ flex: 1 0 auto;
+ min-height: max-content;
+ width: 100%;
+ line-height: 1.4;
  hyphens: none;
  overflow-wrap: anywhere;
- align-self: stretch;
 }
 @media (max-width: 450px) {
  #synonym-demo #syn-images { gap: 10px; }

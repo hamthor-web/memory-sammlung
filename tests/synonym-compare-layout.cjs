@@ -68,6 +68,10 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
       dialogFont:getComputedStyle(dialog).fontFamily,dialog:rect(dialog),dialogScrollWidth:dialog.scrollWidth,dialogClientWidth:dialog.clientWidth,
       viewport:innerWidth,zoom:getComputedStyle(document.querySelector('#synonym-demo')).getPropertyValue('--fontzoom')};
     });
+    if(process.env.SYN_LAYOUT_SCREENSHOTS){
+     fs.mkdirSync(process.env.SYN_LAYOUT_SCREENSHOTS,{recursive:true});
+     await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'.png'});
+    }
     const [a,b]=m.cards;
     assert.deepEqual(m.cards.map(c=>c.word),words);
     assert.notEqual(a.natural[0]/a.natural[1],b.natural[0]/b.natural[1],'Original images must have different ratios');
@@ -79,7 +83,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
      assert(c.natural.every(n=>n>0));
      assert.match(c.font,/^Andika/);
      assert(c.size>=20*zoom/100);
-     assert(c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1,'caption must not clip');
+     assert(c.scrollWidth<=c.clientWidth+1&&c.scrollHeight<=c.clientHeight+1,'caption must not clip: '+JSON.stringify(c));
      assert(c.figure.x>=m.dialog.x&&c.figure.right<=m.dialog.right+1,'card must stay in dialog');
     }
     for(const k of ['w','h','y'])near(a.figure[k],b.figure[k],'equal cards '+k);
@@ -88,11 +92,6 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     for(const font of [m.navFont,m.nextFont,m.dialogFont])assert.match(font,/^Andika/);
     assert(m.dialog.x>=0&&m.dialog.right<=m.viewport+1);
     assert(m.dialogScrollWidth<=m.dialogClientWidth+1,'no horizontal dialog overflow');
-    // Capture the actual comparison before clicking; the button can scroll into view.
-    if(process.env.SYN_LAYOUT_SCREENSHOTS){
-     fs.mkdirSync(process.env.SYN_LAYOUT_SCREENSHOTS,{recursive:true});
-     await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'.png'});
-    }
     // Exercise every original illustration and both labels in the real,
     // already-open comparison layout. Keep the actual game state unchanged
     // and restore the original revealed pair before the normal Next action.
