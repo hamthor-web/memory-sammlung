@@ -3,6 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 try{
  const context=await browser.newContext({viewport:{width:393,height:852},serviceWorkers:'block'});
  await context.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}],activeId:'anna'}));});
+ await context.addInitScript(()=>{window.rewardAudioStarts=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.rewardAudioStarts++;return start.apply(this,args);};});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/eigenschaften.html');
  async function openSettings(id) {
@@ -105,5 +106,19 @@ try{
  await complete(3);assert.match(await page.locator('#puzzleReward').innerText(),/Knurpsel.*3 von 6/);
  await page.waitForTimeout(1700);await page.locator('#puzzleReward').screenshot({path:`${process.env.PUZZLE_SCREENSHOTS||'/tmp'}/puzzle-knurpsel.png`});
  await page.locator('#puzzleMenu').click();await complete(3);assert.match(await page.locator('#puzzleReward').innerText(),/Knurpsel.*6 von 6/);
+ // Open each of the eight earned picture previews using real browser gestures.
+ await page.locator('#puzzleMenu').click();
+ await page.evaluate(()=>{const ids=PROPERTY_PUZZLES.map(p=>p.id),s=PropertyPuzzleStore.createStore(localStorage,ids);for(const id of ids){if(!s.count(s.load(CollectionSession.profile().id),id))s.award(CollectionSession.profile().id,{id:'preview-qa-'+id,puzzle:id,level:1,complete:true,duo:false});}});
+ await openSettings('puzzle');await page.locator('#puzzleGallery').click();
+ assert.equal(await page.locator('#puzzleChoices button:enabled').count(),8);
+ for(let i=0;i<8;i++){
+  const before=await page.evaluate(()=>rewardAudioStarts);
+  await page.locator('#puzzleChoices button').nth(i).click();
+  await page.locator('#puzzleImageDialog').waitFor({state:'visible'});
+  await page.waitForFunction(n=>rewardAudioStarts===n+1,before);
+  await page.locator('#puzzleImageClose').click();
+ }
+ await page.locator('#puzzleDialogClose').click();
+ console.log('PASS all eight puzzle previews start Koshi once');
  assert.deepEqual(errors,[]);console.log('PASS complete solo levels 1/2/3, interruption/resume, final checkpoint, gallery, profile switch, duo scoring, four formats at enlarged text');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

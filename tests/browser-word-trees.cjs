@@ -54,7 +54,9 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.setViewportSize({width,height});
   for(const [id,label] of [['herbst','Herbstbaum'],['mond','Mondlichtbaum'],['rosa','Rosa Zauberbaum'],['zauber','Erster Zauberbaum']]){
    await page.evaluate(id=>{const s=WordTreeStore.createStore(localStorage);for(let i=0;i<10;i++){const r=s.award('anna','qa-'+id+i,id);if(r)s.seen('anna',r.run);}},id);
+   const before=await page.evaluate(()=>rewardAudioStarts);
    await page.locator('#treeGallery').click();await page.locator('#treeChoices button').filter({hasText:new RegExp('^'+label+' ·')}).click();await page.locator('#treeClose:enabled').waitFor();art=page.frameLocator('.tree-dialog iframe');const oak=id==='zauber';assert.equal(await art.locator(oak?'.reward.shown':'.item.visible').count(),10);
+   await page.waitForFunction(n=>rewardAudioStarts===n+1,before);
    await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-normal.png`});
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
    await art.locator(oak?'#textZoom':'#textSize').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -63,10 +65,12 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await art.locator(oak?'#treeZoom':'#treeSize').evaluate(e=>{e.value='180';e.dispatchEvent(new Event('input',{bubbles:true}));});
    assert.equal(await art.locator('body').evaluate(e=>getComputedStyle(e).fontSize),fontBefore,'Tree zoom preserves font size');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
-   await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-zoom.png`});await page.locator('#treeClose').click();
+   await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-zoom.png`});
+   assert.equal(await page.evaluate(()=>rewardAudioStarts),before+1,'One Koshi per opened preview, no replay on zoom');
+   await page.locator('#treeClose').click();
   }
  }
- assert.equal(await page.evaluate(()=>rewardAudioStarts),1,'Gallery previews must not replay the reward sound');
+ assert.equal(await page.evaluate(()=>rewardAudioStarts),17,'One earned reward and sixteen opened tree previews');
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1'));p.activeId='ben';localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(p));});await page.reload();assert.equal(await page.locator('#treeResume').isDisabled(),true);
  await page.emulateMedia({reducedMotion:'no-preference'});await page.setViewportSize({width:393,height:780});
  for(const id of ['herbst','mond','rosa','zauber']){
