@@ -164,9 +164,16 @@ body.choosing-pairs #selection .controls.start-action {
 #startWordMemory.banner-button {
  height:auto!important;
  min-height:calc(124px * var(--control-zoom,1))!important;
- padding-inline:4px clamp(36px,11vw,86px)!important;
+ padding-inline:4px clamp(30px,8vw,72px)!important;
  font-size:calc(clamp(26.4px,4vw,32px) * var(--control-zoom,1))!important;
  font-weight:900!important;
+}
+/* Reserve the full parchment center for the label. System-font metrics
+   differ between Android, desktop Chrome and the CI runner. */
+#start #startGame.banner-button {padding-inline:8px!important;}
+#start #startGame.banner-button .banner-label {overflow-wrap:normal;}
+@media(max-width:540px) {
+ #startWordMemory.banner-button {border-width:0 36px!important;border-image-width:0 36px 0 36px!important;}
 }
 body:has(#startWordMemory) #startWordMemory.banner-button::after {
  width:clamp(34px,10vw,64px);
