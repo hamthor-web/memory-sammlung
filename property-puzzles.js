@@ -41,7 +41,7 @@
    }
    wrap.append(status);announce();
   }
-  let selected=null,drag=null;
+  let selected=null,drag=null,tableTap=null;
   const nodes=[];
   function paint(i){const q=positions[i],b=nodes[i].box;nodes[i].g.setAttribute('transform',`translate(${q.x-b.x} ${q.y-b.y})`);nodes[i].g.classList.toggle('puzzle-placed',q.placed);}
   const neighbors=(i,j)=>Math.abs(i-j)===2||(Math.floor(i/2)===Math.floor(j/2)&&Math.abs(i-j)===1);
@@ -91,7 +91,14 @@
   }
   requestAnimationFrame(initialize);
   if(interactive)svg.addEventListener('touchstart',e=>{if(e.target.closest('.puzzle-piece'))e.preventDefault();},{passive:false});
-  if(interactive)svg.onpointerdown=e=>{if(e.target!==svg||selected===null)return;const v=point(e),i=selected,b=nodes[i].box;drop(i,v.x-b.width/2,v.y-b.height/2,group(i));nodes[i].g.classList.remove('puzzle-selected');selected=null;};
+  if(interactive){
+   // A selected piece may still be placed with a tap, but a gesture starting
+   // on the empty tabletop must remain a native page/dialog scroll.
+   svg.onpointerdown=e=>{tableTap=null;if(e.target!==svg||selected===null||e.button!==0||child!==owner())return;tableTap={id:e.pointerId,x:e.clientX,y:e.clientY};};
+   svg.addEventListener('pointermove',e=>{if(tableTap?.id===e.pointerId&&Math.hypot(e.clientX-tableTap.x,e.clientY-tableTap.y)>8)tableTap=null;});
+   svg.addEventListener('pointercancel',e=>{if(tableTap?.id===e.pointerId)tableTap=null;});
+   svg.addEventListener('pointerup',e=>{const tap=tableTap;tableTap=null;if(!tap||tap.id!==e.pointerId||e.target!==svg||selected===null||child!==owner()||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)return;const v=point(e),i=selected,b=nodes[i].box;drop(i,v.x-b.width/2,v.y-b.height/2,group(i));nodes[i].g.classList.remove('puzzle-selected');selected=null;});
+  }
   return wrap;
  }
  function openAssembly(id){const s=state(),n=count(s,id);$('puzzleImageTitle').textContent=byId(id).title;if(!n&&store.completions(s,id)){const image=document.createElement('img');image.src=byId(id).image;image.alt=byId(id).title;image.className='puzzle-completed-preview';image.draggable=false;image.style.maxWidth='100%';$('puzzleImageMount').replaceChildren(image);}else $('puzzleImageMount').replaceChildren(picture(id,n,6,true));$('puzzleImageDialog').showModal();$('puzzleImageDialog').scrollTop=0;$('puzzleImageTitle').tabIndex=-1;$('puzzleImageTitle').focus({preventScroll:true});}

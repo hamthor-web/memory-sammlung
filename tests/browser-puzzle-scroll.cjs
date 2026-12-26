@@ -82,10 +82,79 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
     await page.locator('#puzzleImageClose').tap();await page.locator('#puzzleDialogClose').tap();
    }
   }
+  // The actual reward view (not only the static preview) must allow a swipe
+  // from inside its blank tabletop to reach the buttons beneath the puzzle.
+  async function finishReward(){
+   await prepare();
+   await page.locator('#startGame').tap();
+   await page.evaluate(()=>{const s=roundSnapshot();if(!s?.puzzleRun)throw Error('Missing puzzle reward');restoreRound({...s,found:s.field,stage:'finish'});});
+   const board=page.locator('#puzzleReward .puzzle-picture').first();
+   await board.waitFor({state:'visible'});
+   await page.waitForFunction(()=>document.querySelector('#puzzleReward .puzzle-piece')?.hasAttribute('transform'));
+   assert(await page.locator('#puzzleReward .puzzle-piece').count()>0);
+   const transforms=()=>board.locator('.puzzle-piece').evaluateAll(gs=>gs.map(g=>[g.dataset.piece,g.getAttribute('transform')]).sort());
+   // Find a genuine, interior blank area, not the narrow outer scroll strip.
+   async function point(piece=false){
+    return board.evaluate((svg,piece)=>{
+     const b=svg.getBoundingClientRect(),host=svg.parentElement.getBoundingClientRect();
+     const left=Math.max(b.left,host.left,0)+24,right=Math.min(b.right,host.right,innerWidth)-24;
+     const top=Math.max(b.top,100),bottom=Math.min(b.bottom,innerHeight-100);
+     for(let y=top+8;y<bottom;y+=8)for(let x=left;x<right;x+=8){
+      const hit=document.elementFromPoint(x,y);
+      if(piece?!!hit?.closest('.puzzle-piece'):hit===svg)return {x,y};
+     }
+     return null;
+    },piece);
+   }
+   for(const [width,height] of [[393,580],[852,393],[768,650]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>{document.querySelector('#finish').style.setProperty('--field-zoom','1.5');const svg=document.querySelector('#puzzleReward .puzzle-picture');window.scrollTo(0,svg.getBoundingClientRect().top+scrollY-80);});
+    await page.waitForTimeout(100);
+    const dimensions=await board.evaluate(svg=>({height:svg.parentElement.clientHeight,scrollHeight:svg.parentElement.scrollHeight,overflow:getComputedStyle(svg.parentElement).overscrollBehaviorY}));
+    assert(dimensions.scrollHeight<=dimensions.height+2,'no nested vertical scroll region on reward board');
+    assert.equal(dimensions.overflow,'auto','empty tabletop gesture may scroll its page');
+    const before=await transforms(),start=await point();
+    assert(start,'blank tabletop must be reachable '+width+'×'+height);
+    const top=await page.evaluate(()=>scrollY);
+    await swipe(start.x,start.y,-Math.min(150,start.y-35));
+    assert(await page.evaluate(()=>scrollY)>top+20,'upward swipe begun on empty reward tabletop scrolls toward the buttons');
+    assert.deepEqual(await transforms(),before,'free-area swipe never drags a piece');
+    const lower=await page.evaluate(()=>scrollY),back=await point();
+    assert(back,'there is still free space after scrolling');
+    await swipe(back.x,back.y,Math.min(150,height-back.y-25));
+    assert(await page.evaluate(()=>scrollY)<lower-20,'downward swipe on blank tabletop scrolls back up');
+    assert.deepEqual(await transforms(),before,'scroll back preserves pieces');
+    await page.locator('#again').scrollIntoViewIfNeeded();
+    assert(await page.locator('#again').isVisible(),'repeat stays reachable');
+   }
+   // Selected piece: a swipe must not be interpreted as a tap-to-place.
+   await page.setViewportSize({width:768,height:852});
+   await page.evaluate(()=>{document.querySelector('#finish').style.setProperty('--field-zoom','1');const svg=document.querySelector('#puzzleReward .puzzle-picture');window.scrollTo(0,svg.getBoundingClientRect().top+scrollY-80);});
+   await page.waitForTimeout(100);
+   const piece=await point(true);assert(piece,'visible puzzle piece');
+   await page.touchscreen.tap(piece.x,piece.y);
+   assert.equal(await board.locator('.puzzle-selected').count(),1);
+   const before=await transforms(),free=await point();assert(free);
+   const top=await page.evaluate(()=>scrollY);
+   await swipe(free.x,free.y,-Math.min(150,free.y-35));
+   assert(await page.evaluate(()=>scrollY)>top+20,'a selected piece cannot block empty-area scroll');
+   assert.deepEqual(await transforms(),before,'swipe with selected piece does not relocate it');
+   assert.equal(await board.locator('.puzzle-selected').count(),1);
+   const destination=await point();assert(destination);
+   await page.touchscreen.tap(destination.x,destination.y);
+   assert.equal(await board.locator('.puzzle-selected').count(),0,'tap-to-place remains possible');
+   assert.notDeepEqual(await transforms(),before,'tap places the selected piece');
+   await page.locator('#again').scrollIntoViewIfNeeded();
+   await page.locator('#again').tap();
+   assert(await page.locator('#game').isVisible(),'repeat button starts a new round');
+   await page.evaluate(()=>{reset();CollectionSession.clear('eigenschaften');});
+   await page.setViewportSize({width:393,height:852});
+  }
   await prepare();
   await setupPreview(0);await setupPreview(1);
   for(const mode of ['puzzleManual','puzzleGallery','puzzleResume'])await exercise(mode);
-  console.log('PASS online: empty and partly collected setup preview, plus touch scroll and tap in choose, gallery, resume');
+  await finishReward();
+  console.log('PASS online: setup preview, touch scroll in choose/gallery/resume, interactive reward tabletop scrolling and tap-to-place in three formats');
   if(!process.env.SCROLL_ONLINE_ONLY){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:180000});
    const ready=await page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;const ch=new MessageChannel();return new Promise(resolve=>{ch.port1.onmessage=e=>resolve(e.data);reg.active.postMessage('OFFLINE_STATUS',[ch.port2]);});});
@@ -94,7 +163,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await prepare();
    await setupPreview(0);await setupPreview(1);
    for(const mode of ['puzzleManual','puzzleGallery','puzzleResume'])await exercise(mode);
-   console.log('PASS offline: same real touchscreen gestures after navigation through service worker');
+   await finishReward();
+   console.log('PASS offline: same real touchscreen gestures after navigation through service worker, including reward tabletop');
   }
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
