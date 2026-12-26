@@ -38,16 +38,27 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     JSON.stringify({href,viewport,normal}));
   assert(normal.overflow<=3,JSON.stringify({href,viewport,normal}));
   if(href.startsWith('wortmemory')) {
-    assert(normal.start.disabled);
-    await page.locator('#wordPairsToggle').click();
-    await page.locator('.count[data-count="6"]').click();
+    assert(!normal.start.disabled);
+    assert.equal(await page.locator('#selectedPairs').innerText(),'6 Paare');
+    for (const n of [8,10,12,6]) {
+      await page.locator('#wordPairsToggle').click();
+      await page.locator('.count[data-count="'+n+'"]').click();
+      assert.equal(await page.locator('#selectedPairs').innerText(),n+' Paare');
+      assert.equal(await page.locator('.count[aria-pressed="true"]').getAttribute('data-count'),String(n));
+    }
     assert(await page.locator(start).isEnabled());
   }
   if(href.startsWith('synonymmemory')) {
     assert(normal.start.disabled && normal.start.borderImage.includes('synonymmemory-paper.webp'));
+    assert.equal(await page.locator('#syn-selected-pairs').innerText(),'6 Paare');
     await page.locator('[data-mode="1"]').click();
-    await page.locator('#syn-pairs-toggle').click();
-    await page.locator('[data-count="6"]').click();
+    assert(await page.locator(start).isEnabled());
+    for (const n of [8,10,12,6]) {
+      await page.locator('#syn-pairs-toggle').click();
+      await page.locator('[data-count="'+n+'"]').click();
+      assert.equal(await page.locator('#syn-selected-pairs').innerText(),n+' Paare');
+      assert.equal(await page.locator('[data-count][aria-pressed="true"]').getAttribute('data-count'),String(n));
+    }
     assert(await page.locator(start).isEnabled());
     assert((await measure()).start.borderImage===normal.start.borderImage);
   }

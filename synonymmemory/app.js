@@ -4,7 +4,7 @@ if(!CollectionSession.requireProfile())return;
 try{const profile=MemoryProfiles.createStore(localStorage).active();if(profile)$('name1').value=profile.name}catch(error){}
 
 let jubelWatchdog=0;
- let mode=0,count=0,deck=[],open=[],found=new Set(),turn=0,scores=[0,0],names=[],phase='setup',chosenMatch=false,layoutFrame=0,roundId='',roundOwner=null,roundReward='clearing',afterStory=false;
+ let mode=0,count=6,deck=[],open=[],found=new Set(),turn=0,scores=[0,0],names=[],phase='setup',chosenMatch=false,layoutFrame=0,roundId='',roundOwner=null,roundReward='clearing',afterStory=false;
 const newRoundId=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
 let wonderStore;try{wonderStore=WonderClearingStore.createStore(localStorage)}catch{}
 const wonderQuestions=['Schau dir an, was auf der Lichtung erscheint. Bist du schon auf das nächste Wesen gespannt?','Wer wartet wohl heute auf deiner Lichtung auf dich?','Ein neues Wunderwesen möchte bei dir einziehen. Möchtest du es kennenlernen?','Auf deiner Lichtung funkelt etwas. Wer könnte sich dahinter verstecken?','Welches Wesen kommt als Nächstes zu deiner Sammlung dazu?'];
@@ -36,8 +36,9 @@ $('start-options').addEventListener('keydown', event => {
 });
 function selection() {
   $('start').disabled = !(mode && count);
-  $('start-hint').textContent = mode && count ? 'Bereit? Tippe auf „Spiel starten“.' : 'Wähle Spielmodus und Paarzahl aus.';
-  $('selected-pairs').textContent = count ? count + ' Paare' : 'Bitte wählen';
+  $('start-hint').textContent = mode && count ? 'Bereit? Tippe auf „Spiel starten“.' : 'Wähle den Spielmodus aus.';
+  $('selected-pairs').textContent = count + ' Paare';
+  pairButtons.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.count) === count)));
   show($('success-options'), mode !== 2);
   show($('view-garden'), mode !== 2);
 }
@@ -54,7 +55,6 @@ const pairButtons = root.querySelectorAll('[data-count]');
 for (const button of pairButtons) {
   button.addEventListener('click', () => {
     count = Number(button.dataset.count);
-    pairButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
     selection();
     showSetupPanel(null);
     const target = mode ? $('start') : $('pairs-toggle');
@@ -97,7 +97,7 @@ function showCelebration(){phase='celebrating';render();modalSection('celebratio
 $('jubel').addEventListener('ended',showFinalResult);
 $('jubel').addEventListener('error',()=>{if(phase==='celebrating')showFinalResult()});
 $('skip-jubel').addEventListener('click',showFinalResult);
-function back(){$('success-message').textContent='';checkpoint();SynonymWonder.stop();SynonymGarden.stop();SynonymSuccess.refresh();if(count&&found.size===count)CollectionSession.clear('synonymmemory');roundId='';if(phase==='celebrating'){$('jubel').pause();clearTimeout(jubelWatchdog);$('jubel').onplaying=null;$('jubel').style.visibility='hidden';}if($('modal').open)$('modal').close();phase='setup';mode=0;count=0;root.classList.remove('playing');show($('setup'),true);show($('game'),false);show($('names'),false);showSetupPanel(null);root.querySelectorAll('[data-mode],[data-count]').forEach(b=>b.setAttribute('aria-pressed','false'));selection();window.scrollTo(0,0)}
+function back(){$('success-message').textContent='';checkpoint();SynonymWonder.stop();SynonymGarden.stop();SynonymSuccess.refresh();if(count&&found.size===count)CollectionSession.clear('synonymmemory');roundId='';if(phase==='celebrating'){$('jubel').pause();clearTimeout(jubelWatchdog);$('jubel').onplaying=null;$('jubel').style.visibility='hidden';}if($('modal').open)$('modal').close();phase='setup';mode=0;root.classList.remove('playing');show($('setup'),true);show($('game'),false);show($('names'),false);showSetupPanel(null);root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));selection();window.scrollTo(0,0)}
 $('modal').addEventListener('cancel',e=>{e.preventDefault()});
 function settings(){$('settings').showModal()}$('settings').addEventListener('close',scheduleLayout);
 $('start').addEventListener('click',()=>{if(CollectionSession.offerResume('synonymmemory',restore))return;CollectionSession.clear('synonymmemory');start()});$('yes').addEventListener('click',()=>answer(true));$('no').addEventListener('click',()=>answer(false));$('next').addEventListener('click',next);$('back').addEventListener('click',back);$('again').addEventListener('click',repeatRound);$('end-back').addEventListener('click',()=>{if(mode===1&&!saveWonder())return;back();});$('size').addEventListener('click',settings);$('setup-size').addEventListener('click',settings);$('settings-done').addEventListener('click',()=>{$('settings').close();scheduleLayout()});
@@ -113,6 +113,7 @@ function restore(s){
  else if(s.open.length){flip(s.open[0]);if(s.open.length===2){flip(s.open[1]);if(s.phase==='revealing')answer(s.chosenMatch);}}
 }
 window.CollectionGameNavigation={isSetup:()=>phase==='setup',settings:back,canReopen:id=>id==='syn-modal'&&['deciding','revealing','celebrating','done'].includes(phase)};
+selection();
 CollectionSession.track('synonymmemory',snapshot);
 CollectionSession.offerResume('synonymmemory',restore);
 })();

@@ -90,16 +90,13 @@ function showSelection() {
   resetRound();currentPairs=[];
   document.getElementById('grid').innerHTML='';
   document.getElementById('selection').hidden=false;
-  document.getElementById('startWordMemory').disabled=true;
-  document.querySelectorAll('#selection .count').forEach(button => button.setAttribute('aria-pressed', 'false'));
-  document.getElementById('selectedPairs').textContent = 'Bitte wählen';
+  updatePairSelection();
   showWordSetting(null);
   updateWordTreesToggle();
   ['grid','status','game-controls'].forEach(id=>document.getElementById(id).hidden=true);
   document.getElementById('twoPlayerScore').hidden=true;
   window.WordTrees?.render();
   window.scrollTo(0,0);
-  // Keine automatische Fokussierung oder optische Vormarkierung einer Paarzahl.
 }
 
 function shuffle(a) {
@@ -456,10 +453,14 @@ document.querySelectorAll('.mode').forEach(btn=>btn.onclick=()=>{
   document.getElementById('playerNames').hidden=playerMode!==2;
   updateWordTreesToggle();
 });
-document.querySelectorAll('.count').forEach(btn=>btn.onclick=()=>{
-  document.querySelectorAll('#selection .count').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
-  desiredCount=Number(btn.dataset.count);
+function updatePairSelection(){
+  document.querySelectorAll('#selection .count').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.count)===desiredCount)));
   document.getElementById('selectedPairs').textContent = desiredCount + ' Paare';
+  document.getElementById('startWordMemory').disabled=false;
+}
+document.querySelectorAll('.count').forEach(btn=>btn.onclick=()=>{
+  desiredCount=Number(btn.dataset.count);
+  updatePairSelection();
   showWordSetting(null);
   const startButton=document.getElementById('startWordMemory');
   startButton.disabled=false;
