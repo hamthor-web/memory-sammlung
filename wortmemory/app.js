@@ -92,7 +92,7 @@ function showSelection() {
   document.getElementById('selection').hidden=false;
   document.getElementById('startWordMemory').disabled=true;
   document.querySelectorAll('#selection .count').forEach(button => button.setAttribute('aria-pressed', 'false'));
-  document.getElementById('selectedPairs').textContent = '';
+  document.getElementById('selectedPairs').textContent = 'Bitte wählen';
   showWordSetting(null);
   updateWordTreesToggle();
   ['grid','status','game-controls'].forEach(id=>document.getElementById(id).hidden=true);

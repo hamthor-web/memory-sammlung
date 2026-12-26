@@ -37,7 +37,7 @@ $('start-options').addEventListener('keydown', event => {
 function selection() {
   $('start').disabled = !(mode && count);
   $('start-hint').textContent = mode && count ? 'Bereit? Tippe auf „Spiel starten“.' : 'Wähle Spielmodus und Paarzahl aus.';
-  $('selected-pairs').textContent = count ? count + ' Paare' : '';
+  $('selected-pairs').textContent = count ? count + ' Paare' : 'Bitte wählen';
   show($('success-options'), mode !== 2);
   show($('view-garden'), mode !== 2);
 }

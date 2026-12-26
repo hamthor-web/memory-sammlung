@@ -52,6 +52,8 @@
   const paper=getComputedStyle(source,'::before').backgroundImage;
   const figures=getComputedStyle(source,'::after').backgroundImage;
   document.body.classList.add('begleiter-layout');
+  // Use the existing paper-and-figure sign for the primary start action.
+  document.getElementById('start').classList.add('sign-button');
   const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
   homeLink.textContent='← Alle Spiele';nav.append(homeLink);
   const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Einstellungen';nav.append(back);

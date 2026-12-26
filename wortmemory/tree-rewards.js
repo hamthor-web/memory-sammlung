@@ -8,7 +8,7 @@
  const state=()=>store.load(owner);
  function render(){
   const s=state();document.getElementById('treeResume').disabled=!catalog.some(([id])=>store.count(s,id)>0&&store.count(s,id)<10);
-  const name=catalog.find(c=>c[0]===s.selected)?.[1];document.getElementById('treeSelected').textContent=name?name+': '+label(s,s.selected):'Wähle deinen Baum oder lass dich überraschen.';
+  const name=catalog.find(c=>c[0]===s.selected)?.[1];document.getElementById('selectedTree').textContent=name||'Zufall beim Start';document.getElementById('treeSelected').textContent=name?name+': '+label(s,s.selected):'Wähle deinen Baum oder lass dich überraschen.';
  }
  function label(s,id){const n=store.count(s,id),done=store.completions(s,id);return (done?done+'× fertiggestellt · ':'')+n+' von 10'+(n===10?' · erneut aufbauen möglich':'');}
  function choose(id){if(!store.select(owner,id))return;document.getElementById('treeChoices').hidden=true;render();}

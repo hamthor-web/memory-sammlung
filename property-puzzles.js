@@ -99,6 +99,7 @@
   const s=state(),id=s.selected,active=byId(id);$('puzzleToggle').hidden=duo;
   $('puzzleResume').disabled=!partial(s).length;
   const chosen=active?active:null;
+  $('selectedPuzzle').textContent=mode==='random'||!chosen?'Zufall beim Start':chosen.title;
   $('puzzleCurrent').textContent=chosen?`Dein Puzzle: ${chosen.title} · ${progressLabel(s,id)}`:'Wähle dein Puzzle oder lass dich überraschen.';
   $('puzzlePreview').replaceChildren();if(chosen&&!$('puzzleSetup').hidden){$('puzzlePreview').append(picture(id,count(s,id)));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
   for(const [button,value]of [['puzzleManual','choose'],['puzzleRandom','random'],['puzzleResume','resume']])$(button).setAttribute('aria-pressed',String(mode===value));
