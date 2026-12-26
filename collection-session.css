@@ -245,7 +245,7 @@ body:has(#startWordMemory) #startWordMemory.banner-button::after {
  min-height:calc(124px * var(--field-size,1));
  margin:8px auto;
  padding:calc(12px * var(--field-size,1)) .8em calc(12px * var(--field-size,1)) calc(var(--art-width) + .36rem);
- background:#fff;
+ background:transparent;
  color:#152f48;
  border:0;border-radius:0;box-shadow:none;
  font-size:calc(clamp(26.4px,4vw,32px) * var(--type-size,1));
