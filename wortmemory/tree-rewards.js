@@ -37,12 +37,12 @@
   panel.querySelector('#treeWant').onclick=()=>{document.getElementById('modal').classList.remove('show');view(receipt.tree,receipt.before,true,receipt,done);};
  }
  function view(id,n,reveal,receipt,done){
-  if(dialog)return;window.CollectionRewardSound?.unlock();const name=catalog.find(c=>c[0]===id)?.[1]||'Dein Baum';
+  if(dialog)return;if(reveal)window.CollectionRewardSound?.unlock();const name=catalog.find(c=>c[0]===id)?.[1]||'Dein Baum';
   dialog=document.createElement('dialog');dialog.className='tree-dialog';dialog.setAttribute('aria-label',name);dialog.innerHTML='<div class="tree-dialog-top"><h2></h2><button type="button" id="treeClose" disabled>Weiter</button></div><p class="tree-loading" role="status">Dein Baum wird geladen …</p><iframe title="Dein gespeicherter Baum"></iframe>';
   dialog.querySelector('h2').textContent=name;frame=dialog.querySelector('iframe');const close=dialog.querySelector('#treeClose');close.textContent=reveal?'Weiter spielen':'Zurück';onExit=done;
   const finish=()=>{if(close.disabled)return;window.CollectionRewardSound?.stop();dialog.close();dialog.remove();dialog=null;frame=null;frameInit=null;const exit=onExit;onExit=null;render();const pending=state().pending;if(receipt&&pending?.run===receipt.run)prompt(pending,exit);else exit?.();};
   dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});close.onclick=finish;dialog.dataset.run=receipt?.run||'';
-  frameInit={channel:'memory-tree',type:'initialize',count:n,reveal};frame.src=`trees/${id}/index.html`;document.body.append(dialog);dialog.showModal();
+  frameInit={channel:'memory-tree',type:'initialize',count:n,reveal};frame.src=`trees/${id}/index.html`;document.body.append(dialog);dialog.showModal();if(!reveal)window.CollectionRewardSound?.playPreview();
   const timer=setTimeout(()=>{if(!dialog)return;const loading=dialog.querySelector('.tree-loading');if(!loading.hidden){loading.textContent='Das Laden dauert länger. Deine Überraschung bleibt gespeichert. Du kannst zurückgehen und es erneut versuchen.';close.disabled=false;}},20000);dialog.addEventListener('close',()=>clearTimeout(timer),{once:true});
  }
  addEventListener('message',event=>{
@@ -52,9 +52,6 @@
    dialog.dataset.soundPlayed='1';window.CollectionRewardSound?.play();
   }
   if(event.data.type==='shown'){
-   if(!frameInit.reveal&&!dialog.dataset.soundPlayed){
-    dialog.dataset.soundPlayed='1';window.CollectionRewardSound?.play();
-   }
    if(dialog.dataset.run&&!store.seen(owner,dialog.dataset.run))return;
    dialog.querySelector('.tree-loading').hidden=true;dialog.querySelector('#treeClose').disabled=false;
   }
