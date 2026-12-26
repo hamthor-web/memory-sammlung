@@ -4,16 +4,10 @@
   max-width:42rem;
   margin:16px auto;
 }
-#syn-start-options .setting-tiles {
-  --tile-width:calc((100% - var(--tile-gap)) / 2);
-  width:min(100%,calc(28rem * var(--menu-size)));
-  margin-inline:auto;
-}
 #synonym-demo #syn-start-options .setting-tile {
-  flex-basis:var(--tile-width);
   border:2px solid #8da99e;
   border-radius:14px;
-  background:#fffdf6!important;
+  background:#fff!important;
   box-shadow:none;
 }
 #synonym-demo #syn-start-options .setting-tile[aria-expanded="true"] {

@@ -97,7 +97,6 @@ body.choosing-pairs #selection .controls{grid-template-columns:minmax(0,1fr)!imp
    Die gemeinsame Höhe wächst mit dem unabhängigen Schriftzoom. */
 #start .mode-picker .banner-button,
 #start #startGame.banner-button,
-body.choosing-pairs #selection .mode-picker .banner-button,
 body.choosing-pairs #selection .controls .count.banner-button {
   box-sizing:border-box!important;
   height:calc(124px * var(--banner-scale))!important;
