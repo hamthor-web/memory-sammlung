@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
 const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
 const profile={activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6}]};
-const cases=[['Pfannkuchen','Zündholz'],['Gummistiefel','Zündholz']];
+const cases=[['Schaufel','Zündholz'],['Gummistiefel','Zündholz']];
 const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});
@@ -28,7 +28,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
    await page.setViewportSize({width,height});
    for(const zoom of [100,180]){
     const words=zoom===100?cases[0]:cases[1];
-    // Stable comparison of real original cards via the existing resume mechanism.
+    // Stable comparison of real cards via the existing resume mechanism.
     // The test does not modify the source images, stylesheet, or game logic.
     const fixture=await page.evaluate(({original,words})=>{
      const indices=words.map(w=>WORD_PAIRS.findIndex(p=>p.words.includes(w)));
@@ -74,11 +74,15 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     }
     const [a,b]=m.cards;
     assert.deepEqual(m.cards.map(c=>c.word),words);
-    assert.notEqual(a.natural[0]/a.natural[1],b.natural[0]/b.natural[1],'Original images must have different ratios');
+    assert.deepEqual(b.natural,[840,388],'new match illustration');
+    if(zoom===100)assert.deepEqual(a.natural,[840,388],'new shovel illustration');
     assert(m.fontFaces.length>=2&&m.fontFaces.every(status=>status==='loaded'),'Andika must really load offline');
     assert.equal(Number(m.zoom),zoom/100);
     for(const c of m.cards){
-     near(c.image.w,c.image.h,'square image box');
+     near(c.image.w*194/420,c.image.h,'landscape image box');
+     near(c.natural[0]*194/420,c.natural[1],'landscape source image');
+     assert(c.figure.h>=c.figure.w-1,'card must be at least square');
+     if(zoom===100)near(c.figure.w,c.figure.h,'square outer card');
      assert.equal(c.fit,'contain');
      assert(c.natural.every(n=>n>0));
      assert.match(c.font,/^Andika/);
@@ -111,7 +115,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
        }
        await Promise.all(nodes.map(n=>n.img.decode()));
        const [a,b]=nodes.map((n,j)=>({i:n.img.getBoundingClientRect(),c:n.cap.getBoundingClientRect(),f:figs[j].getBoundingClientRect(),node:n}));
-       if(![a,b].every(x=>close(x.i.width,x.i.height)&&x.node.img.naturalWidth>0&&x.node.img.naturalHeight>0&&getComputedStyle(x.node.img).objectFit==='contain'&&
+       if(![a,b].every(x=>close(x.i.width*194/420,x.i.height)&&close(x.node.img.naturalWidth*194/420,x.node.img.naturalHeight)&&x.f.height>=x.f.width-1&&x.node.img.naturalWidth>0&&getComputedStyle(x.node.img).objectFit==='contain'&&
         x.node.cap.scrollWidth<=x.node.cap.clientWidth+1&&x.node.cap.scrollHeight<=x.node.cap.clientHeight+1&&
         x.i.top>=x.f.top&&x.c.bottom<=x.f.bottom+1)&&!bad.length)bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': clipping or image sizing');
        if(!close(a.i.width,b.i.width)||!close(a.i.top,b.i.top)||!close(a.c.top,b.c.top)||!close(a.c.height,b.c.height)||!close(a.f.height,b.f.height))bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': unequal cards');
@@ -127,7 +131,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     await page.locator('#syn-next').click();
     await page.locator('#collectionDialog').getByRole('button',{name:'Ich bin bereit',exact:true}).click();
     assert.match(await page.locator('#syn-turn').innerText(),/Ben/);
-    console.log('PASS offline original image comparison, Andika, equal square images and text, all original images/labels, Next + handoff: '+width+'x'+height+', Aa '+zoom+'%');
+    console.log('PASS offline landscape image comparison, Andika, square cards and equal text, all images/labels, Next + handoff: '+width+'x'+height+', Aa '+zoom+'%');
    }
   }
   assert.deepEqual(errors,[]);
