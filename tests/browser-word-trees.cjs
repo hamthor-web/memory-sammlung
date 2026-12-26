@@ -8,7 +8,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
  await context.addInitScript(()=>{window.rewardAudioStarts=0;window.rewardAudioStops=0;const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){window.rewardAudioStarts++;return start.apply(this,args);};AudioBufferSourceNode.prototype.stop=function(...args){window.rewardAudioStops++;return stop.apply(this,args);};});
  await page.goto(base+'wortmemory/index.html');assert.equal(await page.locator('#treeResume').isDisabled(),true);
  const pairsToggle=page.locator('#wordPairsToggle'),treesToggle=page.locator('#wordTreesToggle');
- assert.equal(await page.locator('#selectedPairs').innerText(),'Bitte wählen');
+ assert.equal(await page.locator('#selectedPairs').innerText(),'6 Paare');
  assert.equal(await page.locator('#selectedTree').innerText(),'Zufall beim Start');
  for(const [width,height] of [[393,780],[780,393],[768,1024],[1024,768]]){
   await page.setViewportSize({width,height});

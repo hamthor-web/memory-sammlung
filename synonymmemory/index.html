@@ -8,7 +8,7 @@
   <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
     <button id="syn-pairs-toggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="syn-pairs-setup" aria-describedby="syn-selected-pairs">
       <img src="../assets/menu/word-pairs.webp" alt="Wie viele Paare?" width="1000" height="1000">
-      <span class="setting-tile-label"><span id="syn-selected-pairs">Bitte wählen</span></span>
+      <span class="setting-tile-label"><span id="syn-selected-pairs">6 Paare</span></span>
     </button>
     <button id="syn-success-toggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="syn-success-setup" aria-describedby="syn-selected-success">
       <img src="../assets/menu/synonym-rewards.webp" alt="Deine Bilder" width="480" height="480">
@@ -17,7 +17,7 @@
   </div>
   <div id="syn-pairs-setup" class="setting-panel" role="group" aria-labelledby="syn-pairs-toggle" hidden>
     <div class="setting-options">
-      <button type="button" data-count="6" aria-pressed="false"><strong>6 Paare</strong><small>12 Karten</small></button>
+      <button type="button" data-count="6" aria-pressed="true"><strong>6 Paare</strong><small>12 Karten</small></button>
       <button type="button" data-count="8" aria-pressed="false"><strong>8 Paare</strong><small>16 Karten</small></button>
       <button type="button" data-count="10" aria-pressed="false"><strong>10 Paare</strong><small>20 Karten</small></button>
       <button type="button" data-count="12" aria-pressed="false"><strong>12 Paare</strong><small>24 Karten</small></button>
@@ -39,7 +39,7 @@
     <p id="syn-success-message" role="status"></p>
   </section>
 </div>
-<button id="syn-start" class="primary start" disabled>Spiel starten</button><p id="syn-start-hint">Wähle Spielmodus und Paarzahl aus.</p><button id="syn-setup-size">Schrift und Karten</button>
+<button id="syn-start" class="primary start" disabled>Spiel starten</button><p id="syn-start-hint">Wähle den Spielmodus aus.</p><button id="syn-setup-size">Schrift und Karten</button>
 <details class="play-instructions"><summary>So wird gespielt</summary><p>Decke eine Karte auf und lies das große Wort. Tippe auf „Zweite Karte“ und wähle eine weitere Karte. Lies beide Wörter: Meinen sie dieselbe Sache? Entscheide mit Ja oder Nein. Danach siehst du die Bilder. Mit „Weiter“ geht es zurück zu den Karten. Bei zwei unterschiedlichen Wörtern bestimmt ihr mit „Ich bin bereit“ selbst, wann das andere Kind übernimmt.</p><p>Zu zweit: Ein gefundenes Paar gibt einen Punkt und einen weiteren Zug. Bei unterschiedlichen Wörtern ist anschließend das andere Kind dran.</p></details></section>
 <section id="syn-game" hidden><div id="syn-topline"><button id="syn-back" class="compact-control">Auswahl</button><div id="syn-progress" aria-live="polite"></div><button id="syn-size" class="compact-control">Größe</button></div><div id="syn-round-status" aria-live="polite"><strong id="syn-turn"></strong><div id="syn-score"></div></div><p id="syn-instruction" aria-live="polite">Decke eine Karte auf.</p><div class="board" id="syn-board" aria-label="Memorykarten"></div></section>
 <dialog id="syn-modal" aria-labelledby="syn-modal-title"><h2 id="syn-modal-title"></h2>
