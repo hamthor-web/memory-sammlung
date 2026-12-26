@@ -7,7 +7,7 @@
  // play the decoded, locally cached clip without a second gesture.
  window.CollectionRewardSound=(()=>{
   let context=null,buffer=null,source=null,preview=null,sequence=0,resumePromise=null;
-  const clip=new URL('assets/intro/koshi-intro-kurz.m4a',assetRoot).href;
+  const clip=new URL('assets/intro/koshi-intro.m4a',assetRoot).href;
   function unlock(){
    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
    try{
@@ -24,16 +24,22 @@
   }
   // The actual preview is opened by a trusted tap. Use the same native media
   // path as the working game intro; do not defer play() until a frame message
-  // or Web Audio decoding/resume completes. The short clip already fades out.
+  // or Web Audio decoding/resume completes. Repeat the longer existing clip
+  // until the preview/reward is dismissed. No overlapping media instances.
   function playPreview(){
    stop();if(document.hidden)return;
    try{
-    if(!preview){preview=new Audio(clip);preview.preload='auto';preview.loop=false;}
+    if(!preview){preview=new Audio(clip);preview.preload='auto';preview.loop=true;}
     preview.muted=false;preview.volume=1;try{preview.currentTime=0;}catch{}
     const token=sequence;
     const result=preview.play();
     if(result&&typeof result.catch==='function')result.catch(()=>{if(token===sequence)play();});
    }catch{play();}
+  }
+  function replayPreview(){
+   if(document.hidden)return;
+   if(preview&&!preview.paused){try{preview.currentTime=0;return;}catch{}}
+   playPreview();
   }
   async function play(){
    stop();const token=sequence;unlock();const decoded=await buffer;
@@ -41,14 +47,13 @@
    if(token!==sequence||!decoded||context?.state!=='running'||document.hidden)return;
    try{
     const node=context.createBufferSource(),gain=context.createGain(),now=context.currentTime;
-    node.buffer=decoded;node.connect(gain);gain.connect(context.destination);
-    gain.gain.setValueAtTime(1,now);gain.gain.setValueAtTime(1,now+Math.max(0,decoded.duration-.35));
-    gain.gain.linearRampToValueAtTime(0,now+decoded.duration);
+    node.buffer=decoded;node.loop=true;node.connect(gain);gain.connect(context.destination);
+    gain.gain.setValueAtTime(1,now);
     source=node;node.onended=()=>{node.disconnect();gain.disconnect();if(source===node)source=null;};node.start();
    }catch{}
   }
   addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-  return {unlock,play,playPreview,stop};
+  return {unlock,play,playPreview,replayPreview,stop};
  })();
  function resolveAsset(value){try{const url=new URL(value,location.href);if(url.origin!==assetRoot.origin||!url.pathname.startsWith(assetRoot.pathname))return value;const relative=decodeURIComponent(url.pathname.slice(assetRoot.pathname.length)),target=assetAliases[relative];return target?new URL(target,assetRoot).href:value;}catch{return value;}}
  function rewriteAssetMarkup(html){return String(html).replace(/(\b(?:src|href|poster|xlink:href)\s*=\s*)(["'])(.*?)\2/g,(_,prefix,quote,value)=>prefix+quote+resolveAsset(value)+quote).replace(/url\(\s*(['"]?)([^'"\)]+)\1\s*\)/g,(_,quote,value)=>'url('+quote+resolveAsset(value)+quote+')');}

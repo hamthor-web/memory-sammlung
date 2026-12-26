@@ -16,5 +16,14 @@
   send('shown');
  }
  addEventListener('message',event=>{if(event.source===parent&&event.origin===location.origin&&event.data?.channel==='memory-tree'&&event.data.type==='initialize')initialize(event.data).catch(()=>send('error'));});
+ // Only a real interaction with an already discovered element restarts the
+ // shared soundtrack. Sliders, scrolling and hidden elements do not.
+ function replay(event){
+  if(!initialized||busy||!event.isTrusted)return;
+  const item=event.target.closest?.(oak?'.reward.shown[role=button]':'.item.visible');
+  if(item)send('interact');
+ }
+ document.addEventListener('click',replay,true);
+ if(oak)document.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&!event.repeat)replay(event);},true);
  send('ready');
 })();
