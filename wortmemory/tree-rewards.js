@@ -49,6 +49,7 @@
  addEventListener('message',event=>{
   if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.channel!=='memory-tree')return;
   if(event.data.type==='ready')frame.contentWindow.postMessage(frameInit,location.origin);
+  if(event.data.type==='interact'&&!dialog.querySelector('#treeClose').disabled)window.CollectionRewardSound?.replayPreview();
   if(event.data.type==='shown'){
    if(dialog.dataset.run&&!store.seen(owner,dialog.dataset.run))return;
    dialog.querySelector('.tree-loading').hidden=true;dialog.querySelector('#treeClose').disabled=false;

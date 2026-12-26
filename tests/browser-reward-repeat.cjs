@@ -5,9 +5,15 @@ try{for(const offline of [false,true]){
  const ctx=await browser.newContext({viewport:{width:1024,height:768}});
  await ctx.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'repeat',name:'Test',level:1,count:6}],activeId:'repeat'}));});
  await ctx.addInitScript(()=>{window.rewardAudioStarts=0;window.rewardAudioStops=0;const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){window.rewardAudioStarts++;return start.apply(this,args);};AudioBufferSourceNode.prototype.stop=function(...args){window.rewardAudioStops++;return stop.apply(this,args);};});
- await ctx.addInitScript(()=>{window.previewRuns=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this instanceof HTMLAudioElement&&this.src.includes('/assets/intro/koshi-intro-kurz.m4a')){const audio=this,run={gesture:navigator.userActivation.isActive,played:false,progress:false,audio};window.previewRuns.push(run);const playing=()=>{run.played=!audio.muted&&audio.volume>0;};const progress=()=>{if(run.played&&audio.currentTime>.05){run.progress=true;audio.removeEventListener('timeupdate',progress);}};audio.addEventListener('playing',playing,{once:true});audio.addEventListener('timeupdate',progress);}return play.apply(this,args);};});
+ await ctx.addInitScript(()=>{window.previewRuns=[];const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){if(this instanceof HTMLAudioElement&&this.src.includes('/assets/intro/koshi-intro.m4a')&&this.id!=='introSound'){const audio=this,run={gesture:navigator.userActivation.isActive,played:false,progress:false,audio};window.previewRuns.push(run);const playing=()=>{run.played=!audio.muted&&audio.volume>0;};const progress=()=>{if(run.played&&audio.currentTime>.05){run.progress=true;audio.removeEventListener('timeupdate',progress);}};audio.addEventListener('playing',playing,{once:true});audio.addEventListener('timeupdate',progress);}return play.apply(this,args);};});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const click=s=>page.locator(s).click(),nav=p=>page.goto(base+p);
+ async function naturalLoop(){
+  await page.waitForFunction(()=>{const a=previewRuns[0]?.audio;return a&&a.loop&&!a.paused&&a.duration>8&&a.currentTime>a.duration-.6;},null,{timeout:16000});
+  await page.waitForFunction(()=>{const a=previewRuns[0].audio;return !a.paused&&a.currentTime<.9;});
+  await page.waitForFunction(()=>previewRuns[0].audio.currentTime>.15&&!previewRuns[0].audio.paused);
+  assert.equal(await page.evaluate(()=>previewRuns.length),1,'No additional playback or overlapping tracks');
+ }
  await nav('index.html?menu=1');
  if(offline){await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('#offline').textContent.includes('Offline bereit'),null,{timeout:120000});await ctx.setOffline(true);}
  const seed=await page.evaluate(()=>{const ids=Array.from({length:10},(_,i)=>'old'+i);localStorage.setItem('memory-progress-v1:repeat',JSON.stringify({
@@ -21,7 +27,8 @@ try{for(const offline of [false,true]){
  await click('#wordTreesToggle');
  await click('#treeGallery');await page.locator('#treeChoices button').filter({hasText:'Herbstbaum'}).click();
  await page.locator('#treeClose:enabled').waitFor();
- await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress);
+ await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress&&previewRuns[0].audio.loop);
+ await naturalLoop();
  await click('#treeClose');await page.waitForFunction(()=>previewRuns[0].audio.paused);
  for(const [id,title] of [['herbst','Herbstbaum'],['mond','Mondlichtbaum'],['rosa','Rosa Zauberbaum'],['zauber','Erster Zauberbaum']]){
   await click('#treeChoose');const b=page.locator('#treeChoices button').filter({hasText:title});assert.match(await b.textContent(),/1× fertiggestellt/);await b.click();
@@ -40,9 +47,10 @@ try{for(const offline of [false,true]){
  const puzzle=await page.evaluate(()=>{const p=PROPERTY_PUZZLES[0],id=p.id,profile=JSON.parse(localStorage.getItem('memory-progress-v1:repeat'));profile.propertyPuzzles={version:1,selected:id,pieces:{[id]:6},layouts:{[id]:Array.from({length:6},()=>({x:0,y:0,placed:true}))},receipts:{}};localStorage.setItem('memory-progress-v1:repeat',JSON.stringify(profile));PropertyPuzzles.refresh();return id;});
  if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');
  await click('#puzzleGallery');await page.locator('#puzzleChoices button:enabled').first().click();
- await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress);
+ await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress&&previewRuns[0].audio.loop);
+ await naturalLoop();
  await click('#puzzleImageClose');await page.waitForFunction(()=>previewRuns[0].audio.paused);
- await click('#puzzleDialogClose');console.log('PASS '+(offline?'OFFLINE':'ONLINE')+': native Koshi media actually advances and stops for Herbstbaum and puzzle previews');
+ await click('#puzzleDialogClose');console.log('PASS '+(offline?'OFFLINE':'ONLINE')+': long native Koshi naturally loops across its end and stops for Herbstbaum and puzzle previews');
  await click('#puzzleManual');const pb=page.locator('#puzzleChoices button').first();assert.match(await pb.textContent(),/1× gelöst/);await pb.click();
  const result=await page.evaluate(id=>{const s=PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(p=>p.id));let before=s.count(s.load('repeat'),id);s.award('repeat',{id:'repeat-puzzle-1',level:3,puzzle:id,complete:true});s.layout('repeat',id,[{x:10,y:15,placed:false}]);const partial=s.load('repeat');s.award('repeat',{id:'repeat-puzzle-2',level:3,puzzle:id,complete:true});const layout=Array.from({length:6},()=>({x:0,y:0,placed:true}));s.layout('repeat',id,layout);s.layout('repeat',id,layout);return [before,partial.layouts[id][0].x,s.count(s.load('repeat'),id),s.completions(s.load('repeat'),id)];},puzzle);assert.deepEqual(result,[0,10,6,2]);
  await page.reload();if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');await click('#puzzleManual');assert.match(await page.locator('#puzzleChoices button').first().textContent(),/2× gelöst/);
@@ -51,13 +59,13 @@ try{for(const offline of [false,true]){
  await click('#successReadNext');
  await page.waitForFunction(()=>stage==='reward'&&typeof document.getElementById('rewardVideo').onended==='function');
  await page.evaluate(()=>{document.getElementById('rewardVideo').dispatchEvent(new Event('ended'));});
- await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].progress);
+ await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].progress&&previewRuns[0].audio.loop);
  await page.evaluate(()=>PropertyPuzzles.complete(puzzleRun));
  assert.equal(await page.evaluate(()=>previewRuns.length),1,'An already granted reward is silent');
 
  assert(await page.locator('#again').isVisible());await click('#again');
  const nextPuzzle=await page.evaluate(()=>({puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length,found:found.size,stage}));
- assert.equal(await page.evaluate(()=>previewRuns.length),1,'Repeat must not start another reward sound');
+ assert.equal(await page.evaluate(()=>previewRuns.length),1,'Repeat must not start another reward sound');await page.waitForFunction(()=>previewRuns[0].audio.paused);
  assert.equal(nextPuzzle.puzzle,previousPuzzle.puzzle);assert.notEqual(nextPuzzle.id,previousPuzzle.id);assert.equal(nextPuzzle.level,previousPuzzle.level);assert.equal(nextPuzzle.count,previousPuzzle.count);assert.equal(nextPuzzle.found,0);assert.equal(nextPuzzle.stage,'study');
  await nav('prototypen/begleiter-memory/index.html');await click('#progress-toggle');
  for(const [id,title] of [['maschine','Die verrückte Maschine'],['orchester','Das Tierorchester']]){
