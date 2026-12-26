@@ -84,6 +84,7 @@ for(const [control,group] of [['level','levelButtons'],['count','countButtons']]
  });
 }
 function reset(){
+ window.CollectionRewardSound?.stop();
  document.body.classList.add('start-layout');
  puzzleRun=null;
  $('puzzleReward').replaceChildren();$('puzzleConfetti').replaceChildren();$('finishTitle').textContent='Schön, alles gefunden!';$('puzzleMenu').hidden=duo;$('again').hidden=false;
@@ -140,6 +141,7 @@ function choose(i){
 }
 function finishReading(){
  if(stage!=='success'||!correctId)return;
+ if(!duo&&found.size===field.length)window.CollectionRewardSound?.unlock();
  if($('successReading').open)$('successReading').close();
  playReward(epoch);
 }

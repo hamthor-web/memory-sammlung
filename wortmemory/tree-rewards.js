@@ -34,13 +34,13 @@
   const panel=document.getElementById('panel'),options=questions.map((_,i)=>i).filter(i=>i!==lastQuestion);lastQuestion=options[Math.floor(Math.random()*options.length)];
   panel.innerHTML='<h2>Schau dir an, was zu deinem Baum dazukommt!</h2><p class="quiztext"></p><div class="finish-actions"><button type="button" id="treeWant" class="primary">Will ich sehen</button></div>';
   panel.querySelector('p').textContent=questions[lastQuestion];document.getElementById('modal').classList.add('show');panel.focus();
-  panel.querySelector('#treeWant').onclick=()=>{document.getElementById('modal').classList.remove('show');view(receipt.tree,receipt.before,true,receipt,done);};
+  panel.querySelector('#treeWant').onclick=()=>{window.CollectionRewardSound?.unlock();document.getElementById('modal').classList.remove('show');view(receipt.tree,receipt.before,true,receipt,done);};
  }
  function view(id,n,reveal,receipt,done){
   if(dialog)return;const name=catalog.find(c=>c[0]===id)?.[1]||'Dein Baum';
   dialog=document.createElement('dialog');dialog.className='tree-dialog';dialog.setAttribute('aria-label',name);dialog.innerHTML='<div class="tree-dialog-top"><h2></h2><button type="button" id="treeClose" disabled>Weiter</button></div><p class="tree-loading" role="status">Dein Baum wird geladen …</p><iframe title="Dein gespeicherter Baum"></iframe>';
   dialog.querySelector('h2').textContent=name;frame=dialog.querySelector('iframe');const close=dialog.querySelector('#treeClose');close.textContent=reveal?'Weiter spielen':'Zurück';onExit=done;
-  const finish=()=>{if(close.disabled)return;dialog.close();dialog.remove();dialog=null;frame=null;frameInit=null;const exit=onExit;onExit=null;render();const pending=state().pending;if(receipt&&pending?.run===receipt.run)prompt(pending,exit);else exit?.();};
+  const finish=()=>{if(close.disabled)return;window.CollectionRewardSound?.stop();dialog.close();dialog.remove();dialog=null;frame=null;frameInit=null;const exit=onExit;onExit=null;render();const pending=state().pending;if(receipt&&pending?.run===receipt.run)prompt(pending,exit);else exit?.();};
   dialog.addEventListener('cancel',event=>{event.preventDefault();finish();});close.onclick=finish;dialog.dataset.run=receipt?.run||'';
   frameInit={channel:'memory-tree',type:'initialize',count:n,reveal};frame.src=`trees/${id}/index.html`;document.body.append(dialog);dialog.showModal();
   const timer=setTimeout(()=>{if(!dialog)return;const loading=dialog.querySelector('.tree-loading');if(!loading.hidden){loading.textContent='Das Laden dauert länger. Deine Überraschung bleibt gespeichert. Du kannst zurückgehen und es erneut versuchen.';close.disabled=false;}},20000);dialog.addEventListener('close',()=>clearTimeout(timer),{once:true});
@@ -48,11 +48,14 @@
  addEventListener('message',event=>{
   if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.channel!=='memory-tree')return;
   if(event.data.type==='ready')frame.contentWindow.postMessage(frameInit,location.origin);
+  if(event.data.type==='revealing'&&frameInit.reveal&&!dialog.dataset.soundPlayed){
+   dialog.dataset.soundPlayed='1';window.CollectionRewardSound?.play();
+  }
   if(event.data.type==='shown'){
    if(dialog.dataset.run&&!store.seen(owner,dialog.dataset.run))return;
    dialog.querySelector('.tree-loading').hidden=true;dialog.querySelector('#treeClose').disabled=false;
   }
-  if(event.data.type==='error'){dialog.querySelector('.tree-loading').textContent='Der Baum konnte nicht vollständig angezeigt werden. Deine Überraschung bleibt gespeichert. Versuche es erneut.';dialog.querySelector('#treeClose').disabled=false;}
+  if(event.data.type==='error'){window.CollectionRewardSound?.stop();dialog.querySelector('.tree-loading').textContent='Der Baum konnte nicht vollständig angezeigt werden. Deine Überraschung bleibt gespeichert. Versuche es erneut.';dialog.querySelector('#treeClose').disabled=false;}
  });
  function finish(run,done){
   const receipt=grant(run);
