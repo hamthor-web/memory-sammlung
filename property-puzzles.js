@@ -120,9 +120,9 @@
   if(!$('puzzleDialog').open)$('puzzleDialog').showModal();
   $('puzzleDialog').scrollTop=0;$('puzzleDialogTitle').tabIndex=-1;$('puzzleDialogTitle').focus({preventScroll:true});
  }
-  function begin(){
+  function begin(previousPuzzle){
   if(duo||!owner())return null;const s=state();let id=s.selected;
-  if(mode==='random'||!byId(id))id=random(s);
+  if(byId(previousPuzzle))id=previousPuzzle;else if(mode==='random'||!byId(id))id=random(s);
   if(!store.select(owner(),id))return null;refresh();
   return {id:crypto.randomUUID(),puzzle:id,owner:owner(),level,duo:false};
  }

@@ -203,16 +203,16 @@ function closeCard(el,c) {
   renderCompareTray();
 }
 
-function build(saved) {
+function build(saved, repeat) {
   saved=saved?.deck?saved:null;
-  if(!saved&&window.WordTrees?.pending()){WordTrees.prompt(WordTrees.pending(),()=>build());return;}
-  treeRun=window.WordTrees?.prepare(saved)||null;
+  if(!saved&&window.WordTrees?.pending()){WordTrees.prompt(WordTrees.pending(),()=>build(null,repeat));return;}
+  treeRun=window.WordTrees?.prepare(saved,repeat?.tree)||null;
   document.body.classList.remove('choosing-pairs');
   const grid=document.getElementById('grid');
   grid.innerHTML='';
   resetRound();
   activePlayer=0;playerScores=[0,0];collectedPairs=[[],[]];
-  playerNames=[document.getElementById('player1Name').value.trim()||'Spieler 1',document.getElementById('player2Name').value.trim()||'Spieler 2'];
+  playerNames=repeat?.names||[document.getElementById('player1Name').value.trim()||'Spieler 1',document.getElementById('player2Name').value.trim()||'Spieler 2'];
   document.getElementById('selection').hidden=true;
   ['grid','status','game-controls'].forEach(id=>document.getElementById(id).hidden=false);
   document.getElementById('timing').textContent='Du bestimmst das Tempo. Tippe eine offene Karte an, wenn du fertig gelesen hast.';
@@ -238,7 +238,7 @@ function build(saved) {
   });
   updateProgress();
   updatePlayers();
-  applyBoardZoom(desiredCount>=12 ? .70 : desiredCount>=10 ? .78 : desiredCount>=8 ? .88 : 1);
+  applyBoardZoom(repeat?.zoom ?? (desiredCount>=12 ? .70 : desiredCount>=10 ? .78 : desiredCount>=8 ? .88 : 1));
   if(saved)restoreWordState(saved);else wordCheckpoint();
 }
 
@@ -433,7 +433,7 @@ function showFinish() {
     panel.querySelector('#showCollection0').onclick=()=>showCollectedPairs(0);
     panel.querySelector('#showCollection1').onclick=()=>showCollectedPairs(1);
   }
-  panel.querySelector('#again').onclick=()=>{ closeModal(); build(); };
+  panel.querySelector('#again').onclick=()=>{ const repeat={names:[...playerNames],zoom:boardZoom,tree:treeRun?.tree}; closeModal(); build(null,repeat); };
   panel.querySelector('#back').onclick=showSelection;
 }
 

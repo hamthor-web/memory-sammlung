@@ -21,10 +21,10 @@
  }
  document.getElementById('treeRandom').onclick=()=>{const s=state(),available=catalog.filter(([id])=>store.count(s,id)<10);if(available.length)choose(available[Math.floor(Math.random()*available.length)][0]);else choose(catalog[Math.floor(Math.random()*catalog.length)][0]);};
  document.getElementById('treeResume').onclick=()=>choices(true);document.getElementById('treeChoose').onclick=()=>choices();document.getElementById('treeGallery').onclick=()=>choices(false,true);
- function prepare(saved){
+ function prepare(saved,previousTree){
   if(saved?.playerMode===2)return null;
   if(saved?.treeRun)return saved.treeRun;
-  if(!saved&&playerMode===2)return null;const s=state();let id=s.selected;
+  if(!saved&&playerMode===2)return null;const s=state();let id=catalog.some(([key])=>key===previousTree)?previousTree:s.selected;
   if(!id){const available=catalog.filter(([key])=>store.count(s,key)<10);id=(available.length?available:catalog)[Math.floor(Math.random()*(available.length||catalog.length))]?.[0];}if(id&&!store.select(owner,id))return null;render();
   return id?{id:crypto.randomUUID(),tree:id}:null;
  }

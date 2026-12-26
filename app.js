@@ -173,11 +173,11 @@ function playReward(token){
  if(duo){
   $('duoFinish').hidden=false;
   $('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');
- }else {$('duoFinish').hidden=true;if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=true;}
+ }else {$('duoFinish').hidden=true;if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}
  $('puzzleMenu').hidden=duo;
 }else{
  stage='choose';$('message').textContent=duo?'Richtig! '+names[turn]+' darf noch einmal.':'Wähle deine nächste Fragekarte.';
-}render();if(stage==='finish')(duo?$('again'):$('puzzleMenu')).focus();}
+}render();if(stage==='finish')$('again').focus();}
  if(isImage){image.onload=()=>{if(token===epoch)rewardTimer=setTimeout(done,3000);};image.onerror=()=>{if(token!==epoch)return;$('videoStatus').textContent='Die Animation konnte nicht geladen werden.';$('videoStatus').hidden=false;rewardTimer=setTimeout(done,1200);};image.src='assets/animations/'+animationFile;return;}
  video.style.visibility='hidden';video.controls=false;if(video.readyState>0&&video.currentTime>0)try{video.currentTime=0;}catch(_){}
  video.onended=done;video.onerror=()=>{if(token!==epoch)return;$('videoStatus').textContent='Die Animation konnte nicht geladen werden.';$('videoStatus').hidden=false;rewardTimer=setTimeout(done,1200);};
@@ -185,10 +185,10 @@ function playReward(token){
  function play(){const attempt=video.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{if(complete||token!==epoch)return;$('playVideo').hidden=false;$('playVideo').onclick=play;});}
  rewardTimer=setTimeout(done,20000);play();
 }
-$('startGame').onclick=()=>{
+function startPropertyRound(previousPuzzle){
  if(!$('game').hidden)return;
  names=[$('duoName0').value.trim()||'Spieler 1',$('duoName1').value.trim()||'Spieler 2'];
- puzzleRun=window.PropertyPuzzles?.begin()||null;
+ puzzleRun=window.PropertyPuzzles?.begin(previousPuzzle)||null;
  showSetting(null);
  document.body.classList.remove('start-layout');
  $('start').hidden=true;
@@ -201,10 +201,11 @@ $('startGame').onclick=()=>{
  showDuo();
  window.scrollTo({top:0,behavior:'instant'});
  $('ready').focus({preventScroll:true});
-};
+}
+$('startGame').onclick=()=>startPropertyRound();
 $('modeSolo').onclick=()=>setMode(false);
 $('modeTwo').onclick=()=>setMode(true);
-$('ready').onclick=()=>{if(stage!=='study')return;document.body.classList.remove('start-layout');stage='choose';$('start').hidden=true;$('message').textContent='Beginne oben bei den Fragekarten.';render();$('questionZone').scrollIntoView({block:'start',behavior:'smooth'});};$('reset').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};$('again').onclick=()=>{reset();$('startGame').click();};$('level').onchange=reset;$('count').onchange=reset;
+$('ready').onclick=()=>{if(stage!=='study')return;document.body.classList.remove('start-layout');stage='choose';$('start').hidden=true;$('message').textContent='Beginne oben bei den Fragekarten.';render();$('questionZone').scrollIntoView({block:'start',behavior:'smooth'});};$('reset').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};$('again').onclick=()=>{if(stage!=='finish')return;if(!duo&&puzzleRun&&!puzzleRun.rewardSaved){if(!window.PropertyPuzzles?.complete(puzzleRun))return;puzzleRun.rewardSaved=true;}const previous=puzzleRun?.puzzle;reset();startPropertyRound(previous);};$('level').onchange=reset;$('count').onchange=reset;
 let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(stage!=='wrong')render();},120);});
 reset();
 
@@ -223,7 +224,7 @@ function restoreRound(state){
  if(!Array.isArray(state.field)||!state.field.length||state.field.some(id=>!pool.some(c=>c.id===id)))throw Error('Ungültige Runde');
  reset();puzzleRun=state.puzzleRun?{...state.puzzleRun,owner:CollectionSession.profile()?.id}:null;field=state.field.map(id=>pool.find(c=>c.id===id));found=new Set(state.found);used=new Set(state.used);history=new Set(state.history);question=state.question;stage=state.stage;level=state.level;duo=state.duo;turn=state.turn;points=state.points;names=state.names;wrongId=state.wrongId;correctId=state.correctId||null;totalQuestions=state.totalQuestions;
  $('level').value=String(level);$('count').value=String(state.count);$('duoName0').value=names[0];$('duoName1').value=names[1];$('modeSolo').setAttribute('aria-pressed',String(!duo));$('modeTwo').setAttribute('aria-pressed',String(duo));
- document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent='Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=true;}$('puzzleMenu').hidden=duo;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
+ document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent='Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}$('puzzleMenu').hidden=duo;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
 }
 $('wrongContinue').onclick=()=>{const card=field.find(c=>c.id===wrongId);if(card)answer(card);};
 CollectionSession.track('eigenschaften',roundSnapshot);

@@ -35,6 +35,11 @@ try{for(const offline of [false,true]){
  if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');await click('#puzzleManual');const pb=page.locator('#puzzleChoices button').first();assert.match(await pb.textContent(),/1× gelöst/);await pb.click();
  const result=await page.evaluate(id=>{const s=PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(p=>p.id));let before=s.count(s.load('repeat'),id);s.award('repeat',{id:'repeat-puzzle-1',level:3,puzzle:id,complete:true});s.layout('repeat',id,[{x:10,y:15,placed:false}]);const partial=s.load('repeat');s.award('repeat',{id:'repeat-puzzle-2',level:3,puzzle:id,complete:true});const layout=Array.from({length:6},()=>({x:0,y:0,placed:true}));s.layout('repeat',id,layout);s.layout('repeat',id,layout);return [before,partial.layouts[id][0].x,s.count(s.load('repeat'),id),s.completions(s.load('repeat'),id)];},puzzle);assert.deepEqual(result,[0,10,6,2]);
  await page.reload();if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');await click('#puzzleManual');assert.match(await page.locator('#puzzleChoices button').first().textContent(),/2× gelöst/);
+ await page.locator('#puzzleDialogClose').click();await click('#startGame');
+ const previousPuzzle=await page.evaluate(()=>{const s=roundSnapshot();restoreRound({...s,found:s.field,stage:'finish'});return {puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length};});
+ assert(await page.locator('#again').isVisible());await click('#again');
+ const nextPuzzle=await page.evaluate(()=>({puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length,found:found.size,stage}));
+ assert.equal(nextPuzzle.puzzle,previousPuzzle.puzzle);assert.notEqual(nextPuzzle.id,previousPuzzle.id);assert.equal(nextPuzzle.level,previousPuzzle.level);assert.equal(nextPuzzle.count,previousPuzzle.count);assert.equal(nextPuzzle.found,0);assert.equal(nextPuzzle.stage,'study');
  await nav('prototypen/begleiter-memory/index.html');await click('#progress-toggle');
  for(const [id,title] of [['maschine','Die verrückte Maschine'],['orchester','Das Tierorchester']]){
   await click('#choose-picture');const b=page.locator('#picture-choices button').filter({hasText:title});assert.match(await b.textContent(),/1× fertiggestellt/);await b.click();
@@ -42,5 +47,11 @@ try{for(const offline of [false,true]){
   assert.deepEqual(result,[0,10,2]);
  }
  await page.reload();await click('#progress-toggle');await click('#choose-picture');assert.match(await page.locator('#picture-choices button').first().textContent(),/2× fertiggestellt/);
+ await page.locator('#picture-choices button').first().click();
+ await page.evaluate(()=>{setup.count=8;setup.variant='mixed';startRound();game.phase='finish';game.points=[8,0];saveRound();renderFinish();setup.count=4;});
+ const last=await page.evaluate(()=>({id:game.id,count:game.count,variant:game.variant,direction:game.direction,picture:game.picture,names:game.names}));
+ await click('#again');const next=await page.evaluate(()=>({id:game.id,count:game.count,variant:game.variant,direction:game.direction,picture:game.picture,names:game.names,points:game.points,phase:game.phase}));
+ for(const key of ['count','variant','direction','picture','names'])assert.deepEqual(next[key],last[key],key);
+ assert.notEqual(next.id,last.id);assert.deepEqual(next.points,[0,0]);assert.equal(next.phase,'study');
  assert.deepEqual(errors,[]);await ctx.close();console.log('PASS '+(offline?'OFFLINE':'ONLINE')+': selection of every completed reward type, reset, second completion, old receipt protection and reload');
  }}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -41,7 +41,12 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.locator('#grid .card').nth(indexes[0]).click();await page.locator('#grid .card').nth(indexes[1]).click();await page.locator('#choices button').first().waitFor();const answer=await page.evaluate(()=>pendingQuiz.question.answer);await page.locator('#choices button').nth(answer==='a'?0:1).click();await page.waitForTimeout(850);
  }
  await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);
- await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();await page.locator('#back').click();assert.equal(await page.locator('#treeResume').isDisabled(),false);
+ await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();
+ const last=await page.evaluate(()=>({id:treeRun.id,names:playerNames,zoom:boardZoom}));
+ await page.locator('#again').click();assert(await page.locator('#grid').isVisible());
+ const next=await page.evaluate(()=>({id:treeRun.id,tree:treeRun.tree,names:playerNames,zoom:boardZoom,count:currentPairs.length,found}));
+ assert.notEqual(next.id,last.id);assert.equal(next.tree,'mond');assert.deepEqual(next.names,last.names);assert.equal(next.zoom,last.zoom);assert.equal(next.count,6);assert.equal(next.found,0);
+ await page.evaluate(()=>{showSelection();CollectionSession.clear('wortmemory');});assert.equal(await page.locator('#treeResume').isDisabled(),false);
  await page.locator('#wordTreesToggle').click();
  console.log('PASS full six-pair game, quiz, jubel, saved round, unseen reward reload, once-only reveal');
  for(const [width,height] of [[393,780],[780,393],[768,1024],[1024,768]]){
