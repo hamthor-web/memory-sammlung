@@ -164,7 +164,8 @@ body.choosing-pairs #selection .controls.start-action {
 #startWordMemory.banner-button {
  height:auto!important;
  min-height:calc(124px * var(--control-zoom,1))!important;
- padding-inline:4px clamp(30px,8vw,72px)!important;
+ padding-inline:4px clamp(30px,6vw,48px)!important;
+ border-width:0 40px!important;border-image-width:0 40px 0 40px!important;
  font-size:calc(clamp(26.4px,4vw,32px) * var(--control-zoom,1))!important;
  font-weight:900!important;
 }
