@@ -294,13 +294,9 @@ body.choosing-pairs #selection .controls {
   margin:16px auto 0;
   color:#244b46;
 }
-#wordSettings .setting-tiles {
-  --tile-width:calc((100% - var(--tile-gap)) / 2);
-  width:min(100%,calc(28rem * var(--menu-size)));
-  margin-inline:auto;
-}
-#selection #wordSettings .setting-tile {
-  flex-basis:var(--tile-width);
+#wordSettings .setting-tile {
+  background:#fff;
+  box-shadow:none;
 }
 #wordSettings .setting-options button {
   border:1px solid #b6cdc4;

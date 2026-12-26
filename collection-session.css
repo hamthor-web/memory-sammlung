@@ -149,3 +149,104 @@ dialog.collection-dialog button,dialog.collection-dialog select{box-sizing:borde
  background:transparent;color:#152f48;border:0;box-shadow:none;
  padding-inline:calc(var(--art-width) + .36rem) .8em;
 }
+
+/* Common setup proportions, based on the approved Eigenschaften screen.
+   Each game retains its own original paper sign and game-specific figures.
+   Main actions may grow with the text/menu size; small navigation stays compact. */
+body.choosing-pairs #selection .controls.start-action {
+ display:flex!important;
+ justify-content:center;
+ width:min(100%,calc(20rem * var(--control-zoom,1)))!important;
+ max-width:none!important;
+ min-height:0;
+ margin:22px auto 10px!important;
+}
+#startWordMemory.banner-button {
+ height:auto!important;
+ min-height:calc(124px * var(--control-zoom,1))!important;
+ padding-inline:4px clamp(36px,11vw,86px)!important;
+}
+body:has(#startWordMemory) #startWordMemory.banner-button::after {
+ width:clamp(34px,10vw,64px);
+ height:clamp(34px,10vw,64px);
+}
+#selection .mode-picker > .banner-button,
+#synonym-demo .row.mode > button[data-mode]:not(:disabled),
+.begleiter-layout #setup .mode-picker > button.sign-button {
+ min-height:calc(76px * var(--control-zoom,var(--fontzoom,var(--field-size,1))))!important;
+ font-size:calc(clamp(16px,3vw,23px) * var(--control-zoom,var(--fontzoom,var(--type-size,1))))!important;
+ line-height:1.2!important;
+}
+
+/* Synonymmemory: the same broad primary sign is visible before and after a
+   selection. Disabled means faded, never a different grey button design. */
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel) {
+ display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;
+ width:min(100%,calc(20rem * var(--fontzoom,1)));
+ min-height:calc(124px * var(--fontzoom,1));
+ height:auto;
+ margin:22px auto 10px;
+ padding:calc(9px * var(--fontzoom,1)) 4px;
+ border-style:solid;border-width:0 40px;
+ border-image:url("assets/buttons/synonymmemory-paper.webp") 0 170 0 170 fill / 0 40px 0 40px stretch;
+ border-radius:0;
+ background:#fff!important;
+ color:#18352e!important;-webkit-text-fill-color:#18352e!important;
+ box-shadow:none;
+ font-family:system-ui,sans-serif;
+ font-weight:900;
+ font-size:calc(clamp(21px,3vw,27px) * var(--fontzoom,1));
+ line-height:1.22;
+ text-align:center;
+}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel)::before {content:none!important}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel):disabled {
+ opacity:.55!important;cursor:not-allowed;
+}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel):focus-visible {
+ outline:3px solid #b56f27;outline-offset:3px;
+}
+
+/* Begleiter: keep the original separate decoration on its paper sign. Match
+   the compact white selection strip and the primary action footprint. */
+.begleiter-layout #setup .begleiter-tile > button {
+ min-height:0;
+ line-height:1.3;
+}
+.begleiter-layout #setup .mode-picker > button.sign-button::before {
+ inset-block:calc(13px * var(--field-size,1));
+}
+.begleiter-layout #setup .mode-picker > button.sign-button {
+ padding-block:calc(12px * var(--field-size,1));
+}
+.begleiter-layout #setup>.actions :is(#start,#resume).sign-button,
+.begleiter-layout #game #next.sign-button {
+ --art-width:clamp(2.45rem,9vw,4rem);
+ width:min(100%,calc(320px * var(--field-size,1)));
+ min-height:calc(124px * var(--field-size,1));
+ margin:8px auto;
+ padding:calc(12px * var(--field-size,1)) .8em calc(12px * var(--field-size,1)) calc(var(--art-width) + .36rem);
+ background:#fff;
+ color:#152f48;
+ border:0;border-radius:0;box-shadow:none;
+ font-size:calc(clamp(21px,3vw,27px) * var(--type-size,1));
+ font-weight:900;
+ line-height:1.22;
+}
+.begleiter-layout #setup>.actions :is(#start,#resume).sign-button::before,
+.begleiter-layout #game #next.sign-button::before {
+ inset-block:calc(22px * var(--field-size,1));
+}
+@media(min-width:541px) {
+ #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel) {
+  border-width:0 58px;
+  border-image-width:0 58px 0 58px;
+ }
+}
+/* The word-memory round-completion action is generated dynamically. */
+#skipWordJubel.banner-button {
+ width:min(100%,calc(20rem * var(--control-zoom,1)))!important;
+ min-height:calc(124px * var(--control-zoom,1))!important;
+ height:auto!important;
+}
