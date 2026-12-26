@@ -19,10 +19,13 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     const modes=[...document.querySelectorAll(mode)].filter(visible);
     const tiles=[...g.querySelectorAll(tile)].filter(visible);
     const bounds=rect(action), style=getComputedStyle(action);
+    const label=action.querySelector('.banner-label')||action;
+    const range=document.createRange();range.selectNodeContents(label);
+    const lines=new Set([...range.getClientRects()].filter(r=>r.width>0&&r.height>0).map(r=>Math.round(r.top)));
     return {
       grid:rect(g).width, tiles:tiles.map(e=>({w:rect(e).width,x:rect(e).left})),
       start:{w:bounds.width,h:bounds.height,disabled:action.disabled,opacity:style.opacity,
-        borderImage:style.borderImageSource,background:style.backgroundImage},
+        borderImage:style.borderImageSource,background:style.backgroundImage,lines:lines.size},
       modes:modes.map(e=>({w:rect(e).width,h:rect(e).height})),
       overflow:document.documentElement.scrollWidth-innerWidth
     };
@@ -30,7 +33,7 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
   const normal=await measure();
   assert(normal.tiles.length>=2,JSON.stringify({href,viewport,normal}));
   assert(normal.tiles.every(t=>t.w/normal.grid<=.35 && t.w>0),JSON.stringify({href,viewport,normal}));
-  assert(normal.start.w<=322 && normal.start.w>0 && normal.start.h>=122,JSON.stringify({href,viewport,normal}));
+  assert(normal.start.w<=(viewport.width>540?418:322) && normal.start.w>0 && normal.start.h>=122 && normal.start.lines===1,JSON.stringify({href,viewport,normal}));
   assert(normal.modes.length===2 && Math.abs(normal.modes[0].h-normal.modes[1].h)<=2,
     JSON.stringify({href,viewport,normal}));
   assert(normal.overflow<=3,JSON.stringify({href,viewport,normal}));
