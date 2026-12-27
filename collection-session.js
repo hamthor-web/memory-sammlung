@@ -206,7 +206,16 @@
   // The new animal's original MP3 is played by the visible top-level
   // document in the actual final card gesture. A running Web Audio context
   // in a hidden frame was not sufficient on a real Android device.
-  let orchestraAudio=null,rewardMedia=null,recordings=null;
+  let orchestraAudio=null,rewardMedia=null,recordings=null,soundOn=true;
+  // Retain the orchestra's existing sound switch across reward-frame rebuilds.
+  // Assign mute before play(), including when a new frame is still loading.
+  window.begleiterRewardSound=value=>{
+   if(typeof value==='boolean'){
+    soundOn=value;
+    if(rewardMedia)rewardMedia.media.muted=!soundOn;
+   }
+   return soundOn;
+  };
   function stopRewardMedia(){
    if(!rewardMedia)return;
    const {media}=rewardMedia;rewardMedia=null;
@@ -235,6 +244,7 @@
    if(!recording)return;
    const media=new Audio('data:audio/mpeg;base64,'+recording);
    media.volume=.75;
+   media.muted=!soundOn;
    let started;
    try{started=Promise.resolve(media.play());}catch(error){started=Promise.reject(error);}
    // A slow frame can attach after play() has settled; avoid unhandled rejection.
@@ -286,8 +296,9 @@
     return;
   }
   aufnahmeLaden(figur)`)
-    .replace("  tonAn = !tonAn;",
-     "  tonAn = !tonAn;\n  for(const [index,lauf] of soli) {const reward=lauf.neuHinzugekommen&&window.parent.begleiterRewardMedia(index);if(reward)reward.media.muted=!tonAn;}");
+    .replace("let tonAn = true;","let tonAn = window.parent.begleiterRewardSound();")
+    .replace("  tonAn = !tonAn;","  tonAn = !tonAn;\n  window.parent.begleiterRewardSound(tonAn);")
+    .replace("setzeStufe(stufe);","$('ton').textContent = tonAn ? 'Ton aus' : 'Ton an';\n$('ton').setAttribute('aria-pressed', String(tonAn));\nsetzeStufe(stufe);");
    frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
   };
   // Only an earned new orchestra animal needs synchronous final settlement.
