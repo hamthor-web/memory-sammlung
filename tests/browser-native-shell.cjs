@@ -17,5 +17,11 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   else if(game==='synonymmemory'){await page.locator('[data-mode="1"]').click();await page.locator('#syn-pairs-toggle').click();await page.locator('[data-count="6"]').click();await page.locator('#syn-start').click();}
   await page.waitForFunction(()=>window.history.state?.view==='round');await page.evaluate(()=>nativeListeners.appStateChange({isActive:false}));assert(await page.evaluate(id=>CollectionSession.progress.loadRound('anna',id),game));await page.evaluate(()=>nativeListeners.backButton());await page.waitForFunction(()=>window.history.state?.view==='settings');
  }
- assert.equal((await context.serviceWorkers()).length,0);await context.close();console.log('PASS native file bridge, save/cancel/import preview, no web download/update, external mail, Back, minimize and background checkpoints (mocked Android bridge)');
+ // Native document picker uses the same explicit replacement path; test the bridge, not a physical device.
+ await page.goto(base+'index.html?menu=1');await page.locator('#manageApp').click();
+ await page.evaluate(async()=>{const text=await MemoryBackup.create(localStorage),doc=JSON.parse(text);doc.profiles[0].progress={wordTrees:{counts:{rosa:3}}};delete doc.checksum;doc.checksum=await MemoryBackup.digest(doc);window.nextBackup={cancelled:false,text:JSON.stringify(doc),name:'OneDrive-Sicherung.json'};});
+ await page.locator('#chooseBackup').click();await page.locator('#backupPreview').waitFor({state:'visible'});assert(await page.locator('#replaceBackup').isVisible());await page.locator('#replaceBackup').click();await page.locator('#backupResult').waitFor({state:'visible'});
+ const replaced=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1'));return {registry,progress:JSON.parse(localStorage.getItem('memory-progress-v1:'+registry.activeId)),old:localStorage.getItem('memory-progress-v1:anna')};});
+ assert.equal(replaced.registry.profiles.length,1);assert.equal(replaced.registry.profiles[0].name,'Anna');assert.equal(replaced.progress.wordTrees.counts.rosa,3);assert.equal(replaced.old,null);
+ assert.equal((await context.serviceWorkers()).length,0);await context.close();console.log('PASS native file bridge, save/cancel/import preview and replacement, no web download/update, external mail, Back, minimize and background checkpoints (mocked Android bridge)');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

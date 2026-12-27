@@ -1,4 +1,4 @@
-/* Portable, additive backups. Existing profile/progress keys are never overwritten. */
+/* Portable backups. Replacement stages new progress before atomically switching the profile registry. */
 (function(root,factory){const api=factory(root,root.MemoryProgress||(typeof require==='function'?require('./progress-store.js'):null));root.MemoryBackup=api;if(typeof module!=='undefined')module.exports=api;})(globalThis,function(root,Progress){
  'use strict';
  const PROFILE_KEY='fuehlmemory-profiles-v1',JOURNAL='memory-backup-pending-v1',FORMAT='memory-lesespiele-backup',MAX_BYTES=32*1024*1024;
@@ -51,8 +51,9 @@
  function recover(storage){
   const pending=read(storage,JOURNAL,null);if(!pending)return;
   if(!object(pending)||!Array.isArray(pending.ids)||!pending.ids.every(id=>/^backup-import-[a-f0-9-]{36}$/.test(id)))fail('Eine unterbrochene Wiederherstellung konnte nicht geprüft werden.');
+  const retired=pending.retired||[];if(!Array.isArray(retired)||!retired.every(id=>typeof id==='string'&&id.length>0&&id.length<=200))fail('Eine unterbrochene Wiederherstellung konnte nicht geprüft werden.');
   const visible=new Set(registry(storage).profiles.map(p=>p.id));
-  for(const id of pending.ids)if(!visible.has(id))storage.removeItem(Progress.PREFIX+id);
+  for(const id of [...pending.ids,...retired])if(!visible.has(id))storage.removeItem(Progress.PREFIX+id);
   storage.removeItem(JOURNAL);
  }
  // Export and restore only the profile data owned by the four current games.
@@ -81,31 +82,64 @@
   if(Array.isArray(value))return value.map(v=>cleanVisuals(v,sanitizeHTML));if(!object(value))return value;
   const result={};for(const [key,item] of Object.entries(value)){if(key==='html'){if(typeof sanitizeHTML!=='function')fail('Die Bildprüfung ist nicht verfügbar.');result[key]=sanitizeHTML(item);}else if(key==='frames'){if(typeof sanitizeHTML!=='function')fail('Die Bildprüfung ist nicht verfügbar.');result[key]=item.map(sanitizeHTML);}else result[key]=cleanVisuals(item,sanitizeHTML);}return result;
  }
- function nameFor(name,used){let candidate=name,index=1;while(used.has(candidate.normalize('NFC').toLocaleLowerCase('de'))){const suffix=index===1?' (Sicherung)':' (Sicherung '+index+')';candidate=name.slice(0,32-suffix.length)+suffix;index++;}used.add(candidate.normalize('NFC').toLocaleLowerCase('de'));return candidate;}
+ const nameKey=name=>name.normalize('NFC').trim().toLocaleLowerCase('de');
+ function nameFor(name,used){let candidate=name,index=1;while(used.has(nameKey(candidate))){const suffix=index===1?' (Sicherung)':' (Sicherung '+index+')';candidate=name.slice(0,32-suffix.length)+suffix;index++;}used.add(nameKey(candidate));return candidate;}
  async function prepare(storage,document,options={}){
   recover(storage);validate(document);const {checksum,...payload}=document;if(await digest(payload)!==checksum)fail('Die Prüfsumme stimmt nicht.');
-  const before=storage.getItem(PROFILE_KEY),current=registry(storage),existing=records(storage),known=new Set();
-  for(const p of existing.profiles){known.add(await digest(p));const raw=read(storage,Progress.PREFIX+p.id,{});if(typeof raw.backupImport?.fingerprint==='string')known.add(raw.backupImport.fingerprint);}
-  const used=new Set(current.profiles.map(p=>p.name.normalize('NFC').toLocaleLowerCase('de'))),added=[],skipped=[];
+  const before=storage.getItem(PROFILE_KEY),current=registry(storage),known=new Set(),existingRaw=new Map();
+  const existing={profiles:current.profiles.map(p=>{const raw=storage.getItem(Progress.PREFIX+p.id);existingRaw.set(p.id,raw);const data=raw===null?{}:JSON.parse(raw);if(typeof data.backupImport?.fingerprint==='string')known.add(data.backupImport.fingerprint);return {...p,progress:currentProgress(data)};})};
+  for(const p of existing.profiles)known.add(await digest(p));
+  const used=new Set(current.profiles.map(p=>nameKey(p.name))),replaceUsed=new Set(used),issued=new Set(),added=[],skipped=[],replaceAdded=[],replaceSkipped=[],conflicts=[];
   const incoming=document.profiles.map(p=>({...p,progress:currentProgress(p.progress)}));
-  for(const p of incoming){const fingerprint=await digest(p);if(known.has(fingerprint)){skipped.push(p.name);continue;}known.add(fingerprint);const id='backup-import-'+(options.makeId||(()=>root.crypto.randomUUID()))();if(!/^backup-import-[a-f0-9-]{36}$/.test(id)||storage.getItem(Progress.PREFIX+id)!==null||current.profiles.some(q=>q.id===id))fail();
+  // An ambiguous name is safe to add, but never silently chooses which existing child to replace.
+  const ambiguous=incoming.some(p=>existing.profiles.filter(q=>nameKey(q.name)===nameKey(p.name)).length>1||
+   (existing.profiles.some(q=>nameKey(q.name)===nameKey(p.name))&&incoming.filter(q=>nameKey(q.name)===nameKey(p.name)).length>1));
+  for(const p of incoming){
+   const fingerprint=await digest(p),target=existing.profiles.find(q=>nameKey(q.name)===nameKey(p.name));
+   const identical=target&&target.level===p.level&&target.count===p.count&&canonical(target.progress)===canonical(p.progress);
+   const add=!known.has(fingerprint)&&!identical,replace=!ambiguous&&!!target&&!identical;
+   if(!add)skipped.push(p.name);
+   if(target&&!identical)conflicts.push(target.name);
+   if(!replace&&!add){replaceSkipped.push(p.name);continue;}
+   const id='backup-import-'+(options.makeId||(()=>root.crypto.randomUUID()))();
+   if(!/^backup-import-[a-f0-9-]{36}$/.test(id)||issued.has(id)||storage.getItem(Progress.PREFIX+id)!==null||current.profiles.some(q=>q.id===id))fail();
+   issued.add(id);known.add(fingerprint);
    const clean=cleanVisuals(p.progress,options.sanitizeHTML);progress(clean);clean.backupImport={fingerprint};
-   added.push({sourceId:p.id,sourceName:p.name,profile:{id,name:nameFor(p.name,used),level:p.level,count:p.count},progress:clean});
+   const item=name=>({sourceId:p.id,sourceName:p.name,profile:{id,name,level:p.level,count:p.count},progress:clean});
+   if(add)added.push(item(nameFor(p.name,used)));
+   if(replace)replaceAdded.push({...item(target.name),replaceId:target.id,replaceBefore:existingRaw.get(target.id)});
+   else if(add&&!target)replaceAdded.push(item(nameFor(p.name,replaceUsed)));
+   else replaceSkipped.push(p.name);
   }
-  const activeId=current.activeId||added.find(p=>p.sourceId===document.activeProfileId)?.profile.id||added[0]?.profile.id||null;
-  return {before,createdAt:document.createdAt,added,skipped,after:{profiles:[...current.profiles,...added.map(p=>p.profile)],activeId}};
+  const makePlan=(items,ignored)=>{
+   const replacements=new Map(items.filter(p=>p.replaceId).map(p=>[p.replaceId,p.profile]));
+   const activeId=replacements.get(current.activeId)?.id||current.activeId||items.find(p=>p.sourceId===document.activeProfileId)?.profile.id||items[0]?.profile.id||null;
+   return {before,createdAt:document.createdAt,added:items,skipped:ignored,after:{profiles:[...current.profiles.map(p=>replacements.get(p.id)||p),...items.filter(p=>!p.replaceId).map(p=>p.profile)],activeId}};
+  };
+  if(storage.getItem(PROFILE_KEY)!==before)fail('Die Profile wurden inzwischen geändert. Bitte die Datei erneut auswählen.');
+  const plan=makePlan(added,skipped);
+  plan.conflicts=[...new Set(conflicts)];plan.replacement=ambiguous?null:makePlan(replaceAdded,replaceSkipped);
+  return plan;
  }
  function apply(storage,plan){
-  recover(storage);if(storage.getItem(PROFILE_KEY)!==plan.before)fail('Die Profile wurden inzwischen geändert. Bitte die Datei erneut auswählen.');if(!plan.added.length)return {added:0,skipped:plan.skipped.length};
+  recover(storage);
+  const checkUnchanged=()=>{
+   if(storage.getItem(PROFILE_KEY)!==plan.before||plan.added.some(p=>p.replaceId&&storage.getItem(Progress.PREFIX+p.replaceId)!==p.replaceBefore))fail('Die Profile oder Spielstände wurden inzwischen geändert. Bitte die Datei erneut auswählen.');
+  };
+  checkUnchanged();
+  const retired=plan.added.filter(p=>p.replaceId).map(p=>p.replaceId);
+  if(!plan.added.length)return {added:0,replaced:0,skipped:plan.skipped.length};
   let committed=false;const ids=plan.added.map(p=>p.profile.id),written=[];
   try{
    for(const id of ids)if(storage.getItem(Progress.PREFIX+id)!==null)fail();
-   storage.setItem(JOURNAL,JSON.stringify({ids}));
+   storage.setItem(JOURNAL,JSON.stringify({ids,retired}));
    for(const item of plan.added){storage.setItem(Progress.PREFIX+item.profile.id,JSON.stringify(item.progress));written.push(item.profile.id);}
-   if(storage.getItem(PROFILE_KEY)!==plan.before)fail('Die Profile wurden inzwischen geändert. Bitte die Datei erneut auswählen.');
+   checkUnchanged();
    storage.setItem(PROFILE_KEY,JSON.stringify(plan.after));committed=true;
-  }catch(error){if(!committed){for(const id of written)try{storage.removeItem(Progress.PREFIX+id);}catch{}try{storage.removeItem(JOURNAL);}catch{};}throw Error('Die Wiederherstellung konnte nicht gespeichert werden. Vorhandene Profile und Bilder bleiben erhalten. Bitte freien Speicher prüfen und die Datei erneut auswählen.');}
-  try{storage.removeItem(JOURNAL);}catch{}return {added:ids.length,skipped:plan.skipped.length};
+  }catch(error){if(!committed){for(const id of written)try{storage.removeItem(Progress.PREFIX+id);}catch{}try{storage.removeItem(JOURNAL);}catch{};}throw Error('Die Wiederherstellung konnte nicht gespeichert werden. Vorhandene Profile und Bilder bleiben erhalten. Bitte die Datei erneut auswählen und freien Speicher prüfen.');}
+  // The registry is now committed. If cleanup is interrupted, recover() removes only non-visible IDs.
+  try{recover(storage);}catch{}
+  return {added:ids.length-retired.length,replaced:retired.length,skipped:plan.skipped.length};
  }
  // Summary of the portable profile, not just the retired search-game gallery.
  function preview(progress){
