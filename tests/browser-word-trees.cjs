@@ -58,6 +58,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await page.evaluate(id=>{const s=WordTreeStore.createStore(localStorage);for(let i=0;i<10;i++){const r=s.award('anna','qa-'+id+i,id);if(r)s.seen('anna',r.run);}},id);
    const before=await page.evaluate(()=>previewRuns.length);
    await page.locator('#treeGallery').click();assert.equal(await page.locator('#treeChoicesTitle').innerText(),'Meine gesammelten Bäume');assert.equal(await page.locator('#treeGallery').getAttribute('aria-expanded'),'true');await page.locator('#treeChoices button').filter({hasText:new RegExp('^'+label+' ·')}).click();await page.locator('#treeClose:enabled').waitFor();art=page.frameLocator('.tree-dialog iframe');const oak=id==='zauber';assert.equal(await art.locator(oak?'.reward.shown':'.item.visible').count(),10);
+   if(oak)assert.equal(await art.locator('#worldNote').innerText(),'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.');
    await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress&&previewRuns[n].audio.loop,before);
    if(width===393){
     const target=art.locator(oak?'.reward.shown[role=button]':'.item.visible').first();
@@ -89,6 +90,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.evaluate(id=>WordTrees.finish({id:'animation-'+id,tree:id},()=>{}),id);
   await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();
   const art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator(id==='zauber'?'.reward.shown':'.item.visible').count(),1);
+  if(id==='zauber')assert.equal(await art.locator('#worldNote').innerText(),'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.');
   assert.equal(await page.evaluate(()=>WordTrees.pending()),null);
   await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress&&previewRuns[n].audio.loop,before);
   await page.locator('#treeClose').click();
