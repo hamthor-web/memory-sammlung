@@ -331,3 +331,6 @@ body.andika-ui :is(.tree-dialog-top button,.tree-loading,.collection-profile a) 
   #panel:has(.choices) .choices {width:100%;margin:0;}
   #panel:has(.choices) .feedback {grid-column:1/-1;margin:0;}
 }
+#treeChoice > .setting-options {grid-template-columns:minmax(0,1fr)}
+#treeOptions h3 {margin:0 0 .5em;overflow-wrap:anywhere}
+#treeChoice > .setting-options > button {scroll-margin-top:8px}

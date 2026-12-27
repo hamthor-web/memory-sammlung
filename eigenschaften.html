@@ -46,10 +46,10 @@
   </div>
   <section id="puzzleSetup" class="setting-panel setting-buttons" aria-labelledby="puzzleToggle" hidden>
     <div class="setting-options">
-      <button id="puzzleManual" type="button" aria-pressed="false"><strong>Puzzle selbst wählen</strong><small>Such dir ein Bild aus. Beim Spielen sammelst du Teile dafür.</small></button>
+      <button id="puzzleManual" type="button" aria-expanded="false" aria-controls="puzzleDialog" aria-pressed="false"><strong>Puzzle selbst wählen</strong><small>Such dir ein Bild aus. Beim Spielen sammelst du Teile dafür.</small></button>
       <button id="puzzleRandom" type="button" aria-pressed="false"><strong>Zufallspuzzle</strong><small>Das Spiel sucht ein Puzzle für dich aus.</small></button>
-      <button id="puzzleResume" type="button" aria-pressed="false" disabled><strong>Puzzle fertigstellen</strong><small>Lege mit deinen gesammelten Teilen weiter.</small></button>
-      <button id="puzzleGallery" type="button"><strong>Meine Puzzle ansehen</strong><small>Schau nach, für welche Bilder du schon Teile gesammelt hast.</small></button>
+      <button id="puzzleResume" type="button" aria-expanded="false" aria-controls="puzzleDialog" aria-pressed="false" disabled><strong>Puzzle fertigstellen</strong><small>Lege mit deinen gesammelten Teilen weiter.</small></button>
+      <button id="puzzleGallery" type="button" aria-expanded="false" aria-controls="puzzleDialog"><strong>Meine Puzzle ansehen</strong><small>Schau nach, für welche Bilder du schon Teile gesammelt hast.</small></button>
     </div>
     <p id="puzzleCurrent" role="status"></p>
     <div id="puzzlePreview"></div>
@@ -119,7 +119,7 @@
     </div>
   </div>
 </template>
-<dialog id="puzzleDialog" class="puzzle-dialog" aria-labelledby="puzzleDialogTitle"><h2 id="puzzleDialogTitle"></h2><p id="puzzleDialogHint"></p><div id="puzzleChoices" class="puzzle-choices"></div><button id="puzzleDialogClose" type="button">Zurück zur Spielauswahl</button></dialog>
+<section hidden id="puzzleDialog" class="puzzle-dialog" aria-labelledby="puzzleDialogTitle"><h2 id="puzzleDialogTitle"></h2><p id="puzzleDialogHint"></p><div id="puzzleChoices" class="puzzle-choices"></div><button id="puzzleDialogClose" type="button">Zurück zur Spielauswahl</button></section>
 <dialog id="puzzleImageDialog" class="puzzle-dialog" aria-labelledby="puzzleImageTitle"><h2 id="puzzleImageTitle"></h2><div id="puzzleImageMount"></div><button id="puzzleImageClose" type="button">Zurück zu meinen Puzzles</button></dialog>
 <script src="puzzle-data.js"></script><script src="puzzle-store.js"></script><script src="cards.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="profiles.js"></script><script src="property-puzzles.js"></script>
 <script src="property-sizing.js"></script><script src="button-schilder.js"></script><script src="collection-navigation.js"></script><script src="offline-client.js"></script></body></html>

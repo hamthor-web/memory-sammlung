@@ -8,7 +8,31 @@
  const key='collectionNavV2';let current=null,muted=false,moving=false,leaving=false,reopen=null,queued=false;
  const $=id=>document.getElementById(id),game=window.CollectionGameNavigation||{};
  function setup(){if(game.isSetup)return game.isSetup();if($('syn-setup'))return !$('syn-setup').hidden;if($('selection'))return !$('selection').hidden;if($('setup'))return !$('setup').hidden;return !$('start')?.hidden;}
- function overlay(){const dialogs=[...document.querySelectorAll('dialog[open]')];if(dialogs.length)return dialogs.at(-1);if($('modal')?.classList.contains('show'))return $('modal');if($('compareTray')?.classList.contains('show'))return $('compareTray');if($('reward')&&!$('reward').hidden)return $('reward');return null;}
+ // One inline list per settings screen. Reuse the overlay history entry
+ // when moving the list between its triggers.
+ let choice=null;
+ function closeChoice(restore=true){
+  if(!choice)return;
+  const {button,panel}=choice;
+  choice=null;
+  panel.hidden=true;
+  button.setAttribute('aria-expanded','false');
+  if(restore)button.focus();
+ }
+ function toggleChoice(button,panel){
+  const same=choice?.button===button;
+  closeChoice(false);
+  if(same)return false;
+  button.after(panel);
+  choice={button,panel};
+  button.setAttribute('aria-expanded','true');
+  panel.hidden=false;
+  panel.scrollTop=0;
+  button.focus({preventScroll:true});
+  button.scrollIntoView({block:'start',behavior:'instant'});
+  return true;
+ }
+ function overlay(){const dialogs=[...document.querySelectorAll('dialog[open]')];if(dialogs.length)return dialogs.at(-1);if($('modal')?.classList.contains('show'))return $('modal');if($('compareTray')?.classList.contains('show'))return $('compareTray');if($('reward')&&!$('reward').hidden)return $('reward');return choice?.panel||null;}
  function mandatory(node=overlay()){return !!node&&(node.dataset.kind==='handoff'||(node.id==='collectionDialog'&&[...node.querySelectorAll('button')].some(b=>b.textContent==='Ich bin bereit'))||((node.id==='login'||node.id==='profileDialog')&&!CollectionSession.profile()));}
  function hidden(node,value){if(node.hidden!==value)node.hidden=value;}
  function state(view,open=false){return {[key]:true,view,overlay:open,depth:(view==='settings'?1:2)+(open?1:0)};}
@@ -17,6 +41,7 @@
  function isPausedOverlay(id){return reopen?.id===id;}
  function closeOverlay(){
   const node=overlay();if(!node||mandatory(node))return false;
+  if(node===choice?.panel){closeChoice();return true;}
   const reading=['syn-modal','modal','compareTray','successReading','treeDialog','reward'].includes(node.id)&&!setup();
   if(node.id==='collectionDialog'&&node.dataset.kind==='resume'){CollectionSession.dismissResume();}
   else if(node.tagName==='DIALOG')node.close();
@@ -52,6 +77,7 @@
  const font=document.createElement('button');font.id='collectionFont';font.className='collection-font-button';font.type='button';font.textContent='Aa';font.setAttribute('aria-label','Schriftgröße');font.title='Schriftgröße';font.onclick=game.openSizing||(()=>fontDialog.showModal());(profile||toolbar).append(font);
  function render(){const activeProfile=$('collectionProfile');if(activeProfile&&font.parentElement!==activeProfile)activeProfile.append(font);const label=reopen&&['treeDialog','reward'].includes(reopen.id)?'Bild ansehen':'Weiterlesen';if(continueReading.textContent!==label)continueReading.textContent=label;hidden(settings,setup());if(game.canReopen&&reopen&&!game.canReopen(reopen.id))reopen=null;hidden(continueReading,!reopen||setup());}
  function sync(){
+  if(choice?.button.closest('[hidden]'))closeChoice(false);
   if(muted||moving||leaving||!current)return;render();const view=setup()?'settings':'round',open=!!overlay();
   if(view==='settings'&&current.view==='round'){moving=true;window.history.go(1-current.depth);return;}
   if(view==='round'&&current.view==='settings'){if(current.overlay)replace(state('round'));else push(state('round'));}
@@ -69,6 +95,7 @@
   muted=true;
   if(!target.overlay){closeOverlay();if(target.view==='settings'&&!setup()){CollectionSession.flush();reopen=null;if(game.settings)game.settings();else originalSettings?.();}}
   current=target;muted=false;render();
+  if(choice&&!target.overlay)sync();
   // A forward gesture never resurrects a discarded round from stale markup.
   if(target.view==='round'&&setup())replace(state('settings',!!overlay()));
  }
@@ -81,7 +108,7 @@
  else{replace({[key]:true,depth:0});push(state('settings'));if(initial.view==='round')push(state('round'));if(initial.overlay)push(initial);}
  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
  for(const id of ['modal','compareTray'])if($(id))new MutationObserver(schedule).observe($(id),{attributes:true,attributeFilter:['class']});
- window.CollectionNavigation={back,settings:toSettings,home:goHome,isPausedOverlay};render();
+ window.CollectionNavigation={toggleChoice,closeChoice,back,settings:toSettings,home:goHome,isPausedOverlay};render();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

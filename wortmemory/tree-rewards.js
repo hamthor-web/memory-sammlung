@@ -11,13 +11,18 @@
   const name=catalog.find(c=>c[0]===s.selected)?.[1];document.getElementById('selectedTree').textContent=name||'Zufall beim Start';document.getElementById('treeSelected').textContent=name?name+': '+label(s,s.selected):'Wähle deinen Baum oder lass dich überraschen.';
  }
  function label(s,id){const n=store.count(s,id),done=store.completions(s,id);return (done?done+'× fertiggestellt · ':'')+n+' von 10'+(n===10?' · erneut aufbauen möglich':'');}
- function closeChoices(){document.getElementById('treeChoices').hidden=true;document.getElementById('treeChoicesTitle').hidden=true;for(const id of ['treeChoose','treeResume','treeGallery'])document.getElementById(id).setAttribute('aria-expanded','false');}
- function choose(id){if(!store.select(owner,id))return;closeChoices();render();}
+ function choose(id){if(!store.select(owner,id))return;CollectionNavigation.closeChoice();render();}
  function choices(resume=false,gallery=false){
-  const s=state(),list=document.getElementById('treeChoices');list.replaceChildren();const title=document.getElementById('treeChoicesTitle');title.textContent=gallery?'Meine gesammelten Bäume':resume?'Welchen Baum möchtest du fortsetzen?':'Welchen Baum möchtest du wählen?';title.hidden=false;list.hidden=false;for(const id of ['treeChoose','treeResume','treeGallery'])document.getElementById(id).setAttribute('aria-expanded',String(id===(gallery?'treeGallery':resume?'treeResume':'treeChoose')));
+  const trigger=document.getElementById(gallery?'treeGallery':resume?'treeResume':'treeChoose');
+  if(!CollectionNavigation.toggleChoice(trigger,document.getElementById('treeOptions')))return;
+  const s=state(),list=document.getElementById('treeChoices');list.replaceChildren();const title=document.getElementById('treeChoicesTitle');title.textContent=gallery?'Meine gesammelten Bäume':resume?'Welchen Baum möchtest du fortsetzen?':'Welchen Baum möchtest du wählen?';
   catalog.filter(([id])=>!resume||store.count(s,id)>0&&store.count(s,id)<10).forEach(([id,name])=>{
    const b=document.createElement('button');b.type='button';const n=store.count(s,id);b.textContent=name+' · '+label(s,id);
-   b.onclick=()=>gallery?view(id,store.completions(s,id)?10:n,false,null,()=>{}):choose(id);list.append(b);
+   b.onclick=()=>{
+    if(!gallery)return choose(id);
+    CollectionNavigation.closeChoice();
+    view(id,store.completions(s,id)?10:n,false,null,()=>{});
+   };list.append(b);
   });
  }
  document.getElementById('treeRandom').onclick=()=>{const s=state(),available=catalog.filter(([id])=>store.count(s,id)<10);if(available.length)choose(available[Math.floor(Math.random()*available.length)][0]);else choose(catalog[Math.floor(Math.random()*catalog.length)][0]);};

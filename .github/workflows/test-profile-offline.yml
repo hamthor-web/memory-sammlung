@@ -140,3 +140,5 @@ jobs:
         run: node tests/browser-puzzle-scroll.cjs
       - name: Verify assembly drag and touch remain intact
         run: node tests/browser-puzzle-assembly.cjs
+      - name: Verify inline puzzle and tree lists, focus and Back
+        run: node tests/direct-choices.cjs
