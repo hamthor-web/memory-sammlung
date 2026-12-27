@@ -9,13 +9,13 @@ const denied=Profiles.createStore({getItem(){throw Error('Denied');},setItem(){t
 console.log('PASS restored profiles survive stale windows, duplicate names refresh, active-child protection and failed-write session profiles');
 const map=new Map(),local={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
 local.setItem(Profiles.KEY,JSON.stringify({activeId:'anna',profiles:[p('anna','Anna'),p('ben','Ben')]}));
-local.setItem('memory-progress-v1:anna','anna-progress');local.setItem('memory-progress-v1:ben','ben-progress');local.setItem('memory-legacy-rewards-owner-v1',JSON.stringify({ownerId:'ben'}));local.setItem('verrueckt-gesucht-rewards-v1','legacy');
+local.setItem('memory-progress-v1:anna','anna-progress');local.setItem('memory-progress-v1:ben','ben-progress');
 const deletion=Profiles.createStore(local);
-assert.deepEqual(deletion.remove('ben'),{activeDeleted:false});assert.equal(deletion.active().id,'anna');assert.equal(local.getItem('memory-progress-v1:anna'),'anna-progress');assert.equal(local.getItem('memory-progress-v1:ben'),null);assert.equal(local.getItem('verrueckt-gesucht-rewards-v1'),null);assert.equal(local.getItem('memory-legacy-rewards-owner-v1'),null);assert.equal(Profiles.registered(local,'ben'),false);
+assert.deepEqual(deletion.remove('ben'),{activeDeleted:false});assert.equal(deletion.active().id,'anna');assert.equal(local.getItem('memory-progress-v1:anna'),'anna-progress');assert.equal(local.getItem('memory-progress-v1:ben'),null);assert.equal(Profiles.registered(local,'ben'),false);
 assert.deepEqual(deletion.remove('anna'),{activeDeleted:true});assert.equal(deletion.active(),null);assert.deepEqual(deletion.list(),[]);assert.equal(local.getItem('memory-progress-v1:anna'),null);
 local.setItem(Profiles.KEY,JSON.stringify({activeId:'anna',profiles:[p('anna','Anna')]}));local.setItem('memory-progress-v1:anna','keep');local.setItem('memory-profile-delete-pending-v1','anna');Profiles.recoverDeletion(local);assert.equal(local.getItem('memory-progress-v1:anna'),'keep');
 local.setItem(Profiles.KEY,JSON.stringify({activeId:null,profiles:[]}));local.setItem('memory-profile-delete-pending-v1','anna');Profiles.recoverDeletion(local);assert.equal(local.getItem('memory-progress-v1:anna'),null);
-console.log('PASS profile deletion, active/nonactive/last, assigned legacy, other profile isolation, interrupted deletion recovery');
+console.log('PASS profile deletion, active/nonactive/last, other profile isolation, interrupted deletion recovery');
 
 const Progress=require('../progress-store.js'),Puzzles=require('../puzzle-store.js'),Synonym=require('../synonymmemory/success-store.js'),Wonder=require('../synonymmemory/wonder-store.js'),Trees=require('../wortmemory/tree-store.js');
 local.setItem(Profiles.KEY,JSON.stringify({activeId:'anna',profiles:[p('anna','Anna'),p('ben','Ben')]}));

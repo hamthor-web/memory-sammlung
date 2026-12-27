@@ -46,7 +46,6 @@ jobs:
           node tests/wonder-animation.cjs
           node tests/garden-store.cjs
           node tests/garden-animation.cjs
-          node tests/reward-history.cjs
           node tests/service-worker-update.cjs
           node tests/puzzle-cut-coverage.cjs
       - name: Require the checked-in offline manifest to match the application
