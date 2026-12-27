@@ -9,6 +9,27 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror', e=>errors.push(e.message));
+  // Observe the actual trusted input dispatch, not just sticky activation.
+  await page.addInitScript(()=>{
+   if(window!==window.top)return;
+   let gesture=null;
+   window.__rewardPlays=[];
+   window.addEventListener('click',event=>{
+    if(event.isTrusted)gesture=event;
+   },true);
+   window.addEventListener('click',event=>{
+    if(event===gesture)gesture=null;
+   });
+   const play=HTMLMediaElement.prototype.play;
+   HTMLMediaElement.prototype.play=function(){
+    if(this.src.startsWith('data:audio/mpeg;base64,')){
+     window.__rewardPlays.push({trustedCard:!!gesture?.target.closest('#board .card'),
+      active:navigator.userActivation.isActive, parent:this.ownerDocument===document,
+      visible:!document.getElementById('finish')?.hidden});
+    }
+    return play.call(this);
+   };
+  });
   await page.goto(base+'index.html?menu=1');
   await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
   if(await page.locator('#login').evaluate(e=>e.open)){
@@ -38,9 +59,10 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    },{visibility});
    let frame=await currentFrame();
    if(stage===1){
-    // Reproduce a stricter mobile iframe: creating audio in that realm fails,
-    // yet the trusted tap in the parent must still unlock the original recording.
+    // Reproduce denial of Web Audio in BOTH realms: the direct native media
+    // path must play the new animal without allocating an AudioContext.
     await frame.evaluate(()=>{window.AudioContext=class {constructor(){throw new Error('test: iframe audio creation denied');}};});
+    await page.evaluate(()=>{window.__nativeContext=window.AudioContext;window.AudioContext=class {constructor(){throw new Error('test: parent audio creation denied');}};});
     assert.match(await page.locator('#game').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
     await page.locator('.collection-font-button').click();
     assert(await page.locator('#game .size-panel').evaluate(e=>e.open));
@@ -49,7 +71,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    if(visibility==='memory')await page.locator('#ready').tap();
    for(let i=0;i<4;i++){
     if(stage===2&&i===3){
-     // A reloaded game creates a fresh frame; the final real tap must prime that frame, too.
+     // A reloaded game creates a fresh frame; the final real tap must play there, too.
      await page.reload();await page.locator('#resume').click();
      frame=await currentFrame();
     }
@@ -57,22 +79,35 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert(answer>=0);
     const card=page.locator('#board [data-index="'+answer+'"]');
     if(stage<=2)await card.tap();else await card.click();
-    // The real gesture must prepare a running context before the delayed transition.
-    await frame.waitForFunction(()=>typeof audio!=='undefined'&&audio.state==='running'&&audio instanceof parent.AudioContext,null,{timeout:1400});
-    assert(await frame.evaluate(()=>audio===parent.begleiterRewardAudio()));
-    await frame.evaluate(()=>{parent.__testContext=audio;});
-    await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+    if(i<3){
+     assert.equal(await page.evaluate(()=>game.phase),'hit');
+     await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+    }else{
+     // No timeout or extra musician tap: finish before the real click returns.
+     assert.equal(await page.evaluate(()=>game.phase),'finish');
+     assert.match(await page.locator('#finish-title').textContent(),/^Richtig!/);
+    }
    }
-   assert.equal(await page.evaluate(()=>game.phase),'finish');
    assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
    assert.equal(await page.evaluate(()=>game.newPart),true);
+   assert.deepEqual(await page.evaluate(()=>window.__rewardPlays.at(-1)),{trustedCard:true,active:true,parent:true,visible:true});
+   const index=stage-1;
    frame=await currentFrame();
-   await frame.waitForFunction(index=>audio?.state==='running'&&soli.get(index)?.quellen.size>0,stage-1,{timeout:15000});
-   const start=await frame.evaluate(()=>audio.currentTime);
-   assert(await frame.evaluate(index=>[...soli.get(index).quellen].some(source=>source.buffer?.duration>0),stage-1));
-   assert(await frame.locator('#musikanten .musiker').nth(stage-1).evaluate(e=>e.classList.contains('spielt')));
-   await frame.waitForFunction(t=>audio.currentTime>t+.1,start);
-   await frame.waitForFunction(index=>!soli.has(index),stage-1,{timeout:30000});
+   await page.waitForFunction(i=>{
+    const entry=window.begleiterRewardMedia(i),media=entry?.media;
+    return media&&!media.paused&&media.currentTime>.1&&media.duration>0&&!media.muted&&media.volume>0;
+   },index,{timeout:12000});
+   assert(await frame.locator('#musikanten .musiker').nth(index).evaluate(e=>e.classList.contains('spielt')));
+   await page.waitForFunction(i=>window.begleiterRewardMedia(i)?.media.ended,index,{timeout:30000});
+   await frame.waitForFunction(i=>!soli.has(i),index,{timeout:5000});
+   if(stage===1){
+    // After native completion the original direct musician tap still works.
+    await page.evaluate(()=>{window.AudioContext=window.__nativeContext;});
+    await frame.locator('#musikanten .musiker').nth(index).tap();
+    await frame.waitForFunction(i=>audio?.state==='running'&&[...soli.get(i)?.quellen||[]].some(q=>q.buffer?.duration>0),index);
+    await frame.evaluate(()=>{parent.__testContext=audio;});
+    await frame.waitForFunction(i=>!soli.has(i),index,{timeout:30000});
+   }
    if(stage===1||stage===2){
     const message=frame.locator('#meldung');
     await frame.evaluate(()=>document.fonts.ready);
@@ -90,9 +125,10 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===16);
     await page.locator('#finish-size summary').click();
    }
-   console.log('PASS new musician audio context running, original recording started and ended:',stage,visibility);
+   console.log('PASS parent native MP3 play within trusted last-card gesture, media time progressed and ended offline:',stage,visibility);
    await page.locator('#back').click();
-   await page.waitForFunction(()=>window.__testContext?.state==='closed');
+   assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i),index),null);
+   if(stage===1)await page.waitForFunction(()=>window.__testContext?.state==='closed');
    if(stage===1||stage===2){
     // Use real navigation and the same top-level Aa button in both gallery pictures.
     const progress=page.locator('#progress-toggle');
