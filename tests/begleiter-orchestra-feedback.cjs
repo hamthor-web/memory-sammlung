@@ -5,7 +5,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--autoplay-policy=document-user-activation-required']});
  try{
-  const context=await browser.newContext({viewport:{width:360,height:780}});
+  const context=await browser.newContext({viewport:{width:360,height:780},hasTouch:true});
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror', e=>errors.push(e.message));
@@ -38,12 +38,15 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    },{visibility});
    let frame=await currentFrame();
    if(stage===1){
+    // Reproduce a stricter mobile iframe: creating audio in that realm fails,
+    // yet the trusted tap in the parent must still unlock the original recording.
+    await frame.evaluate(()=>{window.AudioContext=class {constructor(){throw new Error('test: iframe audio creation denied');}};});
     assert.match(await page.locator('#game').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
     await page.locator('.collection-font-button').click();
     assert(await page.locator('#game .size-panel').evaluate(e=>e.open));
     await page.locator('#game .size-panel summary').click();
    }
-   if(visibility==='memory')await page.locator('#ready').click();
+   if(visibility==='memory')await page.locator('#ready').tap();
    for(let i=0;i<4;i++){
     if(stage===2&&i===3){
      // A reloaded game creates a fresh frame; the final real tap must prime that frame, too.
@@ -52,9 +55,12 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     }
     const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
     assert(answer>=0);
-    await page.locator('#board [data-index="'+answer+'"]').click();
+    const card=page.locator('#board [data-index="'+answer+'"]');
+    if(stage<=2)await card.tap();else await card.click();
     // The real gesture must prepare a running context before the delayed transition.
-    await frame.waitForFunction(()=>typeof audio!=='undefined'&&audio.state==='running',null,{timeout:1400});
+    await frame.waitForFunction(()=>typeof audio!=='undefined'&&audio.state==='running'&&audio instanceof parent.AudioContext,null,{timeout:1400});
+    assert(await frame.evaluate(()=>audio===parent.begleiterRewardAudio()));
+    await frame.evaluate(()=>{parent.__testContext=audio;});
     await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
    }
    assert.equal(await page.evaluate(()=>game.phase),'finish');
@@ -86,6 +92,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    }
    console.log('PASS new musician audio context running, original recording started and ended:',stage,visibility);
    await page.locator('#back').click();
+   await page.waitForFunction(()=>window.__testContext?.state==='closed');
    if(stage===1||stage===2){
     // Use real navigation and the same top-level Aa button in both gallery pictures.
     const progress=page.locator('#progress-toggle');
