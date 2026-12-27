@@ -203,17 +203,57 @@
    actions=document.getElementById('round-actions'),board=document.getElementById('board');
   if(!view||!next||!board||typeof renderGame!=='function'||typeof chooseCard!=='function')return;
   let timer=null,pending=null;
-  // The orchestra's srcdoc is already prepared during its round. Resume its
-  // WebAudio context directly inside a trusted gesture, before the delayed last
-  // hit can reveal a newly earned musician. This creates no audible source.
+  // Unlock audio in the visible parent document, not the hidden reward
+  // iframe. Mobile autoplay policies may otherwise reject the deferred solo.
+  // The same parent-owned context survives a late iframe load during a round.
+  let orchestraAudio=null;
+  function releaseOrchestraAudio(){
+   const context=orchestraAudio;orchestraAudio=null;
+   if(context&&context.state!=='closed')context.close().catch(()=>{});
+  }
+  function acquireOrchestraAudio(){
+   const AudioContext=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContext)return;
+   if(!orchestraAudio||orchestraAudio.state==='closed')orchestraAudio=new AudioContext();
+   if(orchestraAudio.state!=='running'&&orchestraAudio.state!=='closed')orchestraAudio.resume().catch(()=>{});
+   return orchestraAudio;
+  }
+  // The srcdoc is our own same-origin application, not an external frame.
+  // Its normal gallery keeps its own audio lifecycle; only round rewards
+  // borrow the context allocated by the parent's trusted user gesture.
+  window.begleiterRewardAudio=acquireOrchestraAudio;
+  const originalOpenPicture=openPicture;
+  openPicture=function(frame,id,stage,embedded=false,newPart=false){
+   if(frame.id!=='reward-frame'||id!=='orchester'||!embedded){
+    if(frame.id==='reward-frame')releaseOrchestraAudio();
+    return originalOpenPicture(frame,id,stage,embedded,newPart);
+   }
+   if(!newPart)releaseOrchestraAudio();
+   const params=new URLSearchParams({stufe:stage,eingebettet:'1'});
+   if(newPart)params.set('neu','1');
+   frame.title=pictures[id].title;
+   frame.dataset.picture=id;
+   const source=orchestraDocument
+    .replace('if (!audio) {\n    audio = new AudioContext();','if (!audio || audio.state === \'closed\') {\n    audio = new AudioContext();')
+    .replace('audio = new AudioContext();','audio = window.parent.begleiterRewardAudio() || new AudioContext();')
+    .replace('if (audio.state === \'suspended\') audio.resume().catch(() => {});',
+     'if (audio.state !== \'running\' && audio.state !== \'closed\') audio.resume().catch(() => {});');
+   frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
+  };
   function primeOrchestra(event){
    if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester')return;
+   // On touchscreens pointerup (not pointerdown) grants activation.
+   // A keyboard-activated click also passes through this path.
+   try{acquireOrchestraAudio();}catch{/* The next real tap can retry. */}
    const frame=document.getElementById('reward-frame');
    if(frame?.dataset.picture!=='orchester')return;
-   try{frame.contentWindow?.audioStarten?.();}catch{/* The next real tap can retry once the frame is ready. */}
+   try{frame.contentWindow?.audioStarten?.();}catch{/* The frame may still be loading. */}
   }
-  board.addEventListener('click',primeOrchestra,true);
-  document.getElementById('ready')?.addEventListener('click',primeOrchestra,true);
+  for(const type of ['pointerup','click']){
+   board.addEventListener(type,primeOrchestra,true);
+   document.getElementById('ready')?.addEventListener(type,primeOrchestra,true);
+  }
+  window.addEventListener('pagehide',releaseOrchestraAudio);
   // The gallery is outside main and its independent srcdoc does not inherit
   // the game's font. Share the existing finish text control with the gallery.
   const rewardFrame=document.getElementById('reward-frame'),finish=document.getElementById('finish');
@@ -316,7 +356,7 @@
    }else cancel();
   };
   const originalShow=show;
-  show=function(viewName){cancel();originalShow(viewName);};
+  show=function(viewName){cancel();if(viewName==='setup')releaseOrchestraAudio();originalShow(viewName);};
   const originalChoose=chooseCard;
   chooseCard=function(index){
    const incorrect=game?.phase==='search'&&!game.cards[index]?.done&&
