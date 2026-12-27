@@ -99,7 +99,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     // Exercise every original illustration and both labels in the real,
     // already-open comparison layout. Keep the actual game state unchanged
     // and restore the original revealed pair before the normal Next action.
-    const all=await page.evaluate(async()=>{
+    const all=await page.evaluate(async normal=>{
      const figs=[...document.querySelectorAll('#syn-images figure')];
      const nodes=figs.map(f=>({img:f.querySelector('img'),cap:f.querySelector('figcaption')}));
      const old=nodes.map(n=>({src:n.img.src,word:n.cap.textContent}));
@@ -118,6 +118,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
        if(![a,b].every(x=>close(x.i.width*194/420,x.i.height)&&close(x.node.img.naturalWidth*194/420,x.node.img.naturalHeight)&&x.f.height>=x.f.width-1&&x.node.img.naturalWidth>0&&getComputedStyle(x.node.img).objectFit==='contain'&&
         x.node.cap.scrollWidth<=x.node.cap.clientWidth+1&&x.node.cap.scrollHeight<=x.node.cap.clientHeight+1&&
         x.i.top>=x.f.top&&x.c.bottom<=x.f.bottom+1)&&!bad.length)bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': clipping or image sizing');
+       if(normal && ![a,b].every(x=>close(x.f.width,x.f.height)))bad.push(nodes.map(n=>n.cap.textContent).join(' / ')+': not square '+a.f.width+'x'+a.f.height);
        if(!close(a.i.width,b.i.width)||!close(a.i.top,b.i.top)||!close(a.c.top,b.c.top)||!close(a.c.height,b.c.height)||!close(a.f.height,b.f.height))bad.push(pairs.map((p,j)=>p.words[j]).join(' / ')+': unequal cards');
       }
      } finally {
@@ -125,7 +126,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
       await Promise.all(nodes.map(n=>n.img.decode()));
      }
      return {bad,labels:seen.size,expected:new Set(WORD_PAIRS.flatMap(p=>p.words)).size};
-    });
+    },zoom===100);
     assert.deepEqual(all.bad,[],'all original images and words use the same layout');
     assert.equal(all.labels,all.expected,'all original words must be exercised');
     await page.locator('#syn-next').click();

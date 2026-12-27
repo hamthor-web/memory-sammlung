@@ -97,11 +97,23 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
  margin-inline: auto;
  align-items: stretch;
 }
+/* Das Quadrat bestimmt nur die Mindesthöhe der gemeinsamen Rasterzeile.
+   Längere Wörter vergrößern die Zeile für beide Karten gemeinsam. */
+#synonym-demo #syn-images::before {
+ content: "";
+ grid-area: 1 / 1;
+ width: 100%;
+ aspect-ratio: 1;
+ align-self: start;
+ pointer-events: none;
+}
+#synonym-demo #syn-images > figure:first-child { grid-column: 1; }
+#synonym-demo #syn-images > figure:last-child { grid-column: 2; }
 #synonym-demo #syn-images > figure {
+ grid-row: 1;
  display: flex;
  flex-direction: column;
  align-items: stretch;
- aspect-ratio: 1 / 1;
  min-height: max-content;
 }
 #synonym-demo #syn-images > figure > img {
@@ -122,12 +134,13 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
  flex: 1 0 auto;
  min-height: max-content;
  width: 100%;
- padding: 6px 0;
- line-height: 1.4;
+ font-size: calc(clamp(20px, 5.5vw, 23px) * var(--fontzoom));
+ padding: .2em 0;
+ line-height: 1.3;
  hyphens: none;
  overflow-wrap: anywhere;
 }
 @media (max-width: 450px) {
  #synonym-demo #syn-images { gap: 10px; }
- #synonym-demo #syn-images > figure { padding: 8px; }
+ #synonym-demo #syn-images > figure { padding: 5px; }
 }
