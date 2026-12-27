@@ -58,6 +58,8 @@ jobs:
           sleep 2
       - name: Check square Begleiter memory cards on phone and tablet
         run: node tests/begleiter-card-shape.cjs
+      - name: Check Begleiter automatic feedback, errors and round recovery offline
+        run: node tests/begleiter-feedback.cjs
       - name: Check synonym comparison cards and Andika offline on phone and tablet
         run: SYN_LAYOUT_SCREENSHOTS=/tmp/synonym-compare node tests/synonym-compare-layout.cjs
       - name: Check word memory cards, sentence choices and Andika offline

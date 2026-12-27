@@ -321,3 +321,16 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
   font-size:min(calc(clamp(26.4px,4vw,32px) * var(--type-size,1)),calc((100vw - 96px) / 8));
  }
 }
+
+/* Brief, non-punitive feedback for an incorrectly chosen card. */
+@keyframes begleiter-wrong-shake {
+ 0%,100% {transform:translateX(0)}
+ 20%,60% {transform:translateX(-4px)}
+ 40%,80% {transform:translateX(4px)}
+}
+.begleiter-layout #board .card.begleiter-wrong-shake {
+ animation:begleiter-wrong-shake .36s ease-in-out;
+}
+@media (prefers-reduced-motion:reduce) {
+ .begleiter-layout #board .card.begleiter-wrong-shake {animation:none}
+}

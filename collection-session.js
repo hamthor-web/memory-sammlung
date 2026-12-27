@@ -196,10 +196,63 @@
   }
   placeDropdown();
  }
+ // Keep the existing settlement handler as the single source of truth.
+ // A saved hit remains a hit until that handler settles it, including on resume.
+ function alignBegleiterFeedback(){
+  const view=document.getElementById('game'),next=document.getElementById('next'),
+   actions=document.getElementById('round-actions'),board=document.getElementById('board');
+  if(!view||!next||!board||typeof renderGame!=='function'||typeof chooseCard!=='function')return;
+  let timer=null,pending=null;
+  function cancel(){
+   if(timer!==null)clearTimeout(timer);
+   timer=null;pending=null;
+  }
+  function schedule(){
+   if(view.hidden||document.visibilityState==='hidden'||!game||game.phase!=='hit'){cancel();return;}
+   if(pending?.round===game&&pending.index===game.turned)return;
+   cancel();
+   const token={round:game,index:game.turned};pending=token;
+   timer=setTimeout(()=>{
+    if(pending!==token)return;
+    cancel();
+    if(!view.hidden&&document.visibilityState!=='hidden'&&game===token.round&&game.phase==='hit'&&game.turned===token.index){
+     next.click();
+    }
+   },1500);
+  }
+  const originalRender=renderGame;
+  renderGame=function(){
+   originalRender();
+   if(game.phase==='hit'){
+    next.hidden=true;
+    actions.hidden=true;
+    schedule();
+   }else cancel();
+  };
+  const originalShow=show;
+  show=function(viewName){cancel();originalShow(viewName);};
+  const originalChoose=chooseCard;
+  chooseCard=function(index){
+   const incorrect=game?.phase==='search'&&!game.cards[index]?.done&&
+    game.cards[index]&&!matches(game.query,game.cards[index],game.direction);
+   originalChoose(index);
+   if(incorrect){
+    const card=board.querySelector('.card[data-index="'+index+'"]');
+    card?.classList.add('begleiter-wrong-shake');
+   }
+  };
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='hidden')cancel();
+   else if(!view.hidden&&game?.phase==='hit')schedule();
+  });
+  window.addEventListener('pagehide',cancel);
+  window.addEventListener('pageshow',()=>{if(!view.hidden&&game?.phase==='hit')schedule();});
+ }
  function ready(){rewriteAssets(document);badge();alignBegleiter();
   // Begleiter's existing click starts immediately; restore the finished round's
   // exact settings first, including count when a persisted round was resumed.
   if(/\/prototypen\/begleiter-memory\/(?:index\.html)?$/.test(location.pathname)){
+   alignBegleiterFeedback();
    document.getElementById('again')?.addEventListener('click',()=>{
     if(typeof game==='undefined'||game?.phase!=='finish')return;
     Object.assign(setup,{mode:game.mode,visibility:game.visibility||'memory',variant:game.variant,direction:game.direction,count:game.count});

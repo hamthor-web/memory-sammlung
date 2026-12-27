@@ -28,7 +28,7 @@ const registry={activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6
  const solveBegleiter=async()=>{
   for(let i=0;i<6;i++){
    const answer=await p.evaluate(()=>game.cards.findIndex(card=>!card.done&&matches(game.query,card,game.direction)));
-   assert.ok(answer>=0);await p.locator('#board [data-index="'+answer+'"]').click();await p.locator('#next').click();
+   assert.ok(answer>=0);await p.locator('#board [data-index="'+answer+'"]').click();await p.waitForFunction(()=>game.phase!=='hit');
   }
   await p.locator('#finish').waitFor({state:'visible'});await p.locator('#back').click();
  };
