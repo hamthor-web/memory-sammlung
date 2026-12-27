@@ -63,6 +63,8 @@ jobs:
         run: SYN_LAYOUT_SCREENSHOTS=/tmp/synonym-compare node tests/synonym-compare-layout.cjs
       - name: Check word memory cards, sentence choices and Andika offline
         run: WORD_LAYOUT_SCREENSHOTS=/tmp/word-layout node tests/word-card-layout.cjs
+      - name: Check property cards, reading feedback and Andika offline
+        run: PROPERTY_LAYOUT_SCREENSHOTS=/tmp/property-layout node tests/property-card-layout.cjs
       - name: Check collection name on phone and tablet screens
         run: node tests/browser-branding.cjs
       - uses: actions/upload-artifact@v4
@@ -73,6 +75,7 @@ jobs:
             /tmp/branding/*.png
             /tmp/synonym-compare/*.png
             /tmp/word-layout/*.png
+            /tmp/property-layout/*.png
           retention-days: 14
       - name: Check per-child Wunderwesen collection and responsive display
         run: |
