@@ -1,0 +1,80 @@
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const fs=require('node:fs');
+const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
+(async () => {
+ const browser = await chromium.launch({executablePath:process.env.CHROME_BIN,args:['--autoplay-policy=document-user-activation-required']});
+ try{
+  const context=await browser.newContext({viewport:{width:360,height:780}});
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror', e=>errors.push(e.message));
+  await page.goto(base+'index.html?menu=1');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+  if(await page.locator('#login').evaluate(e=>e.open)){
+   await page.locator('#name').fill('Orchestertest');
+   await page.locator('#newProfile button').click();
+  }
+  await context.setOffline(true);
+  await page.goto(base+'prototypen/begleiter-memory/index.html');
+  await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
+  const currentFrame=async()=>{
+   await page.waitForFunction(()=>typeof document.querySelector('#reward-frame').contentWindow?.zeigeNeuesTier==='function');
+   return await (await page.locator('#reward-frame').elementHandle()).contentFrame();
+  };
+  fs.mkdirSync('/tmp/begleiter-layout',{recursive:true});
+  for(let stage=1;stage<=10;stage++){
+   const visibility=stage%2?'open':'memory';
+   await page.setViewportSize(stage%2?{width:360,height:780}:{width:915,height:412});
+   await page.evaluate(({visibility})=>{
+    selectPicture('orchester');
+    Object.assign(setup,{mode:1,visibility,variant:'mixed',direction:'word',count:4});
+    startRound();
+   },{visibility});
+   let frame=await currentFrame();
+   if(visibility==='memory')await page.locator('#ready').click();
+   for(let i=0;i<4;i++){
+    if(stage===2&&i===3){
+     // A reloaded game creates a fresh frame; the final real tap must prime that frame, too.
+     await page.reload();await page.locator('#resume').click();
+     frame=await currentFrame();
+    }
+    const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
+    assert(answer>=0);
+    await page.locator('#board [data-index="'+answer+'"]').click();
+    // The real gesture must prepare a running context before the delayed transition.
+    await frame.waitForFunction(()=>typeof audio!=='undefined'&&audio.state==='running',null,{timeout:1400});
+    await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+   }
+   assert.equal(await page.evaluate(()=>game.phase),'finish');
+   assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
+   assert.equal(await page.evaluate(()=>game.newPart),true);
+   frame=await currentFrame();
+   await frame.waitForFunction(index=>audio?.state==='running'&&soli.get(index)?.quellen.size>0,stage-1,{timeout:15000});
+   const start=await frame.evaluate(()=>audio.currentTime);
+   assert(await frame.evaluate(index=>[...soli.get(index).quellen].some(source=>source.buffer?.duration>0),stage-1));
+   assert(await frame.locator('#musikanten .musiker').nth(stage-1).evaluate(e=>e.classList.contains('spielt')));
+   await frame.waitForFunction(t=>audio.currentTime>t+.1,start);
+   await frame.waitForFunction(index=>!soli.has(index),stage-1,{timeout:30000});
+   if(stage===1||stage===2){
+    const message=frame.locator('#meldung');
+    await frame.evaluate(()=>document.fonts.ready);
+    const original=await message.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+    assert.equal(original,16);
+    assert.match(await message.evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+    await page.locator('#finish-size summary').click();
+    for(let i=0;i<10;i++)await page.locator('#finish-size [aria-label="Schriftgröße vergrößern"]').click();
+    await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===32);
+    assert(await message.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await page.screenshot({path:'/tmp/begleiter-layout/orchestra-aa-'+visibility+'.png',fullPage:true});
+    await page.locator('#finish-size [data-step="0"]').first().click();
+    await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===16);
+    await page.locator('#finish-size summary').click();
+   }
+   console.log('PASS new musician audio context running, original recording started and ended:',stage,visibility);
+   await page.locator('#back').click();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS all ten new musicians start and end offline after automatic correct feedback.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -334,3 +334,8 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 @media (prefers-reduced-motion:reduce) {
  .begleiter-layout #board .card.begleiter-wrong-shake {animation:none}
 }
+
+/* The orchestra description can grow beyond its normal one-line height. */
+.begleiter-layout #reward-frame[data-picture=orchester] {
+ height:calc(70cqw + 114px + var(--orchestra-message-extra,0px));
+}

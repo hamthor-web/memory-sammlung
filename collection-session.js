@@ -203,6 +203,57 @@
    actions=document.getElementById('round-actions'),board=document.getElementById('board');
   if(!view||!next||!board||typeof renderGame!=='function'||typeof chooseCard!=='function')return;
   let timer=null,pending=null;
+  // The orchestra's srcdoc is already prepared during its round. Resume its
+  // WebAudio context directly inside a trusted gesture, before the delayed last
+  // hit can reveal a newly earned musician. This creates no audible source.
+  function primeOrchestra(event){
+   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester')return;
+   const frame=document.getElementById('reward-frame');
+   if(frame?.dataset.picture!=='orchester')return;
+   try{frame.contentWindow?.audioStarten?.();}catch{/* The next real tap can retry once the frame is ready. */}
+  }
+  board.addEventListener('click',primeOrchestra,true);
+  document.getElementById('ready')?.addEventListener('click',primeOrchestra,true);
+  // The earned orchestra is an independent srcdoc, so the surrounding
+  // finish view's Aa custom property cannot inherit across that boundary.
+  const rewardFrame=document.getElementById('reward-frame'),finish=document.getElementById('finish');
+  let orchestraDoc=null,orchestraSizeObserver=null;
+  function fitOrchestraMessage(){
+   if(rewardFrame.dataset.picture!=='orchester')return;
+   const message=orchestraDoc?.getElementById('meldung');
+   if(!message)return;
+   const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height-24));
+   const value=extra+'px';
+   if(rewardFrame.style.getPropertyValue('--orchestra-message-extra')!==value)
+    rewardFrame.style.setProperty('--orchestra-message-extra',value);
+  }
+  function syncOrchestraText(){
+   if(rewardFrame.dataset.picture!=='orchester')return;
+   const doc=rewardFrame.contentDocument,message=doc?.getElementById('meldung');
+   if(!message)return;
+   if(orchestraDoc!==doc){
+    orchestraSizeObserver?.disconnect();
+    orchestraDoc=doc;
+    const link=doc.createElement('link');
+    link.rel='stylesheet';link.href=new URL('../../andika.css',document.baseURI).href;
+    doc.head.append(link);
+    if(typeof ResizeObserver==='function'){
+     orchestraSizeObserver=new ResizeObserver(fitOrchestraMessage);
+     orchestraSizeObserver.observe(message);
+    }
+    doc.fonts?.ready.then(fitOrchestraMessage);
+   }
+   const size=Math.max(.8,Math.min(2,Number(finish.style.getPropertyValue('--type-size'))||1));
+   message.style.fontFamily='Andika, sans-serif';
+   message.style.fontSize=size+'rem';
+   fitOrchestraMessage();
+  }
+  rewardFrame.addEventListener('load',()=>{
+   orchestraSizeObserver?.disconnect();orchestraDoc=null;
+   rewardFrame.style.removeProperty('--orchestra-message-extra');
+   syncOrchestraText();
+  });
+  new MutationObserver(syncOrchestraText).observe(finish,{attributes:true,attributeFilter:['style','hidden']});
   function cancel(){
    if(timer!==null)clearTimeout(timer);
    timer=null;pending=null;
