@@ -310,3 +310,14 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 .begleiter-layout #setup .begleiter-tile-art {
  font-size:calc(clamp(11.52px,2.1vw,16.8px) * var(--type-size,1));
 }
+
+/* Make the enlarged choice labels wrap at spaces, not within "spielen".
+   Cap only the long resume label to the space available on narrow phones. */
+.begleiter-layout #setup .mode-picker {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(132px * var(--type-size,1))),1fr));
+}
+@media (max-width:540px) {
+ .begleiter-layout #setup>.actions #resume.sign-button {
+  font-size:min(calc(clamp(26.4px,4vw,32px) * var(--type-size,1)),calc((100vw - 96px) / 8));
+ }
+}

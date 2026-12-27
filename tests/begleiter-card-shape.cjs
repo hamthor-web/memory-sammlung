@@ -65,6 +65,18 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
       if(await page.locator('#setup').isVisible()) {
         await page.screenshot({path:'/tmp/begleiter-layout/setup-'+viewport.width+'.png',fullPage:true});
         await page.evaluate(()=>{const e=document.querySelector('#setup');e.style.setProperty('--type-size',2);e.style.setProperty('--field-size',2);});
+        await page.locator('#setup .mode-picker button,#setup #resume,#setup #start').evaluateAll(nodes=>{
+          for(const node of nodes) {
+            if(!node.getClientRects().length) continue;
+            const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+            for(let text=walker.nextNode();text;text=walker.nextNode()) {
+              for(const m of text.textContent.matchAll(/\S+/g)) {
+                const range=document.createRange();range.setStart(text,m.index);range.setEnd(text,m.index+m[0].length);
+                if(range.getClientRects().length>1) throw Error('Split button word at large Aa: '+m[0]);
+              }
+            }
+          }
+        });
         await page.screenshot({path:'/tmp/begleiter-layout/setup-large-'+viewport.width+'.png',fullPage:true});
         await page.evaluate(()=>{const e=document.querySelector('#setup');e.style.setProperty('--type-size',1);e.style.setProperty('--field-size',1);});
       }
