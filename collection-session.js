@@ -108,7 +108,7 @@
   if(profile){
    profile.after(nav);
    const font=document.createElement('button');font.type='button';font.className='collection-font-button';font.textContent='Aa';font.setAttribute('aria-label','Schriftgröße');
-   font.onclick=()=>{const panel=document.querySelector('main>section:not([hidden]) .size-panel');if(panel){panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'nearest'});}};
+   font.onclick=()=>{const panel=document.querySelector('#picture-view:not([hidden]) .size-panel, main:not([hidden])>section:not([hidden]) .size-panel');if(panel){panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'nearest'});}};
    profile.append(font);
   }
   const options=setup.querySelector('.setup-options');
@@ -214,46 +214,81 @@
   }
   board.addEventListener('click',primeOrchestra,true);
   document.getElementById('ready')?.addEventListener('click',primeOrchestra,true);
-  // The earned orchestra is an independent srcdoc, so the surrounding
-  // finish view's Aa custom property cannot inherit across that boundary.
+  // The gallery is outside main and its independent srcdoc does not inherit
+  // the game's font. Share the existing finish text control with the gallery.
   const rewardFrame=document.getElementById('reward-frame'),finish=document.getElementById('finish');
-  let orchestraDoc=null,orchestraSizeObserver=null;
-  function fitOrchestraMessage(){
-   if(rewardFrame.dataset.picture!=='orchester')return;
-   const message=orchestraDoc?.getElementById('meldung');
-   if(!message)return;
-   const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height-24));
-   const value=extra+'px';
-   if(rewardFrame.style.getPropertyValue('--orchestra-message-extra')!==value)
-    rewardFrame.style.setProperty('--orchestra-message-extra',value);
+  const gallery=document.getElementById('picture-view'),galleryFrame=document.getElementById('picture-frame');
+  const finishPanel=document.getElementById('finish-size'),galleryPanel=finishPanel.cloneNode(true);
+  galleryPanel.id='picture-size';
+  galleryPanel.open=false;
+  galleryPanel.setAttribute('data-text-only','');
+  galleryPanel.querySelector('summary').textContent='Schriftgröße';
+  galleryFrame.before(galleryPanel);
+  const originalKeys=[...finishPanel.querySelector('.size-row').querySelectorAll('button')];
+  const galleryKeys=[...galleryPanel.querySelector('.size-row').querySelectorAll('button')];
+  function syncGalleryControls(){
+   gallery.style.setProperty('--type-size',finish.style.getPropertyValue('--type-size')||'1');
+   galleryKeys.forEach((key,i)=>{
+    const original=originalKeys[i];
+    key.textContent=original.textContent;
+    key.disabled=original.disabled;
+    key.setAttribute('aria-label',original.getAttribute('aria-label'));
+   });
   }
-  function syncOrchestraText(){
-   if(rewardFrame.dataset.picture!=='orchester')return;
-   const doc=rewardFrame.contentDocument,message=doc?.getElementById('meldung');
-   if(!message)return;
-   if(orchestraDoc!==doc){
-    orchestraSizeObserver?.disconnect();
-    orchestraDoc=doc;
-    const link=doc.createElement('link');
-    link.rel='stylesheet';link.href=new URL('../../andika.css',document.baseURI).href;
-    doc.head.append(link);
-    if(typeof ResizeObserver==='function'){
-     orchestraSizeObserver=new ResizeObserver(fitOrchestraMessage);
-     orchestraSizeObserver.observe(message);
-    }
-    doc.fonts?.ready.then(fitOrchestraMessage);
+  galleryKeys.forEach((key,i)=>key.addEventListener('click',()=>{
+   originalKeys[i].click();
+   syncGalleryControls();
+  }));
+  new MutationObserver(syncGalleryControls).observe(finish,{attributes:true,attributeFilter:['style']});
+  syncGalleryControls();
+
+  // Both reward documents have independent styles, including system-ui and
+  // Georgia overrides. Load the real local reading font in each document,
+  // and scale the status/description without scaling the picture itself.
+  function connectRewardText(frame,section,embedded){
+   let currentDoc=null,observer=null;
+   function fitMessage(){
+    if(!embedded||frame.dataset.picture!=='orchester')return;
+    const message=currentDoc?.getElementById('meldung');
+    if(!message)return;
+    const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height-24));
+    const value=extra+'px';
+    if(frame.style.getPropertyValue('--orchestra-message-extra')!==value)
+     frame.style.setProperty('--orchestra-message-extra',value);
    }
-   const size=Math.max(.8,Math.min(2,Number(finish.style.getPropertyValue('--type-size'))||1));
-   message.style.fontFamily='Andika, sans-serif';
-   message.style.fontSize=size+'rem';
-   fitOrchestraMessage();
+   function sync(){
+    if(!['orchester','maschine'].includes(frame.dataset.picture))return;
+    const doc=frame.contentDocument,message=doc?.getElementById('meldung');
+    if(!message)return;
+    if(currentDoc!==doc){
+     observer?.disconnect();
+     currentDoc=doc;
+     const link=doc.createElement('link');
+     link.rel='stylesheet';link.href=new URL('../../andika.css',document.baseURI).href;
+     link.addEventListener('load',()=>doc.fonts?.ready.then(fitMessage),{once:true});
+     doc.head.append(link);
+     const style=doc.createElement('style');
+     style.textContent=':root, body, h1, button, input, label, summary, #meldung {font-family:Andika,sans-serif} #meldung {font-size:calc(1rem * var(--reward-type-size,1));overflow-wrap:anywhere} header p {font-size:calc(1rem * var(--reward-type-size,1))} #zaehler {font-size:calc(.88rem * var(--reward-type-size,1));white-space:normal} .stand-zeile {flex-wrap:wrap}';
+     doc.head.append(style);
+     if(embedded&&typeof ResizeObserver==='function'){
+      observer=new ResizeObserver(fitMessage);
+      observer.observe(message);
+     }
+    }
+    const size=Math.max(.8,Math.min(2,Number(section.style.getPropertyValue('--type-size'))||1));
+    doc.documentElement.style.setProperty('--reward-type-size',size);
+    fitMessage();
+   }
+   frame.addEventListener('load',()=>{
+    observer?.disconnect();currentDoc=null;
+    frame.style.removeProperty('--orchestra-message-extra');
+    sync();
+   });
+   new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['style','hidden']});
+   sync();
   }
-  rewardFrame.addEventListener('load',()=>{
-   orchestraSizeObserver?.disconnect();orchestraDoc=null;
-   rewardFrame.style.removeProperty('--orchestra-message-extra');
-   syncOrchestraText();
-  });
-  new MutationObserver(syncOrchestraText).observe(finish,{attributes:true,attributeFilter:['style','hidden']});
+  connectRewardText(rewardFrame,finish,true);
+  connectRewardText(galleryFrame,gallery,false);
   function cancel(){
    if(timer!==null)clearTimeout(timer);
    timer=null;pending=null;

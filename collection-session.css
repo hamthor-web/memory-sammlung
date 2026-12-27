@@ -339,3 +339,7 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 .begleiter-layout #reward-frame[data-picture=orchester] {
  height:calc(70cqw + 114px + var(--orchestra-message-extra,0px));
 }
+
+/* Gallery Aa controls share the reward text setting, outside main. */
+.begleiter-layout #picture-view {grid-template-rows:auto auto minmax(70dvh,1fr)}
+.begleiter-layout #picture-size {width:min(calc(100% - 24px),42rem);margin:8px auto}

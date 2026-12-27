@@ -18,6 +18,11 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   await context.setOffline(true);
   await page.goto(base+'prototypen/begleiter-memory/index.html');
   await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
+  await page.waitForFunction(async()=> (await document.fonts.load('16px Andika','g')).some(font=>font.status==='loaded'));
+  assert.match(await page.locator('#setup').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+  await page.locator('.collection-font-button').click();
+  assert(await page.locator('#setup .size-panel').evaluate(e=>e.open));
+  await page.locator('#setup .size-panel summary').click();
   const currentFrame=async()=>{
    await page.waitForFunction(()=>typeof document.querySelector('#reward-frame').contentWindow?.zeigeNeuesTier==='function');
    return await (await page.locator('#reward-frame').elementHandle()).contentFrame();
@@ -32,6 +37,12 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     startRound();
    },{visibility});
    let frame=await currentFrame();
+   if(stage===1){
+    assert.match(await page.locator('#game').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+    await page.locator('.collection-font-button').click();
+    assert(await page.locator('#game .size-panel').evaluate(e=>e.open));
+    await page.locator('#game .size-panel summary').click();
+   }
    if(visibility==='memory')await page.locator('#ready').click();
    for(let i=0;i<4;i++){
     if(stage===2&&i===3){
@@ -62,7 +73,9 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     const original=await message.evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
     assert.equal(original,16);
     assert.match(await message.evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
-    await page.locator('#finish-size summary').click();
+    await frame.waitForFunction(async()=> (await document.fonts.load('16px Andika','g')).some(font=>font.status==='loaded'));
+    await page.locator('.collection-font-button').click();
+    assert(await page.locator('#finish-size').evaluate(e=>e.open));
     for(let i=0;i<10;i++)await page.locator('#finish-size [aria-label="Schriftgröße vergrößern"]').click();
     await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===32);
     assert(await message.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
@@ -73,6 +86,35 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    }
    console.log('PASS new musician audio context running, original recording started and ended:',stage,visibility);
    await page.locator('#back').click();
+   if(stage===1||stage===2){
+    // Use real navigation and the same top-level Aa button in both gallery pictures.
+    const progress=page.locator('#progress-toggle');
+    for(const [title,id] of [['Das Tierorchester','orchester'],['Die verrückte Maschine','maschine']]){
+     if(await progress.getAttribute('aria-expanded')!=='true')await progress.click();
+     await page.locator('#view-pictures').click();
+     await page.locator('#picture-choices button').filter({hasText:title}).click();
+     const gallery=page.locator('#picture-frame');
+     await page.waitForFunction(()=>document.querySelector('#picture-frame').contentDocument?.getElementById('meldung'));
+     const pic=await (await gallery.elementHandle()).contentFrame();
+     await pic.waitForFunction(()=>getComputedStyle(document.getElementById('meldung')).fontFamily.startsWith('Andika'));
+     await pic.waitForFunction(async()=> (await document.fonts.load('16px Andika','g')).some(font=>font.status==='loaded'));
+     // Title and controls must not fall back to Georgia or system-ui.
+     assert.match(await pic.locator('h1').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+     assert.match(await pic.locator('#ton').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+     await page.locator('.collection-font-button').click();
+     assert(await page.locator('#picture-size').evaluate(e=>e.open));
+     const baseline=await pic.locator('#meldung').evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+     assert.equal(baseline,16);
+     for(let i=0;i<10;i++)await page.locator('#picture-size [aria-label="Schriftgröße vergrößern"]').click();
+     await pic.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===32);
+     assert(await pic.locator('#meldung').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+     await page.screenshot({path:'/tmp/begleiter-layout/gallery-aa-'+id+'-'+visibility+'.png',fullPage:true});
+     await page.locator('#picture-size [data-step="0"]').first().click();
+     await pic.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===16);
+     await page.locator('#picture-size summary').click();
+     await page.locator('#close-picture-view').click();
+    }
+   }
   }
   assert.deepEqual(errors,[]);
   console.log('PASS all ten new musicians start and end offline after automatic correct feedback.');
