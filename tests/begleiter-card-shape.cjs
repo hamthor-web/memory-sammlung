@@ -62,7 +62,12 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     for(const viewport of [{width:360,height:780},{width:412,height:915},{width:915,height:412},{width:1024,height:768}]) {
       await page.setViewportSize(viewport);
       await page.evaluate(()=>{renderSetup();});
-      if(await page.locator('#setup').isVisible()) await page.screenshot({path:'/tmp/begleiter-layout/setup-'+viewport.width+'.png',fullPage:true});
+      if(await page.locator('#setup').isVisible()) {
+        await page.screenshot({path:'/tmp/begleiter-layout/setup-'+viewport.width+'.png',fullPage:true});
+        await page.evaluate(()=>{const e=document.querySelector('#setup');e.style.setProperty('--type-size',2);e.style.setProperty('--field-size',2);});
+        await page.screenshot({path:'/tmp/begleiter-layout/setup-large-'+viewport.width+'.png',fullPage:true});
+        await page.evaluate(()=>{const e=document.querySelector('#setup');e.style.setProperty('--type-size',1);e.style.setProperty('--field-size',1);});
+      }
       for(const size of [1,1.5,2]) for(const count of [4,6,8]) {
         for(const variant of ['articles','mixed','verbs']) {
           await page.evaluate(({size,count,variant})=>{

@@ -126,7 +126,7 @@
    tile(wrapper,trigger,label,document.getElementById(trigger.getAttribute('aria-controls')));
   }
   const progress=document.getElementById('progress-toggle'),wrapper=document.createElement('div'),label=document.createElement('span');
-  label.textContent='Fortschrittsbilder';label.id='begleiter-progress-label';
+  label.textContent='Fortschritts\u00adbilder';label.id='begleiter-progress-label';
   progress.setAttribute('aria-labelledby',label.id);progress.textContent='Auswählen';
   wrapper.append(progress);options.insertBefore(wrapper,options.querySelector('#search-example'));
   // The existing dedicated click handler already opens this dropdown; do not
