@@ -1,3 +1,4 @@
+@import url("andika.css");
 .collection-profile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:#edf4e8;color:#173c2a;font:18px/1.4 system-ui,sans-serif}
 .collection-profile a{color:inherit;font-weight:700;padding:8px}
 dialog.collection-dialog{box-sizing:border-box;width:min(94vw,540px);max-height:90dvh;overflow:auto;padding:24px;border:2px solid #24776b;border-radius:20px;background:#fffdf2;color:#173c2a;font:21px/1.5 system-ui,sans-serif}
@@ -295,4 +296,15 @@ body:has(#startWordMemory) #startWordMemory.banner-button::after {
  .begleiter-layout #game #next.sign-button {
   width:min(100%,calc(416px * var(--field-size,1)));
  }
+}
+
+/* Begleiter: use the same local reading font as the other word games.
+   Keep the illustrations complete, including the search/preview image. */
+body.begleiter-layout,
+body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profile,.collection-save-warning,.begleiter-navigation a,.collection-profile a) {
+ font-family: Andika, sans-serif;
+}
+.begleiter-layout .illustration {object-fit:contain}
+.begleiter-layout #setup .begleiter-tile-art {
+ font-size:calc(clamp(11.52px,2.1vw,16.8px) * var(--type-size,1));
 }

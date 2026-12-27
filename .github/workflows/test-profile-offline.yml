@@ -75,6 +75,7 @@ jobs:
             /tmp/synonym-compare/*.png
             /tmp/word-layout/*.png
             /tmp/property-layout/*.png
+            /tmp/begleiter-layout/*.png
           retention-days: 14
       - name: Check per-child Wunderwesen collection and responsive display
         run: |
