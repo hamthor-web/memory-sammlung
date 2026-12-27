@@ -147,6 +147,22 @@ function openEntries() {
   return entries.slice(0,2);
 }
 
+// The 360 × 360 originals include printed captions. Cover only their
+// description lines, keeping the artwork, title and coloured noun intact.
+function wordImage(data) {
+  const image = `<img src="${data.img}" alt="${data.label}">`;
+  let caption;
+  if (data.img === 'assets/tor-a.jpg') {
+    caption = `<rect x="15" y="321" width="331" height="23" fill="white"/>
+      <text x="180" y="338" textLength="323" lengthAdjust="spacingAndGlyphs">In dieses Tor fliegt beim Fußball der Ball.</text>`;
+  } else if (data.img === 'assets/krone-b.jpg') {
+    caption = `<rect x="34" y="305" width="292" height="41" fill="white"/>
+      <text x="180" y="321" textLength="284" lengthAdjust="spacingAndGlyphs">Die Krone ist der obere Teil eines</text>
+      <text x="180" y="341" textLength="321" lengthAdjust="spacingAndGlyphs">Baumes mit vielen Ästen und Blättern.</text>`;
+  } else return image;
+  return `<span class="word-captioned">${image}<svg viewBox="0 0 360 360" text-anchor="middle">${caption}</svg></span>`;
+}
+
 function renderCompareTray() {
   const tray=document.getElementById('compareTray');
   tray.innerHTML='';
@@ -160,7 +176,7 @@ function renderCompareTray() {
     b.type='button';
     b.className='compare-card';
     b.setAttribute('aria-label',`${entry.c.data.label}. Zum Wegdrehen antippen.`);
-    b.innerHTML=`<img src="${entry.c.data.img}" alt="${entry.c.data.label}">`;
+    b.innerHTML=wordImage(entry.c.data);
     b.onclick=()=>closeCard(entry.el,entry.c);
     tray.appendChild(b);
   });
@@ -227,7 +243,7 @@ function build(saved, repeat) {
     el.innerHTML=`
       <div class="inner">
         <div class="face back"><img src="${backImage}" alt="Kartenrückseite"></div>
-        <div class="face front"><img src="${c.data.img}" alt="${c.data.label}"></div>
+        <div class="face front">${wordImage(c.data)}</div>
         <div class="check">✓</div>
       </div>`;
     el.addEventListener('click',()=>flip(el,c));
@@ -313,6 +329,17 @@ function chooseQuestion(pair) {
   return pair.questions[idx];
 }
 
+// A suspended round stores the sentence itself. Resolve only the three
+// superseded strings without changing the saved answer or drawing a new one.
+function quizText(pair,q) {
+  if(q.answer==='b'){
+    if(pair.id==='bad' && q.text==='Weil es heute so warm ist, gehen die Kinder nachmittags ins Bad.')return pair.questions[2].text;
+    if(pair.id==='bad' && q.text==='Am Wochenende verbringen die Kinder fast den ganzen Nachmittag im Bad.')return pair.questions[3].text;
+    if(pair.id==='fluegel' && q.text==='Im Konzertsaal steht ein großer schwarzer Flügel.')return pair.questions[3].text;
+  }
+  return q.text;
+}
+
 function showQuiz(pair) {
   busy=true;
   const q=pendingQuiz?.question||chooseQuestion(pair);
@@ -320,7 +347,7 @@ function showQuiz(pair) {
   const panel=document.getElementById('panel');
   panel.innerHTML=`
     <h2>Welches Bild passt zu diesem Satz?</h2>
-    <div class="quiztext">${CollectionSession.escape(q.text)}</div>
+    <div class="quiztext">${CollectionSession.escape(quizText(pair,q))}</div>
     <div class="choices" id="choices"></div>
     <div class="feedback" id="feedback"></div>`;
   let answered=false;
@@ -328,7 +355,7 @@ function showQuiz(pair) {
   ['a','b'].forEach(side=>{
     const b=document.createElement('button');
     b.className='choice';
-    b.innerHTML=`<img src="${pair[side].img}" alt="${pair[side].label}">`;
+    b.innerHTML=wordImage(pair[side]);
     b.onclick=()=>{
       if(answered) return;
       if(side===q.answer) {
@@ -364,8 +391,8 @@ function showCollectedPairs(playerIndex) {
     ? pairs.map(pair=>`<article class="collected-pair">
          <h3>${pair.word}</h3>
          <div class="collected-images">
-           <figure><img src="${pair.a.img}" alt="${pair.a.label}"><figcaption>${pair.a.label}</figcaption></figure>
-           <figure><img src="${pair.b.img}" alt="${pair.b.label}"><figcaption>${pair.b.label}</figcaption></figure>
+           <figure>${wordImage(pair.a)}<figcaption>${pair.a.label}</figcaption></figure>
+           <figure>${wordImage(pair.b)}<figcaption>${pair.b.label}</figcaption></figure>
          </div>
        </article>`).join('')
     : '<p>Du hast diesmal kein Paar gesammelt.</p>';

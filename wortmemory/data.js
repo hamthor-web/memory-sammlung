@@ -441,11 +441,11 @@ const PAIRS = [
         "answer": "a"
       },
       {
-        "text": "Weil es heute so warm ist, gehen die Kinder nachmittags ins Bad.",
+        "text": "Heute ist es warm. Die Kinder gehen ins Bad schwimmen.",
         "answer": "b"
       },
       {
-        "text": "Am Wochenende verbringen die Kinder fast den ganzen Nachmittag im Bad.",
+        "text": "Am Wochenende schwimmen die Kinder im Bad um die Wette.",
         "answer": "b"
       }
     ]
@@ -595,7 +595,7 @@ const PAIRS = [
         "answer": "b"
       },
       {
-        "text": "Im Konzertsaal steht ein großer schwarzer Flügel.",
+        "text": "Im Saal steht ein großer schwarzer Flügel.",
         "answer": "b"
       }
     ]

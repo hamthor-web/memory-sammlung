@@ -84,6 +84,50 @@ const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
    assert(board.every(c=>Math.abs(c.w-c.h)<1.1&&c.front==='contain'&&c.back==='contain'));
    console.log('PASS offline word comparison and sentence choice, all 40 motives, square board, Andika, correction and handoff: '+width+'x'+height+' Aa '+zoom+'%');
   }
+  // Resume a predictable two-player deck through the regular menu.
+  const labels=['In dieses Tor fliegt beim Fußball der Ball.','Die Krone ist der obere Teil eines Baumes mit vielen Ästen und Blättern.'];
+  const questions=[
+   ['bad',2,'Heute ist es warm. Die Kinder gehen ins Bad schwimmen.'],
+   ['bad',3,'Am Wochenende schwimmen die Kinder im Bad um die Wette.'],
+   ['fluegel',3,'Im Saal steht ein großer schwarzer Flügel.']
+  ];
+  const pairIds=['tor','krone','bad','fluegel','hahn','birne'];
+  const deck=pairIds.flatMap(pairId=>['a','b'].map(side=>({pairId,side})));
+  for(const [width,height] of [[390,844],[844,390]])for(const zoom of [100,160]){
+   await page.setViewportSize({width,height});
+   await page.goto(base+'index.html?menu=1');
+   await page.evaluate(round=>{if(!MemoryProgress.createStore(localStorage).saveRound('anna','wortmemory',round))throw Error('round missing');},{...original,pairIds,deck,controlZoom:zoom/100});
+   await page.locator('a[href="wortmemory/index.html"]').click();
+   await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();
+   const read=selector=>page.locator(selector+' .word-captioned svg').evaluateAll(nodes=>nodes.map(el=>el.textContent.trim().replace(/\s+/g,' ')));
+   assert.deepEqual(await read('#grid'),labels);
+   for(const i of [0,3])await page.locator('#grid .card').nth(i).click();
+   await page.locator('.compare-card').nth(1).waitFor();
+   await page.evaluate(()=>document.fonts.ready);
+   await page.waitForTimeout(300);
+   assert.deepEqual(await read('#compareTray'),labels);
+   const shot=async name=>{if(process.env.WORD_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.WORD_LAYOUT_SCREENSHOTS+'/'+width+'-'+zoom+'-'+name+'.png'});};
+   await shot('captions');
+   for(let i=0;i<2;i++)await page.locator('.compare-card').first().click();
+   await page.getByRole('button',{name:'Ich bin bereit',exact:true}).click();
+   for(const [id,index,text] of questions){
+    await page.evaluate(({id,index})=>{
+     const pair=PAIRS.find(p=>p.id===id);
+     pendingQuiz={pair,entries:[],question:pair.questions[index]};
+     showQuiz(pair);
+    },{id,index});
+    assert.equal(await page.locator('.quiztext').innerText(),text);
+    assert.equal(await page.evaluate(()=>pendingQuiz.question.answer),'b');
+    assert(await page.locator('.quiztext').evaluate(e=>getComputedStyle(e).fontFamily.startsWith('Andika')&&e.scrollWidth<=e.clientWidth+1));
+    await shot(id+index);
+    await page.locator('.choice').first().click();
+    assert.match(await page.locator('#feedback').innerText(),/Schau noch einmal/);
+    await page.locator('.choice').last().click();
+    assert.match(await page.locator('#feedback').innerText(),/Richtig/);
+    await page.locator('#modal').waitFor({state:'hidden'});
+   }
+   console.log('PASS offline Tor/Krone, Bad 3/4 and Flügel 4',width,height,zoom);
+  }
   assert.deepEqual(errors,[]);
   await context.close();
  }finally{await browser.close();}
