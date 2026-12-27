@@ -19,6 +19,7 @@
    larger.setAttribute('aria-label',label+' vergrößern');
    function apply(){
     view.style.setProperty(property,size/10);
+    if(textSize&&view.id==='start')document.getElementById('puzzleImageDialog').style.setProperty(property,size/10);
     if(textSize&&view.id==='game'){
      for(const dialog of readingDialogs)dialog.style.setProperty(property,size/10);
     }

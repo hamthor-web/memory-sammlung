@@ -122,6 +122,7 @@ function renderQuestion(){
  question.yes.forEach((p,i)=>{if(i)node.append(i===question.yes.length-1?' und ':', ');property(p);});if(question.no.length){node.append(', aber nicht ');question.no.forEach((p,i)=>{if(i)node.append(' oder ');property(p);});}node.append('?');
 }
 function render(){
+ $('game').dataset.stage=stage;
  document.querySelector('.study-help').hidden=stage!=='study';
  $('progress').textContent=`${found.size} von ${field.length} gefunden · ${totalQuestions-used.size} Fragekarten übrig`;$('phase').textContent={study:'Anschauen',choose:'Frage wählen',answer:'Bild finden',wrong:'Noch einmal antippen',handoff:'Weitergeben',success:'In Ruhe lesen',reward:'Animation',finish:'Alle gefunden'}[stage];
  $('ready').hidden=stage!=='study';$('readPrompt').hidden=stage!=='success';$('questionZone').hidden=stage==='study'||stage==='finish';$('cards').classList.toggle('large',field.length>6);
@@ -154,7 +155,9 @@ function openSuccessReading(card){
  image.src=card.image;
  image.alt=card.name+' – '+card.properties.join(', ');
  dialog.showModal();
- $('successReadNext').focus({preventScroll:true});
+ // Keep the heading and complete card visible first, even at 200% Aa.
+ $('successReadTitle').focus({preventScroll:true});
+ dialog.scrollTop=0;
 }
 function answer(c){
  if(stage==='success'){
