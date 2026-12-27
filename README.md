@@ -11,13 +11,13 @@ Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit
 
 Die vier Spiele gehören zum vorgesehenen Veröffentlichungspaket. Der historische Pfad des Begleiter-Memorys bleibt aus Kompatibilitätsgründen bestehen. Die [Gestaltungsfestlegungen vom 27.12.2026](docs/Memory_Gestaltung_2026-12-27.md) gelten für die gesamte Sammlung; die Umsetzung erfolgt schrittweise. Dies ist keine Google-Play-Erstveröffentlichungsfreigabe.
 
-Die aktualisierten Regeln für Profile, Wiederaufnahme, Altbildzuordnung und Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen werden dadurch ergänzt.
+Die aktualisierten Regeln für Profile, Wiederaufnahme, Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen werden dadurch ergänzt.
 
 Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen abgeglichen. Die aktuelle Oberfläche und das Manifest nennen die Sammlung **Lesen mit Memories**. Die eigenständige Android-App verwendet `de.heikeamthor.memoriesammlung`; die Testfassung verwendet `de.heikeamthor.memoriesammlung.test`.
 
 ## Namen und Pflegeorte
 
-[„Verrückt gesucht!“](https://hamthor-web.github.io/Verruecktes_lesen_und_finden/) läuft als Einzelspiel. Alte Runden und Bilder bleiben im Speicher und in den Sicherungen der bisherigen Sammlung. Das Einzelspiel liest diese Daten nicht automatisch.
+[„Verrückt gesucht!“](https://hamthor-web.github.io/Verruecktes_lesen_und_finden/) läuft als Einzelspiel. Die Sicherung der Memory-Sammlung enthält ausschließlich die vier aktuellen Spiele. Das Einzelspiel ist unabhängig.
 
 **Fühlmemory / Fuehlmemory** ist eine ältere Bezeichnung des Eigenschaften-Spiels und des Repositorys. Einige Seitentitel und interne Speicher-/Cache-Namen verwenden diesen Namen weiterhin. Sie wurden bei dieser Dokumentationskorrektur nicht geändert.
 
@@ -54,9 +54,8 @@ Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten.
 
 Alle vier Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
 
-Bisher gemeinsam gespeicherte Fortschrittsbilder werden erst nach ausdrücklicher Auswahl einem Kind zugeordnet. Die ursprünglichen Daten bleiben als Sicherung erhalten. Profile sind lokale Einstellungen und keine geschützten Benutzerkonten; es gibt keine automatische Cloud-Synchronisierung. Schreibfehler im lokalen Speicher werden sichtbar gemeldet.
+Profile sind lokale Einstellungen und keine geschützten Benutzerkonten; es gibt keine automatische Cloud-Synchronisierung. Schreibfehler im lokalen Speicher werden sichtbar gemeldet.
 
-Pfau und Baum sammeln jede fertige Gestaltung als eigene auswählbare Version. Geschichten mit unverändertem Bildablauf zeigen stattdessen die Anzahl der Abschlüsse. Vorhandene Einzelbilder bleiben erhalten und zählen als erster bekannter Abschluss.
 
 Zu zweit gilt in allen Memory-Spielen: Ein Treffer gibt einen Punkt und einen weiteren Zug. Nach einem Fehler bestätigt das nächste Kind die Übergabe mit „Ich bin bereit“. Ergänzende Leseaufgaben dürfen ohne zusätzlichen Punktabzug korrigiert werden.
 
@@ -110,7 +109,7 @@ Karten, Rückseiten und Animationen stammen aus den bereitgestellten Materialien
 
 ## Sicherung und Wiederherstellung
 
-Unter **App verwalten → Sicherung speichern** lassen sich alle Kinderprofile, laufenden Runden und Fortschrittsbilder als JSON-Datei sichern. Die Datei enthält auch die verschiedenen Bildversionen und die Wiederholungszähler. Bitte den erfolgreichen Download beziehungsweise das Speichern auf dem Gerät prüfen und die Datei privat aufbewahren.
+Unter **App verwalten → Sicherung speichern** lassen sich alle Kinderprofile, laufenden Runden und Fortschrittsbilder als JSON-Datei sichern. Die Datei enthält auch die Belohnungsfortschritte und die Wiederholungszähler. Bitte den erfolgreichen Download beziehungsweise das Speichern auf dem Gerät prüfen und die Datei privat aufbewahren.
 
 Auf demselben oder einem anderen Gerät **App verwalten → Sicherung auswählen** öffnen, die Vorschau prüfen und **Profile hinzufügen** wählen. Vorhandene Profile bleiben erhalten; bei Namensgleichheit entsteht beispielsweise „Anna (Sicherung)“. Bereits vorhandene oder bereits importierte unveränderte Profile werden nicht doppelt angelegt. Anschließend **Zu den Spielen** wählen.
 

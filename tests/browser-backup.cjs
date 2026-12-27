@@ -4,42 +4,140 @@ const registry={activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});try{
  const source=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});await source.addInitScript(data=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(data));},registry);
  const p=await source.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(base+'eigenschaften.html');await p.locator('#startGame').click();await p.locator('#ready').click();await p.evaluate(()=>CollectionSession.flush());
- await p.goto(base+'wortmemory/index.html');await p.locator('.mode[data-mode="2"]').click();await p.locator('#wordPairsToggle').click();await p.locator('.count[data-count="6"]').click();await p.locator('#startWordMemory').click();const pair=await p.locator('#grid .card').first().getAttribute('data-pair');await p.locator('#grid [data-pair="'+pair+'"]').nth(0).click();await p.locator('#grid [data-pair="'+pair+'"]').nth(1).click();await p.locator('#choices').waitFor({state:'visible'});const side=await p.evaluate(()=>pendingQuiz.question.answer);await p.locator('#choices .choice').nth(side==='a'?0:1).click();await p.waitForFunction(()=>pendingQuiz===null);await p.locator('#grid .card:not(.matched)').first().click();await p.evaluate(()=>CollectionSession.flush());
- await p.goto(base+'synonymmemory/index.html');await p.locator('[data-mode="1"]').click();await p.locator('#syn-pairs-toggle').click();await p.locator('[data-count="6"]').click();await p.locator('#syn-start').click();await p.locator('#syn-board button').first().click();await p.evaluate(()=>CollectionSession.flush());
+ await p.goto(base+'eigenschaften.html');await p.locator('#startGame').click();await p.locator('#ready').click();await p.evaluate(()=>{
+  CollectionSession.flush();const ids=PROPERTY_PUZZLES.map(p=>p.id),s=PropertyPuzzleStore.createStore(localStorage,ids);
+  for(let i=0;i<2;i++)s.award('anna',{id:'backup-puzzle-'+i,puzzle:ids[0],level:3,complete:true});
+  s.layout('anna',ids[0],Array.from({length:6},()=>({x:0,y:0,placed:true})));
+  s.select('anna',ids[0]);s.award('anna',{id:'backup-puzzle-repeat',puzzle:ids[0],level:2,complete:true});
+  s.layout('anna',ids[0],[{x:10,y:15,placed:false}],PROPERTY_PUZZLES[0].layoutVersion||1);
+ });
+ await p.goto(base+'wortmemory/index.html');await p.locator('.mode[data-mode="2"]').click();await p.locator('#wordPairsToggle').click();await p.locator('.count[data-count="6"]').click();await p.locator('#startWordMemory').click();const pair=await p.locator('#grid .card').first().getAttribute('data-pair');await p.locator('#grid [data-pair="'+pair+'"]').nth(0).click();await p.locator('#grid [data-pair="'+pair+'"]').nth(1).click();await p.locator('#choices').waitFor({state:'visible'});const side=await p.evaluate(()=>pendingQuiz.question.answer);await p.locator('#choices .choice').nth(side==='a'?0:1).click();await p.waitForFunction(()=>pendingQuiz===null);await p.locator('#grid .card:not(.matched)').first().click();await p.evaluate(()=>{
+  CollectionSession.flush();const s=WordTreeStore.createStore(localStorage);
+  for(const tree of WordTreeStore.ids){const total=tree==='rosa'?10:2;for(let i=0;i<total;i++){const r=s.award('anna','backup-tree-'+tree+i,tree);s.seen('anna',r.run);}}
+  s.select('anna','rosa');const r=s.award('anna','backup-tree-repeat','rosa');s.seen('anna',r.run);
+ });
+ await p.goto(base+'synonymmemory/index.html');await p.locator('[data-mode="1"]').click();await p.locator('#syn-pairs-toggle').click();await p.locator('[data-count="6"]').click();await p.locator('#syn-start').click();await p.locator('#syn-board button').first().click();await p.evaluate(()=>{
+  CollectionSession.flush();const s=SynonymSuccess.store;
+  for(let i=0;i<10;i++)s.award('anna',{world:'garden',roundId:'backup-garden-'+i,complete:true});
+  s.select('anna','garden');s.award('anna',{world:'garden',roundId:'backup-garden-repeat',complete:true});
+  for(let i=0;i<3;i++)s.award('anna',{world:'clearing',roundId:'backup-clearing-'+i,complete:true});
+ }); 
+ // Genuine earned Begleiter parts: play two complete machine rounds and one orchestra round.
+ await p.goto(base+'prototypen/begleiter-memory/index.html');await p.locator('#count').click();await p.locator('#count-options [data-value="6"]').click();
+ const beginBegleiter=async()=>{await p.locator('#start').click();await p.locator('#ready').click();};
+ const solveBegleiter=async()=>{
+  for(let i=0;i<6;i++){
+   const answer=await p.evaluate(()=>game.cards.findIndex(card=>!card.done&&matches(game.query,card,game.direction)));
+   assert.ok(answer>=0);await p.locator('#board [data-index="'+answer+'"]').click();await p.locator('#next').click();
+  }
+  await p.locator('#finish').waitFor({state:'visible'});await p.locator('#back').click();
+ };
+ await beginBegleiter();await solveBegleiter();await beginBegleiter();await solveBegleiter();
+ assert.equal(await p.evaluate(()=>progressStage('maschine')),2);
+ // Generate historical orchestra completions through the production reward logic with real card data.
+ await p.evaluate(()=>{
+  const state=checkpoint(),played=readRound();
+  for(let repeat=0;repeat<2;repeat++){
+   for(let i=0;i<10;i++)finishProgress(state,{...played,id:makeId(),picture:'orchester',mode:1,phase:'finish',points:[played.cards.length,0]});
+   restartPicture(state,'orchester');
+  }
+  CollectionSession.save(gameKey,state);
+ });
+ await p.locator('#progress-toggle').click();await p.locator('#choose-picture').click();await p.getByRole('button',{name:/Das Tierorchester/}).click();
+ await beginBegleiter();await solveBegleiter();await beginBegleiter();await p.evaluate(()=>CollectionSession.flush());
  await p.goto(base+'index.html?menu=1');
- const models=require('./fixtures/legacy-search-models.json');
- const legacy=await p.evaluate(models=>{
-   const round=models.pfau.round;
-   if(!CollectionSession.progress.saveRound('anna','verrueckt-gesucht',{round:{deck:['VG-01-01']},activeRewardId:'pfau',reward:{round,progress:1},model:models.pfau}))throw Error('save round');
-   for(const story of ['pfau','baum','knurpsel','rakete','blumenwiese','wundereiche','kinderzimmer','marsmission','baumhaus','unterwasserwelt','matschwiese']){
-     const model=models[story]||{id:story,pictureClass:'reward-picture',round:Array.from({length:10},(_,i)=>({stage:i+1}))};
-     for(let n=0;n<2;n++)if(!CollectionSession.completeReward(story,{runId:story+'-'+n,model,progress:10,date:'2026-11-08T12:00:00Z'}))throw Error('save reward');
-   }
-   const data=JSON.stringify({used:['pfau'],finished:{pfau:{html:'<div class="reward-picture"><svg viewBox="0 0 10 10"><defs><linearGradient id="old-gradient"><stop offset="0" stop-color="red"/></linearGradient></defs><rect width="10" height="10" fill="url(#old-gradient)"/></svg><img src="assets/8aafa03214a7aeb6b644f8e7.png"></div>',date:'alt'}}});
-   localStorage.setItem(MemoryProgress.LEGACY,data);
-   if(!CollectionSession.progress.assignLegacy('ben'))throw Error('legacy');
-   return data;
- },models);
- await p.goto(base+'index.html?menu=1');await p.locator('#manageApp').click();const sourceBefore=await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));p.once('dialog',d=>d.dismiss());await p.locator('#exportBackup').click();assert.equal(await p.locator('#backupDownloadLink').isHidden(),true);p.on('dialog',d=>d.accept());const downloaded=p.waitForEvent('download');await p.locator('#exportBackup').click();const download=await downloaded;assert.match(download.suggestedFilename(),/^Memory-Lesen-Sicherung-\d{4}-\d{2}-\d{2}\.json$/);const text=fs.readFileSync(await download.path(),'utf8'),document=await Backup.parse(text);assert.equal(document.profiles.length,2);assert.deepEqual(await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),sourceBefore);assert.equal(await p.evaluate(()=>localStorage.getItem(MemoryProgress.LEGACY)),legacy);
- const target=await browser.newContext({viewport:{width:320,height:568},serviceWorkers:'block',reducedMotion:'reduce'});await target.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1')){localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'original',profiles:[{id:'original',name:'Anna',level:3,count:12}]}));localStorage.setItem('memory-progress-v1:original',JSON.stringify({rewards:{used:[],finished:{}},rounds:{},sentinel:'keep-original'}));}});
+ const rewardData=await p.evaluate(()=>{
+   const profile=JSON.parse(localStorage.getItem(MemoryProgress.PREFIX+'anna')),b=profile.rounds['begleiter-memory'].state;
+   if(!b.round||b.round.phase!=='search')throw Error('Begleiter round missing');
+   return {propertyPuzzles:profile.propertyPuzzles,wordTrees:profile.wordTrees,synonymSuccess:profile.synonymSuccess,wonderClearing:profile.wonderClearing,begleiter:b};
+ });
+ assert.equal(rewardData.begleiter.completed.maschine.length,2);
+ assert.equal(rewardData.begleiter.completed.orchester.length,1);
+ assert.equal(rewardData.begleiter.pictureCompletions.orchester,2);
+ assert.equal(rewardData.propertyPuzzles.completions[rewardData.propertyPuzzles.selected],1);
+ assert.equal(rewardData.wordTrees.completions.rosa,1);
+ assert.equal(rewardData.synonymSuccess.garden.completions,1);
+ assert.equal(rewardData.wonderClearing.count,3);
+ await p.goto(base+'index.html?menu=1');await p.locator('#manageApp').click();const sourceBefore=await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));p.once('dialog',d=>d.dismiss());await p.locator('#exportBackup').click();assert.equal(await p.locator('#backupDownloadLink').isHidden(),true);p.on('dialog',d=>d.accept());const downloaded=p.waitForEvent('download');await p.locator('#exportBackup').click();const download=await downloaded;assert.match(download.suggestedFilename(),/^Memory-Lesen-Sicherung-\d{4}-\d{2}-\d{2}\.json$/);const text=fs.readFileSync(await download.path(),'utf8'),document=await Backup.parse(text);assert.equal(document.profiles.length,2);
+ const exported=document.profiles.find(p=>p.id==='anna').progress;
+ for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing'])assert.deepEqual(exported[key],rewardData[key],key);
+ assert.deepEqual(exported.rounds['begleiter-memory'].state,rewardData.begleiter);
+ assert.deepEqual(await p.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),sourceBefore);
+ const target=await browser.newContext({viewport:{width:320,height:568},serviceWorkers:'block',reducedMotion:'reduce'});await target.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1')){localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'original',profiles:[{id:'original',name:'Anna',level:3,count:12}]}));localStorage.setItem('memory-progress-v1:original',JSON.stringify({rounds:{},sentinel:'keep-original'}));}});
  const q=await target.newPage();q.on('pageerror',e=>errors.push(e.message));let external=0;q.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:')&&!r.url().startsWith('blob:'))external++;});await q.goto(base+'index.html?menu=1');await q.locator('#manageApp').click();const targetBefore=await q.evaluate(()=>{window.backupOlderProfileStore=MemoryProfiles.createStore(localStorage);return Object.fromEntries(Object.entries(localStorage));});
  q.on('dialog',d=>d.accept());const select=async data=>{const choosing=q.waitForEvent('filechooser');await q.locator('#chooseBackup').click();await (await choosing).setFiles({name:'Memory-Sicherung.json',mimeType:'application/json',buffer:Buffer.from(data)});await q.locator('#backupPreview').waitFor({state:'visible'});};
- await select(text);assert.match(await q.locator('#backupProfiles').innerText(),/Anna → Anna \(Sicherung\)/);assert.deepEqual(await q.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),targetBefore);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await q.locator('#cancelBackup').click();assert.deepEqual(await q.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),targetBefore);
+ await select(text);const preview=await q.locator('#backupProfiles').innerText();assert.match(preview,/Anna → Anna \(Sicherung\)/);
+ for(const label of ['Eigenschaften merken und finden: Spielstand vorhanden · Puzzlebilder: 1, Teile: 2, Abschlüsse: 1','Ein Wort, zwei Bilder: Spielstand vorhanden · Bäume: 4, Belohnungsschritte: 7, Abschlüsse: 1','Garten: 1 von 10, Abschlüsse: 1; Lichtung: 3 von 10, Abschlüsse: 0','Maschine: 2 Belohnungsschritte, Abschlüsse: 0; Tierorchester: 1 Belohnungsschritte, Abschlüsse: 2'])assert.ok(preview.includes(label),label+' missing: '+preview);assert.deepEqual(await q.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),targetBefore);assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await q.locator('#cancelBackup').click();assert.deepEqual(await q.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),targetBefore);
  await select(text);await q.locator('#restoreBackup').click();await q.locator('#backupResult').waitFor({state:'visible'});await q.evaluate(()=>window.backupOlderProfileStore.settings(3,12));const imported=await q.evaluate(()=>JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1')));assert.equal(imported.profiles.length,3);assert.equal(imported.activeId,'original');assert.equal(await q.evaluate(()=>localStorage.getItem('memory-progress-v1:original')),targetBefore['memory-progress-v1:original']);const anna=imported.profiles.find(p=>p.name==='Anna (Sicherung)'),ben=imported.profiles.find(p=>p.name==='Ben');
- for(const original of document.profiles){const actual=original.id==='anna'?anna:ben;const state=await q.evaluate(id=>JSON.parse(localStorage.getItem('memory-progress-v1:'+id)),actual.id);assert.deepEqual(state.rounds,original.progress.rounds);if(original.id==='anna')assert.deepEqual(state.rewards,original.progress.rewards);}
+ for(const original of document.profiles){const actual=original.id==='anna'?anna:ben;const state=await q.evaluate(id=>JSON.parse(localStorage.getItem('memory-progress-v1:'+id)),actual.id);assert.deepEqual(state.rounds,original.progress.rounds);if(original.id==='anna'){for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing'])assert.deepEqual(state[key],original.progress[key],key);}}
  await q.locator('#finishBackup').click();await q.waitForURL(url=>url.searchParams.get('menu')==='1');await q.locator('#manageApp').click();await select(text);assert(await q.locator('#restoreBackup').isHidden());assert.match(await q.locator('#backupSkipped').innerText(),/2 bereits/);await q.locator('#cancelBackup').click();
  const corrupt=JSON.parse(text);corrupt.profiles[0].name='Kaputt';await q.locator('#importBackup').setInputFiles({name:'kaputt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(corrupt))});await q.waitForFunction(()=>document.getElementById('backupStatus').textContent.includes('Prüfsumme'));assert(await q.locator('#backupPreview').isHidden());assert.equal((await q.evaluate(()=>JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1')))).profiles.length,3);
- // Restore and resume on each current game. Older search data was compared above.
+ // Restore and resume on each current game. 
  await q.evaluate(id=>{const p=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1'));p.activeId=id;localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(p));},anna.id);
- for(const entry of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){await q.goto(base+entry);await q.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();if(entry==='eigenschaften.html')assert.equal(await q.locator('#fan .question-card').count()>0,true);if(entry.startsWith('wortmemory')){assert.equal(await q.locator('#grid .card.flipped').count(),3);assert.deepEqual(await q.evaluate(()=>collectedPairs.map(pairs=>pairs.map(pair=>pair.id))),document.profiles[0].progress.rounds.wortmemory.state.collectedPairIds);}if(entry.startsWith('synonymmemory'))assert.equal(await q.locator('#syn-board .tile.open').count(),1);}
- const restoredHTML=await q.evaluate(id=>JSON.parse(localStorage.getItem('memory-progress-v1:'+id)).rewards.finished.pfau.html,ben.id);
- const gradientId=restoredHTML.match(/id="(backup-art-[^"]+)"/)?.[1];
- assert(gradientId);
- assert(restoredHTML.includes('url(#'+gradientId+')'));
- // An attacker can recalculate a checksum: HTML/resource sanitization is still mandatory.
- const attack=JSON.parse(text);attack.profiles[1].progress.rewards.finished.pfau.html='<div class="reward-picture"><img src="https://attacker.invalid/leak.png" onerror="window.backupPwned=1"></div>';delete attack.checksum;attack.checksum=await Backup.digest(attack);await q.goto(base+'index.html?menu=1');await q.locator('#manageApp').click();await q.locator('#importBackup').setInputFiles({name:'fremd.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(attack))});await q.waitForFunction(()=>document.getElementById('backupStatus').textContent.includes('Bildadresse'));assert(await q.locator('#backupPreview').isHidden());assert.equal(external,0);
- const safeAttack=JSON.parse(text);safeAttack.profiles[0].progress.rounds.wortmemory.state.pendingPair=safeAttack.profiles[0].progress.rounds.wortmemory.state.pairIds[0];safeAttack.profiles[0].progress.rounds.wortmemory.state.question={text:'<img src=x onerror=window.backupPwned=1>',answer:'a'};safeAttack.profiles[0].progress.rounds.wortmemory.state.playerNames[0]='<img src=x onerror=alert(1)>';safeAttack.profiles[1].progress.rewards.finished.pfau.html='<div class="reward-picture" id="appManagement"><script>window.backupPwned=1</script><img src="assets/8aafa03214a7aeb6b644f8e7.png" onerror="window.backupPwned=1"><svg onload="window.backupPwned=1"><foreignObject><iframe srcdoc="bad"></iframe></foreignObject></svg></div>';delete safeAttack.checksum;safeAttack.checksum=await Backup.digest(safeAttack);await select(JSON.stringify(safeAttack));await q.locator('#restoreBackup').click();await q.locator('#backupResult').waitFor({state:'visible'});const cleaned=await q.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1')).profiles.find(p=>p.name==='Ben (Sicherung)');return JSON.parse(localStorage.getItem('memory-progress-v1:'+p.id)).rewards.finished.pfau.html;});assert(!/<script|onerror|onload|foreignObject|iframe/i.test(cleaned));assert(!cleaned.includes('id="appManagement"'));assert.equal(await q.evaluate(()=>window.backupPwned),undefined);assert.equal(external,0);assert.deepEqual(errors,[]);
+ for(const entry of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){await q.goto(base+entry);await q.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();if(entry==='eigenschaften.html'){assert.equal(await q.locator('#fan .question-card').count()>0,true);assert.deepEqual(await q.evaluate(()=>PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(p=>p.id)).load(CollectionSession.profile().id)),rewardData.propertyPuzzles);}if(entry.startsWith('wortmemory')){assert.deepEqual(await q.evaluate(()=>WordTreeStore.createStore(localStorage).load(CollectionSession.profile().id)),rewardData.wordTrees);assert.equal(await q.locator('#grid .card.flipped').count(),3);assert.deepEqual(await q.evaluate(()=>collectedPairs.map(pairs=>pairs.map(pair=>pair.id))),document.profiles[0].progress.rounds.wortmemory.state.collectedPairIds);}if(entry.startsWith('synonymmemory')){assert.equal(await q.locator('#syn-board .tile.open').count(),1);const restored=await q.evaluate(()=>SynonymSuccess.store.load(CollectionSession.profile().id));assert.deepEqual(restored.garden,rewardData.synonymSuccess.garden);assert.deepEqual(restored.clearing,rewardData.wonderClearing);}}
+ await q.goto(base+'prototypen/begleiter-memory/index.html');await q.locator('#resume').click();
+ assert.equal(await q.locator('#board .card').count(),6);
+ assert.deepEqual(await q.evaluate(()=>[progressStage('maschine'),progressStage('orchester')]),[2,1]);
+ assert.deepEqual(await q.evaluate(()=>checkpoint().pictureCompletions),rewardData.begleiter.pictureCompletions);
+ // Verify the actual rendered reward pictures, not just stored progress counters.
+ await q.locator('#back').click();await q.locator('#progress-toggle').click();
+ for(const [title,selector,expected] of [
+  ['Die verrückte Maschine','#bauteile > g:visible',2],
+  ['Das Tierorchester','#musikanten .musiker:not([hidden])',10]
+ ]){
+  await q.locator('#view-pictures').click();await q.locator('#picture-choices button').filter({hasText:title}).click();
+  await q.locator('#picture-view').waitFor({state:'visible'});
+  const art=q.frameLocator('#picture-frame');
+  await art.locator(selector).last().waitFor({state:'visible'});
+  assert.equal(await art.locator(selector).count(),expected,title+' rendered stage');
+  if(title.includes('Maschine')){
+   await art.locator('#start:enabled').waitFor({state:'attached'});
+   assert.equal(await art.locator('#stufenstand').textContent(),'2 von 10');
+   assert(await art.locator('#bauteile > g:visible image').first().evaluate(e=>e.getBBox().width>0));
+  }else{
+   assert.equal(await art.locator('#zaehler').textContent(),'10 von 10 Tieren');
+   await art.locator('#musikanten .musiker:not([hidden]) img').last().evaluate(img=>img.decode());
+   assert(await art.locator('#musikanten .musiker:not([hidden]) img').last().evaluate(img=>img.naturalWidth>0));
+  }
+  await q.locator('#close-picture-view').click();
+ }
+ // Resume was checked above; discard only these isolated test rounds to access setup galleries.
+ async function gallerySetup(entry){
+  await q.goto(base+entry);
+  const fresh=q.getByRole('button',{name:'Neue Runde',exact:true});if(await fresh.isVisible())await fresh.click();
+ }
+ await gallerySetup('eigenschaften.html');
+ if(await q.locator('#puzzleSetup').isHidden())await q.locator('#puzzleToggle').click();
+ await q.locator('#puzzleGallery').click();const puzzleChoice=q.locator('#puzzleChoices button:enabled').first();
+ assert.match(await puzzleChoice.textContent(),/1× gelöst/);await puzzleChoice.click();
+ await q.locator('#puzzleImageDialog').waitFor({state:'visible'});
+ const pieces=q.locator('#puzzleImageMount .puzzle-piece');await pieces.first().waitFor();
+ assert.equal(await pieces.count(),2);
+ await q.waitForFunction(()=>document.querySelector('#puzzleImageMount .puzzle-piece')?.hasAttribute('transform'));
+ assert.deepEqual(await pieces.first().evaluate(e=>{const b=e.querySelector('path').getBBox(),m=e.transform.baseVal.getItem(0).matrix;return [Math.round(b.x+m.e),Math.round(b.y+m.f)];}),[10,15],'saved puzzle position');
+ assert(await pieces.first().locator('image').evaluate(async e=>{const image=new Image();image.src=e.getAttribute('href');await image.decode();return image.naturalWidth>0;}));
+ await q.locator('#puzzleImageClose').click();await q.locator('#puzzleDialogClose').click();
+ await gallerySetup('wortmemory/index.html');
+ await q.locator('#wordTreesToggle').click();
+ for(const [title,selector,expected] of [['Herbstbaum','.item.visible',2],['Mondlichtbaum','.item.visible',2],['Rosa Zauberbaum','.item.visible',10],['Erster Zauberbaum','.reward.shown',2]]){
+  await q.locator('#treeGallery').click();await q.locator('#treeChoices button').filter({hasText:title}).click();
+  await q.locator('#treeClose:enabled').waitFor();
+  const art=q.frameLocator('.tree-dialog iframe');
+  assert.equal(await art.locator(selector).count(),expected,title+' rendered stage');
+  await q.locator('#treeClose').click();
+ }
+ await gallerySetup('synonymmemory/index.html');
+ await q.locator('#syn-success-toggle').click();await q.locator('#syn-view-garden').click();
+ const garden=q.frameLocator('#syn-garden-frame');await garden.locator('#garden[data-stage="10"][data-busy="false"]').waitFor({timeout:35000});
+ const motifs=['pot0','snail','flower','mole','frog','house','headstand','gnomes','kite','wurst'];
+ for(let i=0;i<motifs.length;i++)assert(await garden.locator('#'+motifs[i]).evaluate((e,i)=>e.classList.contains(i===0?'grown':'visible'),i),motifs[i]+' rendered');
+ await q.locator('#syn-garden-close').click();await q.locator('#syn-success-toggle').click();await q.locator('#syn-view-clearing').click();
+ const clearing=q.frameLocator('#syn-wonder-frame');await clearing.locator('.creature').last().waitFor();
+ assert.equal(await clearing.locator('.creature').count(),3,'restored clearing creatures');
+ await q.locator('#syn-wonder-close').click();
+ console.log('PASS imported reward galleries rendered: 2 puzzle pieces with saved layout, all four trees, complete garden, 3 clearing creatures, 2 machine parts, full orchestra from prior completions');
+ await q.goto(base+'index.html?menu=1');await q.locator('#manageApp').click();
+ const safeAttack=JSON.parse(text);safeAttack.profiles[0].progress.rounds.wortmemory.state.pendingPair=safeAttack.profiles[0].progress.rounds.wortmemory.state.pairIds[0];safeAttack.profiles[0].progress.rounds.wortmemory.state.question={text:'<img src=x onerror=window.backupPwned=1>',answer:'a'};safeAttack.profiles[0].progress.rounds.wortmemory.state.playerNames[0]='<img src=x onerror=alert(1)>';delete safeAttack.checksum;safeAttack.checksum=await Backup.digest(safeAttack);await select(JSON.stringify(safeAttack));await q.locator('#restoreBackup').click();await q.locator('#backupResult').waitFor({state:'visible'});assert.equal(await q.evaluate(()=>window.backupPwned),undefined);assert.equal(external,0);assert.deepEqual(errors,[]);
  await q.locator('#finishBackup').click();await q.waitForURL(url=>url.searchParams.get('menu')==='1');await q.evaluate(()=>{const p=JSON.parse(localStorage.getItem('fuehlmemory-profiles-v1'));p.activeId=p.profiles.find(p=>p.name==='Anna (Sicherung 2)').id;localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(p));});await q.goto(base+'wortmemory/index.html');await q.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.equal(await q.locator('#panel .quiztext').innerText(),'<img src=x onerror=window.backupPwned=1>');assert.equal(await q.locator('#panel .quiztext img').count(),0);await q.evaluate(()=>showCollectedPairs(0));assert.equal(await q.locator('#panel h2 img').count(),0);assert.equal(await q.evaluate(()=>window.backupPwned),undefined);assert.equal(external,0);assert.deepEqual(errors,[]);
- await target.close();await source.close();console.log('PASS real download/file preview/cancel, additive restore, duplicates/corruption, three exact round resumes, preserved legacy round/reward records and SVG references and malicious HTML/resource protection');
+ await target.close();await source.close();console.log('PASS real download/file preview/cancel, additive restore, duplicates/corruption, four exact round resumes and all current reward records, malicious active round text protection');
 }finally{await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

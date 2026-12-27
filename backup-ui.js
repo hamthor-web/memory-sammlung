@@ -2,7 +2,7 @@
 (function(){
  'use strict';
  const Backup=window.MemoryBackup,host=document.getElementById('appManagement');if(!Backup||!host)return;
- const root=new URL('./',document.currentScript.src),gameRoot=new URL('verrueckt-gesucht/',root);
+ const root=new URL('./',document.currentScript.src);
  const section=document.createElement('section');section.id='backupManagement';section.setAttribute('aria-labelledby','backupTitle');
  section.innerHTML='<h3 id="backupTitle">Sicherung &amp; Wiederherstellung</h3><p>Für Erwachsene: Sichere alle Kinderprofile, laufenden Runden und Fortschrittsbilder in einer Datei.</p><button type="button" id="exportBackup">Sicherung speichern</button><button type="button" id="chooseBackup" aria-describedby="backupFileName">Sicherung auswählen</button><input type="file" id="importBackup" accept=".json,application/json" hidden><p id="backupFileName"></p><p class="backup-note">Die Datei ist unverschlüsselt und enthält Namen und Bilder. Bewahre sie privat auf. Es wird nichts automatisch hochgeladen.</p><p id="backupStatus" role="status" aria-live="polite"></p><a id="backupDownloadLink" hidden>Datei erneut zum Speichern öffnen</a><section id="backupPreview" hidden aria-labelledby="backupPreviewTitle"><h4 id="backupPreviewTitle">Diese Sicherung enthält</h4><p id="backupDate"></p><ul id="backupProfiles"></ul><p id="backupSkipped"></p><p id="backupCleanNotice" hidden></p><p>Vorhandene Profile und Bilder bleiben erhalten. Gleiche Namen erhalten den Zusatz „Sicherung“.</p><button type="button" id="restoreBackup">Profile hinzufügen</button><button type="button" id="cancelBackup">Abbrechen</button></section><section id="backupResult" hidden><p id="backupResultText"></p><button type="button" id="finishBackup">Zu den Spielen</button></section>';
  const closeButton=Array.from(host.children).find(e=>e.tagName==='BUTTON');host.insertBefore(section,closeButton||null);
@@ -13,11 +13,11 @@
  function resource(value){
   const text=String(value).trim();if(/^#[\w:.-]+$/.test(text))return text;
   if(/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(text))return text;
-  let url;try{url=new URL(text,gameRoot);}catch{throw Error('Die Datei enthält eine nicht unterstützte Bildadresse.');}
+  let url;try{url=new URL(text,root);}catch{throw Error('Die Datei enthält eine nicht unterstützte Bildadresse.');}
   if(!['http:','https:'].includes(url.protocol))throw Error('Die Datei enthält eine nicht unterstützte Bildadresse.');
-  const match=url.pathname.match(/(?:^|\/)(verrueckt-gesucht\/)?assets\/([a-zA-Z0-9_./-]+\.(?:png|webp|jpe?g|gif|svg))$/);
-  if(!match||match[2].includes('..'))throw Error('Die Datei enthält eine nicht unterstützte Bildadresse.');
-  const local=match[1]?'verrueckt-gesucht/assets/'+match[2]:url.origin===root.origin&&url.pathname.startsWith(gameRoot.pathname)?'verrueckt-gesucht/assets/'+match[2]:'assets/'+match[2];
+  const match=url.pathname.match(/(?:^|\/)assets\/([a-zA-Z0-9_./-]+\.(?:png|webp|jpe?g|gif|svg))$/);
+  if(!match||match[1].includes('..'))throw Error('Die Datei enthält eine nicht unterstützte Bildadresse.');
+  const local='assets/'+match[1];
   return CollectionSession.resolveAsset(new URL(local,root).href);
  }
  function safeHTML(html){
@@ -42,7 +42,7 @@
  }
  async function download(){
   if(busy||restored)return;reset();lock(true);tell('Die Sicherung wird vorbereitet …');
-  try{CollectionSession.flush();const text=await Backup.create(localStorage),document=await Backup.parse(text);if(!document.profiles.length&&!document.unassignedRewards)throw Error('Es sind noch keine Profile oder Bilder zum Sichern vorhanden.');
+  try{CollectionSession.flush();const text=await Backup.create(localStorage),document=await Backup.parse(text);if(!document.profiles.length)throw Error('Es sind noch keine Profile oder Bilder zum Sichern vorhanden.');
    const filename='Memory-Lesen-Sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json';
    if(window.CollectionNative){const result=await CollectionNative.saveBackup(text,filename);tell(result.cancelled?'Speichern abgebrochen. Deine Spieldaten bleiben erhalten.':'Die Sicherungsdatei wurde am gewählten Speicherort gespeichert.');}
    else{const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),link=$('backupDownloadLink');downloadURL=url;link.href=url;link.hidden=false;link.download=filename;link.click();tell('Die Sicherungsdatei wurde zum Speichern geöffnet. Prüfe bitte im Download-Ordner oder im Speicherdialog deines Geräts, ob sie gespeichert wurde.');}
@@ -53,8 +53,10 @@
   if(busy||restored)return;reset(false);$('backupFileName').textContent=name;const run=generation;lock(true);tell('Die Sicherung wird geprüft …');
   try{if(size>Backup.MAX_BYTES)throw Error('Die Sicherungsdatei darf höchstens 32 MB groß sein.');const document=await Backup.parse(text);const next=await Backup.prepare(localStorage,document,{sanitizeHTML:safeHTML});if(run!==generation)return;plan=next;
    $('backupDate').textContent='Gesichert am '+new Date(next.createdAt).toLocaleString('de-DE');
-   for(const item of next.added){const node=window.document.createElement('li'),r=item.progress.rewards||{finished:{}},entries=Object.values(r.finished),pictures=entries.reduce((n,e)=>n+MemoryProgress.versionsFor(e).length,0),rounds=Object.keys(item.progress.rounds||{}).length;
-    node.textContent=(item.sourceName===item.profile.name?item.profile.name:item.sourceName+' → '+item.profile.name)+': '+pictures+' '+(pictures===1?'Fortschrittsbild':'Fortschrittsbilder')+', '+rounds+' '+(rounds===1?'laufende Runde':'laufende Runden');$('backupProfiles').append(node);
+   for(const item of next.added){const node=window.document.createElement('li'),name=window.document.createElement('strong'),details=window.document.createElement('ul');
+    name.textContent=item.sourceName===item.profile.name?item.profile.name:item.sourceName+' → '+item.profile.name;
+    for(const detail of Backup.preview(item.progress)){const row=window.document.createElement('li');row.textContent=detail;details.append(row);}
+    node.append(name,details);$('backupProfiles').append(node);
    }
    for(const name of next.skipped){const node=window.document.createElement('li');node.textContent=name+' – bereits vorhanden';$('backupProfiles').append(node);}
    $('backupSkipped').textContent=next.skipped.length?next.skipped.length+(next.skipped.length===1?' bereits vorhandenes oder bereits wiederhergestelltes Profil wird ausgelassen.':' bereits vorhandene oder bereits wiederhergestellte Profile werden ausgelassen.'):'';

@@ -1,7 +1,7 @@
 (function(root){
- const KEY='fuehlmemory-profiles-v1',PENDING='memory-profile-delete-pending-v1',ASSIGNMENT='memory-legacy-rewards-owner-v1',LEGACY='verrueckt-gesucht-rewards-v1';
+ const KEY='fuehlmemory-profiles-v1',PENDING='memory-profile-delete-pending-v1';
  function registered(storage,id){try{const raw=storage.getItem(KEY);return raw===null||JSON.parse(raw).profiles.some(p=>p.id===id);}catch{return false;}}
- function recoverDeletion(storage){const id=storage.getItem(PENDING);if(!id)return;const registry=JSON.parse(storage.getItem(KEY)||'null');if(!registry||!Array.isArray(registry.profiles))throw Error('Profilverwaltung nicht verfügbar.');if(!registry.profiles.some(p=>p.id===id)){storage.removeItem('memory-progress-v1:'+id);if(JSON.parse(storage.getItem(ASSIGNMENT)||'null')?.ownerId===id){storage.removeItem(LEGACY);storage.removeItem(ASSIGNMENT);}}storage.removeItem(PENDING);}
+ function recoverDeletion(storage){const id=storage.getItem(PENDING);if(!id)return;const registry=JSON.parse(storage.getItem(KEY)||'null');if(!registry||!Array.isArray(registry.profiles))throw Error('Profilverwaltung nicht verfügbar.');if(!registry.profiles.some(p=>p.id===id)){storage.removeItem('memory-progress-v1:'+id);}storage.removeItem(PENDING);}
  function createStore(storage,makeId=()=>globalThis.crypto.randomUUID()){
   let persistent=true,observedRaw,state={profiles:[],activeId:null};
   // A second window may have restored profiles since this store was created.

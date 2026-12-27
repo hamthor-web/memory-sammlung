@@ -11,11 +11,6 @@ const profileState={profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',
  async function resume(){await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();}
  async function ready(){await page.locator('#collectionDialog').getByRole('button',{name:'Ich bin bereit',exact:true}).click();}
  await page.goto(base+'index.html?menu=1');
- await page.evaluate(()=>localStorage.setItem('verrueckt-gesucht-rewards-v1',JSON.stringify({used:['pfau'],finished:{pfau:{html:'<div>Altes Bild</div>'}}})));
- await page.reload();await page.locator('#legacyOwner').waitFor();assert.equal(await page.locator('#legacyOwner').inputValue(),'');
- await page.locator('#legacyOwner').selectOption('ben');await page.getByRole('button',{name:'Bilder diesem Kind zuordnen'}).click();
- assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('memory-legacy-rewards-owner-v1')).ownerId),'ben');
- console.log('PASS explicit legacy owner selection with untouched backup');
  await page.goto(base+'eigenschaften.html');await page.locator('#modeTwo').click();await page.locator('#duoName1').fill('Ben');await page.locator('#startGame').click();await page.locator('#ready').click();await page.locator('#fan button').last().click();
  let wrong=await page.evaluate(()=>field.find(c=>!E.matches(c,question)).id);await page.locator('#cards [data-id="'+wrong+'"]').click();await page.locator('#wrongContinue').click();
  assert.match(await page.locator('#collectionDialog').innerText(),/Ben/);await page.reload();await resume();assert.match(await page.locator('#collectionDialog').innerText(),/Ben/);await ready();
