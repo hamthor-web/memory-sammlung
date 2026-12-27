@@ -126,7 +126,7 @@
    tile(wrapper,trigger,label,document.getElementById(trigger.getAttribute('aria-controls')));
   }
   const progress=document.getElementById('progress-toggle'),wrapper=document.createElement('div'),label=document.createElement('span');
-  label.textContent='Fortschrittsbilder';label.id='begleiter-progress-label';
+  label.textContent='Fortschritts\u00adbilder';label.id='begleiter-progress-label';
   progress.setAttribute('aria-labelledby',label.id);progress.textContent='Auswählen';
   wrapper.append(progress);options.insertBefore(wrapper,options.querySelector('#search-example'));
   // The existing dedicated click handler already opens this dropdown; do not
@@ -196,10 +196,114 @@
   }
   placeDropdown();
  }
+ // Keep the existing settlement handler as the single source of truth.
+ // A saved hit remains a hit until that handler settles it, including on resume.
+ function alignBegleiterFeedback(){
+  const view=document.getElementById('game'),next=document.getElementById('next'),
+   actions=document.getElementById('round-actions'),board=document.getElementById('board');
+  if(!view||!next||!board||typeof renderGame!=='function'||typeof chooseCard!=='function')return;
+  let timer=null,pending=null;
+  // The orchestra's srcdoc is already prepared during its round. Resume its
+  // WebAudio context directly inside a trusted gesture, before the delayed last
+  // hit can reveal a newly earned musician. This creates no audible source.
+  function primeOrchestra(event){
+   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester')return;
+   const frame=document.getElementById('reward-frame');
+   if(frame?.dataset.picture!=='orchester')return;
+   try{frame.contentWindow?.audioStarten?.();}catch{/* The next real tap can retry once the frame is ready. */}
+  }
+  board.addEventListener('click',primeOrchestra,true);
+  document.getElementById('ready')?.addEventListener('click',primeOrchestra,true);
+  // The earned orchestra is an independent srcdoc, so the surrounding
+  // finish view's Aa custom property cannot inherit across that boundary.
+  const rewardFrame=document.getElementById('reward-frame'),finish=document.getElementById('finish');
+  let orchestraDoc=null,orchestraSizeObserver=null;
+  function fitOrchestraMessage(){
+   if(rewardFrame.dataset.picture!=='orchester')return;
+   const message=orchestraDoc?.getElementById('meldung');
+   if(!message)return;
+   const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height-24));
+   const value=extra+'px';
+   if(rewardFrame.style.getPropertyValue('--orchestra-message-extra')!==value)
+    rewardFrame.style.setProperty('--orchestra-message-extra',value);
+  }
+  function syncOrchestraText(){
+   if(rewardFrame.dataset.picture!=='orchester')return;
+   const doc=rewardFrame.contentDocument,message=doc?.getElementById('meldung');
+   if(!message)return;
+   if(orchestraDoc!==doc){
+    orchestraSizeObserver?.disconnect();
+    orchestraDoc=doc;
+    const link=doc.createElement('link');
+    link.rel='stylesheet';link.href=new URL('../../andika.css',document.baseURI).href;
+    doc.head.append(link);
+    if(typeof ResizeObserver==='function'){
+     orchestraSizeObserver=new ResizeObserver(fitOrchestraMessage);
+     orchestraSizeObserver.observe(message);
+    }
+    doc.fonts?.ready.then(fitOrchestraMessage);
+   }
+   const size=Math.max(.8,Math.min(2,Number(finish.style.getPropertyValue('--type-size'))||1));
+   message.style.fontFamily='Andika, sans-serif';
+   message.style.fontSize=size+'rem';
+   fitOrchestraMessage();
+  }
+  rewardFrame.addEventListener('load',()=>{
+   orchestraSizeObserver?.disconnect();orchestraDoc=null;
+   rewardFrame.style.removeProperty('--orchestra-message-extra');
+   syncOrchestraText();
+  });
+  new MutationObserver(syncOrchestraText).observe(finish,{attributes:true,attributeFilter:['style','hidden']});
+  function cancel(){
+   if(timer!==null)clearTimeout(timer);
+   timer=null;pending=null;
+  }
+  function schedule(){
+   if(view.hidden||document.visibilityState==='hidden'||!game||game.phase!=='hit'){cancel();return;}
+   if(pending?.round===game&&pending.index===game.turned)return;
+   cancel();
+   const token={round:game,index:game.turned};pending=token;
+   timer=setTimeout(()=>{
+    if(pending!==token)return;
+    cancel();
+    if(!view.hidden&&document.visibilityState!=='hidden'&&game===token.round&&game.phase==='hit'&&game.turned===token.index){
+     next.click();
+    }
+   },1500);
+  }
+  const originalRender=renderGame;
+  renderGame=function(){
+   originalRender();
+   if(game.phase==='hit'){
+    next.hidden=true;
+    actions.hidden=true;
+    schedule();
+   }else cancel();
+  };
+  const originalShow=show;
+  show=function(viewName){cancel();originalShow(viewName);};
+  const originalChoose=chooseCard;
+  chooseCard=function(index){
+   const incorrect=game?.phase==='search'&&!game.cards[index]?.done&&
+    game.cards[index]&&!matches(game.query,game.cards[index],game.direction);
+   originalChoose(index);
+   if(incorrect){
+    const card=board.querySelector('.card[data-index="'+index+'"]');
+    card?.classList.add('begleiter-wrong-shake');
+   }
+  };
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='hidden')cancel();
+   else if(!view.hidden&&game?.phase==='hit')schedule();
+  });
+  window.addEventListener('pagehide',cancel);
+  window.addEventListener('pageshow',()=>{if(!view.hidden&&game?.phase==='hit')schedule();});
+ }
  function ready(){rewriteAssets(document);badge();alignBegleiter();
   // Begleiter's existing click starts immediately; restore the finished round's
   // exact settings first, including count when a persisted round was resumed.
   if(/\/prototypen\/begleiter-memory\/(?:index\.html)?$/.test(location.pathname)){
+   alignBegleiterFeedback();
    document.getElementById('again')?.addEventListener('click',()=>{
     if(typeof game==='undefined'||game?.phase!=='finish')return;
     Object.assign(setup,{mode:game.mode,visibility:game.visibility||'memory',variant:game.variant,direction:game.direction,count:game.count});

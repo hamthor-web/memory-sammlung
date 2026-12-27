@@ -97,7 +97,8 @@ async function run(browser, width, height, large){
           assert.equal(await l('feedback').getAttribute('data-kind'),'hit');
           await check('hit '+(i+1),base.stage);
         }
-        await l('next').click();
+        if(demonstrated) await l('next').click();
+        else await page.waitForFunction(()=>game.phase!=='hit');
         if(demonstrated && mode===2 && i+1<count) await l('take-turn').click();
         if(i+1<count) await check('next '+(i+1),base.stage);
       }
