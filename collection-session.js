@@ -203,11 +203,17 @@
    actions=document.getElementById('round-actions'),board=document.getElementById('board');
   if(!view||!next||!board||typeof renderGame!=='function'||typeof chooseCard!=='function')return;
   let timer=null,pending=null;
-  // Unlock audio in the visible parent document, not the hidden reward
-  // iframe. Mobile autoplay policies may otherwise reject the deferred solo.
-  // The same parent-owned context survives a late iframe load during a round.
-  let orchestraAudio=null;
+  // The new animal's original MP3 is played by the visible top-level
+  // document in the actual final card gesture. A running Web Audio context
+  // in a hidden frame was not sufficient on a real Android device.
+  let orchestraAudio=null,rewardMedia=null,recordings=null;
+  function stopRewardMedia(){
+   if(!rewardMedia)return;
+   const {media}=rewardMedia;rewardMedia=null;
+   media.pause();media.removeAttribute('src');media.load();
+  }
   function releaseOrchestraAudio(){
+   stopRewardMedia();
    const context=orchestraAudio;orchestraAudio=null;
    if(context&&context.state!=='closed')context.close().catch(()=>{});
   }
@@ -218,10 +224,28 @@
    if(orchestraAudio.state!=='running'&&orchestraAudio.state!=='closed')orchestraAudio.resume().catch(()=>{});
    return orchestraAudio;
   }
-  // The srcdoc is our own same-origin application, not an external frame.
-  // Its normal gallery keeps its own audio lifecycle; only round rewards
-  // borrow the context allocated by the parent's trusted user gesture.
   window.begleiterRewardAudio=acquireOrchestraAudio;
+  window.begleiterRewardMedia=index=>rewardMedia?.index===index?rewardMedia:null;
+  function playRewardMedia(stage){
+   stopRewardMedia();
+   // The existing, offline embedded recordings are unchanged. Extract only
+   // the ten musician MP3 fields, never the later concert recording.
+   recordings??=Array.from(orchestraDocument.matchAll(/aufnahme: '([A-Za-z0-9+/=]+)'/g),match=>match[1]).slice(0,10);
+   const recording=recordings[stage-1];
+   if(!recording)return;
+   const media=new Audio('data:audio/mpeg;base64,'+recording);
+   media.volume=.75;
+   let started;
+   try{started=Promise.resolve(media.play());}catch(error){started=Promise.reject(error);}
+   // A slow frame can attach after play() has settled; avoid unhandled rejection.
+   started.catch(()=>{});
+   rewardMedia={index:stage-1,media,started};
+  }
+  const originalShowRoundPicture=showRoundPicture;
+  showRoundPicture=function(id,stage){
+   if(id==='orchester'&&game.newPart)playRewardMedia(stage);
+   return originalShowRoundPicture(id,stage);
+  };
   const originalOpenPicture=openPicture;
   openPicture=function(frame,id,stage,embedded=false,newPart=false){
    if(frame.id!=='reward-frame'||id!=='orchester'||!embedded){
@@ -234,25 +258,53 @@
    frame.title=pictures[id].title;
    frame.dataset.picture=id;
    const source=orchestraDocument
-    .replace('if (!audio) {\n    audio = new AudioContext();','if (!audio || audio.state === \'closed\') {\n    audio = new AudioContext();')
+    .replace("if (!audio) {\n    audio = new AudioContext();","if (!audio || audio.state === 'closed') {\n    audio = new AudioContext();")
     .replace('audio = new AudioContext();','audio = window.parent.begleiterRewardAudio() || new AudioContext();')
-    .replace('if (audio.state === \'suspended\') audio.resume().catch(() => {});',
-     'if (audio.state !== \'running\' && audio.state !== \'closed\') audio.resume().catch(() => {});');
+    .replace("if (audio.state === 'suspended') audio.resume().catch(() => {});",
+     "if (audio.state !== 'running' && audio.state !== 'closed') audio.resume().catch(() => {});")
+    .replace("  audioStarten();\n  if (!audio) {",
+     "  const reward = neuHinzugekommen && window.parent.begleiterRewardMedia(index);\n  if (!reward) audioStarten();\n  if (!reward && !audio) {")
+    .replace("  soli.set(index, lauf);\n  aufnahmeLaden(figur)",
+     `  soli.set(index, lauf);
+  if (reward) {
+    const {media,started}=reward;
+    media.muted=!tonAn;
+    const finish=()=>beenden(lauf,true);
+    lauf.quellen.add({stop(){media.removeEventListener('ended',finish);media.pause();}});
+    media.addEventListener('ended',finish,{once:true});
+    started.then(()=>{
+      if(lauf.ende)return;
+      if(media.ended){finish();return;}
+      anzeige(figur.tier+' spielt '+figur.instrument+'.');
+      lauf.aktiv=new Set([index]);
+      markierungen();
+    }).catch(()=>{
+      if(lauf.ende||window.parent.begleiterRewardMedia(index)!==reward)return;
+      beenden(lauf);
+      solo(index); // Existing Web Audio path as a fallback, never duplicate playback.
+    });
+    return;
+  }
+  aufnahmeLaden(figur)`)
+    .replace("  tonAn = !tonAn;",
+     "  tonAn = !tonAn;\n  for(const [index,lauf] of soli) {const reward=lauf.neuHinzugekommen&&window.parent.begleiterRewardMedia(index);if(reward)reward.media.muted=!tonAn;}");
    frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
   };
-  function primeOrchestra(event){
-   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester')return;
-   // On touchscreens pointerup (not pointerdown) grants activation.
-   // A keyboard-activated click also passes through this path.
-   try{acquireOrchestraAudio();}catch{/* The next real tap can retry. */}
-   const frame=document.getElementById('reward-frame');
-   if(frame?.dataset.picture!=='orchester')return;
-   try{frame.contentWindow?.audioStarten?.();}catch{/* The frame may still be loading. */}
+  // Only an earned new orchestra animal needs synchronous final settlement.
+  // Nonfinal cards retain the full "Richtig!" feedback interval. The final
+  // confirmation moves onto the finish screen, which appears with the sound.
+  function settleOrchestraHit(event){
+   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester'||game.phase!=='hit')return;
+   if(game.cards.some((card,i)=>!card.done&&i!==game.turned))return;
+   if(progressStage('orchester')>=10||pendingUnits(checkpoint(),'orchester')<12)return;
+   next.click();
+   if(game.phase==='finish'&&game.newPart){
+    const title=document.getElementById('finish-title');
+    title.textContent='Richtig! '+title.textContent;
+   }
   }
-  for(const type of ['pointerup','click']){
-   board.addEventListener(type,primeOrchestra,true);
-   document.getElementById('ready')?.addEventListener(type,primeOrchestra,true);
-  }
+  board.addEventListener('click',settleOrchestraHit);
+  document.getElementById('resume')?.addEventListener('click',settleOrchestraHit);
   window.addEventListener('pagehide',releaseOrchestraAudio);
   // The gallery is outside main and its independent srcdoc does not inherit
   // the game's font. Share the existing finish text control with the gallery.
