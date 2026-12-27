@@ -9,7 +9,7 @@ Die Test-App heißt „memoriesammlung – Test“ und verwendet `de.heikeamthor
 - Die native Fassung registriert keinen Web-Service-Worker und zeigt keine Browser-Installations-/Updatebuttons. Updates erfolgen über eine neue APK beziehungsweise später den Play Store.
 - Android-Zurück verwendet den vorhandenen Navigationsablauf. Auf der Startseite wird zunächst das oberste Fenster geschlossen, danach die App minimiert. Hintergrundwechsel sichern den Fortschritt; WebView-Timer werden während einer unterbrochenen Activity pausiert.
 - `MemoryDocuments` öffnet `ACTION_CREATE_DOCUMENT` und `ACTION_OPEN_DOCUMENT`. Es werden keine pauschalen Dateisystem- oder Cloud-Zugriffsrechte verlangt. Android bietet die auf dem Gerät eingebundenen Dokumentanbieter an, z. B. lokale Ordner oder OneDrive. Die Auswahl und gegebenenfalls Anmeldung übernimmt der jeweilige Anbieter.
-- Speichern meldet Erfolg erst nach geschlossenem Ausgabestrom; Abbruch verändert die Spieldaten nicht. Inhalte werden auf 32 MB begrenzt. Der Import verwendet dieselbe Prüfsumme, Inhaltsprüfung und ergänzende Wiederherstellung wie die Website.
+- Speichern meldet Erfolg erst nach geschlossenem Ausgabestrom; Abbruch verändert die Spieldaten nicht. Inhalte werden auf 32 MB begrenzt. Der Import verwendet dieselbe Prüfsumme, Inhaltsprüfung und wahlweise ergänzende oder ersetzende Wiederherstellung wie die Website.
 - Externe Website-Links öffnen den Browser, E-Mail öffnet den eingerichteten E-Mail-Client. Nur die in der App verwendete Website und Kontaktadresse sind für die native Linkfunktion freigegeben.
 - Automatische Cloud-/Geräteübertragung der App-Daten ist deaktiviert. Sicherungen werden vom Nutzer ausdrücklich über den Dateidialog veranlasst.
 
@@ -34,7 +34,7 @@ Die Test-APK ist keine signierte Play-Store-Fassung. Produktionssignierung und e
 2. Ersten Start im Flugmodus durchführen, ein Testprofil anlegen und alle vier Spiele starten.
 3. Eine Runde unterbrechen, die App in den Hintergrund legen und erneut öffnen. Danach auch nach vollständigem Beenden erneut öffnen und fortsetzen.
 4. Eine Sicherung lokal speichern, anschließend bei Bedarf OneDrive oder einen anderen eingebundenen Anbieter wählen. Den erfolgreichen Upload im Anbieter prüfen.
-5. Datei wieder auswählen, Vorschau und Abbruch testen; danach Profile ergänzend wiederherstellen und Bilder/Runden prüfen.
+5. Datei wieder auswählen, Vorschau und Abbruch testen; danach Profile ergänzend und bei Namensgleichheit nach Bestätigung ersetzend wiederherstellen und Bilder/Runden prüfen.
 6. Browser-/E-Mail-Links, Zurückgeste, Bildschirmdrehung und Schriftgröße testen.
 7. Ein späteres Test-Update mit derselben Signierung installieren und prüfen, dass alle Daten erhalten bleiben.
 
