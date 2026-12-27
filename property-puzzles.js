@@ -111,8 +111,12 @@
   $('puzzlePreview').replaceChildren();if(chosen&&!$('puzzleSetup').hidden){$('puzzlePreview').append(picture(id,count(s,id)));if(count(s,id)>0){const play=document.createElement('button');play.type='button';play.textContent='Puzzle zusammensetzen';play.onclick=()=>openAssembly(id);$('puzzlePreview').append(play);}}
   for(const [button,value]of [['puzzleManual','choose'],['puzzleRandom','random'],['puzzleResume','resume']])$(button).setAttribute('aria-pressed',String(mode===value));
  }
- function choose(id){if(!owner()||!store.select(owner(),id))return;mode='resume';$('puzzleDialog').close();refresh();}
- function open(kind){
+ function choose(id){if(!owner()||!store.select(owner(),id))return;mode='resume';CollectionNavigation.closeChoice();refresh();}
+ function open(kind,update=false){
+  const trigger=$({choose:'puzzleManual',resume:'puzzleResume',gallery:'puzzleGallery'}[kind]);
+  if(!update&&!CollectionNavigation.toggleChoice(trigger,$('puzzleDialog')))return;
+  const focused=$('puzzleChoices').querySelector(':focus');
+  const index=focused?[...$('puzzleChoices').children].indexOf(focused):-1;
   view=kind;const s=state(),grid=$('puzzleChoices');grid.replaceChildren();
   $('puzzleDialogTitle').textContent=kind==='gallery'?'Meine Puzzle':kind==='resume'?'Welches Puzzle möchtest du fertigstellen?':'Welches Puzzle möchtest du wählen?';
   $('puzzleDialogHint').textContent=kind==='gallery'?'Öffne deine gesammelten Teile und setze dein Puzzle zusammen.':kind==='resume'?'Deine Teile und dein Legestand bleiben erhalten.':'Nach jeder fertigen Runde bekommst du neue Teile zum Puzzeln.';
@@ -124,8 +128,7 @@
    else{card.disabled=false;card.setAttribute('aria-pressed',String(s.selected===p.id));card.onclick=()=>{if(kind==='resume'){openAssembly(p.id);}else choose(p.id);};}
    grid.append(card);
   }
-  if(!$('puzzleDialog').open)$('puzzleDialog').showModal();
-  $('puzzleDialog').scrollTop=0;$('puzzleDialogTitle').tabIndex=-1;$('puzzleDialogTitle').focus({preventScroll:true});
+  if(update&&index>=0)grid.children[index]?.focus({preventScroll:true});
  }
   function begin(previousPuzzle){
   if(duo||!owner())return null;const s=state();let id=s.selected;
@@ -147,9 +150,9 @@
   refresh();if(receipt.total&&!alreadyAwarded)window.CollectionRewardSound?.playPreview();return true;
  }
  $('puzzleManual').onclick=()=>{mode='choose';refresh();open('choose');};
- $('puzzleRandom').onclick=()=>{if(!owner())return;const id=random(state());if(store.select(owner(),id)){mode='random';refresh();}};
+ $('puzzleRandom').onclick=()=>{CollectionNavigation.closeChoice(false);if(!owner())return;const id=random(state());if(store.select(owner(),id)){mode='random';refresh();}};
  $('puzzleResume').onclick=()=>{mode='resume';refresh();open('resume');};
- $('puzzleGallery').onclick=()=>open('gallery');$('puzzleDialogClose').onclick=()=>$('puzzleDialog').close();$('puzzleImageClose').onclick=()=>{$('puzzleImageDialog').close();refresh();if($('puzzleDialog').open)open(view);};
+ $('puzzleGallery').onclick=()=>open('gallery');$('puzzleDialogClose').onclick=()=>CollectionNavigation.closeChoice();$('puzzleImageClose').onclick=()=>{$('puzzleImageDialog').close();refresh();if(!$('puzzleDialog').hidden)open(view,true);};
  $('puzzleImageDialog').addEventListener('close',()=>window.CollectionRewardSound?.stop());
  $('puzzleMenu').onclick=()=>{reset();window.scrollTo({top:0,behavior:'instant'});};
  window.PropertyPuzzles={refresh,begin,complete,picture};refresh();

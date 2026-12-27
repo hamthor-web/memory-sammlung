@@ -56,3 +56,7 @@
 .puzzle-table--preview .puzzle-picture{width:100%;border-radius:12px}
 #puzzleChoices .puzzle-choice,.puzzle-completed-preview{touch-action:pan-y}
 .puzzle-completed-preview{pointer-events:none}
+#puzzleDialog {width:100%;min-width:0;overflow-wrap:anywhere;max-height:70dvh}
+#puzzleDialogTitle {margin-top:0}
+#puzzleSetup > .setting-options {grid-template-columns:minmax(0,1fr)}
+#puzzleSetup > .setting-options > button {scroll-margin-top:8px}
