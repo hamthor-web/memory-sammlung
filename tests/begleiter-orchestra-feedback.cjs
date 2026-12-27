@@ -15,17 +15,22 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    let gesture=null;
    window.__rewardPlays=[];
    window.addEventListener('click',event=>{
-    if(event.isTrusted)gesture=event;
+    if(event.isTrusted){
+     // The original card DOM node is replaced during chooseCard().
+     // Snapshot its actual composed path BEFORE any game handler runs.
+     const card=event.composedPath().find(node=>node instanceof Element&&node.matches('#board .card'));
+     gesture={event,index:card?Number(card.dataset.index):null};
+    }
    },true);
    window.addEventListener('click',event=>{
-    if(event===gesture)gesture=null;
+    if(event===gesture?.event)gesture=null;
    });
    const play=HTMLMediaElement.prototype.play;
    HTMLMediaElement.prototype.play=function(){
     if(this.src.startsWith('data:audio/mpeg;base64,')){
-     window.__rewardPlays.push({trustedCard:!!gesture?.target.closest('#board .card'),
-      active:navigator.userActivation.isActive, parent:this.ownerDocument===document,
-      visible:!document.getElementById('finish')?.hidden});
+     window.__rewardPlays.push({trustedCard:gesture?.index!=null&&gesture.event.isTrusted&&gesture.event.eventPhase!==Event.NONE,
+      cardIndex:gesture?.index??null,active:navigator.userActivation.isActive, parent:this.ownerDocument===document,
+      visible:!document.getElementById('finish')?.hidden,muted:this.muted});
     }
     return play.call(this);
    };
@@ -69,6 +74,8 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await page.locator('#game .size-panel summary').click();
    }
    if(visibility==='memory')await page.locator('#ready').tap();
+   let lastAnswer;
+   const playsBefore=await page.evaluate(()=>window.__rewardPlays.length);
    for(let i=0;i<4;i++){
     if(stage===2&&i===3){
      // A reloaded game creates a fresh frame; the final real tap must play there, too.
@@ -77,6 +84,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     }
     const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
     assert(answer>=0);
+    lastAnswer=answer;
     const card=page.locator('#board [data-index="'+answer+'"]');
     if(stage<=2)await card.tap();else await card.click();
     if(i<3){
@@ -86,18 +94,28 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
      // No timeout or extra musician tap: finish before the real click returns.
      assert.equal(await page.evaluate(()=>game.phase),'finish');
      assert.match(await page.locator('#finish-title').textContent(),/^Richtig!/);
+     assert(await page.locator('#finish-title').isVisible());
     }
    }
    assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
    assert.equal(await page.evaluate(()=>game.newPart),true);
-   assert.deepEqual(await page.evaluate(()=>window.__rewardPlays.at(-1)),{trustedCard:true,active:true,parent:true,visible:true});
+   assert.deepEqual(await page.evaluate(()=>window.__rewardPlays.at(-1)),{trustedCard:true,cardIndex:lastAnswer,active:true,parent:true,visible:true,muted:stage===4});
+   assert.equal(await page.evaluate(()=>window.__rewardPlays.length),stage===2?1:playsBefore+1);
    const index=stage-1;
    frame=await currentFrame();
    await page.waitForFunction(i=>{
     const entry=window.begleiterRewardMedia(i),media=entry?.media;
-    return media&&!media.paused&&media.currentTime>.1&&media.duration>0&&!media.muted&&media.volume>0;
+    return media&&!media.paused&&media.currentTime>.1&&media.duration>0&&media.volume>0;
    },index,{timeout:12000});
    assert(await frame.locator('#musikanten .musiker').nth(index).evaluate(e=>e.classList.contains('spielt')));
+   assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i).media.muted,index),stage===4);
+   if(stage===3||stage===4){
+    // Toggle the actual visible orchestra control during playback. Stage 4
+    // must inherit the mute state BEFORE the next media.play() call.
+    await frame.locator('#ton').click();
+    assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i).media.muted,index),stage===3);
+    assert.equal(await frame.locator('#ton').getAttribute('aria-pressed'),String(stage===4));
+   }
    await page.waitForFunction(i=>window.begleiterRewardMedia(i)?.media.ended,index,{timeout:30000});
    await frame.waitForFunction(i=>!soli.has(i),index,{timeout:5000});
    if(stage===1){
@@ -159,6 +177,36 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     }
    }
   }
+  // Two extra real completed rounds after restarting a finished picture:
+  // direct tap of the newly playing musician must stop native media first;
+  // leaving the next picture during playback must release it.
+  for(let stage=1;stage<=2;stage++){
+   await page.evaluate(()=>{
+    selectPicture('orchester');
+    Object.assign(setup,{mode:1,visibility:'open',variant:'mixed',direction:'word',count:4});
+    startRound();
+   });
+   const frame=await currentFrame();
+   for(let i=0;i<4;i++){
+    const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
+    await page.locator('#board [data-index="'+answer+'"]').tap();
+    if(i<3)await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+   }
+   const index=stage-1;
+   await page.waitForFunction(i=>window.begleiterRewardMedia(i)?.media.currentTime>.1,index);
+   await page.evaluate(i=>{window.__lastNative=window.begleiterRewardMedia(i).media;},index);
+   if(stage===1){
+    await frame.locator('#musikanten .musiker').nth(index).tap();
+    assert(await page.evaluate(()=>window.__lastNative.paused));
+    await frame.waitForFunction(i=>audio?.state==='running'&&[...soli.get(i)?.quellen||[]].some(q=>q.buffer?.duration>0),index);
+    assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
+   }
+   await page.locator('#back').click();
+   assert(await page.evaluate(()=>window.__lastNative.paused));
+   assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i),index),null);
+   assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
+  }
+  console.log('PASS mute before play, no duplicate native play, manual switch and navigation stop, one reward per round.');
   assert.deepEqual(errors,[]);
   console.log('PASS all ten new musicians start and end offline after automatic correct feedback.');
  }finally{await browser.close();}
