@@ -129,16 +129,17 @@
   checkUnchanged();
   const retired=plan.added.filter(p=>p.replaceId).map(p=>p.replaceId);
   if(!plan.added.length)return {added:0,replaced:0,skipped:plan.skipped.length};
-  let committed=false;const ids=plan.added.map(p=>p.profile.id),written=[];
+  let committed=false;const ids=plan.added.map(p=>p.profile.id),written=[],journal=JSON.stringify({ids,retired});
   try{
    for(const id of ids)if(storage.getItem(Progress.PREFIX+id)!==null)fail();
-   storage.setItem(JOURNAL,JSON.stringify({ids,retired}));
+   storage.setItem(JOURNAL,journal);
    for(const item of plan.added){storage.setItem(Progress.PREFIX+item.profile.id,JSON.stringify(item.progress));written.push(item.profile.id);}
    checkUnchanged();
+   if(storage.getItem(JOURNAL)!==journal||plan.added.some(item=>storage.getItem(Progress.PREFIX+item.profile.id)!==JSON.stringify(item.progress)))fail('Die Wiederherstellung wurde in einem anderen Fenster unterbrochen.');
    storage.setItem(PROFILE_KEY,JSON.stringify(plan.after));committed=true;
-  }catch(error){if(!committed){for(const id of written)try{storage.removeItem(Progress.PREFIX+id);}catch{}try{storage.removeItem(JOURNAL);}catch{};}throw Error('Die Wiederherstellung konnte nicht gespeichert werden. Vorhandene Profile und Bilder bleiben erhalten. Bitte die Datei erneut auswählen und freien Speicher prüfen.');}
+  }catch(error){if(!committed){for(const id of written)try{storage.removeItem(Progress.PREFIX+id);}catch{}try{if(storage.getItem(JOURNAL)===journal)storage.removeItem(JOURNAL);}catch{};}throw Error('Die Wiederherstellung konnte nicht gespeichert werden. Vorhandene Profile und Bilder bleiben erhalten. Bitte die Datei erneut auswählen und freien Speicher prüfen.');}
   // The registry is now committed. If cleanup is interrupted, recover() removes only non-visible IDs.
-  try{recover(storage);}catch{}
+  try{if(storage.getItem(JOURNAL)===journal)recover(storage);}catch{}
   return {added:ids.length-retired.length,replaced:retired.length,skipped:plan.skipped.length};
  }
  // Summary of the portable profile, not just the retired search-game gallery.
