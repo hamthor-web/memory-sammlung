@@ -320,5 +320,14 @@ body.andika-ui :is(.tree-dialog-top button,.tree-loading,.collection-profile a) 
 /* Keep the two original square reading cards completely in view in short landscape layouts. */
 @media (orientation:landscape) and (max-height:520px) {
   .compare-card {width:min(calc((94vw - 12px) / 2),360px,calc(100dvh - 42px));}
-  .choices {width:min(100%,calc(100dvh * 1.18));}
+  #panel:has(.choices) {
+    display:grid;
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:10px 16px;
+    align-items:center;
+  }
+  #panel:has(.choices) h2 {grid-column:1/-1;margin:0;font-size:calc(clamp(1.25rem,3vw,1.5rem) * var(--control-zoom));}
+  #panel:has(.choices) .quiztext {overflow-wrap:anywhere;}
+  #panel:has(.choices) .choices {width:100%;margin:0;}
+  #panel:has(.choices) .feedback {grid-column:1/-1;margin:0;}
 }

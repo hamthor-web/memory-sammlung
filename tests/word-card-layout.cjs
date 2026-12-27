@@ -69,6 +69,10 @@ const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
    const quiz=await page.locator('.quiztext').evaluate(el=>({font:getComputedStyle(el).fontFamily,size:parseFloat(getComputedStyle(el).fontSize),sw:el.scrollWidth,cw:el.clientWidth}));
    assert.match(quiz.font,/^Andika/);assert(quiz.size>=17*zoom/100&&quiz.sw<=quiz.cw+1);
    const panel=await page.locator('#panel').evaluate(el=>({sw:el.scrollWidth,cw:el.clientWidth}));assert(panel.sw<=panel.cw+1);
+   if(width>height&&height<=520){
+    const bounds=await page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();return {sentenceRight:r('.quiztext').right,choiceLeft:r('.choices').left};});
+    assert(bounds.sentenceRight<=bounds.choiceLeft+1,'short landscape must place sentence beside pictures');
+   }
    if(process.env.WORD_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.WORD_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'-quiz.png'});
    const answer=await page.evaluate(()=>pendingQuiz.question.answer);
    await page.locator('.choice').nth(answer==='a'?1:0).click();
