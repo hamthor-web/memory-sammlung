@@ -7,8 +7,16 @@ const hits=['hit0','snail-hit','flower-hit','mole-hit','frog-hit','house-hit','h
  await ctx.addInitScript(()=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',name:'Ben',level:1,count:6}],activeId:'anna'}));});
  const garden=(n,fresh=false)=>base+'synonymmemory/verrueckter-garten/index.html?integrated=1&count='+n+(fresh?'&new=1':'');
  const check=async (target,n)=>{await target.locator('#garden[data-stage="'+n+'"][data-busy="false"]').waitFor({timeout:35000});for(let i=0;i<motifs.length;i++){assert.equal(await target.locator('#'+motifs[i]).evaluate((e,i)=>e.classList.contains(i===0?'grown':'visible'),i),i<n,motifs[i]+' stage '+n);assert.equal(await target.locator('#'+hits[i]).evaluate(e=>e.hidden),i>=n,'hit '+hits[i]+' stage '+n);}
+  assert.equal(await target.locator('#hint').innerText(),n?'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.':'Hier wächst dein verrückter Garten.');
   for(const id of ['unlock','next','reset'])assert(await target.locator('#'+id).evaluate(e=>e.hidden),'prototype control '+id);};
  for(let n=0;n<=10;n++){await page.goto(garden(n));await check(page,n);}
+ // Standalone preview must not reveal the names of the next locked motifs either.
+ await page.goto(base+'synonymmemory/verrueckter-garten/index.html');
+ for(let n=0;n<=10;n++){
+  await page.evaluate(n=>{stage=n;busy=false;sync();},n);
+  assert.equal(await page.locator('#hint').innerText(),n?'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.':'Tippe auf den Garten.');
+ }
+ await page.goto(garden(10));await check(page,10);
  // Exact hit only; free field and the hidden demo controls cannot unlock a motif.
  await page.locator('#garden').click({position:{x:10,y:10}});assert.equal(await page.locator('#garden').getAttribute('data-stage'),'10');
  await page.goto(garden(6));await check(page,6);await page.locator('#next').evaluate(e=>e.click());await check(page,6);
