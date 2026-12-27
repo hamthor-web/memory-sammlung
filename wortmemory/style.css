@@ -334,3 +334,13 @@ body.andika-ui :is(.tree-dialog-top button,.tree-loading,.collection-profile a) 
 #treeChoice > .setting-options {grid-template-columns:minmax(0,1fr)}
 #treeOptions h3 {margin:0 0 .5em;overflow-wrap:anywhere}
 #treeChoice > .setting-options > button {scroll-margin-top:8px}
+
+/* Keep each caption in the same square coordinate system as its image. */
+.word-captioned {display:block;position:relative;width:100%;height:100%}
+.word-captioned svg {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  font:700 18px Andika,sans-serif;
+}
+.choice .word-captioned {position:absolute;inset:6px;width:auto;height:auto}
+.choice .word-captioned img {inset:0;width:100%;height:100%}
+.collected-images .word-captioned {height:auto;aspect-ratio:1}
