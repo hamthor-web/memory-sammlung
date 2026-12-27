@@ -53,8 +53,10 @@
   if(busy||restored)return;reset(false);$('backupFileName').textContent=name;const run=generation;lock(true);tell('Die Sicherung wird geprüft …');
   try{if(size>Backup.MAX_BYTES)throw Error('Die Sicherungsdatei darf höchstens 32 MB groß sein.');const document=await Backup.parse(text);const next=await Backup.prepare(localStorage,document,{sanitizeHTML:safeHTML});if(run!==generation)return;plan=next;
    $('backupDate').textContent='Gesichert am '+new Date(next.createdAt).toLocaleString('de-DE');
-   for(const item of next.added){const node=window.document.createElement('li'),r=item.progress.rewards||{finished:{}},entries=Object.values(r.finished),pictures=entries.reduce((n,e)=>n+MemoryProgress.versionsFor(e).length,0),rounds=Object.keys(item.progress.rounds||{}).length;
-    node.textContent=(item.sourceName===item.profile.name?item.profile.name:item.sourceName+' → '+item.profile.name)+': '+pictures+' '+(pictures===1?'Fortschrittsbild':'Fortschrittsbilder')+', '+rounds+' '+(rounds===1?'laufende Runde':'laufende Runden');$('backupProfiles').append(node);
+   for(const item of next.added){const node=window.document.createElement('li'),name=window.document.createElement('strong'),details=window.document.createElement('ul');
+    name.textContent=item.sourceName===item.profile.name?item.profile.name:item.sourceName+' → '+item.profile.name;
+    for(const detail of Backup.preview(item.progress)){const row=window.document.createElement('li');row.textContent=detail;details.append(row);}
+    node.append(name,details);$('backupProfiles').append(node);
    }
    for(const name of next.skipped){const node=window.document.createElement('li');node.textContent=name+' – bereits vorhanden';$('backupProfiles').append(node);}
    $('backupSkipped').textContent=next.skipped.length?next.skipped.length+(next.skipped.length===1?' bereits vorhandenes oder bereits wiederhergestelltes Profil wird ausgelassen.':' bereits vorhandene oder bereits wiederhergestellte Profile werden ausgelassen.'):'';

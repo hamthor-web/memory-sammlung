@@ -120,5 +120,31 @@
   }catch(error){if(!committed){for(const id of written)try{storage.removeItem(Progress.PREFIX+id);}catch{}try{storage.removeItem(JOURNAL);}catch{};}throw Error('Die Wiederherstellung konnte nicht gespeichert werden. Vorhandene Profile und Bilder bleiben erhalten. Bitte freien Speicher prüfen und die Datei erneut auswählen.');}
   try{storage.removeItem(JOURNAL);}catch{}return {added:ids.length,skipped:plan.skipped.length};
  }
- return {FORMAT,MAX_BYTES,PROFILE_KEY,JOURNAL,create,parse,prepare,apply,recover,digest};
+ // Summary of the portable profile, not just the retired search-game gallery.
+ function preview(progress){
+  const n=v=>Number.isSafeInteger(v)&&v>0?v:0;
+  const sum=values=>values.reduce((a,b)=>a+n(b),0);
+  const rounds=progress.rounds||{},p=progress.propertyPuzzles||{},w=progress.wordTrees||{},b=rounds['begleiter-memory']?.state||{};
+  const keys=(...objects)=>[...new Set(objects.flatMap(o=>Object.keys(o||{})))];
+  const puzzles=keys(p.pieces,p.completions,p.cycleCompleted,p.layouts);
+  const trees=['herbst','mond','rosa','zauber'];
+  const puzzleDone=id=>n(p.completions?.[id]??Number(p.cycleCompleted?.[id]??(p.pieces?.[id]===6&&p.layouts?.[id]?.filter(x=>x.placed).length===6)));
+  const treeDone=id=>n(w.completions?.[id]??Number(w.counts?.[id]===10));
+  const parts=(id)=>Array.isArray(b.completed?.[id])?b.completed[id].length:0;
+  const begDone=id=>n(b.pictureCompletions?.[id]??Number(parts(id)===10));
+  const world=(label,v)=>label+': '+n(v?.count)+' von 10, Abschlüsse: '+n(v?.completions??Number(v?.count===10));
+  const line=(label,game,detail,hasRound=!!rounds[game])=>label+': '+(hasRound?'Spielstand vorhanden':'kein laufender Spielstand')+' · '+detail;
+  const puzzleImages=puzzles.filter(id=>n(p.pieces?.[id])||puzzleDone(id)).length;
+  const treeImages=trees.filter(id=>n(w.counts?.[id])||treeDone(id)).length;
+  const result=[
+   line('Eigenschaften merken und finden','eigenschaften','Puzzlebilder: '+puzzleImages+', Teile: '+sum(puzzles.map(id=>p.pieces?.[id]))+', Abschlüsse: '+sum(puzzles.map(puzzleDone))),
+   line('Ein Wort, zwei Bilder','wortmemory','Bäume: '+treeImages+', Belohnungsschritte: '+sum(trees.map(id=>w.counts?.[id]))+', Abschlüsse: '+sum(trees.map(treeDone))),
+   line('Zwei Wörter, eine Sache','synonymmemory',world('Garten',progress.synonymSuccess?.garden)+'; '+world('Lichtung',progress.wonderClearing)),
+   line('Wörter und ihre Begleiter','begleiter-memory',['maschine','orchester'].map((id,i)=>(i?'Tierorchester':'Maschine')+': '+parts(id)+' Belohnungsschritte, Abschlüsse: '+begDone(id)).join('; '),!!b.round&&b.round.phase!=='finish')
+  ];
+  const entries=Object.values(progress.rewards?.finished||{}),legacyPictures=entries.reduce((a,e)=>a+Progress.versionsFor(e).length,0);
+  if(legacyPictures||rounds['verrueckt-gesucht']||progress.synonymSuccess?.house)result.push('Ältere Daten: '+legacyPictures+' Galeriebilder'+(rounds['verrueckt-gesucht']?', Spielstand Verrückt gesucht':'')+(progress.synonymSuccess?.house?', früheres Märchenhaus':''));
+  return result;
+ }
+ return {FORMAT,MAX_BYTES,PROFILE_KEY,JOURNAL,create,parse,prepare,apply,recover,digest,preview};
 });
