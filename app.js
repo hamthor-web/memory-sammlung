@@ -155,7 +155,9 @@ function openSuccessReading(card){
  image.src=card.image;
  image.alt=card.name+' – '+card.properties.join(', ');
  dialog.showModal();
- $('successReadNext').focus({preventScroll:true});
+ // Keep the heading and complete card visible first, even at 200% Aa.
+ $('successReadTitle').focus({preventScroll:true});
+ dialog.scrollTop=0;
 }
 function answer(c){
  if(stage==='success'){

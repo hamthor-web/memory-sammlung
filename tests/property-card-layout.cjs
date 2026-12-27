@@ -77,11 +77,20 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   await page.locator('#successReadImage').evaluate(i=>i.decode());
   await fonts(['#successReading','#successReadTitle','#successReadHint','#successReadNext']);
   const dialog=await page.evaluate(()=>{
-   const d=document.getElementById('successReading'),i=document.getElementById('successReadImage'),b=document.getElementById('successReadNext'),l=b.querySelector('.banner-label'),r=i.getBoundingClientRect(),lr=l.getBoundingClientRect(),br=b.getBoundingClientRect();
-   return {fit:getComputedStyle(i).objectFit,nw:i.naturalWidth,nh:i.naturalHeight,w:r.width,h:r.height,scroll:d.scrollWidth,client:d.clientWidth,labelLeft:lr.left,labelRight:lr.right,buttonLeft:br.left,buttonRight:br.right};
+   const d=document.getElementById('successReading'),i=document.getElementById('successReadImage'),b=document.getElementById('successReadNext'),l=b.querySelector('.banner-label'),r=i.getBoundingClientRect(),lr=l.getBoundingClientRect(),br=b.getBoundingClientRect(),dr=d.getBoundingClientRect(),tr=document.getElementById('successReadTitle').getBoundingClientRect();
+   return {fit:getComputedStyle(i).objectFit,nw:i.naturalWidth,nh:i.naturalHeight,w:r.width,h:r.height,scroll:d.scrollWidth,client:d.clientWidth,labelLeft:lr.left,labelRight:lr.right,buttonLeft:br.left,buttonRight:br.right,scrollTop:d.scrollTop,dialogTop:dr.top,dialogBottom:dr.bottom,titleTop:tr.top,imageTop:r.top,imageBottom:r.bottom,labelTop:lr.top,labelBottom:lr.bottom,buttonTop:br.top,buttonBottom:br.bottom,scrollable:d.scrollHeight>d.clientHeight+3};
   });
-  assert(dialog.fit==='contain'&&dialog.nw===1448&&dialog.nh===1086&&dialog.w>0&&dialog.h>0&&dialog.scroll<=dialog.client+3&&dialog.labelLeft>=dialog.buttonLeft-1&&dialog.labelRight<=dialog.buttonRight+1,JSON.stringify(dialog));
+  assert(dialog.fit==='contain'&&dialog.nw===1448&&dialog.nh===1086&&dialog.w>0&&dialog.h>0&&dialog.scroll<=dialog.client+3&&dialog.labelLeft>=dialog.buttonLeft-1&&dialog.labelRight<=dialog.buttonRight+1&&dialog.labelTop>=dialog.buttonTop-1&&dialog.labelBottom<=dialog.buttonBottom+1&&dialog.scrollTop<=1&&dialog.titleTop>=dialog.dialogTop&&dialog.imageTop>=dialog.dialogTop&&dialog.imageBottom<=dialog.dialogBottom+1,JSON.stringify(dialog));
   if(shots)await page.locator('#successReading').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-reading.png'});
+  if(dialog.scrollable){
+   await page.locator('#successReadNext').scrollIntoViewIfNeeded();
+   const accessible=await page.locator('#successReadNext').evaluate(b=>{
+    const d=b.closest('dialog'),r=b.getBoundingClientRect(),dr=d.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return r.top>=dr.top-1&&r.bottom<=dr.bottom+1&&b.contains(hit);
+   });
+   assert(accessible,'scroll to Weiter '+w+' '+zoom);
+   if(shots)await page.locator('#successReading').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-reading-scroll.png'});
+  }
   // Reload the actual saved success state, then confirm the found card is still recognizable and disabled.
   await page.evaluate(()=>CollectionSession.flush());
   await page.reload();await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();
