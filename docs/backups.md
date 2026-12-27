@@ -5,7 +5,7 @@
 1. „App verwalten“ öffnen. Das funktioniert auch vor der Auswahl eines Kindes.
 2. „Sicherung speichern“ wählen und den Download oder Speicherdialog abschließen. Prüfen, ob die Datei tatsächlich gespeichert wurde. Für Schutz bei Geräteverlust eine Kopie außerhalb des Geräts aufbewahren.
 3. Zum Wiederherstellen „Sicherung auswählen“ öffnen. Die Datei wird vollständig lokal geprüft; die Vorschau zeigt Datum, Namen, gespeicherte Spielstände und Belohnungsfortschritte getrennt nach allen vier Spielen.
-4. Bei einem abweichenden gleichnamigen Profil „Vorhandenes Profil ersetzen“ (vollständige Übernahme nach ausdrücklicher Überschreibwarnung), „Als zusätzliches Profil übernehmen“ (gleiche Namen erhalten „(Sicherung)“ beziehungsweise eine Nummer) oder „Abbrechen“ wählen. Neue Namen werden übernommen und andere Profile bleiben erhalten. Es gibt keine Zusammenführung. Nach erfolgreichem Import „Zu den Spielen“ wählen.
+4. Bei einem abweichenden gleichnamigen Profil „Spielfortschritte zusammenführen (empfohlen)“ (ergänzende Belohnungen, lokale laufende Runden bei Konflikten behalten), „Vorhandenes Profil ersetzen“ (vollständige Übernahme nach ausdrücklicher Überschreibwarnung), „Als zusätzliches Profil übernehmen“ (gleiche Namen erhalten „(Sicherung)“ beziehungsweise eine Nummer) oder „Abbrechen“ wählen. Neue Namen werden übernommen und andere Profile bleiben erhalten. Die Vorschau zeigt auch das Ergebnis der Zusammenführung; vollständig ersetzen ist weiterhin eine gesonderte bewusste Entscheidung. Nach erfolgreichem Import „Zu den Spielen“ wählen.
 
 Die Datei enthält Namen und Bilder im Klartext. Sie wird nicht automatisch hochgeladen oder geteilt und ist nicht passwortverschlüsselt. Speichere sie privat. Die großen Spielgrafiken und Videos sind nicht enthalten, da die App sie selbst bereitstellt.
 
@@ -16,11 +16,18 @@ Dateityp: JSON, Formatkennung `memory-lesespiele-backup`, Version 1, höchstens 
 Gesichert werden alle registrierten Kinderprofile mit Schwierigkeit und Kartenanzahl, gespeicherte Runden aller vier aktuellen Spiele und die jeweiligen Belohnungsstände: Puzzle-Teile und Ablagen, vier Bäume, Garten und Lichtung, Maschine und Tierorchester einschließlich Auswahl, Wiederholungszählern und gespeicherten Gutschriften. Ältere Sicherungsdateien können weiterhin die Daten der vier aktuellen Spiele liefern; nicht mehr zur Sammlung gehörende Spielstände und Galerien werden nicht übernommen.
 
 
-Importierte Profile erhalten neue interne Kennungen. Bestehende gleichnamige Kinder werden nicht automatisch überschrieben oder zusammengeführt. Beim zusätzlichen Import bleiben vorhandene Daten erhalten und bereits importierte Dateistände werden erkannt. Beim ausdrücklich bestätigten Ersetzen wird der alte Stand vollständig durch die Sicherung ersetzt; auch ein schon früher importierter Stand lässt sich erneut einspielen. Bei uneindeutiger Namenszuordnung wird kein Ersetzen angeboten. Bereits vorhandene zusätzliche Sicherungsprofile werden nicht automatisch entfernt.
+Importierte Profile erhalten neue interne Kennungen. Bestehende gleichnamige Kinder werden nicht automatisch überschrieben oder zusammengeführt. Bei eindeutiger Namenszuordnung ist die bestätigte Zusammenführung möglich. Beim zusätzlichen Import bleiben vorhandene Daten erhalten und bereits importierte Dateistände werden erkannt. Beim ausdrücklich bestätigten Ersetzen wird der alte Stand vollständig durch die Sicherung ersetzt; auch ein schon früher importierter Stand lässt sich erneut einspielen. Bei uneindeutiger Namenszuordnung werden weder Ersetzen noch Zusammenführen angeboten. Bereits vorhandene zusätzliche Sicherungsprofile werden nicht automatisch entfernt.
 
 Neu erstellte Wortmemory-Spielstände speichern auch die Zuordnung bereits gesammelter Paare zu den beiden Kindern. Ältere Spielstände ohne diese Angabe behalten Punkte und Kartenstand; die damals nicht gespeicherte Zuordnung kann nicht nachträglich rekonstruiert werden.
 
 Globale gerätespezifische Schriftvorlieben werden nicht als eigenständige Geräteeinstellungen übertragen. In einer gespeicherten Runde vorhandene Schrift-/Spielfeldwerte bleiben Teil dieser Runde.
+
+## Zusammenführung beim Gerätewechsel
+
+- Lokale Runden und Profileinstellungen behalten, fehlende Spielrunden ergänzen. Zwei unterschiedliche Kartenbelegungen werden nicht gemischt. Bei Begleiter wird ein bereits gutgeschriebener identischer alter Checkpoint nicht erneut als offene Runde angeboten.
+- Puzzle/Bäume: pro Bild höchsten Wiederholungsstand und weiter fortgeschrittene Stufe behalten; vollständige gespeicherte Anordnung aus einem Stand nutzen. Die gleich nummerierten Belohnungsteile auf zwei Geräten werden nicht addiert. Beide Gutschriftenhistorien bleiben erhalten.
+- Garten/Lichtung und Maschine/Orchester: eindeutig unterschiedliche Gutschriften-IDs im selben Durchlauf vereinigen, höchstens bis zum vollständigen Bild; Wiederholungszähler nicht addieren, neue Wiederholungszyklen nicht durch ältere Sicherungen zurücksetzen. Ältere und überschüssige IDs in der Historie verhindern erneute Gutschriften. Nicht eindeutig unterscheidbare Teilpunkte werden nicht summiert.
+- Wenn die gespeicherte Zuordnung widersprüchlich ist, gibt es keine sichere Zusammenführung. Die anderen Importauswahlen bleiben möglich. Der ursprüngliche Sicherungsstand bleibt als Datei erhalten. Keine Cloud-Synchronisation.
 
 ## Schutz vorhandener Daten
 

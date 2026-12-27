@@ -49,6 +49,47 @@ const profile=(id,name)=>({id,name,level:1,count:6});
  for(let failAt=1;failAt<=replace.added.length+2;failAt++){const target=makeTarget(),p=(await Backup.prepare(target,document,options)).replacement,saved=[...target.data];let writes=0;const set=target.setItem;target.setItem=(k,v)=>{if(++writes===failAt)throw Error('QuotaExceededError');set(k,v);};assert.throws(()=>Backup.apply(target,p),/Vorhandene Profile/);assert.deepEqual([...target.data],saved,'replacement quota failure '+failAt);}
  const interruptedStage=makeTarget(),interruptedPlan=(await Backup.prepare(interruptedStage,document,options)).replacement,stageBefore=[...interruptedStage.data],stageSet=interruptedStage.setItem;let stageWrites=0;interruptedStage.setItem=(key,val)=>{stageSet(key,val);if(++stageWrites===interruptedPlan.added.length+1)Backup.recover(interruptedStage);};assert.throws(()=>Backup.apply(interruptedStage,interruptedPlan),/Vorhandene Profile/);assert.deepEqual([...interruptedStage.data],stageBefore);
  for(const committed of [false,true]){const target=makeTarget(),p=(await Backup.prepare(target,document,options)).replacement,old=target.getItem(Progress.PREFIX+'local'),ids=p.added.map(p=>p.profile.id);target.setItem(Backup.JOURNAL,JSON.stringify({ids,retired:['local']}));for(const item of p.added)target.setItem(Progress.PREFIX+item.profile.id,JSON.stringify(item.progress));if(committed)target.setItem(Backup.PROFILE_KEY,JSON.stringify(p.after));Backup.recover(target);assert.equal(target.getItem(Progress.PREFIX+'local'),committed?null:old);for(const id of ids)assert.equal(target.getItem(Progress.PREFIX+id)!==null,committed);assert.equal(target.getItem(Progress.PREFIX+'other'),originalProgress);assert.equal(target.getItem(Backup.JOURNAL),null);}
+ // Device-change merge: two genuinely different branches, shared receipts,
+ // a repeated picture, local live checkpoints, and a new profile.
+ const mergedFixture=JSON.parse(JSON.stringify(document.profiles[0].progress));
+ const loc=JSON.parse(JSON.stringify(mergedFixture));
+ loc.propertyPuzzles.pieces.p=4;loc.propertyPuzzles.pieces.localPuzzle=3;loc.propertyPuzzles.completions.p=2;
+ loc.wordTrees.counts.mond=6;loc.wordTrees.counts.rosa=5;loc.wordTrees.completions.rosa=2;
+ loc.synonymSuccess.garden={version:1,count:3,roundIds:['g','local-g','local-g2'],completions:1};
+ loc.wonderClearing={version:1,count:5,roundIds:['c1','local1','local2','local3','local4']};
+ loc.rounds.eigenschaften.state.found=[1,2];loc.rounds.wortmemory.state.matched=['bank'];loc.rounds.synonymmemory.state.open=[1];
+ loc.rounds['begleiter-memory'].state.round.id='local-begleiter';
+ loc.rounds['begleiter-memory'].state.completed.maschine=['one','local-part'];
+ loc.rounds['begleiter-memory'].state.completed.orchester=['local-orchestra'];
+ const mergeTarget=memory([[Backup.PROFILE_KEY,JSON.stringify({profiles:[profile('local','Anna'),profile('other','Clara')],activeId:'local'})],[Progress.PREFIX+'local',JSON.stringify(loc)],[Progress.PREFIX+'other',originalProgress]]);
+ const beforeMerge=[...mergeTarget.data],mergeChoice=(await Backup.prepare(mergeTarget,document,options)).merging;
+ assert.ok(mergeChoice);assert.deepEqual([...mergeTarget.data],beforeMerge);
+ const item=mergeChoice.added.find(x=>x.replaceId==='local'),m=item.progress;
+ assert.equal(m.propertyPuzzles.pieces.p,4);assert.equal(m.propertyPuzzles.pieces.localPuzzle,3);assert.equal(m.propertyPuzzles.completions.p,2);
+ assert.equal(m.wordTrees.counts.mond,6);assert.equal(m.wordTrees.counts.rosa,5);assert.equal(m.wordTrees.completions.rosa,2);
+ assert.equal(m.synonymSuccess.garden.count,3);assert.equal(m.wonderClearing.count,7);
+ assert.deepEqual(m.rounds.eigenschaften,loc.rounds.eigenschaften);assert.deepEqual(m.rounds.wortmemory,loc.rounds.wortmemory);assert.deepEqual(m.rounds.synonymmemory,loc.rounds.synonymmemory);
+ assert.equal(m.rounds['begleiter-memory'].state.round.id,'local-begleiter');
+ assert.equal(m.rounds['begleiter-memory'].state.completed.maschine.length,3);assert.equal(m.rounds['begleiter-memory'].state.completed.orchester.length,2);
+ assert.equal(m.rounds['begleiter-memory'].state.pictureCompletions.orchester,2);
+ assert.deepEqual(Backup.apply(mergeTarget,mergeChoice),{added:1,replaced:1,skipped:0});
+ assert.equal(mergeTarget.getItem(Progress.PREFIX+'other'),originalProgress);
+ const repeatedMerge=(await Backup.prepare(mergeTarget,document,options)).merging;
+ assert.equal(repeatedMerge.added.length,0,'repeating same file must not create credits');
+ const world=(ids,completions=0,pastRoundIds=[])=>({version:1,count:ids.length,roundIds:ids,completions,pastRoundIds});
+ const ids=Array.from({length:10},(_,i)=>'old'+i);
+ const old={wonderClearing:world(ids,1)},restarted={wonderClearing:world(['new'],1,ids)};
+ const safe=Backup.mergeProgress(restarted,old);assert.equal(safe.wonderClearing.count,1);assert.equal(safe.wonderClearing.completions,1);
+ assert.deepEqual(safe.wonderClearing.pastRoundIds,ids);
+ const near={wonderClearing:world(ids.slice(0,8))},other={wonderClearing:world(['b1','b2','b3'])};
+ const full=Backup.mergeProgress(near,other);assert.equal(full.wonderClearing.count,10);assert.equal(full.wonderClearing.completions,1);
+ assert.deepEqual(Backup.mergeProgress(full,other),full);
+ for(let failAt=1;failAt<=mergeChoice.added.length+2;failAt++){
+  const t=memory(beforeMerge),p=(await Backup.prepare(t,document,options)).merging,saved=[...t.data];let writes=0;const set=t.setItem;t.setItem=(k,v)=>{if(++writes===failAt)throw Error('QuotaExceededError');set(k,v);};
+  assert.throws(()=>Backup.apply(t,p),/Vorhandene Profile/);assert.deepEqual([...t.data],saved);
+ }
+ const conflict=memory(beforeMerge),planMerge=(await Backup.prepare(conflict,document,options)).merging;conflict.setItem(Progress.PREFIX+'local','{"rounds":{}}');const conflictBefore=[...conflict.data];assert.throws(()=>Backup.apply(conflict,planMerge),/inzwischen geändert/);assert.deepEqual([...conflict.data],conflictBefore);
+ console.log('PASS merge of four games: older and divergent rewards, repeats, deduplication, local checkpoints, new profile, rollback and concurrent changes');
  // Earlier version-1 files may contain retired data: keep the current games, never import the removed game.
  const earlier=JSON.parse(text);earlier.profiles[0].progress.rewards={finished:{retired:{html:'obsolete'}}};earlier.profiles[0].progress.rounds['retired-game']={version:1,state:{obsolete:true}};earlier.unassignedRewards={used:['retired'],finished:{retired:{html:'obsolete'}}};delete earlier.checksum;earlier.checksum=await Backup.digest(earlier);
  const earlierTarget=memory(),earlierPlan=await Backup.prepare(earlierTarget,await Backup.parse(JSON.stringify(earlier)),options);assert.equal(earlierPlan.added.length,2);Backup.apply(earlierTarget,earlierPlan);assert.equal((await Backup.parse(await Backup.create(earlierTarget))).profiles[0].progress.rounds['retired-game'],undefined);assert.equal(earlierPlan.added[0].progress.rewards,undefined);
