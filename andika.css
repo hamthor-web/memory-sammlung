@@ -1,0 +1,22 @@
+/* Local, offline-capable reading font. Include after the page styles. */
+@font-face {
+ font-family: Andika;
+ src: url("assets/intro/andika-regular.ttf") format("truetype");
+ font-weight: 400;
+ font-display: swap;
+}
+@font-face {
+ font-family: Andika;
+ src: url("assets/intro/andika-bold.ttf") format("truetype");
+ font-weight: 700 900;
+ font-display: swap;
+}
+/* Also cover the shared navigation/dialogs, which otherwise specify system-ui. */
+body.andika-ui,
+body.andika-ui :is(#synonym-demo, button, input, select, textarea, dialog, .collection-profile, .collection-save-warning, .collection-game-nav a, .collection-return) {
+ font-family: Andika, sans-serif;
+}
+/* The shared sign-button styles use two ID selectors for these controls. */
+body.andika-ui #synonym-demo :is(#syn-start, #syn-next, #syn-skip-jubel) {
+ font-family: Andika, sans-serif;
+}

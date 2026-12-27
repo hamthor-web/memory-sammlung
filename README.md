@@ -1,13 +1,15 @@
-# Lesen mit Memories – drei Lernspiele
+# Lesen mit Memories – vier Lernspiele
 
-Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit gemeinsamer Namensauswahl und drei Spielen:
+Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit gemeinsamer Namensauswahl und vier Spielen:
 
 | Spiel | Einstieg | Umfang |
 |---|---|---|
 | **Eigenschaften merken und finden** | [eigenschaften.html](eigenschaften.html) | 30 Bildkarten, drei Schwierigkeitsstufen; Runden mit 6/12/18 Karten, abhängig von den geeigneten Karten der Stufe |
 | **Ein Wort, zwei Bilder** | [wortmemory/index.html](wortmemory/index.html) | 20 Wortpaare mit 40 Bildbedeutungen und 80 Fragesätzen; Auswahl von 6/8/10/12 Paaren |
-
 | **Zwei Wörter, eine Sache** | [synonymmemory/index.html](synonymmemory/index.html) | Wortpaare mit ergänzendem Bildvergleich |
+| **Wörter und ihre Begleiter** | [prototypen/begleiter-memory/index.html](prototypen/begleiter-memory/index.html) | Artikel, Pronomen und Verbformen; auch offene Vierkartenvariante |
+
+Die vier Spiele gehören zum vorgesehenen Veröffentlichungspaket. Der historische Pfad des Begleiter-Memorys bleibt aus Kompatibilitätsgründen bestehen. Die [Gestaltungsfestlegungen vom 27.12.2026](docs/Memory_Gestaltung_2026-12-27.md) gelten für die gesamte Sammlung; die Umsetzung erfolgt schrittweise. Dies ist keine Google-Play-Erstveröffentlichungsfreigabe.
 
 Die aktualisierten Regeln für Profile, Wiederaufnahme, Altbildzuordnung und Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen werden dadurch ergänzt.
 
@@ -19,9 +21,9 @@ Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen a
 
 **Fühlmemory / Fuehlmemory** ist eine ältere Bezeichnung des Eigenschaften-Spiels und des Repositorys. Einige Seitentitel und interne Speicher-/Cache-Namen verwenden diesen Namen weiterhin. Sie wurden bei dieser Dokumentationskorrektur nicht geändert.
 
-Aktueller Pflegeort beider Spiele ist **hamthor-web/memory-sammlung**. Das ältere Wortmemory-Repository [hamthor-web/Memory](https://github.com/hamthor-web/Memory) bleibt als archivierter Vorläufer erhalten. Es ist kein weiterer aktiver Pflegeort.
+Aktueller Pflegeort aller vier Spiele ist **hamthor-web/memory-sammlung**. Das ältere Wortmemory-Repository [hamthor-web/Memory](https://github.com/hamthor-web/Memory) bleibt als archivierter Vorläufer erhalten. Es ist kein weiterer aktiver Pflegeort.
 
-Die separate [Spielesammlung-fuer-Lesefreude-](https://github.com/hamthor-web/Spielesammlung-fuer-Lesefreude-) enthält die sieben Spiele der großen App. Die beiden Memory-Spiele gehören nicht automatisch zu deren Spielumfang.
+Die separate [Spielesammlung-fuer-Lesefreude-](https://github.com/hamthor-web/Spielesammlung-fuer-Lesefreude-) enthält die sieben Spiele der großen App. Die vier Memory-Spiele gehören nicht automatisch zu deren Spielumfang.
 
 ## Eigenschaften merken und finden
 
@@ -48,9 +50,9 @@ Zwei Bildbedeutungen desselben Wortes bilden ein Paar. Nach einem Treffer liest 
 
 ## Lokale Profile und Speicherung
 
-Auf dem Handy stehen die drei Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ und „Einstellungen“ führen in jedem Spiel zum selben Ziel. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
+Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ und „Einstellungen“ führen in jedem Spiel zum selben Ziel. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
 
-Alle drei Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
+Alle vier Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
 
 Bisher gemeinsam gespeicherte Fortschrittsbilder werden erst nach ausdrücklicher Auswahl einem Kind zugeordnet. Die ursprünglichen Daten bleiben als Sicherung erhalten. Profile sind lokale Einstellungen und keine geschützten Benutzerkonten; es gibt keine automatische Cloud-Synchronisierung. Schreibfehler im lokalen Speicher werden sichtbar gemeldet.
 
@@ -60,7 +62,7 @@ Zu zweit gilt in allen Memory-Spielen: Ein Treffer gibt einen Punkt und einen we
 
 ## Installation und Offlinebetrieb
 
-Alle drei Spiele, Kartenbilder und Animationen sind im gemeinsamen Offline-Paket vorgesehen. Die Startseite online öffnen und warten, bis **Offline bereit** erscheint. Danach Installation und erneutes Öffnen ohne Netz auf dem vorgesehenen Gerät prüfen.
+Alle vier Spiele, Kartenbilder und Animationen sind im gemeinsamen Offline-Paket vorgesehen. Die Startseite online öffnen und warten, bis **Offline bereit** erscheint. Danach Installation und erneutes Öffnen ohne Netz auf dem vorgesehenen Gerät prüfen.
 
 - Android und unterstützte Desktopbrowser: die angebotene **App installieren**-Funktion oder die Installationsfunktion des Browsers verwenden.
 - iPhone/iPad: Safari → **Teilen → Zum Home-Bildschirm**.

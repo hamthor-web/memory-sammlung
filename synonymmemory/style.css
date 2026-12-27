@@ -87,3 +87,60 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
 #synonym-demo .row.mode > button[data-mode]:focus-visible{
  outline:3px solid #b56f27;outline-offset:3px;
 }
+
+/* Bildvergleich: quadratische Außenkarten, einheitliche Querformatmotive
+   und ein eigener zentrierter Wortbereich. Bei großer Schrift dürfen beide
+   Karten wachsen, statt Text zu beschneiden. */
+#synonym-demo #syn-images {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ max-width: min(100%, max(440px, calc(72dvh + 70px), calc(340px * var(--fontzoom))));
+ margin-inline: auto;
+ align-items: stretch;
+}
+/* Das Quadrat bestimmt nur die Mindesthöhe der gemeinsamen Rasterzeile.
+   Längere Wörter vergrößern die Zeile für beide Karten gemeinsam. */
+#synonym-demo #syn-images::before {
+ content: "";
+ grid-area: 1 / 1;
+ width: 100%;
+ aspect-ratio: 1;
+ align-self: start;
+ pointer-events: none;
+}
+#synonym-demo #syn-images > figure:first-child { grid-column: 1; }
+#synonym-demo #syn-images > figure:last-child { grid-column: 2; }
+#synonym-demo #syn-images > figure {
+ grid-row: 1;
+ display: flex;
+ flex-direction: column;
+ align-items: stretch;
+ min-height: max-content;
+}
+#synonym-demo #syn-images > figure > img {
+ width: 100%;
+ height: auto;
+ aspect-ratio: 420 / 194;
+ min-height: 0;
+ max-height: none;
+ object-fit: contain;
+ object-position: center;
+ align-self: center;
+ flex: 0 0 auto;
+}
+#synonym-demo #syn-images > figure > figcaption {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex: 1 0 auto;
+ min-height: max-content;
+ width: 100%;
+ font-size: calc(clamp(20px, 5.5vw, 23px) * var(--fontzoom));
+ padding: .2em 0;
+ line-height: 1.3;
+ hyphens: none;
+ overflow-wrap: anywhere;
+}
+@media (max-width: 450px) {
+ #synonym-demo #syn-images { gap: 10px; }
+ #synonym-demo #syn-images > figure { padding: 5px; }
+}
