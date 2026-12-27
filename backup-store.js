@@ -84,12 +84,123 @@
  }
  const nameKey=name=>name.normalize('NFC').trim().toLocaleLowerCase('de');
  function nameFor(name,used){let candidate=name,index=1;while(used.has(nameKey(candidate))){const suffix=index===1?' (Sicherung)':' (Sicherung '+index+')';candidate=name.slice(0,32-suffix.length)+suffix;index++;}used.add(nameKey(candidate));return candidate;}
+ // Merging is deliberately distinct from replacing: keep local checkpoints, and merge
+ // only reward records whose game-specific semantics are known. Shared receipt IDs
+ // are never credited twice. A completed cycle is never reopened by an older file.
+ const unique=(...lists)=>[...new Set(lists.flat())];
+ const number=(v,max=Number.MAX_SAFE_INTEGER)=>{if(!Number.isSafeInteger(v)||v<0||v>max)fail('Ein Belohnungsstand kann nicht sicher zusammengeführt werden.');return v;};
+ const map=v=>{if(v===undefined)return {};if(!object(v))fail();return v;};
+ const list=v=>{if(v===undefined)return [];if(!Array.isArray(v)||v.some(x=>typeof x!=='string'||!x)||new Set(v).size!==v.length)fail();return v;};
+ const keys=(...maps)=>unique(...maps.map(v=>Object.keys(map(v))));
+ // Sequential rewards are the same numbered parts on both devices, not separate
+ // items. Keep the highest cycle and stage; don't sum indistinguishable credits.
+ function mergeSequential(local,incoming,puzzle){
+  if(!local)return incoming;if(!incoming)return local;
+  if(local.version!==1||incoming.version!==1)fail();
+  const field=puzzle?'pieces':'counts',limit=puzzle?6:10;
+  const a=map(local[field]),b=map(incoming[field]),result={...local,[field]:{},completions:{},receipts:{...map(incoming.receipts),...map(local.receipts)}};
+  for(const id of keys(local.receipts,incoming.receipts)){
+   const x=local.receipts?.[id],y=incoming.receipts?.[id];if(!x||!y)continue;
+   if(puzzle&&x.grants&&y.grants&&canonical(x.grants.map(g=>g.id))!==canonical(y.grants.map(g=>g.id)))fail();
+   if(!puzzle&&x.tree!==y.tree)fail();
+  }
+  if(puzzle){result.layouts={};result.layoutVersions={};result.cycleCompleted={};}
+  const done=(s,id,n)=>puzzle?(s.cycleCompleted?.[id]??(n===6&&s.layouts?.[id]?.slice(0,6).filter(x=>x.placed).length===6)):n===10;
+  for(const id of keys(a,b,local.completions,incoming.completions,local.layouts,incoming.layouts)){
+   const x=number(a[id]??0,limit),y=number(b[id]??0,limit),xd=done(local,id,x),yd=done(incoming,id,y);
+   const xc=number(local.completions?.[id]??Number(xd)),yc=number(incoming.completions?.[id]??Number(yd));
+   // Completed counts include the currently completed image; a new cycle is
+   // advanced only after reopening. Prefer the newer cycle, then the greater stage.
+   const xi=xc-Number(xd),yi=yc-Number(yd);
+   const placed=s=>Array.isArray(s.layouts?.[id])?s.layouts[id].filter(p=>p.placed).length:0;
+   const useIncoming=yi>xi||(yi===xi&&(yc>xc||(yc===xc&&(y>x||(y===x&&puzzle&&placed(incoming)>placed(local))))));
+   let chosen=useIncoming?incoming:local;const d=useIncoming?yd:xd;
+   result[field][id]=useIncoming?y:x;result.completions[id]=Math.max(xc,yc);
+   if(puzzle){result.cycleCompleted[id]=!!d;if(chosen.layouts?.[id])result.layouts[id]=chosen.layouts[id];if(chosen.layoutVersions?.[id]!==undefined)result.layoutVersions[id]=chosen.layoutVersions[id];
+    if(xi===yi&&xc===yc&&!d&&local.layoutVersions?.[id]===incoming.layoutVersions?.[id]){
+     const alternative=useIncoming?local:incoming;
+     if(placed(alternative)>placed(chosen)&&placed(alternative)<=result[field][id]&&Array.isArray(alternative.layouts?.[id]))result.layouts[id]=alternative.layouts[id];
+    }
+    // Preserve a whole layout rather than manufacturing a completed puzzle
+    // out of two partial placements. Never write a second layout for one image.
+   }
+  }
+  if(!puzzle){
+   // Pending animations belong to their original checkpoint. Imported receipts
+   // remain recorded but do not replay an old animation on this device.
+   result.pending=local.pending??null;
+   for(const [id,r] of Object.entries(result.receipts))if(r&&r.seen!==undefined&&id!==result.pending?.run)result.receipts[id]={...r,seen:true};
+  }
+  return result;
+ }
+ // Reward lists use stable earned-round IDs. Only combine distinct IDs when
+ // their cycle numbers agree. Other-cycle IDs remain in history to block replay.
+ function mergeEarned(a,b,capacity=10){
+  const aa=list(a.ids),bb=list(b.ids),ap=list(a.past),bp=list(b.past);
+  if(aa.length>capacity||bb.length>capacity)fail();
+  const ac=number(a.completions??Number(aa.length===capacity)),bc=number(b.completions??Number(bb.length===capacity));
+  const ax=ac-Number(aa.length===capacity),bx=bc-Number(bb.length===capacity);
+  if(ax<0||bx<0)fail();
+  const historical=unique(ap,bp);
+  let ids,units;
+  if(ax===bx){
+   // A historical ID may never be awarded again. Prefer existing current IDs
+   // in an ambiguous fork; otherwise append only previously unseen awards.
+   ids=unique(aa,bb.filter(id=>!historical.includes(id))).slice(0,capacity);
+   if(ids.length<aa.length)fail();
+   units=ids.length===capacity?0:Math.max(a.units??0,b.units??0);
+  }else{
+   const useB=bx>ax;ids=useB?bb:aa;units=(useB?b:a).units??0;
+  }
+  const past=unique(historical,aa,bb).filter(id=>!ids.includes(id));
+  return {ids,past,completions:Math.max(ac,bc,Math.max(ax,bx)+Number(ids.length===capacity)),units:number(units)};
+ }
+ function mergeWorld(a,b){
+  if(!a)return b;if(!b)return a;
+  if(a.version!==1||b.version!==1||number(a.count,10)!==list(a.roundIds).length||number(b.count,10)!==list(b.roundIds).length)fail();
+  const m=mergeEarned({ids:a.roundIds,past:a.pastRoundIds,completions:a.completions},{ids:b.roundIds,past:b.pastRoundIds,completions:b.completions});
+  return {...a,count:m.ids.length,roundIds:m.ids,pastRoundIds:m.past,completions:m.completions};
+ }
+ function mergeBegleiter(a,b){
+  if(!a)return b;if(!b)return a;
+  const s=a.state,t=b.state,result={...s,units:{},completed:{},pastCompleted:{},pictureCompletions:{}};
+  for(const id of ['maschine','orchester']){
+   const m=mergeEarned({ids:s.completed?.[id],past:s.pastCompleted?.[id],completions:s.pictureCompletions?.[id],units:s.units?.[id]},
+    {ids:t.completed?.[id],past:t.pastCompleted?.[id],completions:t.pictureCompletions?.[id],units:t.units?.[id]});
+   result.completed[id]=m.ids;result.pastCompleted[id]=m.past;result.pictureCompletions[id]=m.completions;result.units[id]=m.units;
+  }
+  // Prefer the local live checkpoint. A finished copy of that exact round
+  // takes precedence, otherwise resuming could award the same round again.
+  if(!s.round||(s.round.id===t.round?.id&&t.round.phase==='finish'))result.round=t.round;
+  if(result.round&&result.round.phase!=='finish'&&['maschine','orchester'].some(id=>result.completed[id].includes(result.round.id)||result.pastCompleted[id].includes(result.round.id)))delete result.round;
+  if(result.round===undefined)delete result.round;
+  if(unique(result.completed.maschine,result.pastCompleted.maschine).some(id=>result.completed.orchester.includes(id)||result.pastCompleted.orchester.includes(id)))fail();
+  return {version:1,state:result};
+ }
+ function mergeProgress(a,b){
+  const result={...a};
+  for(const [key,puzzle] of [['propertyPuzzles',true],['wordTrees',false]])if(a[key]||b[key])result[key]=mergeSequential(a[key],b[key],puzzle);
+  if(a.synonymSuccess||b.synonymSuccess){
+   const s=a.synonymSuccess,t=b.synonymSuccess;
+   result.synonymSuccess={...(s||t)};
+   const garden=mergeWorld(s?.garden,t?.garden);if(garden)result.synonymSuccess.garden=garden;
+  }
+  if(a.wonderClearing||b.wonderClearing)result.wonderClearing=mergeWorld(a.wonderClearing,b.wonderClearing);
+  const gardenIds=unique(list(result.synonymSuccess?.garden?.roundIds),list(result.synonymSuccess?.garden?.pastRoundIds));
+  if(unique(list(result.wonderClearing?.roundIds),list(result.wonderClearing?.pastRoundIds)).some(id=>gardenIds.includes(id)))fail();
+  if(a.rounds||b.rounds){
+   result.rounds={...b.rounds,...a.rounds};
+   const beg=mergeBegleiter(a.rounds?.['begleiter-memory'],b.rounds?.['begleiter-memory']);
+   if(beg)result.rounds['begleiter-memory']=beg;
+  }
+  checkTree(result);progress(result);return result;
+ }
  async function prepare(storage,document,options={}){
   recover(storage);validate(document);const {checksum,...payload}=document;if(await digest(payload)!==checksum)fail('Die Prüfsumme stimmt nicht.');
   const before=storage.getItem(PROFILE_KEY),current=registry(storage),known=new Set(),existingRaw=new Map();
   const existing={profiles:current.profiles.map(p=>{const raw=storage.getItem(Progress.PREFIX+p.id);existingRaw.set(p.id,raw);const data=raw===null?{}:JSON.parse(raw);if(typeof data.backupImport?.fingerprint==='string')known.add(data.backupImport.fingerprint);return {...p,progress:currentProgress(data)};})};
   for(const p of existing.profiles)known.add(await digest(p));
-  const used=new Set(current.profiles.map(p=>nameKey(p.name))),replaceUsed=new Set(used),issued=new Set(),added=[],skipped=[],replaceAdded=[],replaceSkipped=[],conflicts=[];
+  const used=new Set(current.profiles.map(p=>nameKey(p.name))),replaceUsed=new Set(used),issued=new Set(),added=[],skipped=[],replaceAdded=[],replaceSkipped=[],mergeAdded=[],mergeSkipped=[],conflicts=[];let mergeUnavailable=false;
   const incoming=document.profiles.map(p=>({...p,progress:currentProgress(p.progress)}));
   // An ambiguous name is safe to add, but never silently chooses which existing child to replace.
   const ambiguous=incoming.some(p=>existing.profiles.filter(q=>nameKey(q.name)===nameKey(p.name)).length>1||
@@ -100,7 +211,7 @@
    const add=!known.has(fingerprint)&&!identical,replace=!ambiguous&&!!target&&!identical;
    if(!add)skipped.push(p.name);
    if(target&&!identical)conflicts.push(target.name);
-   if(!replace&&!add){replaceSkipped.push(p.name);continue;}
+   if(!replace&&!add){replaceSkipped.push(p.name);mergeSkipped.push(p.name);continue;}
    const id='backup-import-'+(options.makeId||(()=>root.crypto.randomUUID()))();
    if(!/^backup-import-[a-f0-9-]{36}$/.test(id)||issued.has(id)||storage.getItem(Progress.PREFIX+id)!==null||current.profiles.some(q=>q.id===id))fail();
    issued.add(id);known.add(fingerprint);
@@ -110,6 +221,9 @@
    if(replace)replaceAdded.push({...item(target.name),replaceId:target.id,replaceBefore:existingRaw.get(target.id)});
    else if(add&&!target)replaceAdded.push(item(nameFor(p.name,replaceUsed)));
    else replaceSkipped.push(p.name);
+   if(replace){try{const merged=mergeProgress(target.progress,currentProgress(clean));if(canonical(merged)===canonical(target.progress))mergeSkipped.push(p.name);else mergeAdded.push({...item(target.name),profile:{id,name:target.name,level:target.level,count:target.count},progress:{...merged,backupImport:{fingerprint}},replaceId:target.id,replaceBefore:existingRaw.get(target.id)});}catch{mergeUnavailable=true;}}
+   else if(add&&!target)mergeAdded.push(replaceAdded.at(-1));
+   else mergeSkipped.push(p.name);
   }
   const makePlan=(items,ignored)=>{
    const replacements=new Map(items.filter(p=>p.replaceId).map(p=>[p.replaceId,p.profile]));
@@ -118,7 +232,7 @@
   };
   if(storage.getItem(PROFILE_KEY)!==before)fail('Die Profile wurden inzwischen geändert. Bitte die Datei erneut auswählen.');
   const plan=makePlan(added,skipped);
-  plan.conflicts=[...new Set(conflicts)];plan.replacement=ambiguous?null:makePlan(replaceAdded,replaceSkipped);
+  plan.conflicts=[...new Set(conflicts)];plan.replacement=ambiguous?null:makePlan(replaceAdded,replaceSkipped);plan.merging=ambiguous||mergeUnavailable?null:makePlan(mergeAdded,mergeSkipped);
   return plan;
  }
  function apply(storage,plan){
@@ -166,5 +280,5 @@
   ];
   return result;
  }
- return {FORMAT,MAX_BYTES,PROFILE_KEY,JOURNAL,create,parse,prepare,apply,recover,digest,preview};
+ return {FORMAT,MAX_BYTES,PROFILE_KEY,JOURNAL,create,parse,prepare,apply,recover,digest,preview,mergeProgress};
 });

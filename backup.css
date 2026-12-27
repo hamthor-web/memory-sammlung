@@ -11,7 +11,7 @@
 #backupManagement button:disabled{opacity:.55;cursor:default}
 #backupManagement #backupStatus:empty{display:none}
 #backupManagement #backupStatus[role=alert]{font-weight:700;color:#8d2e12}
-#backupManagement #restoreBackup{background:#24776b;color:white}
+#backupManagement #mergeBackup,#backupManagement #restoreBackup{background:#24776b;color:white}
 #backupManagement button:focus-visible,#backupManagement input:focus-visible{outline:3px solid #173c2a;outline-offset:3px}
 
 #backupFileName{overflow-wrap:anywhere;font-size:16px}
@@ -20,3 +20,6 @@
 #backupDownloadLink{text-decoration:underline}
 #backupManagement #backupChoices{overflow-wrap:anywhere}
 #backupManagement #replaceBackup{border-color:#8d2e12;color:#8d2e12}
+
+#backupManagement #mergeBackup:not([hidden])~#restoreBackup{background:#fffdf0;color:#173c2a}
+#backupManagement #mergedProfiles{padding-left:24px;overflow-wrap:anywhere}
