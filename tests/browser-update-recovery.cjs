@@ -69,7 +69,9 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>localStorage.getItem('recovery-profile-test')),'preserved');
   const readStatus=()=>page.evaluate(async()=>{const reg=await navigator.serviceWorker.ready;return new Promise(resolve=>{const c=new MessageChannel();c.port1.onmessage=e=>{c.port1.close();resolve(e.data);};reg.active.postMessage('OFFLINE_STATUS',[c.port2]);});});
   await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();if(r?.waiting)r.waiting.postMessage('SKIP_WAITING');return r?.active?.scriptURL===new URL('sw.js',location.href).href&&r.active.state==='activated'&&!r.installing&&!r.waiting;},{},{timeout:60000});
-  assert.equal((await readStatus()).version,'quota-release-2');assert((await readStatus()).ready);
+  const migrated=await readStatus();console.log('Migrated worker status',JSON.stringify(migrated));
+  console.log('Migrated cache inventory',await page.evaluate(async()=>Promise.all((await caches.keys()).map(async n=>({name:n,count:(await (await caches.open(n)).keys()).length})))));
+  assert.equal(migrated.version,'quota-release-2');assert(migrated.ready,'activated incremental release must have every file: '+JSON.stringify(migrated));
   assert.equal(await page.evaluate(async()=> (await caches.keys()).includes('fuehlmemory:'+location.origin+'/:abandoned-stage')),false);
   assert.equal(await page.evaluate(async()=>await (await (await caches.open('unrelated-test-app')).match(location.origin+'/sentinel')).text()),'keep');
   const updated=await cdp.send('Storage.getUsageAndQuota',{origin});

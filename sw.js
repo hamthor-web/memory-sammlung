@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-044fca209bbaadde';
+const VERSION='v76-d5dec0220a8beedb';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -39,8 +39,11 @@ async function discardAbandonedStages(){
  // Never guess which cache is active. Only remove orphaned, regenerable
  // staging caches when EVERY live worker positively identifies its ready
  // release and all of its backing caches. No profile storage is touched.
- if(!('active' in self.registration)||!('waiting' in self.registration))return;
- const reports=await Promise.all([self.registration.active,self.registration.waiting].filter(Boolean).map(askWorker));
+ if(!('active' in self.registration)||!('waiting' in self.registration)||!self.registration.active)return;
+ const live=[self.registration.active,self.registration.waiting].filter(Boolean);
+ const reports=await Promise.all(live.map(askWorker));
+ // The registration can change while waiting for the replies.
+ if(self.registration.active!==live[0]||self.registration.waiting!==(live[1]||null))return;
  const names=new Set(await caches.keys()),keep=new Set([CACHE]);
  for(const report of reports){
   if(!report?.ready||typeof report.version!=='string'||!names.has(PREFIX+report.version))return;
@@ -53,6 +56,11 @@ async function discardAbandonedStages(){
  for(const name of names)if(owned(name)&&!keep.has(name))await caches.delete(name);
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
+ // Recovery registers a query-string worker, then the menu registers the
+ // canonical URL for the SAME fingerprint. Do not rebuild its live index
+ // or run staging cleanup again merely because the script URL changed.
+ const existing=await readIndex(CACHE);
+ if(existing&&(await indexStatus(existing)).ready){releaseIndex=existing;return;}
  await discardAbandonedStages();
  const cache=await caches.open(CACHE);let cursor=0,completed=0;
  const previous=[];for(const name of await caches.keys())if(owned(name)&&name!==CACHE)previous.push({name,cache:await caches.open(name)});
@@ -110,14 +118,18 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  const index={version:VERSION,sources,previous:previous.map(old=>old.name)};
  try{await cache.put(INDEX,new Response(JSON.stringify(index),{headers:{'Content-Type':'application/json'}}));}
  catch(error){await reportError('release-index',error);throw error;}
- releaseIndex=index;
+ const persisted=await readIndex(CACHE),verified=await indexStatus(persisted);
+ if(!verified.ready){const error=Error('Offline-Index unvollständig: '+verified.missing.slice(0,5).join(', '));await reportError('release-index',error);throw error;}
+ releaseIndex=persisted;
  // Partial changed files are kept for retry. The old release remains
  // untouched until the new index has been stored and activation requested.
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  const index=await currentIndex();
- if(!index)throw Error('Offline-Index fehlt');
- await self.clients.claim();
+ const verified=await indexStatus(index);
+ if(!verified.ready)throw Error('Offline-Index unvollständig vor Aktivierung: '+verified.missing.slice(0,5).join(', '));
+ // Finish pruning before claiming windows to avoid overlapping a new
+ // canonical registration with the previous activation's cache cleanup.
  // Retain every backing cache referenced by the activated index, and
  // remove only the superseded entries in known prior caches. No duplicate
  // cache grows with each update, and other apps' caches are never touched.
@@ -133,16 +145,18 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   const old=await caches.open(name);
   for(const request of await old.keys())if(!urls.has(request.url))await old.delete(request);
  }
+ await self.clients.claim();
 })()));
-async function offlineStatus(){
- const index=await currentIndex(),sourceCaches=index?[...new Set(Object.values(index.sources))]:[];
+async function indexStatus(index){
+ const sourceCaches=index?[...new Set(Object.values(index.sources))]:[];
  const names=new Set(await caches.keys()),keys=new Map();
  for(const name of sourceCaches)if(names.has(name))keys.set(name,new Set((await (await caches.open(name)).keys()).map(r=>r.url)));
- const ready=!!index&&files.every(file=>{const url=fileURL(file);return keys.get(index.sources[url])?.has(url);});
- return {version:VERSION,ready,count:files.length,sourceCaches};
+ const missing=index?files.filter(file=>{const url=fileURL(file);return !keys.get(index.sources[url])?.has(url);}):['release-index'];
+ return {version:VERSION,ready:!!index&&missing.length===0,count:files.length,sourceCaches,missing};
 }
+async function offlineStatus(){return indexStatus(await currentIndex());}
 self.addEventListener('message',event=>{
- if(event.data==='SKIP_WAITING')event.waitUntil(self.skipWaiting());
+ if(event.data==='SKIP_WAITING')event.waitUntil((async()=>{if((await offlineStatus()).ready)await self.skipWaiting();})());
  if(event.data==='CLAIM_COLLECTION')event.waitUntil(self.clients.claim());
  if(event.data==='OFFLINE_STATUS'&&event.ports[0])event.waitUntil(offlineStatus().then(status=>event.ports[0].postMessage(status)));
 });

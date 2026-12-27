@@ -93,6 +93,13 @@ function handle(report){return {postMessage(type,ports){assert.equal(type,'OFFLI
  // Simulate process restart: source mapping is read from the stored index.
  const restarted=worker('modern2');
  assert.equal((await restarted.status()).ready,true);assert.equal(await (await restarted.get('cards.js')).text(),media);
+ // Recovery URL -> canonical URL with the identical release. Even with
+ // no space for an extra write, keep the already complete durable index.
+ const beforeSame=downloads,usedSame=used();quota=usedSame;
+ const same=worker('modern2',{'./':digest('modern2'),'index.html':digest('modern2'),'cards.js':digest(media)},{registration:{active:handle(await modern2.status()),waiting:null}});
+ await same.dispatch('install');assert.equal(downloads,beforeSame);assert.equal(used(),usedSame);
+ await same.dispatch('activate');assert.equal((await same.status()).ready,true);assert.equal(await (await same.get('cards.js')).text(),media);
+ quota=used()+2048;
  // A genuinely bigger changed asset cannot fit under this quota. The old
  // release and foreign cache must remain intact; no retry storm for quota.
  messages.length=0;const huge='N'.repeat(150000);
