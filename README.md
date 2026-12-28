@@ -50,7 +50,7 @@ Zwei Bildbedeutungen desselben Wortes bilden ein Paar. Nach einem Treffer liest 
 
 ## Lokale Profile und Speicherung
 
-Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ und „Einstellungen“ führen in jedem Spiel zum selben Ziel. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
+Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Memories“ führt zur gemeinsamen Spielauswahl; „Einstellungen“ (bei Begleiter „Alle Begleiterspiele“) führt zur Einrichtung des jeweiligen Spiels. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
 
 Alle vier Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
 

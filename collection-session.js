@@ -102,8 +102,8 @@
   // Use the existing paper-and-figure sign for the primary start action.
   document.getElementById('start').classList.add('sign-button');
   const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
-  homeLink.textContent='← Alle Spiele';nav.append(homeLink);
-  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Einstellungen';nav.append(back);
+  homeLink.textContent='← Alle Memories';nav.append(homeLink);
+  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Alle Begleiterspiele';nav.append(back);
   const profile=document.getElementById('collectionProfile');(profile||document.body.querySelector('main')).before(nav);
   if(profile){
    profile.after(nav);
@@ -127,12 +127,41 @@
   }
   const progress=document.getElementById('progress-toggle'),wrapper=document.createElement('div'),label=document.createElement('span');
   label.textContent='Fortschritts\u00adbilder';label.id='begleiter-progress-label';
-  progress.setAttribute('aria-labelledby',label.id);progress.textContent='Auswählen';
+  progress.setAttribute('aria-labelledby',label.id+' '+progress.id);
   wrapper.append(progress);options.insertBefore(wrapper,options.querySelector('#search-example'));
   // The existing dedicated click handler already opens this dropdown; do not
   // invoke the delegated settings click handler a second time.
   progress.addEventListener('click',event=>event.stopPropagation());
   tile(wrapper,progress,label,document.getElementById('progress-options'));
+  const preview=document.createElement('img');
+  preview.id='begleiter-progress-preview';preview.className='begleiter-figures';preview.alt='';
+  wrapper.querySelector('.begleiter-figures').replaceWith(preview);
+  const thumbnails={
+   maschine:'prototypen/begleiter-memory/assets/vorschau-maschine.webp',
+   orchester:'prototypen/begleiter-memory/assets/vorschau-orchester.webp'
+  };
+  const originalRenderPictureOptions=renderPictureOptions;
+  renderPictureOptions=function(){
+   originalRenderPictureOptions();
+   const id=selectedPicture(),src=new URL(thumbnails[id],assetRoot).href;
+   progress.textContent=pictures[id].title;
+   if(preview.src!==src)preview.src=src;
+  };
+  renderPictureOptions();
+  // Only the standalone gallery already has the title in its parent header.
+  // Provide the reading font before the document is painted, without touching
+  // any audio, progress or embedded reward-frame logic.
+  const originalGalleryOpen=openPicture;
+  openPicture=function(frame,id,stage,embedded=false,newPart=false){
+   if(frame.id!=='picture-frame')return originalGalleryOpen(frame,id,stage,embedded,newPart);
+   const params=new URLSearchParams({stufe:stage});
+   frame.title=pictures[id].title;
+   frame.dataset.picture=id;
+   const source=id==='maschine'?machineDocument:orchestraDocument;
+   const font=new URL('andika.css',assetRoot).href;
+   frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params)+'">')
+    .replace('</head>','<link rel="stylesheet" href="'+font+'"><style>:root,body,h1,button,input,label,summary{font-family:Andika,sans-serif} header h1{display:none} header{justify-content:flex-end} header:has(p){justify-content:space-between}</style></head>');
+  };
   // The example describes the search direction, not the reward selection.
   document.getElementById('direction').after(document.getElementById('search-example'));
 

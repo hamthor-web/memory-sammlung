@@ -58,6 +58,8 @@ jobs:
           sleep 2
       - name: Check square Begleiter memory cards on phone and tablet
         run: node tests/begleiter-card-shape.cjs
+      - name: Check selected Begleiter picture and navigation offline
+        run: node tests/begleiter-preview-navigation.cjs
       - name: Check Begleiter automatic feedback, errors and round recovery offline
         run: node tests/begleiter-feedback.cjs
       - name: Check all ten new orchestra recordings and enlarged descriptions offline
