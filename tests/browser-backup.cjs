@@ -43,7 +43,7 @@ const registry={activeId:'anna',profiles:[{id:'anna',name:'Anna',level:1,count:6
   }
   CollectionSession.save(gameKey,state);
  });
- await p.locator('#progress-toggle').click();await p.locator('#choose-picture').click();await p.getByRole('button',{name:/Das Tierorchester/}).click();
+ await p.locator('#progress-toggle').click();await p.locator('#choose-picture').click();await p.locator('#picture-choices').getByRole('button',{name:/Das Tierorchester/}).click();
  await beginBegleiter();await solveBegleiter();await beginBegleiter();await p.evaluate(()=>CollectionSession.flush());
  await p.goto(base+'index.html?menu=1');
  const rewardData=await p.evaluate(()=>{

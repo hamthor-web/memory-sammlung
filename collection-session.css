@@ -343,3 +343,6 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 /* Gallery Aa controls share the reward text setting, outside main. */
 .begleiter-layout #picture-view {grid-template-rows:auto auto minmax(70dvh,1fr)}
 .begleiter-layout #picture-size {width:min(calc(100% - 24px),42rem);margin:8px auto}
+
+/* Selected reward artwork, complete and undistorted within the existing tile. */
+.begleiter-layout #begleiter-progress-preview {display:block;object-fit:contain;min-width:0;max-width:100%;height:0}

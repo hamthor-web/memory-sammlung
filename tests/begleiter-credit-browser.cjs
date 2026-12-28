@@ -103,7 +103,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.deepEqual(await snapshot(),finished);
     await click('#progress-toggle');
     await click('#choose-picture');
-    await page.getByRole('button',{name:/Das Tierorchester/}).click();
+    await page.locator('#picture-choices').getByRole('button',{name:/Das Tierorchester/}).click();
     await click('#start');
     await click('#ready');
     let own = 0;

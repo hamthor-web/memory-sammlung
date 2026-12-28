@@ -170,7 +170,7 @@ async function main() {
         if (variant === 'articles' && direction === 'word') {
           await page.locator('#progress-toggle').click();
           await page.locator('#choose-picture').click();
-          await page.getByRole('button', { name: /Das Tierorchester/ }).click();
+          await page.locator('#picture-choices').getByRole('button', { name: /Das Tierorchester/ }).click();
         }
       }
     }
@@ -187,7 +187,7 @@ async function main() {
     await playRound(page, 'articles', 'word', 1, true, 4);
     await page.locator('#progress-toggle').click();
     await page.locator('#choose-picture').click();
-    await page.getByRole('button', {name:/Das Tierorchester/}).click();
+    await page.locator('#picture-choices').getByRole('button', {name:/Das Tierorchester/}).click();
     await playRound(page, 'verbs', 'word', 1, true, 8);
     await page.locator('#start').click();
     await page.locator('#ready').click();
