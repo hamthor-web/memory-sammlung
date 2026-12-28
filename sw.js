@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-d5dec0220a8beedb';
+const VERSION='v76-65c1e1e15b5582a0';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -97,8 +97,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   }
   throw Error('Offline-Datei '+file+': '+(failure?.message||'Download unterbrochen'));
  }
- const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD',completed,total:files.length});};
- const reportError=async(file,error)=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD_ERROR',file,code:lowSpace(error)?'QUOTA':'DOWNLOAD',detail:lowSpace(error)?'Nicht genug freier Browser-Speicher für die neuen Dateien.':'Offline-Datei '+file+': '+(error?.message||'Download unterbrochen')});};
+ const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD',version:VERSION,scriptURL:self.location.href,completed,total:files.length});};
+ const reportError=async(file,error)=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD_ERROR',version:VERSION,scriptURL:self.location.href,file,code:lowSpace(error)?'QUOTA':'DOWNLOAD',detail:lowSpace(error)?'Nicht genug freier Browser-Speicher für die neuen Dateien.':'Offline-Datei '+file+': '+(error?.message||'Download unterbrochen')});};
  // Wait for all started tasks on failure; no later writes after rejection.
  let failure;
  await Promise.all(Array.from({length:4},async()=>{while(!failure&&cursor<files.length){
