@@ -86,10 +86,35 @@ const server=http.createServer((req,res)=>{
   await context.setOffline(false);
   // A genuinely too-large changed file must fail without discarding the
   // active release; a child can continue playing the installed version.
-  release=3;await page.goto(origin+'/aktualisierung-retten.html');await page.locator('#retry').click();
-  await page.waitForFunction(()=>!document.getElementById('retry').disabled,null,{timeout:60000});
-  assert.match(await page.locator('#status').innerText(),/Speicher/);
-  await page.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing);
+  release=3;const beforeFailure=requests.length;
+  const quotaBeforeFailure=await cdp.send('Storage.getUsageAndQuota',{origin});
+  assert.equal(quotaBeforeFailure.quota,limit,'quota still limited after offline round-trip');
+  console.log('Negative-test quota before attempt',quotaBeforeFailure.usage,quotaBeforeFailure.quota);
+  await page.goto(origin+'/aktualisierung-retten.html');
+  await page.evaluate(()=>{
+   window.__updateTrace=[];
+   navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data?.type==='COLLECTION_DOWNLOAD_ERROR'){
+     const item={type:e.data.type,code:e.data.code,detail:e.data.detail,version:e.data.version,scriptURL:e.source?.scriptURL};
+     window.__updateTrace.push(item);console.log('QUOTA regression message',JSON.stringify(item));
+    }
+   });
+  });
+  page.on('console',m=>{if(m.text().startsWith('QUOTA regression message'))console.log(m.text());});
+  await page.locator('#retry').click();
+  try{
+   await page.waitForFunction(()=>location.pathname.endsWith('/aktualisierung-retten.html')&&!document.getElementById('retry')?.disabled&&!!document.getElementById('status'),null,{timeout:60000});
+   assert.match(await page.locator('#status').innerText(),/Speicher/);
+   await page.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing);
+   assert(page.url().endsWith('/aktualisierung-retten.html'),'failed update must never redirect');
+   const trace=await page.evaluate(()=>window.__updateTrace||[]);
+   console.log('Negative-test trace',JSON.stringify(trace));
+   assert(trace.some(e=>e.code==='QUOTA'&&e.version==='quota-release-3'),'real failed target reported storage quota');
+   assert(requests.slice(beforeFailure).some(r=>r.path==='/cards.js'&&r.mode==='cors'),'genuinely changed oversized file was requested');
+  }catch(error){
+   console.error('Negative-test failed at URL',page.url(),'quota',await cdp.send('Storage.getUsageAndQuota',{origin}));
+   console.error('Worker status',await readStatus());throw error;
+  }
   assert.equal((await readStatus()).version,'quota-release-2');assert((await readStatus()).ready);
   await context.setOffline(true);await page.goto(origin+'/index.html?menu=1');
   assert.equal(await page.evaluate(()=>localStorage.getItem('recovery-profile-test')),'preserved');
