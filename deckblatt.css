@@ -1,19 +1,17 @@
 /* Approved cover design, scoped so existing game selection and game layouts are unaffected. */
-@font-face {font-family:CoverAndika;src:url('assets/intro/andika-regular.ttf') format('truetype');font-weight:400;font-display:swap}
-@font-face {font-family:CoverAndika;src:url('assets/intro/andika-bold.ttf') format('truetype');font-weight:700;font-display:swap}
 [hidden]{display:none!important}
 body.cover-visible{background:#f2e9dc}
 body.cover-visible #collectionProfile{display:none}
-#landing,#eltern-informationen{color:#291709;font:1.1rem/1.45 CoverAndika,sans-serif}
+#landing,#eltern-informationen{color:#291709;font:1.1rem/1.45 Andika,sans-serif}
 #landing{min-height:100svh;display:flex;flex-direction:column}
 #landing button,#eltern-informationen button{font:inherit;cursor:pointer}
 #landing .parent-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.45rem;padding:max(.65rem,env(safe-area-inset-top)) .75rem 0}
-#landing .parent-info,#eltern-informationen .small-button{display:block;max-width:100%;min-height:44px;padding:.35rem .75rem;border:1px solid #795136;border-radius:.7rem;background:#f8e8ca;color:inherit;font:700 1rem/1.25 CoverAndika,sans-serif}
+#landing .parent-info,#eltern-informationen .small-button{display:block;max-width:100%;min-height:44px;padding:.35rem .75rem;border:1px solid #795136;border-radius:.7rem;background:#f8e8ca;color:inherit;font:700 1rem/1.25 Andika,sans-serif}
 #landing .info-button{display:grid;place-items:center;min-width:44px;padding:.3rem;flex:none}
-#landing .info-button span{display:grid;place-items:center;border:1.75px solid currentColor;border-radius:50%;width:1.5rem;height:1.5rem;font:700 1.15rem/1 Georgia,serif}
+#landing .info-button span{display:grid;place-items:center;border:1.75px solid currentColor;border-radius:50%;width:1.5rem;height:1.5rem;font:700 1.15rem/1 Andika,sans-serif}
 #landing .landing-content{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(.65rem,2svh,1.5rem)}
 #landing .page-heading{padding-inline:.75rem;text-align:center}
-#landing h1{margin:.8rem 0;font:bold clamp(1.65rem,5vw,2.9rem)/1.15 Georgia,serif}
+#landing h1{margin:.8rem 0;font:bold clamp(1.65rem,5vw,2.9rem)/1.15 Andika,sans-serif}
 #landing .cover-main,#eltern-informationen{width:min(100% - 1.5rem,54rem);margin-inline:auto;text-align:center}
 #landing .scene{display:grid;--media-width:min(35rem,60svh);width:min(100%,calc(var(--media-width) + clamp(2rem,9vw,6rem)));margin:clamp(.9rem,3svh,1.8rem) auto 1rem}
 #landing .scene-media{grid-area:1/1;justify-self:center;width:min(100%,var(--media-width));margin-top:max(4rem,62px);display:grid;aspect-ratio:1/1;overflow:hidden;border-radius:1rem}
@@ -43,3 +41,4 @@ body.cover-visible #collectionProfile{display:none}
 #landing .cover-update-status{max-width:42rem;margin:.5rem auto 0;padding-inline:.75rem;overflow-wrap:anywhere}
 #landing #coverUpdateRecovery{align-self:center;max-width:calc(100% - 1.5rem);min-height:44px;padding:.45rem;color:inherit;text-align:center}
 #landing #coverUpdate:disabled{opacity:.7;cursor:wait}
+#landing .profile-button {overflow-wrap:anywhere}

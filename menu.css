@@ -6,7 +6,7 @@ body {
   margin: 0;
   background: #f5f2e9;
   color: #173c2a;
-  font-family: system-ui, sans-serif;
+  font-family: Andika, sans-serif;
 }
 
 main {
@@ -364,7 +364,7 @@ footer {font-size:clamp(1.05rem,2.3vw,1.25rem);line-height:1.5}
 .games .game > a > .banner-label {
   top: auto;
   color: #173c2a;
-  font-family: system-ui, sans-serif;
+  font-family: Andika, sans-serif;
   font-size: clamp(1.25rem, 3vw, 1.75rem);
   font-weight: 900;
   line-height: 1.2;
@@ -446,3 +446,12 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
 #profileDeletion select,#profileDeletion button{min-height:52px;font:inherit;margin:10px 0;padding:10px;border-radius:12px}
 #profileDeletion button:disabled{opacity:.55}
 #deleteProfileStatus:empty{display:none}
+
+/* The common menu uses the same local reading font as the four games.
+   Keep the illustrated signs and their dimensions unchanged. */
+#game-menu .banner-button {font-family:Andika,sans-serif!important}
+#updateStatus:empty {display:none}
+/* A locally stored nickname may contain up to 32 characters. Keep it
+   readable rather than allowing it to push the menu/dialog off-screen. */
+#greeting,#login .profiles button {overflow-wrap:anywhere}
+#login .profiles button {max-width:100%;min-width:0}

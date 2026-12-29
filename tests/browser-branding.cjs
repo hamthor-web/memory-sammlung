@@ -112,4 +112,71 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
 }
 
 
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});const ctx=await browser.newContext({serviceWorkers:'block'});await ctx.addInitScript(()=>localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'qa',name:'Heike',level:1,count:6}],activeId:'qa'})));require('node:fs').mkdirSync('/tmp/branding',{recursive:true});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8765/index.html?menu=1');for(const [width,height]of [[360,800],[393,780],[780,393],[768,1024],[1024,768]]){await page.setViewportSize({width,height});for(const scale of [1,1.5]){await page.evaluate(scale=>document.documentElement.style.fontSize=16*scale+'px',scale);assert.equal(await page.locator('header > strong').innerText(),'Lesen mit Memories');assert.equal(await page.locator('.app-tagline').innerText(),'Wörter verstehen · Bilder finden · Zusammenhänge entdecken');assert.equal(await page.locator('.game').count(),4);assert.deepEqual(await page.locator('.game a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html']);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:`/tmp/branding/name-${width}x${height}-${scale}.png`});}console.log('PASS '+width+'x'+height+' normal and enlarged type, name, subtitle, four games, no horizontal clipping');}await page.locator('#appInfoButton').click();assert((await page.locator('#appInfo').innerText()).includes('Lesen mit Memories · Heike Amthor'));for(const [width,height] of [[390,844],[844,390]]){await page.setViewportSize({width,height});for(const href of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html'])await checkSetupButtons(page,href,{width,height});}assert.deepEqual(errors,[]);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
+
+// Exercise the shared cover, menu and dialogs at normal and enlarged
+// root text size. No new Aa setting is introduced on the common menu.
+async function checkSharedSurfaces(page){
+ const dir='/tmp/branding';
+ async function typography(selector){
+  const result=await page.locator(selector).evaluateAll(async nodes=>{
+   await document.fonts.ready;
+   const visible=nodes.filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+   return {count:visible.length,fonts:visible.map(e=>({label:e.id||e.className||e.tagName,font:getComputedStyle(e).fontFamily})),loaded:document.fonts.check('16px Andika')&&document.fonts.check('700 16px Andika')};
+  });
+  assert(result.count>0&&result.loaded&&result.fonts.every(e=>e.font.startsWith('Andika')),JSON.stringify({selector,result}));
+ }
+ async function noHorizontalOverflow(selector){
+  const result=await page.locator(selector).evaluate(e=>{
+   const r=e.getBoundingClientRect();
+   return {left:r.left,right:r.right,width:innerWidth,scroll:e.scrollWidth,client:e.clientWidth};
+  });
+  assert(result.left>=-1&&result.right<=result.width+1&&result.scroll<=result.client+2,JSON.stringify({selector,result}));
+ }
+ async function snap(name){await page.screenshot({path:dir+'/shared-'+name+'.png'});}
+ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768]]){
+  await page.setViewportSize({width,height});
+  for(const zoom of [1,1.5]){
+   await page.evaluate(zoom=>{document.documentElement.style.fontSize=16*zoom+'px';window.scrollTo(0,0);},zoom);
+   const name=width+'x'+height+'-'+zoom;
+   await typography('#game-menu h1,#game-menu h2,#game-menu p,#game-menu header strong,#game-menu header button,#game-menu .banner-label,#collectionProfile');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1&&scrollY<=1));
+   await snap(name+'-menu');
+   await page.locator('#changeProfile').click();
+   await typography('#login h2,#login p,#login label,#login button,#login input');
+   await noHorizontalOverflow('#login');
+   await snap(name+'-login');
+   await page.locator('#closeLogin').click();
+   await page.locator('#manageApp').click();
+   await typography('#appManagement h2,#appManagement h3,#appManagement button,#appManagement label,#appManagement select,#appManagement p,#appManagement a');
+   await noHorizontalOverflow('#appManagement');
+   await snap(name+'-management');
+   await page.locator('#appManagement').getByRole('button',{name:'Schließen',exact:true}).click();
+   await page.locator('#appInfoButton').click();
+   await typography('#appInfo h2,#appInfo p,#appInfo a,#appInfo button,#appInfo summary');
+   await noHorizontalOverflow('#appInfo');
+   await snap(name+'-info');
+   await page.locator('#appInfoClose').click();
+   await page.locator('#back-cover').click();
+   await page.locator('#play').waitFor({state:'visible'});
+   await typography('#landing h1,#landing button,#landing .status');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   for(const selector of ['#play','#coverInfo','#intro-ton','#coverUpdate']){
+    const r=await page.locator(selector).boundingBox();
+    assert(r&&r.width>=40&&r.height>=40&&r.x>=-1&&r.x+r.width<=width+1,selector+' '+name);
+   }
+   await page.evaluate(()=>window.scrollTo(0,0));
+   await snap(name+'-cover');
+   await page.locator('#eltern-button').click();
+   await typography('#eltern-informationen h2,#eltern-informationen p,#eltern-informationen button');
+   await noHorizontalOverflow('#eltern-informationen');
+   await page.locator('#close-why').click();
+   await page.locator('#play').click();
+   assert(await page.locator('#game-menu').isVisible());
+   assert(await page.evaluate(()=>scrollY<=1),'The game menu must open at its beginning '+name);
+   console.log('PASS common menu, cover, profile chooser, management, information, local Andika and navigation: '+name);
+  }
+ }
+ await page.evaluate(()=>document.documentElement.style.fontSize='');
+}
+
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});const ctx=await browser.newContext({serviceWorkers:'block'});await ctx.addInitScript(()=>localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'qa',name:'Heike',level:1,count:6}],activeId:'qa'})));require('node:fs').mkdirSync('/tmp/branding',{recursive:true});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8765/index.html?menu=1');assert(await page.evaluate(()=>scrollY<=1),'Menu starts at the top');for(const [width,height]of [[360,800],[393,780],[780,393],[768,1024],[1024,768]]){await page.setViewportSize({width,height});for(const scale of [1,1.5]){await page.evaluate(scale=>document.documentElement.style.fontSize=16*scale+'px',scale);assert.equal(await page.locator('header > strong').innerText(),'Lesen mit Memories');assert.equal(await page.locator('.app-tagline').innerText(),'Wörter verstehen · Bilder finden · Zusammenhänge entdecken');assert.equal(await page.locator('.game').count(),4);assert.deepEqual(await page.locator('.game a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html']);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:`/tmp/branding/name-${width}x${height}-${scale}.png`});}console.log('PASS '+width+'x'+height+' normal and enlarged type, name, subtitle, four games, no horizontal clipping');}await checkSharedSurfaces(page);await page.locator('#appInfoButton').click();assert((await page.locator('#appInfo').innerText()).includes('Lesen mit Memories · Heike Amthor'));await page.locator('#appInfoClose').click();for(const [width,height] of [[390,844],[844,390]]){await page.setViewportSize({width,height});for(const href of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html'])await checkSetupButtons(page,href,{width,height});}assert.deepEqual(errors,[]);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
