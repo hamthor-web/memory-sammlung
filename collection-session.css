@@ -411,3 +411,19 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 .star-still{display:block;margin:0;padding:0;background:transparent;border:0;box-shadow:none;width:clamp(50px,10vw,90px);height:auto;cursor:pointer}
 .star-still img{display:block;width:100%;height:auto;max-height:110px;object-fit:contain}
 .star-still:focus-visible{outline:3px solid #24776b;outline-offset:3px}
+
+/* Keep the collected stars on one line in landscape, independent of the
+   reward-picture zoom. Grow the row in normal flow before the reward scene. */
+@media (orientation:landscape){
+ .star-collection{
+  box-sizing:border-box;width:100%;min-width:0;max-height:none;
+  flex-wrap:nowrap;align-items:center;justify-content:flex-start;
+  overflow:auto;padding:6px;margin:0 auto .5rem;
+ }
+ .star-still{flex:0 1 90px;min-width:0}
+ .star-still:first-child{margin-inline-start:auto}
+ .star-still:last-child{margin-inline-end:auto}
+ /* Later cycles may contain arbitrarily many earned stars. Keep them tappable
+    in the same horizontally scrollable row rather than hiding or wrapping. */
+ .star-collection:has(>.star-still:nth-child(8)) .star-still{min-width:44px}
+}
