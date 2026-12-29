@@ -169,14 +169,14 @@ jobs:
             CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
           fi
           echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
-      - name: Verify five silent video assets and isolated production package
+      - name: Verify seven silent video assets and isolated production package
         run: |
           node scripts/build-production.cjs
           node verify-pwa.cjs
           git diff --exit-code -- sw.js offline-files.js collection-session.js
           node tests/star-video-tracks.cjs
-          test "$(find dist/assets/stars -name '*.mp4' | wc -l)" = 5
-          test "$(find dist/assets/stars -name '*.webp' | wc -l)" = 5
+          test "$(find dist/assets/stars -name '*.mp4' | wc -l)" = 7
+          test "$(find dist/assets/stars -name '*.webp' | wc -l)" = 7
           python3 -m http.server 8765 --directory dist --bind 127.0.0.1 >/tmp/star-server.log 2>&1 &
           sleep 2
       - name: Play eligible and ineligible rounds and inspect reward sequences offline
