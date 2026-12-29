@@ -35,7 +35,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    // The existing generator may pick a valid cue matching every card.
    // Select an actual mixed-match cue from this deck, not a random one.
    const mixed=await page.evaluate(()=>{
-    const candidates=game.cards.flatMap(c=>queryWords(c,game.direction).map(word=>({kind:c.kind,word})));
+    const candidates=game.cards.flatMap(c=>[...queryWords(c,game.direction)].map(word=>({kind:c.kind,word})));
     const chosen=candidates.find(q=>game.cards.some(c=>matches(q,c,game.direction))&&game.cards.some(c=>!matches(q,c,game.direction)));
     if(!chosen)return false;game.query=chosen;updateGame();return true;
    });
