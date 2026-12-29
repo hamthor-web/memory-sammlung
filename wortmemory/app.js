@@ -449,7 +449,7 @@ function showFinish() {
     ${playerMode===2 ? `<div class="collection-actions"><button id="showCollection0" type="button">${CollectionSession.escape(playerNames[0])}: Paare ansehen</button><button id="showCollection1" type="button">${CollectionSession.escape(playerNames[1])}: Paare ansehen</button></div>` : ''}
     <div class="finish-actions">
       <button class="primary" id="again">Noch einmal spielen</button>
-      <button id="back">Einstellungen</button>
+      <button id="back">Wie spielen?</button>
     </div>`;
   if(!window.CollectionNavigation?.isPausedOverlay('modal'))document.getElementById('modal').classList.add('show');
   panel.focus();

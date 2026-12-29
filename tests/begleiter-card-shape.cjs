@@ -1,3 +1,4 @@
+const checkPlayModeLabel=require('./play-mode-label.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
@@ -90,6 +91,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
             view.style.setProperty('--field-size',size);
             document.querySelector('#board').dataset.large=String(size>1.2);
           },{size,count,variant});
+          if(count===4&&variant==='articles'&&size!==1.5)await checkPlayModeLabel(page,'.begleiter-navigation','/tmp/begleiter-layout',viewport.width+'x'+viewport.height+'-Aa'+size*100);
           const before=await cards();
           assert.equal(before.length,count);
           if(size===1 && count===8 && variant==='articles') await page.screenshot({path:'/tmp/begleiter-layout/covered-'+viewport.width+'.png',fullPage:true});

@@ -1,3 +1,4 @@
+const checkPlayModeLabel=require('./play-mode-label.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -46,6 +47,7 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     await page.locator('#collectionFont').click();
     await page.locator('#syn-font').fill(String(zoom));
     await page.locator('#syn-settings-done').click();
+    await checkPlayModeLabel(page,'#collectionGameNav',process.env.SYN_LAYOUT_SCREENSHOTS,width+'x'+height+'-Aa'+zoom);
     await page.locator('#syn-board button').nth(0).click();
     await page.locator('#syn-board button').nth(1).click();
     await page.locator('#syn-no').click();

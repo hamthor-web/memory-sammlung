@@ -1,3 +1,4 @@
+const checkPlayModeLabel=require('./play-mode-label.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
@@ -48,6 +49,7 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   await size('game',zoom);
   await page.evaluate(async()=>Promise.all([...document.querySelectorAll('#cards img')].map(i=>i.decode())));
   await board();
+  await checkPlayModeLabel(page,'#collectionGameNav',shots,w+'x'+h+'-'+zoom);
   assert.equal(await page.locator('#game .study-help:visible').count(),0);
   assert.match(await page.locator('#message').innerText(),/in Ruhe an und merke dir, wo sie liegen/);
   assert.match(await page.locator('#message').innerText(),/groß zu lesen/);

@@ -1,3 +1,4 @@
+const checkPlayModeLabel=require('./play-mode-label.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -29,6 +30,7 @@ const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
    assert(await page.evaluate(()=>document.fonts.check('700 24px Andika')));
    const fonts=await page.evaluate(()=>['body','#collectionFont','#startWordMemory','#collectionFontDialog'].map(sel=>getComputedStyle(document.querySelector(sel)).fontFamily));
    for(const font of fonts)assert.match(font,/^Andika/);
+   await checkPlayModeLabel(page,'#collectionGameNav',process.env.WORD_LAYOUT_SCREENSHOTS,width+'x'+height+'-Aa'+zoom);
    const ids=await page.locator('#grid .card').evaluateAll(cards=>cards.map(c=>c.dataset.pair));
    const cards=page.locator('#grid .card');
    await cards.nth(0).click();

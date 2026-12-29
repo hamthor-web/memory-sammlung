@@ -63,7 +63,7 @@ const entry = 'prototypen/begleiter-memory/index.html';
    await l('close-picture-view').click();
   }
   if(await l('progress-toggle').getAttribute('aria-expanded')==='true')await l('progress-toggle').click();
-  await l('start').click();assert.equal(await l('back').textContent(),'Alle Begleiterspiele');
+  await l('start').click();assert.equal(await l('back').textContent(),'Wie spielen?');
   await l('back').click();await check('maschine');
   await page.locator('.begleiter-navigation a').click();
   await page.waitForURL('**/index.html?menu=1');
