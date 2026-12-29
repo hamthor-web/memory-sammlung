@@ -455,3 +455,20 @@ header > strong { min-width: 0; overflow-wrap: anywhere; }
    readable rather than allowing it to push the menu/dialog off-screen. */
 #greeting,#login .profiles button {overflow-wrap:anywhere}
 #login .profiles button {max-width:100%;min-width:0}
+/* The greeting already names the active profile; the header supplies the
+   child switch. Do not spend a second row on the same information. */
+body.andika-ui #collectionProfile {display:none}
+#game-menu .app-tagline {margin:12px 0}
+#game-menu #greeting {margin:12px 0 6px}
+#game-menu .intro {margin:0 0 12px}
+#game-menu .games {margin-top:16px}
+@media (orientation:landscape) and (max-height:500px) {
+ #game-menu header {flex-wrap:wrap;gap:8px}
+ #game-menu header strong {font-size:clamp(1.05rem,2.4vw,1.4rem)}
+ #game-menu .menu-tools {width:auto;flex:1 1 auto;justify-content:flex-end}
+ #game-menu .menu-tools button {flex:0 1 auto}
+ #game-menu .app-tagline {margin:8px 0;font-size:clamp(17px,2.2vw,20px)}
+ #game-menu #greeting {margin:8px 0 4px;font-size:clamp(1.5rem,3vw,2rem)}
+ #game-menu .intro {margin:0 0 8px;font-size:clamp(1.15rem,2.5vw,1.4rem)}
+ #game-menu .games {margin-top:12px}
+}

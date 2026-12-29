@@ -2,7 +2,7 @@
 let storage;try{storage=localStorage;}catch{storage={getItem(){throw Error();},setItem(){throw Error();}};}
 const store=MemoryProfiles.createStore(storage),dialog=document.getElementById('login');
 function choose(profile){CollectionSession.setOwner(profile);document.getElementById('greeting').textContent='Hallo '+profile.name+'!';document.getElementById('changeProfile').textContent='Kind wechseln';document.getElementById('storageNote').textContent=store.isPersistent()?'':'Dein Name bleibt hier nur für diese Sitzung erhalten.';if(dialog.open)dialog.close();CollectionCover.profileChosen(profile);if(!CollectionCover.visible()){document.querySelector('.game .play').focus({preventScroll:true});}}
-function show(){const list=document.getElementById('profiles');list.replaceChildren();for(const profile of store.list()){const button=document.createElement('button');button.textContent=profile.name;button.onclick=()=>choose(store.select(profile.id));list.append(button);}document.getElementById('error').textContent='';const close=document.getElementById('closeLogin');close.hidden=!store.active()&&!CollectionCover.visible();close.textContent=CollectionCover.visible()?'Schließen':'Alle Memories';if(!dialog.open)dialog.showModal();}
+function show(){const list=document.getElementById('profiles');list.replaceChildren();for(const profile of store.list()){const button=document.createElement('button');button.textContent=profile.name;button.onclick=()=>choose(store.select(profile.id));list.append(button);}document.getElementById('error').textContent='';const close=document.getElementById('closeLogin');close.hidden=!store.active()&&!CollectionCover.visible();close.textContent=CollectionCover.visible()?'Schließen':'Alle Memories';if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}}
 document.getElementById('newProfile').onsubmit=event=>{event.preventDefault();try{choose(store.create(document.getElementById('name').value));}catch(error){document.getElementById('error').textContent=error.message;}};
 document.getElementById('changeProfile').onclick=show;document.getElementById('closeLogin').onclick=()=>{CollectionCover.cancelProfile();dialog.close();};dialog.addEventListener('cancel',event=>{if(!store.active()&&!CollectionCover.visible())event.preventDefault();else CollectionCover.cancelProfile();});
 CollectionCover.init({active:()=>store.active(),openProfile:show,onMenu:()=>{}});
@@ -66,8 +66,8 @@ const deletion=document.createElement('section');deletion.id='profileDeletion';d
 deletion.innerHTML='<h3>Kinderprofile verwalten</h3><label for="deleteProfileSelect">Profil auswählen</label><select id="deleteProfileSelect"></select><button type="button" id="deleteProfile">Kinderprofil löschen</button><p id="deleteProfileStatus" role="status" aria-live="polite"></p>';
 management.insertBefore(deletion,Array.from(management.children).find(e=>e.tagName==='BUTTON')||null);
 const deleteSelect=document.getElementById('deleteProfileSelect'),deleteButton=document.getElementById('deleteProfile'),deleteStatus=document.getElementById('deleteProfileStatus');
-function refreshDeletion(){deleteSelect.replaceChildren(new Option('Bitte ein Profil auswählen',''));for(const p of store.list())deleteSelect.add(new Option(p.name,p.id));deleteButton.disabled=true;}
-function openManagement(){refreshDeletion();deleteStatus.textContent='';management.showModal();}
+function refreshDeletion(){deleteSelect.replaceChildren(new Option('Kein Profil gewählt',''));for(const p of store.list())deleteSelect.add(new Option(p.name,p.id));deleteButton.disabled=true;}
+function openManagement(){refreshDeletion();deleteStatus.textContent='';management.showModal();management.scrollTop=0;}
 deleteSelect.onchange=()=>{deleteButton.disabled=!deleteSelect.value;};
 deleteButton.onclick=async()=>{
  const p=store.list().find(p=>p.id===deleteSelect.value);if(!p)return;
