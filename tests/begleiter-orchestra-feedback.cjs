@@ -16,10 +16,8 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    window.__rewardPlays=[];
    window.addEventListener('click',event=>{
     if(event.isTrusted){
-     // The original card DOM node is replaced during chooseCard().
-     // Snapshot its actual composed path BEFORE any game handler runs.
-     const card=event.composedPath().find(node=>node instanceof Element&&node.matches('#board .card'));
-     gesture={event,index:card?Number(card.dataset.index):null};
+     const next=event.composedPath().some(node=>node instanceof Element&&node.id==='next');
+     gesture={event,next};
     }
    },true);
    window.addEventListener('click',event=>{
@@ -28,8 +26,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    const play=HTMLMediaElement.prototype.play;
    HTMLMediaElement.prototype.play=function(){
     if(this.src.startsWith('data:audio/mpeg;base64,')){
-     window.__rewardPlays.push({trustedCard:gesture?.index!=null&&gesture.event.isTrusted&&gesture.event.eventPhase!==Event.NONE,
-      cardIndex:gesture?.index??null,active:navigator.userActivation.isActive, parent:this.ownerDocument===document,
+     window.__rewardPlays.push({trustedNext:!!gesture?.next&&gesture.event.isTrusted&&gesture.event.eventPhase!==Event.NONE,active:navigator.userActivation.isActive, parent:this.ownerDocument===document,
       visible:!document.getElementById('finish')?.hidden,muted:this.muted});
     }
     return play.call(this);
@@ -74,7 +71,6 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await page.locator('#game .size-panel summary').click();
    }
    if(visibility==='memory')await page.locator('#ready').tap();
-   let lastAnswer;
    const playsBefore=await page.evaluate(()=>window.__rewardPlays.length);
    for(let i=0;i<4;i++){
     if(stage===2&&i===3){
@@ -84,22 +80,23 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     }
     const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
     assert(answer>=0);
-    lastAnswer=answer;
     const card=page.locator('#board [data-index="'+answer+'"]');
     if(stage<=2)await card.tap();else await card.click();
-    if(i<3){
+    assert.equal(await page.evaluate(()=>game.phase),'hit');
+    assert(await page.locator('#begleiter-confirmation').isVisible());
+    if(i===3){
+     // The earned music must not begin before the child confirms the reading.
+     assert.equal(await page.evaluate(()=>window.__rewardPlays.length),stage===2?0:playsBefore);
+     await page.waitForTimeout(1800);
      assert.equal(await page.evaluate(()=>game.phase),'hit');
-     await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
-    }else{
-     // No timeout or extra musician tap: finish before the real click returns.
-     assert.equal(await page.evaluate(()=>game.phase),'finish');
-     assert.match(await page.locator('#finish-title').textContent(),/^Richtig!/);
-     assert(await page.locator('#finish-title').isVisible());
     }
+    await page.locator('#next').tap();
+    assert.equal(await page.evaluate(()=>game.phase),i===3?'finish':'search');
+    if(i===3)assert(await page.locator('#finish-title').isVisible());
    }
    assert.equal(await page.evaluate(()=>progressStage('orchester')),stage);
    assert.equal(await page.evaluate(()=>game.newPart),true);
-   assert.deepEqual(await page.evaluate(()=>window.__rewardPlays.at(-1)),{trustedCard:true,cardIndex:lastAnswer,active:true,parent:true,visible:true,muted:stage===4});
+   assert.deepEqual(await page.evaluate(()=>window.__rewardPlays.at(-1)),{trustedNext:true,active:true,parent:true,visible:true,muted:stage===4});
    assert.equal(await page.evaluate(()=>window.__rewardPlays.length),stage===2?1:playsBefore+1);
    const index=stage-1;
    frame=await currentFrame();
@@ -147,7 +144,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===16);
     await page.locator('#finish-size summary').click();
    }
-   console.log('PASS parent native MP3 play within trusted last-card gesture, media time progressed and ended offline:',stage,visibility);
+   console.log('PASS parent native MP3 play within trusted final Weiter gesture, media time progressed and ended offline:',stage,visibility);
    await page.locator('#back').click();
    assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i),index),null);
    if(stage===1)await page.waitForFunction(()=>window.__testContext?.state==='closed');
@@ -166,6 +163,9 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
      // Title and controls must not fall back to Georgia or system-ui.
      assert.match(await pic.locator('h1').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
      assert.match(await pic.locator('#ton').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
+     assert(await pic.locator('#ton').evaluate(e=>!e.classList.contains('begleiter-reward-action')));
+     const selector=id==='orchester'?'#mehr,#konzert,#stopp':'#start,#film-start,#wieder,#zurueck,#stopp';
+     assert(await pic.locator(selector).evaluateAll(es=>es.every(e=>e.classList.contains('begleiter-reward-action')&&getComputedStyle(e,'::after').backgroundImage.startsWith('url('))));
      await page.locator('.collection-font-button').click();
      assert(await page.locator('#picture-size').evaluate(e=>e.open));
      const baseline=await pic.locator('#meldung').evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
@@ -194,7 +194,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    for(let i=0;i<4;i++){
     const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
     await page.locator('#board [data-index="'+answer+'"]').tap();
-    if(i<3)await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+    await page.locator('#next').tap();
    }
    const index=stage-1;
    await page.waitForFunction(i=>window.begleiterRewardMedia(i)?.media.currentTime>.1,index);
@@ -212,7 +212,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   }
   console.log('PASS mute before play, no duplicate native play, manual switch and navigation stop, one reward per round.');
   assert.deepEqual(errors,[]);
-  console.log('PASS all ten new musicians start and end offline after automatic correct feedback.');
+  console.log('PASS all ten new musicians start and end offline after explicit reading confirmation.');
  }finally{await browser.close();}
  // Run the independent machine regression in the same existing CI step.
  require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'begleiter-machine-feedback.cjs')],{stdio:'inherit'});

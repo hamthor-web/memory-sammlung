@@ -23,7 +23,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   const card=i=>page.locator('#board [data-index="'+i+'"]');
   const index=right=>page.evaluate(right=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)===right),right);
   const done=()=>page.evaluate(()=>game.cards.filter(c=>c.done).length);
-  const advance=()=>page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+  const advance=()=>page.locator('#next').click();
   const retry=()=>page.waitForFunction(()=>game.phase!=='miss',null,{timeout:5000});
   async function begin(visibility,variant,direction,mode=1){
    await page.evaluate(({visibility,variant,direction,mode})=>{
@@ -61,16 +61,18 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await card(right).click();
     assert.equal(await phase(),'hit');
     assert.match(await page.locator('#feedback').textContent(),/^Richtig!/);
-    assert(await page.locator('#next').isHidden());
+    assert(await page.locator('#next').isVisible());
+    assert(await page.locator('#begleiter-confirmation').isVisible());
     assert.equal(await page.locator('#board button:enabled').count(),0);
     assert.equal(await done(),0);
     assert.deepEqual(await page.evaluate(()=>readRound().points),before.points);
     if(variant==='articles'&&direction==='word'){
      await page.screenshot({path:'/tmp/begleiter-layout/feedback-'+visibility+'.png',fullPage:true});
-     await page.waitForTimeout(350);
+     await page.waitForTimeout(1800);
      assert.equal(await phase(),'hit');
     }
     await advance();
+    assert(await page.locator('#begleiter-confirmation').isHidden());
     assert.equal(await done(),1);
     assert.equal(await page.evaluate(()=>game.points[0]),1);
     assert.equal(await page.evaluate(()=>readRound().points[0]),1);
@@ -78,6 +80,30 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     checks++;
    }
   }
+  // At both Aa settings the two content rows stay together and the button
+  // is visible even on short landscape screens and a scrolled tablet.
+  for(const viewport of [{width:320,height:640},{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1180,height:820}]){
+   for(const size of [1,2]){
+    await page.setViewportSize(viewport);
+    await begin('open','verbs','partner');
+    await page.evaluate(size=>{document.getElementById('game').style.setProperty('--type-size',size);},size);
+    await card(await index(true)).click();
+    const geometry=await page.evaluate(()=>{
+     const panel=document.querySelector('#begleiter-confirmation'),feedback=document.querySelector('#feedback'),next=document.querySelector('#next');
+     const p=panel.getBoundingClientRect(),f=feedback.getBoundingClientRect(),n=next.getBoundingClientRect(),b=document.getElementById('board').getBoundingClientRect();
+     return {panel:[p.left,p.top,p.right,p.bottom],signal:[f.top,f.bottom],button:[n.left,n.top,n.right,n.bottom],
+      board:[b.top,b.bottom],height:innerHeight,width:innerWidth,sign:getComputedStyle(next,'::after').backgroundImage.startsWith('url('),
+      font:getComputedStyle(feedback).fontFamily,overflow:feedback.scrollWidth>feedback.clientWidth+1};
+    });
+    assert(geometry.panel[0]>=0&&geometry.panel[1]>=0&&geometry.panel[2]<=geometry.width+1&&geometry.panel[3]<=geometry.height+1,JSON.stringify(geometry));
+    assert(geometry.button[1]>=geometry.signal[1]&&geometry.button[3]<=geometry.panel[3]+1,JSON.stringify(geometry));
+    assert(geometry.panel[1]<geometry.board[1]&&geometry.panel[3]>geometry.board[0],JSON.stringify(geometry));
+    assert(geometry.sign&&!geometry.overflow&&/^Andika/i.test(geometry.font));
+    await page.screenshot({path:'/tmp/begleiter-layout/confirmation-'+viewport.width+'x'+viewport.height+'-'+size+'.png'});
+    await advance();
+   }
+  }
+  await page.evaluate(()=>document.getElementById('game').style.setProperty('--type-size',1));
   // Wrong twice still reveals the solution, without awarding a self-found point.
   await begin('open','articles','partner');
   const wrong=await index(false);
@@ -88,7 +114,8 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   await page.waitForTimeout(1700);
   assert.equal(await phase(),'solution');
   await page.locator('#next').click();
-  assert.equal(await done(),1);
+  assert(await page.locator('#begleiter-confirmation').isHidden());
+    assert.equal(await done(),1);
   assert.equal(await page.evaluate(()=>game.points[0]),0);
   // Leaving during feedback keeps the pending hit rather than charging it twice.
   await begin('memory','mixed','word');
@@ -99,9 +126,11 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   await page.reload();
   await page.locator('#resume').click();
   assert.equal(await phase(),'hit');
-  assert(await page.locator('#next').isHidden());
+  assert(await page.locator('#next').isVisible());
+    assert(await page.locator('#begleiter-confirmation').isVisible());
   await advance();
-  assert.equal(await done(),1);
+  assert(await page.locator('#begleiter-confirmation').isHidden());
+    assert.equal(await done(),1);
   assert.equal(await page.evaluate(()=>game.points[0]),1);
   for(let i=1;i<4;i++){await card(await index(true)).click();await advance();}
   assert.equal(await phase(),'finish');
@@ -126,6 +155,6 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   assert.equal(await phase(),'miss');
   await retry();assert.equal(await phase(),'search');
   assert.deepEqual(errors,[]);
-  console.log('PASS automatic 1.5-second hit feedback in',checks,'offline combinations; retries, solution, resume, finish, two-player and reduced motion.');
+  console.log('PASS persistent reading confirmation in',checks,'offline combinations; retries, solution, resume, finish, two-player and reduced motion.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

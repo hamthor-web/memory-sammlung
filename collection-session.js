@@ -366,24 +366,10 @@
     .replace("setzeStufe(stufe);","$('ton').textContent = tonAn ? 'Ton aus' : 'Ton an';\n$('ton').setAttribute('aria-pressed', String(tonAn));\nsetzeStufe(stufe);");
    frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
   };
-  // Only an earned new orchestra animal needs synchronous final settlement.
-  // Nonfinal cards retain the full "Richtig!" feedback interval. The final
-  // confirmation moves onto the finish screen, which appears with the sound.
-  function settleOrchestraHit(event){
-   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='orchester'||game.phase!=='hit')return;
-   if(game.cards.some((card,i)=>!card.done&&i!==game.turned))return;
-   if(progressStage('orchester')>=10||pendingUnits(checkpoint(),'orchester')<12)return;
-   next.click();
-   if(game.phase==='finish'&&game.newPart){
-    const title=document.getElementById('finish-title');
-    title.textContent='Richtig! '+title.textContent;
-   }
-  }
-  board.addEventListener('click',settleOrchestraHit);
-  board.addEventListener('click',primeMachineAudio);
+  // The confirmation is the final real user gesture, including on iOS.
+  // Keep the existing native orchestra play in showRoundPicture and unlock
+  // the existing machine context before the normal next handler settles.
   next.addEventListener('click',primeMachineAudio,true);
-  document.getElementById('resume')?.addEventListener('click',settleOrchestraHit);
-  document.getElementById('resume')?.addEventListener('click',primeMachineAudio);
   window.addEventListener('pagehide',releaseOrchestraAudio);
   window.addEventListener('pagehide',releaseMachineAudio);
   // The gallery is outside main and its independent srcdoc does not inherit
@@ -414,20 +400,55 @@
   new MutationObserver(syncGalleryControls).observe(finish,{attributes:true,attributeFilter:['style']});
   syncGalleryControls();
 
+  // Reuse the exact original parchment and figures, including inside the
+  // isolated picture documents. Do not skin the mute, step or artwork controls.
+  const startSign=document.getElementById('start');
+  const paper=getComputedStyle(startSign,'::before').backgroundImage;
+  const figures=getComputedStyle(startSign,'::after').backgroundImage;
+  for(const id of ['start','resume','ready','next','take-turn','again','replace-round','close-preview','close-picture-view','close-pictures','keep-round']){
+   document.getElementById(id)?.classList.add('begleiter-action');
+  }
+  const rewardActionCSS=`
+   button.begleiter-reward-action {
+    --art-width:clamp(28px,8vw,48px);
+    position:relative;isolation:isolate;box-sizing:border-box;
+    background:transparent!important;color:#152f48!important;border:0!important;
+    box-shadow:none;max-width:100%;min-width:0;min-height:44px;
+    padding:.55em .7em .55em calc(var(--art-width) + .4rem)!important;
+    font:750 calc(1rem * var(--reward-type-size,1))/1.2 Andika,sans-serif;
+    overflow-wrap:anywhere;white-space:normal;
+   }
+   button.begleiter-reward-action::before,button.begleiter-reward-action::after{
+    content:"";position:absolute;pointer-events:none;z-index:-1;
+   }
+   button.begleiter-reward-action::before {
+    inset:2px 0 2px .4rem;border:1.5px solid #61a1bd;border-radius:12px;
+    background:#f5efd9 ${paper} center repeat;
+   }
+   button.begleiter-reward-action::after{
+    left:0;top:50%;width:var(--art-width);height:100%;
+    transform:translateY(-50%);background:${figures} center/contain no-repeat;
+   }
+   button.begleiter-reward-action:focus-visible{outline:3px solid #a34a10;outline-offset:2px}
+   .aktionen,.film-tasten{flex-wrap:wrap;max-width:100%}
+   .film-tasten{left:8px;justify-content:flex-end}
+   .steuerung{flex-wrap:wrap}
+   @media(max-width:420px){button.begleiter-reward-action{--art-width:28px}}
+  `;
   // Both reward documents have independent styles, including system-ui and
   // Georgia overrides. Load the real local reading font in each document,
   // and scale the status/description without scaling the picture itself.
   function connectRewardText(frame,section,embedded){
    let currentDoc=null,observer=null;
    function fitMessage(){
-    if(!embedded||frame.dataset.picture!=='orchester')return;
-    const message=currentDoc?.getElementById('meldung');
-    if(!message)return;
-    const replay=currentDoc.getElementById('replay-hint');
-    const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height+(replay&&!replay.hidden?replay.getBoundingClientRect().height+6:0)-24));
-    const value=extra+'px';
-    if(frame.style.getPropertyValue('--orchestra-message-extra')!==value)
-     frame.style.setProperty('--orchestra-message-extra',value);
+    if(!embedded||!currentDoc)return;
+    const main=currentDoc.querySelector('main');
+    if(!main)return;
+    // The picture width is independent of iframe height when embedded.
+    // Fit the whole actual content, also at enlarged text and wrapped buttons.
+    const height=Math.ceil(main.getBoundingClientRect().height+2);
+    if(height>0&&frame.style.getPropertyValue('--reward-content-height')!==height+'px')
+     frame.style.setProperty('--reward-content-height',height+'px');
    }
    function sync(){
     if(!['orchester','maschine'].includes(frame.dataset.picture))return;
@@ -442,11 +463,14 @@
      doc.head.append(link);
      const style=doc.createElement('style');
      style.textContent=':root, body, h1, button, input, label, summary, #meldung, #replay-hint {font-family:Andika,sans-serif} #meldung, #replay-hint {font-size:calc(1rem * var(--reward-type-size,1));overflow-wrap:anywhere} #meldung:empty{display:none} #replay-hint {margin:6px 0 0;color:#5e4d60} header p {font-size:calc(1rem * var(--reward-type-size,1))} #zaehler {font-size:calc(.88rem * var(--reward-type-size,1));white-space:normal} .stand-zeile {flex-wrap:wrap}';
+     style.textContent+=rewardActionCSS;
      doc.head.append(style);
+     const ids=frame.dataset.picture==='maschine'
+      ?['start','stopp','film-start','wieder','zurueck']:['mehr','konzert','stopp'];
+     for(const id of ids)doc.getElementById(id)?.classList.add('begleiter-reward-action');
      if(embedded&&typeof ResizeObserver==='function'){
       observer=new ResizeObserver(fitMessage);
-      observer.observe(message);
-      const replay=doc.getElementById("replay-hint");if(replay)observer.observe(replay);
+      observer.observe(doc.querySelector("main"));
      }
     }
     const size=Math.max(.8,Math.min(2,Number(section.style.getPropertyValue('--type-size'))||1));
@@ -455,7 +479,7 @@
    }
    frame.addEventListener('load',()=>{
     observer?.disconnect();currentDoc=null;
-    frame.style.removeProperty('--orchestra-message-extra');
+    frame.style.removeProperty('--reward-content-height');
     sync();
    });
    new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['style','hidden']});
@@ -463,12 +487,53 @@
   }
   connectRewardText(rewardFrame,finish,true);
   connectRewardText(galleryFrame,gallery,false);
+  // A persistent, large reading confirmation over the visible part of the
+  // cards; the same existing Next button and settlement handler are reused.
+  const confirmation=document.createElement('div');
+  confirmation.id='begleiter-confirmation';
+  confirmation.hidden=true;
+  confirmation.setAttribute('role','group');
+  confirmation.setAttribute('aria-label','Richtige Zuordnung');
+  view.append(confirmation);
+  const feedback=document.getElementById('feedback');
+  function placeConfirmation(){
+   if(confirmation.hidden)return;
+   const viewport=window.visualViewport;
+   const top=viewport?.offsetTop||0,height=viewport?.height||window.innerHeight;
+   const bottom=top+height,rect=board.getBoundingClientRect();
+   const visibleTop=Math.max(top,rect.top),visibleBottom=Math.min(bottom,rect.bottom);
+   const midpoint=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2:top+height/2;
+   const half=Math.min(confirmation.offsetHeight/2+8,height/2);
+   confirmation.style.setProperty('--confirmation-center',Math.max(top+half,Math.min(bottom-half,midpoint))+'px');
+  }
+  function showConfirmation(show){
+   if(show){
+    const wasHidden=confirmation.hidden;
+    if(wasHidden)confirmation.append(feedback,next);
+    confirmation.hidden=false;
+    actions.hidden=true;
+    placeConfirmation();
+    if(wasHidden)next.focus({preventScroll:true});
+   }else if(!confirmation.hidden){
+    confirmation.hidden=true;
+    board.after(feedback);
+    actions.insertBefore(next,document.getElementById('take-turn'));
+   }
+  }
+  window.addEventListener('resize',placeConfirmation);
+  window.addEventListener('scroll',placeConfirmation,{passive:true});
+  window.visualViewport?.addEventListener('resize',placeConfirmation);
+  window.visualViewport?.addEventListener('scroll',placeConfirmation);
+  if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(placeConfirmation);
+   observer.observe(board);observer.observe(confirmation);
+  }
   function cancel(){
    if(timer!==null)clearTimeout(timer);
    timer=null;pending=null;
   }
   function schedule(){
-   if(view.hidden||document.visibilityState==='hidden'||!game||!['hit','miss'].includes(game.phase)){cancel();return;}
+   if(view.hidden||document.visibilityState==='hidden'||!game||game.phase!=='miss'){cancel();return;}
    if(pending?.round===game&&pending.index===game.turned&&pending.phase===game.phase)return;
    cancel();
    const token={round:game,index:game.turned,phase:game.phase};pending=token;
@@ -476,26 +541,22 @@
     if(pending!==token)return;
     cancel();
     if(!view.hidden&&document.visibilityState!=='hidden'&&game===token.round&&game.phase===token.phase&&game.turned===token.index){
-     if(token.phase==='miss')originalChoose(token.index);
-     else next.click();
+     originalChoose(token.index);
     }
-   },token.phase==='miss'?550:1500);
+   },550);
   }
   const originalRender=renderGame;
   renderGame=function(){
    originalRender();
    document.getElementById('part-hint').hidden=true;
+   showConfirmation(game.phase==='hit');
    if(game.phase==='miss'){
     document.getElementById('feedback').textContent=game.mode===1?'Fast! Versuch es noch einmal.':'Fast!';
-    schedule();
-   }else if(game.phase==='hit'){
-    next.hidden=true;
-    actions.hidden=true;
     schedule();
    }else cancel();
   };
   const originalShow=show;
-  show=function(viewName){cancel();if(viewName==='setup')releaseOrchestraAudio();if(viewName!=='finish')releaseMachineAudio();originalShow(viewName);};
+  show=function(viewName){cancel();if(viewName!=='game')showConfirmation(false);if(viewName==='setup')releaseOrchestraAudio();if(viewName!=='finish')releaseMachineAudio();originalShow(viewName);};
   const originalFinish=renderFinish;
   renderFinish=function(){
    originalFinish();
@@ -517,10 +578,10 @@
   };
   document.addEventListener('visibilitychange',()=>{
    if(document.visibilityState==='hidden')cancel();
-   else if(!view.hidden&&['hit','miss'].includes(game?.phase))schedule();
+   else if(!view.hidden&&game?.phase==='miss')schedule();
   });
   window.addEventListener('pagehide',cancel);
-  window.addEventListener('pageshow',()=>{if(!view.hidden&&['hit','miss'].includes(game?.phase))schedule();});
+  window.addEventListener('pageshow',()=>{if(!view.hidden&&game?.phase==='miss')schedule();});
  }
  function ready(){rewriteAssets(document);badge();alignBegleiter();
   // Begleiter's existing click starts immediately; restore the finished round's

@@ -70,7 +70,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert(right>=0);
     assert.equal(await page.evaluate(()=>progressStage(game.picture)),stage);
     await page.locator('[data-index="'+right+'"]').click();
-    await page.waitForFunction(()=>game.phase!=='hit');
+    await page.locator('#next').click();
    }
    assert.equal(await page.evaluate(()=>game.points[0]),4-assisted);
    assert.equal(await page.evaluate(()=>progressStage(game.picture)),stage+1);

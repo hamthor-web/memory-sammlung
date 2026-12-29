@@ -37,11 +37,14 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
     const answer=await page.evaluate(()=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)));
     assert(answer>=0);
     await page.locator('#board [data-index="'+answer+'"]').tap();
+    assert.equal(await page.evaluate(()=>game.phase),'hit');
+    assert(await page.locator('#begleiter-confirmation').isVisible());
+    await page.locator('#next').tap();
     if(i===3){
      const result=await page.evaluate(()=>{const e=window.__machineContexts.at(-1);return {active:e?.active,trusted:e?.trusted,existing:!!window.begleiterMachineAudio()};});
      assert.deepEqual(result,{active:true,trusted:true,existing:true});
     }
-    await page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+    assert.notEqual(await page.evaluate(()=>game.phase),'hit');
    }
    assert.equal(await page.evaluate(()=>game.phase),'finish');
    assert.equal(await page.evaluate(()=>game.newPart),true);
@@ -51,12 +54,13 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await frame.waitForFunction(()=>context===window.parent.begleiterMachineAudio()&&context?.state==='running',null,{timeout:15000});
    await page.waitForFunction(before=>window.__machineStarts.slice(before).some(e=>e.state==='running'),before,{timeout:15000});
    await frame.waitForFunction(()=>phase==='bereit',null,{timeout:30000});
+   assert(await frame.locator('#start').evaluate(e=>e.classList.contains('begleiter-reward-action')&&getComputedStyle(e,'::after').backgroundImage.startsWith('url(')));
    await frame.locator('#start').tap();
    await frame.waitForFunction(()=>phase==='animation',null,{timeout:5000});
    await frame.waitForFunction(()=>phase==='bereit',null,{timeout:30000});
    await page.locator('#back').click();
    assert.equal(await page.evaluate(()=>window.begleiterMachineAudio()),null);
-   console.log('PASS machine auto-start uses audio context created in trusted final tap, existing replay and teardown:',visibility);
+   console.log('PASS machine auto-start uses audio context created in trusted final Weiter tap, existing replay and teardown:',visibility);
   }
   assert.deepEqual(errors,[]);
   await c.close();
