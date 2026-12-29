@@ -43,6 +43,7 @@ const key='fuehlmemory-profiles-v1';
   await c.setOffline(true);
   await p.goto(base+'index.html');
   await p.locator('#play').waitFor({state:'visible',timeout:15000});
+  assert(await p.locator('#landing h1').evaluate(async e=>{await document.fonts.ready;return getComputedStyle(e).fontFamily.startsWith('Andika')&&document.fonts.check('700 16px Andika');}));
   await p.locator('#intro-ton').click(); // If autoplay is already allowed, this first disables it.
   if(await p.locator('#intro-music').evaluate(a=>a.paused))await p.locator('#intro-ton').click();
   await p.waitForFunction(()=>!document.getElementById('intro-music').paused&&document.getElementById('intro-music').currentTime>.1);
