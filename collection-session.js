@@ -412,7 +412,8 @@
   // Do not infer a perfect round from an old save without an error history.
 
   const originalOpenPicture=openPicture;
-  openPicture=function(frame,id,stage,embedded=false,newPart=false){
+  openPicture=function(frame,id,stage,embedded=false,newPart=false,still=false){
+   frame.dataset.stage=String(stage);
    if(frame.id==='reward-frame'&&id==='maschine'&&embedded){
     releaseOrchestraAudio();
     const params=new URLSearchParams({stufe:stage,eingebettet:'1'});
