@@ -151,3 +151,41 @@ jobs:
         run: node tests/browser-puzzle-assembly.cjs
       - name: Verify inline puzzle and tree lists, focus and Back
         run: node tests/direct-choices.cjs
+
+  stars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - name: Select Chromium
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+      - name: Verify five silent video assets and isolated production package
+        run: |
+          node scripts/build-production.cjs
+          node verify-pwa.cjs
+          git diff --exit-code -- sw.js offline-files.js collection-session.js
+          for f in dist/assets/stars/*.mp4; do
+            test "$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$f")" = video
+          done
+          test "$(find dist/assets/stars -name '*.mp4' | wc -l)" = 5
+          test "$(find dist/assets/stars -name '*.webp' | wc -l)" = 5
+          python3 -m http.server 8765 --directory dist --bind 127.0.0.1 >/tmp/star-server.log 2>&1 &
+          sleep 2
+      - name: Play eligible and ineligible rounds and inspect reward sequences offline
+        run: node tests/star-reward-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: star-reward-screenshots
+          path: /tmp/stars/*.png
+          retention-days: 14

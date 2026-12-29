@@ -30,7 +30,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
   for(const visibility of ['open','memory']){
    await page.setViewportSize(visibility==='open'?{width:360,height:780}:{width:915,height:412});
-   await page.evaluate(visibility=>{selectPicture('maschine');Object.assign(setup,{mode:1,visibility,variant:'mixed',direction:'word',count:4});startRound();},visibility);
+   await page.evaluate(visibility=>{selectPicture('maschine');Object.assign(setup,{mode:1,visibility,variant:'mixed',direction:'word',count:4});startRound();game.perfect=false;saveRound();},visibility);
    if(visibility==='memory')await page.locator('#ready').tap();
    const before=await page.evaluate(()=>window.__machineStarts.length);
    for(let i=0;i<4;i++){

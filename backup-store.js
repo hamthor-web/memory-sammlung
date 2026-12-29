@@ -32,8 +32,10 @@
     if(s.pastCompleted!==undefined&&(!object(s.pastCompleted)||Object.entries(s.pastCompleted).some(([id,ids])=>!pictures.includes(id)||!Array.isArray(ids)||ids.some(v=>typeof v!=='string')||new Set(ids).size!==ids.length)))fail();
     if(s.completed!==undefined&&(!object(s.completed)||Object.entries(s.completed).some(([key,ids])=>!pictures.includes(key)||!Array.isArray(ids)||ids.length>10||ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length)))fail();
     const r=s.round;
+    if(r?.perfect!==undefined&&typeof r.perfect!=='boolean')fail();
     if(r!==undefined&&(!object(r)||typeof r.id!=='string'||!['articles','verbs','mixed'].includes(r.variant)||!['word','partner'].includes(r.direction)||![1,2].includes(r.mode)||!names(r.names)||!scores(r.points)||!Array.isArray(r.cards)||![4,6,8].includes(r.cards.length)||r.cards.some(c=>!object(c)||!['noun','verb'].includes(c.kind)||typeof c.word!=='string')))fail();
    }
+   if(game==='eigenschaften'&&s.perfect!==undefined&&typeof s.perfect!=='boolean')fail();
    if(game==='eigenschaften'&&(!Array.isArray(s.field)||!s.field.length||!Array.isArray(s.found)||!names(s.names)||!scores(s.points)))fail();
    if(game==='wortmemory'&&(!Array.isArray(s.pairIds)||!s.pairIds.length||!Array.isArray(s.deck)||!Array.isArray(s.matched)||!names(s.playerNames)||!scores(s.playerScores)))fail();
    if(game==='wortmemory'){if(s.question!==null&&s.question!==undefined&&(!object(s.question)||typeof s.question.text!=='string'||!['a','b'].includes(s.question.answer)))fail();if(s.collectedPairIds!==undefined&&(!Array.isArray(s.collectedPairIds)||s.collectedPairIds.length!==2||!s.collectedPairIds.every(ids=>Array.isArray(ids)&&ids.every(id=>s.pairIds.includes(id)))))fail();}
