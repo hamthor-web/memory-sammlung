@@ -5,7 +5,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace('sync();if(in
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 const mods=['pot0','snail','flower','mole','frog','house','headstand','gnomes','kite','wurst'];
 const hs=['hit0','snail-hit','flower-hit','mole-hit','frog-hit','house-hit','headstand-hit','gnome-hit-roof','kite-hit','wurst-hit'];
-class El{constructor(){this.classes=new Set();this.style={};this.handlers={};this.dataset={};this.history=[];this.hidden=true;this.checked=true;this.classList={add:(...args)=>{args.forEach(a=>this.classes.add(a));this.history.push(args)},remove:(...args)=>args.forEach(a=>this.classes.delete(a)),contains:a=>this.classes.has(a)}}addEventListener(e,fn){this.handlers[e]=fn}removeEventListener(e,fn){if(this.handlers[e]===fn)delete this.handlers[e]}}
+class El{constructor(){this.classes=new Set();this.style={setProperty(k,v){this[k]=v}};this.handlers={};this.dataset={};this.history=[];this.hidden=true;this.checked=true;this.classList={add:(...args)=>{args.forEach(a=>this.classes.add(a));this.history.push(args)},remove:(...args)=>args.forEach(a=>this.classes.delete(a)),contains:a=>this.classes.has(a)}}addEventListener(e,fn){this.handlers[e]=fn}removeEventListener(e,fn){if(this.handlers[e]===fn)delete this.handlers[e]}}
 async function make(n,fresh){const e=Object.fromEntries(ids.map(i=>[i,new El()]));
 let fakeNow=0,painted=0;
 class Img{set src(v){queueMicrotask(()=>this.onload?.())}}

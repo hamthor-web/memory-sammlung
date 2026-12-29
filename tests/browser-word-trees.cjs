@@ -58,6 +58,10 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await page.evaluate(id=>{const s=WordTreeStore.createStore(localStorage);for(let i=0;i<10;i++){const r=s.award('anna','qa-'+id+i,id);if(r)s.seen('anna',r.run);}},id);
    const before=await page.evaluate(()=>previewRuns.length);
    await page.locator('#treeGallery').click();assert.equal(await page.locator('#treeChoicesTitle').innerText(),'Meine gesammelten Bäume');assert.equal(await page.locator('#treeGallery').getAttribute('aria-expanded'),'true');await page.locator('#treeChoices button').filter({hasText:new RegExp('^'+label+' ·')}).click();await page.locator('#treeClose:enabled').waitFor();art=page.frameLocator('.tree-dialog iframe');const oak=id==='zauber';assert.equal(await art.locator(oak?'.reward.shown':'.item.visible').count(),10);
+   assert.equal(await art.locator('header').isVisible(),false,'single title in parent');
+   assert.equal(await art.locator('#grow').isVisible(),false,'preview does not expose a second game control');
+   assert.equal(await art.locator('#reset').isVisible(),false);
+   assert(await art.locator('body').evaluate(async e=>{await document.fonts.load('400 20px Andika');return getComputedStyle(e).fontFamily.startsWith('Andika')&&document.fonts.check('400 20px Andika')}));
    if(oak)assert.equal(await art.locator('#worldNote').innerText(),'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.');
    await page.waitForFunction(n=>previewRuns.length===n+1&&previewRuns[n].gesture&&previewRuns[n].progress&&previewRuns[n].audio.loop,before);
    if(width===393){
@@ -69,10 +73,18 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
      assert.equal(await page.evaluate(()=>previewRuns.length),before+1,'Replay restarts the same loop, not a second track');
     }
    }
+   const pictureFit=await art.locator('.scene').evaluate(e=>{
+    const r=e.getBoundingClientRect(),scroll=e.closest('.canvas-wrap,.scene-scroll');
+    return {width:r.width,height:r.height,viewport:innerHeight,top:r.top,bottom:r.bottom,client:scroll.clientWidth,ratio:r.width/r.height};
+   });
+   assert(pictureFit.width<=pictureFit.client+2&&pictureFit.height<=pictureFit.viewport+2&&Math.abs(pictureFit.ratio-(oak?1:8/9))<.035,JSON.stringify(pictureFit));
+   if(width>height)assert(pictureFit.top>=-1&&pictureFit.bottom<=pictureFit.viewport+1,JSON.stringify(pictureFit));
+   if(oak)assert.equal(await art.locator('.message-card').isVisible(),false);
    await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-normal.png`});
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
    await art.locator(oak?'#textZoom':'#textSize').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}));});
-   assert(Math.abs(await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width)-pictureBefore)<1,'Text zoom preserves tree width');
+   const pictureAfter=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
+   assert(Math.abs(pictureAfter-pictureBefore)<1,`Text zoom preserves tree width: ${id} ${width}x${height}: ${pictureBefore} -> ${pictureAfter}`);
    const fontBefore=await art.locator('body').evaluate(e=>getComputedStyle(e).fontSize);
    await art.locator(oak?'#treeZoom':'#treeSize').evaluate(e=>{e.value='180';e.dispatchEvent(new Event('input',{bubbles:true}));});
    assert.equal(await art.locator('body').evaluate(e=>getComputedStyle(e).fontSize),fontBefore,'Tree zoom preserves font size');

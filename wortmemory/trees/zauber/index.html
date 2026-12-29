@@ -12,6 +12,36 @@ svg .reward{opacity:0;visibility:hidden}svg .reward.shown{opacity:1;visibility:v
 @keyframes climbTrunk{0%{transform:translate(-85px,390px)}10%{transform:translate(-84px,360px)}17%{transform:translate(-79px,337px)}24%{transform:translate(-81px,310px)}32%{transform:translate(-71px,280px)}40%{transform:translate(-68px,245px)}47%{transform:translate(-59px,218px)}55%{transform:translate(-48px,184px)}63%{transform:translate(-42px,150px)}71%{transform:translate(-27px,117px)}79%{transform:translate(-21px,83px)}87%{transform:translate(-10px,49px)}95%{transform:translate(-4px,16px)}100%{transform:translate(0,0)}}
 @keyframes extraBloom{0%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.door-leaf{transition:none}.squirrel.play .sq0{opacity:1}.squirrel.play .sq1,.squirrel.play .sq2,.squirrel.play .sq3{opacity:0}}
+
+/* Integrated gallery: the parent owns navigation and the one visible title. */
+.memory-tree-embedded [hidden]{display:none!important}
+.memory-tree-embedded .discovery-title{white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:92vw}
+.memory-tree-embedded main{padding-block:8px 18px}
+.memory-tree-embedded .message{min-height:0}
+.memory-tree-embedded .message-card:has(.message:empty){display:none!important}
+.memory-tree-embedded .footer{display:none}
+
+.memory-tree-embedded{scrollbar-gutter:stable}
+.memory-tree-embedded main{padding:8px;align-items:center;width:100%}
+.memory-tree-embedded .world{align-self:center;width:100%;min-width:0}
+.memory-tree-embedded .scene-scroll{height:auto;min-height:0;max-height:none}
+.memory-tree-embedded .scene-wrap{height:auto;display:block;margin:auto}
+.memory-tree-embedded .scene-wrap:not(.zoomed){max-width:min(100%,calc(100dvh - 64px))}
+.memory-tree-embedded .scene{height:auto;max-height:none;width:100%}
+.memory-tree-embedded .world-note{position:static;width:auto;margin:6px;padding:4px 8px;overflow-wrap:anywhere}
+.memory-tree-embedded .side{gap:8px}
+.memory-tree-embedded .side>.card{padding:12px}
+.memory-tree-embedded .control label{flex-wrap:wrap;column-gap:8px;align-items:center}
+.memory-tree-embedded .control output{white-space:nowrap}
+.memory-tree-embedded .control input{min-width:0}
+@media (orientation:landscape){
+ .memory-tree-embedded main{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,42%);gap:10px;align-items:start}
+ .memory-tree-embedded .side{display:flex;flex-direction:column;min-width:0;grid-column:2;grid-row:1}
+ .memory-tree-embedded .world{align-self:start;grid-column:1;grid-row:1}
+ .memory-tree-embedded .scene-wrap:not(.zoomed){max-width:min(100%,calc(100dvh - 24px))}
+ .memory-tree-embedded .controls{grid-template-columns:1fr}
+ .memory-tree-embedded .side .world-note{margin:0;text-align:center}
+}
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>main{display:flex;flex-direction:column;padding:8px}.side{display:flex;flex-direction:column}.scene-scroll{height:min(80vh,850px);min-height:280px}.scene-wrap{min-width:0}.message{min-height:0}.card{padding:12px}.footer{display:none}.world-note{position:static;text-align:center}.world-label{display:none}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style></head><body>
 <header><div><div class="eyebrow">Ein Wort · Zwei Bedeutungen</div><h1>Dein Zauberbaum</h1><p>Eine Runde gespielt. Ein Stück Magie dazu.</p></div><div class="badge"><span>●</span> Vorschau · Baum 1 · Neue Entdeckungen</div></header>
 <main><section class="world" aria-label="Dein wachsender Zauberbaum"><div class="world-label">Die kleine Waldeiche</div><div class="scene-scroll" id="viewport"><div class="scene-wrap" id="sceneWrap">

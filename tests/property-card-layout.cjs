@@ -48,6 +48,11 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   await size('game',zoom);
   await page.evaluate(async()=>Promise.all([...document.querySelectorAll('#cards img')].map(i=>i.decode())));
   await board();
+  assert.equal(await page.locator('#game .study-help:visible').count(),0);
+  assert.match(await page.locator('#message').innerText(),/in Ruhe an und merke dir, wo sie liegen/);
+  assert.match(await page.locator('#message').innerText(),/groß zu lesen/);
+  if(shots)await page.screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-instructions.png',fullPage:true});
+
   if(shots)await page.locator('#cards').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-board.png'});
   await page.locator('#cards .card').first().click();
   await page.locator('#cardPreview[open]').waitFor();
@@ -67,8 +72,8 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   assert(images.every(i=>i.nw===1448&&i.nh===1086&&i.fit==='contain'&&Math.abs(i.w-i.h*4/3)<2),JSON.stringify(images));
   await page.locator('#previewClose').click();
   await page.waitForFunction(()=>window.history.state?.view==='round'&&!window.history.state.overlay);
-  await page.locator('#ready').click();await page.locator('#fan button').last().click();
-  await fonts(['#question','#message','#progress','#phase','#fanLabel']);
+  await page.locator('#ready').click();assert.equal(await page.locator('#fanLabel').isVisible(),false);assert.match(await page.locator('#message').innerText(),/Fragekarte/);await page.locator('#fan button').last().click();
+  await fonts(['#question','#message','#progress','#phase']);
   const wrong=await page.evaluate(()=>field.find(c=>!E.matches(c,question))?.id);
   if(wrong){await page.locator('#cards [data-id="'+wrong+'"]').click();assert.equal(await page.locator('#game').getAttribute('data-stage'),'wrong');assert(await page.locator('#wrongContinue').isVisible());assert.match(await page.locator('#message').innerText(),/passt noch nicht/);await page.locator('#wrongContinue').click();assert.equal(await page.locator('#game').getAttribute('data-stage'),'answer');}
   const correct=await page.evaluate(()=>field.find(c=>E.matches(c,question)).id);

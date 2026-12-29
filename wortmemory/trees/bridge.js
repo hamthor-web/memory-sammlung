@@ -1,10 +1,21 @@
 /* Display-only adapter: grants and saved stages belong to the parent game. */
 (()=>{
  'use strict';const oak=typeof groups!=='undefined';let initialized=false;
+ if(parent!==window){
+  document.documentElement.classList.add('memory-tree-embedded');
+  // The actual game awards stages. Prototype-only controls and the duplicate
+  // title are not child-facing controls in the embedded reward.
+  document.querySelectorAll('header,#grow,#reset,.help,.footer .hint,#nextHint').forEach(el=>el.hidden=true);
+  if(oak){document.querySelector('.side').prepend(document.getElementById('worldNote'));}
+  if(!oak){
+   sizeScene();
+   status.textContent='Tippe auf die entdeckten Dinge.';
+  }
+ }
  const send=type=>parent.postMessage({channel:'memory-tree',type},location.origin);
  async function initialize(data){
   if(initialized)return;initialized=true;step=Math.max(0,Math.min(10,Number(data.count)||0));
-  if(oak){groups.forEach((g,i)=>{g.classList.toggle('shown',i<step);g.setAttribute('aria-hidden',String(i>=step));g.setAttribute('tabindex',i<step?'0':'-1');});update();}
+  if(oak){groups.forEach((g,i)=>{g.classList.toggle('shown',i<step);g.setAttribute('aria-hidden',String(i>=step));g.setAttribute('tabindex',i<step?'0':'-1');});message.replaceChildren();update();}
   else{items.forEach((item,i)=>{item.el.classList.toggle('visible',i<step);item.el.tabIndex=i<step?0:-1;});count.textContent=`${step} von 10`;document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('done',i<step));}
   // Existing stages appear together. Only the newly earned element is animated.
   const urls=new Set();for(const el of document.querySelectorAll('.scene,.sprite,.monkey-frame,image')){

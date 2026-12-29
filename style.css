@@ -209,10 +209,7 @@ button.primary {font-size:calc(1.35rem * var(--read-scale))!important}
  font-weight:850;min-height:calc(4.8rem * var(--read-scale))!important;
  padding:calc(1rem * var(--read-scale)) calc(1.6rem * var(--read-scale))!important;
 }
-#game .study-help{
- font-size:calc(clamp(1.35rem,3.6vw,1.7rem) * var(--read-scale))!important;
- line-height:1.45;text-align:center;font-weight:650;max-width:50ch;margin:10px auto 18px;
-}
+
 body.start-layout #start {margin-bottom:auto}
 body.start-layout > main > h1 {margin-top:auto}
 body.start-layout #game[hidden]{display:none!important}
