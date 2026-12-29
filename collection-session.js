@@ -85,7 +85,7 @@
    clear();if(!host||document.hidden){onReveal(null);return;}
    index=Number.isInteger(index)&&index>=1&&index<=5?index:1;
    const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),still=document.createElement('button'),image=document.createElement('img');
-   panel.className='star-celebration';panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
+   panel.className='star-celebration';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
    title.textContent='Super! Alles auf Anhieb richtig!';title.setAttribute('role','status');
    video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');video.src=url(index,'mp4');video.poster=url(index,'webp');
    skip.type='button';skip.className='primary star-skip';skip.textContent='Überspringen';
@@ -108,7 +108,7 @@
     try{video.currentTime=0;}catch{}
     if(sound){
      if(native&&first){
-      try{state.media=new Audio(clip);state.media.loop=false;state.media.volume=.85;state.media.play().catch(()=>{});}catch{}
+      try{state.media??=new Audio(clip);state.media.loop=false;state.media.volume=.85;state.media.muted=false;state.media.currentTime=0;state.media.play().catch(()=>{if(active===state&&state.playing)cue();});}catch{if(active===state&&state.playing)cue();}
      }else cue();
     }
     video.onended=done;video.onerror=done;video.onplaying=()=>{clearTimeout(state.timer);state.timer=setTimeout(done,Math.min(16000,(video.duration||8)*1000+3000));};
@@ -116,11 +116,24 @@
     try{const p=video.play();p?.catch(done);}catch{done();}
    }
    skip.onclick=done;still.onclick=()=>play(false);
-   play(true);
+   // Show the existing scene first, without starting its original sound.
+   // Unlock the short cue in the real final gesture before the visual pause.
+   lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});
+   if(sound){
+    prepare();
+    if(native){
+     try{
+      const media=state.media=new Audio(clip);media.muted=true;media.loop=false;
+      media.play().then(()=>{if(active===state&&!state.playing){media.pause();media.currentTime=0;}}).catch(()=>{});
+     }catch{}
+    }
+   }
+   state.start=()=>{if(active===state)play(true);};
+   state.timer=setTimeout(state.start,800);
   }
   addEventListener('pagehide',clear);
   document.addEventListener('visibilitychange',()=>{
-   const state=active;if(!state?.playing)return;
+   const state=active;if(!state?.playing){if(state?.first){clearTimeout(state.timer);if(document.hidden)state.media?.pause();else state.timer=setTimeout(state.start,800);}return;}
    if(document.hidden){clearTimeout(state.timer);state.video.pause();state.media?.pause();stopCue();}
    else {state.timer=setTimeout(()=>state.panel.querySelector('button').click(),12000);try{state.video.play().catch(()=>state.panel.querySelector('button').click());}catch{state.panel.querySelector('button').click();}}
   });

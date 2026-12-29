@@ -46,6 +46,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    await page.evaluate(i=>{window.originalRandom=Math.random;Math.random=()=> (i-.5)/5;},i);
    await solve(i===2?3:4);
    await page.evaluate(()=>{Math.random=window.originalRandom;});
+   assert.equal(await panel.isHidden(),true,'previous reward scene is shown before the star');
+   assert.equal(await page.locator('#reward-frame').getAttribute('data-stage'),String(before));
    await panel.waitFor({state:'visible'});
    assert.equal(await page.evaluate(id=>progressStage(id),id),before+1,'regular award already persisted exactly once');
    assert.equal(await page.locator('#reward-frame').getAttribute('data-stage'),String(before),'only previously earned scene displayed');
