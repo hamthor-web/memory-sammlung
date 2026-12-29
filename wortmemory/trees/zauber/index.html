@@ -18,9 +18,11 @@ svg .reward{opacity:0;visibility:hidden}svg .reward.shown{opacity:1;visibility:v
 .memory-tree-embedded .discovery-title{white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:92vw}
 .memory-tree-embedded main{padding-block:8px 18px}
 .memory-tree-embedded .message{min-height:0}
+.memory-tree-embedded .message-card:has(.message:empty){display:none!important}
 .memory-tree-embedded .footer{display:none}
 
-.memory-tree-embedded main{padding:8px;align-items:center}
+.memory-tree-embedded{scrollbar-gutter:stable}
+.memory-tree-embedded main{padding:8px;align-items:center;width:100%}
 .memory-tree-embedded .world{align-self:center}
 .memory-tree-embedded .scene-scroll{height:auto;min-height:0;max-height:none}
 .memory-tree-embedded .scene-wrap{height:auto;display:block;margin:auto}
@@ -30,9 +32,10 @@ svg .reward{opacity:0;visibility:hidden}svg .reward.shown{opacity:1;visibility:v
 .memory-tree-embedded .side{gap:8px}
 .memory-tree-embedded .side>.card{padding:12px}
 @media (orientation:landscape){
- .memory-tree-embedded main{grid-template-columns:minmax(0,1fr) minmax(200px,38%);gap:10px}
- .memory-tree-embedded .side{display:flex;flex-direction:column;min-width:0}
- .memory-tree-embedded .world{align-self:start}
+ .memory-tree-embedded main{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,42%);gap:10px;align-items:start}
+ .memory-tree-embedded .side{display:flex;flex-direction:column;min-width:0;grid-column:2;grid-row:1}
+ .memory-tree-embedded .world{align-self:start;grid-column:1;grid-row:1}
+ .memory-tree-embedded .scene-wrap:not(.zoomed){max-width:min(100%,calc(100dvh - 24px))}
 }
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>main{display:flex;flex-direction:column;padding:8px}.side{display:flex;flex-direction:column}.scene-scroll{height:min(80vh,850px);min-height:280px}.scene-wrap{min-width:0}.message{min-height:0}.card{padding:12px}.footer{display:none}.world-note{position:static;text-align:center}.world-label{display:none}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style></head><body>
 <header><div><div class="eyebrow">Ein Wort · Zwei Bedeutungen</div><h1>Dein Zauberbaum</h1><p>Eine Runde gespielt. Ein Stück Magie dazu.</p></div><div class="badge"><span>●</span> Vorschau · Baum 1 · Neue Entdeckungen</div></header>
