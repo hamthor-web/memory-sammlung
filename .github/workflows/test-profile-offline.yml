@@ -174,9 +174,7 @@ jobs:
           node scripts/build-production.cjs
           node verify-pwa.cjs
           git diff --exit-code -- sw.js offline-files.js collection-session.js
-          for f in dist/assets/stars/*.mp4; do
-            test "$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$f")" = video
-          done
+          node tests/star-video-tracks.cjs
           test "$(find dist/assets/stars -name '*.mp4' | wc -l)" = 5
           test "$(find dist/assets/stars -name '*.webp' | wc -l)" = 5
           python3 -m http.server 8765 --directory dist --bind 127.0.0.1 >/tmp/star-server.log 2>&1 &
