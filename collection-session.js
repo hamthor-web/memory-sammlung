@@ -103,7 +103,7 @@
   document.getElementById('start').classList.add('sign-button');
   const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
   homeLink.textContent='← Alle Memories';nav.append(homeLink);
-  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Alle Begleiterspiele';nav.append(back);
+  const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Wie spielen?';nav.append(back);
   const profile=document.getElementById('collectionProfile');(profile||document.body.querySelector('main')).before(nav);
   if(profile){
    profile.after(nav);
