@@ -24,6 +24,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   const index=right=>page.evaluate(right=>game.cards.findIndex(c=>!c.done&&matches(game.query,c,game.direction)===right),right);
   const done=()=>page.evaluate(()=>game.cards.filter(c=>c.done).length);
   const advance=()=>page.waitForFunction(()=>game.phase!=='hit',null,{timeout:7000});
+  const retry=()=>page.waitForFunction(()=>game.phase!=='miss',null,{timeout:5000});
   async function begin(visibility,variant,direction,mode=1){
    await page.evaluate(({visibility,variant,direction,mode})=>{
     Object.assign(setup,{mode,visibility,variant,direction,count:4});
@@ -31,6 +32,14 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    },{visibility,variant,direction,mode});
    if(visibility==='memory')await page.locator('#ready').click();
    assert.equal(await phase(),'search');
+   // The existing generator may pick a valid cue matching every card.
+   // Select an actual mixed-match cue from this deck, not a random one.
+   const mixed=await page.evaluate(()=>{
+    const candidates=game.cards.flatMap(c=>[...queryWords(c,game.direction)].map(word=>({kind:c.kind,word})));
+    const chosen=candidates.find(q=>game.cards.some(c=>matches(q,c,game.direction))&&game.cards.some(c=>!matches(q,c,game.direction)));
+    if(!chosen)return false;game.query=chosen;updateGame();return true;
+   });
+   assert(mixed,'test deck must contain an actually incorrect choice');
   }
   let checks=0;
   for(const visibility of ['open','memory']){
@@ -43,7 +52,9 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.equal(await phase(),'miss');
     assert(await card(wrong).evaluate(e=>e.classList.contains('begleiter-wrong-shake')));
     assert.equal(await done(),0);
-    await card(wrong).click(); // Existing explicit retry/turn rule preserved.
+    assert.match(await page.locator('#feedback').textContent(),/Versuch es noch einmal/);
+    assert(await page.locator('#part-hint').isHidden());
+    await retry(); // No additional tap is required.
     assert.equal(await phase(),'search');
     const before=await page.evaluate(()=>({query:game.query,points:game.points.slice(),id:game.id}));
     const right=await index(true);
@@ -70,7 +81,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   // Wrong twice still reveals the solution, without awarding a self-found point.
   await begin('open','articles','partner');
   const wrong=await index(false);
-  await card(wrong).click();await card(wrong).click();await card(wrong).click();
+  await card(wrong).click();await retry();await card(wrong).click();
   assert.equal(await phase(),'solution');
   assert(await card(wrong).evaluate(e=>e.classList.contains('begleiter-wrong-shake')));
   assert(await page.locator('#next').isVisible());
@@ -100,7 +111,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   assert.deepEqual(await page.evaluate(()=>checkpoint()),finished);
   // Two players: an incorrect attempt continues to hand over, a correct one advances.
   await begin('open','verbs','partner',2);
-  const bad=await index(false);await card(bad).click();await card(bad).click();
+  const bad=await index(false);await card(bad).click();await retry();
   assert.equal(await phase(),'handover');
   assert.equal(await page.evaluate(()=>game.player),1);
   await page.locator('#take-turn').click();
@@ -113,6 +124,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   const badReduced=await index(false);await card(badReduced).click();
   assert.equal(await card(badReduced).evaluate(e=>getComputedStyle(e).animationName),'none');
   assert.equal(await phase(),'miss');
+  await retry();assert.equal(await phase(),'search');
   assert.deepEqual(errors,[]);
   console.log('PASS automatic 1.5-second hit feedback in',checks,'offline combinations; retries, solution, resume, finish, two-player and reduced motion.');
  }finally{await browser.close();}

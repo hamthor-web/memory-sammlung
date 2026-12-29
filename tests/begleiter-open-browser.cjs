@@ -36,7 +36,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await page.reload();await page.locator('#resume').click();
     if (picture === 'orchester') await page.evaluate(()=>document.querySelector('#game').style.setProperty('--type-size','1.5'));
     assert.equal(await page.evaluate(()=>game.misses),1);
-    await page.locator('[data-index="'+wrong+'"]').click();
+    await page.waitForFunction(()=>game.phase!=='miss');
     await page.locator('[data-index="'+wrong+'"]').click();
     assert.equal(await page.evaluate(()=>game.phase),'solution');
     await page.reload();await page.locator('#resume').click();

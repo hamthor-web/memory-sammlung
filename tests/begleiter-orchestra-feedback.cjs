@@ -108,6 +108,8 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     return media&&!media.paused&&media.currentTime>.1&&media.duration>0&&media.volume>0;
    },index,{timeout:12000});
    assert(await frame.locator('#musikanten .musiker').nth(index).evaluate(e=>e.classList.contains('spielt')));
+   assert.equal(await frame.locator('#replay-hint').innerText(),'Tippe auf ein Tier, um es noch einmal spielen zu lassen.');
+   assert(await frame.locator('#replay-hint').isVisible());
    assert.equal(await page.evaluate(i=>window.begleiterRewardMedia(i).media.muted,index),stage===4);
    if(stage===3||stage===4){
     // Toggle the actual visible orchestra control during playback. Stage 4
@@ -118,6 +120,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    }
    await page.waitForFunction(i=>window.begleiterRewardMedia(i)?.media.ended,index,{timeout:30000});
    await frame.waitForFunction(i=>!soli.has(i),index,{timeout:5000});
+   assert(await frame.locator('#replay-hint').isVisible());
    if(stage===1){
     // After native completion the original direct musician tap still works.
     await page.evaluate(()=>{window.AudioContext=window.__nativeContext;});
@@ -137,6 +140,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert(await page.locator('#finish-size').evaluate(e=>e.open));
     for(let i=0;i<10;i++)await page.locator('#finish-size [aria-label="Schriftgröße vergrößern"]').click();
     await frame.waitForFunction(()=>parseFloat(getComputedStyle(document.getElementById('meldung')).fontSize)===32);
+    assert.equal(await frame.locator('#replay-hint').evaluate(e=>parseFloat(getComputedStyle(e).fontSize)),32);
     assert(await message.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await page.screenshot({path:'/tmp/begleiter-layout/orchestra-aa-'+visibility+'.png',fullPage:true});
     await page.locator('#finish-size [data-step="0"]').first().click();
@@ -210,4 +214,6 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   assert.deepEqual(errors,[]);
   console.log('PASS all ten new musicians start and end offline after automatic correct feedback.');
  }finally{await browser.close();}
+ // Run the independent machine regression in the same existing CI step.
+ require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'begleiter-machine-feedback.cjs')],{stdio:'inherit'});
 })().catch(e=>{console.error(e);process.exitCode=1;});

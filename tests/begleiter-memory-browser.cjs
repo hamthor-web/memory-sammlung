@@ -47,7 +47,7 @@ async function playRound(page, variant, direction, mode, checkResume, count = 6)
       const card = page.locator(`#board [data-index="${wrong}"]`);
       await card.click();
       assert.equal(await page.locator('#feedback').getAttribute('data-kind'), 'miss');
-      await card.click();
+      await page.waitForFunction(()=>game.phase!=='miss');
       if (mode === 2) await page.locator('#take-turn').click();
       wrongTried = true;
     }
@@ -109,7 +109,7 @@ async function checkLegacyRounds(page) {
       const wrong = page.locator('#board [data-index="1"]');
       await wrong.click();
       assert.equal(await page.locator('#feedback').getAttribute('data-kind'), 'miss');
-      await wrong.click();
+      await page.waitForFunction(()=>game.phase!=='miss');
       assert.ok(await page.locator('#search-image img').evaluate(image => image.complete && image.naturalWidth > 0));
       assert.equal(await page.locator('#search-image img').getAttribute('src'),
         await page.evaluate(() => nounsByWord.get('Pflaster').image));
