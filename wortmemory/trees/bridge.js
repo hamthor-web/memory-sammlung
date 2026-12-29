@@ -1,6 +1,16 @@
 /* Display-only adapter: grants and saved stages belong to the parent game. */
 (()=>{
  'use strict';const oak=typeof groups!=='undefined';let initialized=false;
+ if(parent!==window){
+  document.documentElement.classList.add('memory-tree-embedded');
+  // The actual game awards stages. Prototype-only controls and the duplicate
+  // title are not child-facing controls in the embedded reward.
+  document.querySelectorAll('header,#grow,#reset,.help,.footer .hint,#nextHint').forEach(el=>el.hidden=true);
+  if(!oak){
+   const help=document.querySelector('.help');
+   if(help){help.textContent='Entdeckte Dinge kannst du noch einmal antippen.';help.hidden=false;}
+  }
+ }
  const send=type=>parent.postMessage({channel:'memory-tree',type},location.origin);
  async function initialize(data){
   if(initialized)return;initialized=true;step=Math.max(0,Math.min(10,Number(data.count)||0));

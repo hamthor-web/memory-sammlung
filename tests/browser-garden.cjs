@@ -17,6 +17,11 @@ const hits=['hit0','snail-hit','flower-hit','mole-hit','frog-hit','house-hit','h
   assert.equal(await page.locator('#hint').innerText(),n?'Tippe auf die schon gefundenen Dinge, um sie wieder zum Leben zu erwecken.':'Tippe auf den Garten.');
  }
  await page.goto(garden(10));await check(page,10);
+ const fontBefore=await page.locator('#hint').evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+ await page.goto(garden(10)+'&font=1.8');await check(page,10);
+ assert(await page.locator('#hint').evaluate(async e=>{await document.fonts.load('400 20px Andika');return getComputedStyle(e).fontFamily.startsWith('Andika')&&document.fonts.check('400 20px Andika')}));
+ assert(await page.locator('#hint').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>fontBefore*1.7);
+ await page.goto(garden(10));await check(page,10);
  // Exact hit only; free field and the hidden demo controls cannot unlock a motif.
  await page.locator('#garden').click({position:{x:10,y:10}});assert.equal(await page.locator('#garden').getAttribute('data-stage'),'10');
  await page.goto(garden(6));await check(page,6);await page.locator('#next').evaluate(e=>e.click());await check(page,6);

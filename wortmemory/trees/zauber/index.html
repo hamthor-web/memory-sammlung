@@ -12,6 +12,13 @@ svg .reward{opacity:0;visibility:hidden}svg .reward.shown{opacity:1;visibility:v
 @keyframes climbTrunk{0%{transform:translate(-85px,390px)}10%{transform:translate(-84px,360px)}17%{transform:translate(-79px,337px)}24%{transform:translate(-81px,310px)}32%{transform:translate(-71px,280px)}40%{transform:translate(-68px,245px)}47%{transform:translate(-59px,218px)}55%{transform:translate(-48px,184px)}63%{transform:translate(-42px,150px)}71%{transform:translate(-27px,117px)}79%{transform:translate(-21px,83px)}87%{transform:translate(-10px,49px)}95%{transform:translate(-4px,16px)}100%{transform:translate(0,0)}}
 @keyframes extraBloom{0%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.door-leaf{transition:none}.squirrel.play .sq0{opacity:1}.squirrel.play .sq1,.squirrel.play .sq2,.squirrel.play .sq3{opacity:0}}
+
+/* Integrated gallery: the parent owns navigation and the one visible title. */
+.memory-tree-embedded [hidden]{display:none!important}
+.memory-tree-embedded .discovery-title{white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:92vw}
+.memory-tree-embedded main{padding-block:8px 18px}
+.memory-tree-embedded .message{min-height:0}
+.memory-tree-embedded .footer{display:none}
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>main{display:flex;flex-direction:column;padding:8px}.side{display:flex;flex-direction:column}.scene-scroll{height:min(80vh,850px);min-height:280px}.scene-wrap{min-width:0}.message{min-height:0}.card{padding:12px}.footer{display:none}.world-note{position:static;text-align:center}.world-label{display:none}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style></head><body>
 <header><div><div class="eyebrow">Ein Wort · Zwei Bedeutungen</div><h1>Dein Zauberbaum</h1><p>Eine Runde gespielt. Ein Stück Magie dazu.</p></div><div class="badge"><span>●</span> Vorschau · Baum 1 · Neue Entdeckungen</div></header>
 <main><section class="world" aria-label="Dein wachsender Zauberbaum"><div class="world-label">Die kleine Waldeiche</div><div class="scene-scroll" id="viewport"><div class="scene-wrap" id="sceneWrap">

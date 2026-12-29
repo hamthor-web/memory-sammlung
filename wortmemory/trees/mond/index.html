@@ -6,9 +6,17 @@
 .canvas-wrap{max-height:none!important}.sprite{clip-path:inset(1%)}
 .item[data-id="ladder"]{top:44.4444%;height:46%;aspect-ratio:auto;transform:translateX(-50%);z-index:1}
 .item[data-id="mushrooms"]{z-index:3}
+
+/* Integrated gallery: the parent owns navigation and the one visible title. */
+.memory-tree-embedded [hidden]{display:none!important}
+.memory-tree-embedded .discovery-title{white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:92vw}
+.memory-tree-embedded .status{min-height:0}
+.memory-tree-embedded .toolbar{padding-block:4px}
+.memory-tree-embedded .bottom{padding-block:8px}
+.memory-tree-embedded .control{flex-wrap:wrap;justify-content:center;max-width:100%}
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style></head><body>
 <header><h1>Dein Mondbaum</h1><p>Nach jeder Runde wartet eine neue Entdeckung.</p></header>
-<div class="toolbar"><label class="control">Baum <input id="treeSize" type="range" min="80" max="180" value="100" step="10" aria-label="Baumgröße"><output id="treeValue">100 %</output></label><label class="control">Schrift <input id="textSize" type="range" min="100" max="150" value="100" step="10" aria-label="Schriftgröße"><output id="textValue">100 %</output></label></div>
+<div class="toolbar"><label class="control">Baumgröße <input id="treeSize" type="range" min="80" max="180" value="100" step="10" aria-label="Baumgröße"><output id="treeValue">100 %</output></label><label class="control">Schriftgröße <input id="textSize" type="range" min="100" max="150" value="100" step="10" aria-label="Schriftgröße"><output id="textValue">100 %</output></label></div>
 <main><div class="canvas-wrap" id="canvasWrap"><div class="scene" id="scene" role="group" aria-label="Lila-blauer Mondbaum mit zehn entdeckbaren Zauberelementen"></div></div>
 <div class="bottom"><div class="progress"><span id="count">0 von 10</span><div class="dots" aria-hidden="true"></div></div><p class="status" id="status" aria-live="polite">Was sich wohl in deinem Mondbaum versteckt?</p><div class="buttons"><button class="primary" id="grow">Lass etwas wachsen ✨</button><button class="secondary" id="reset">Von vorn</button></div><p class="help">In dieser Vorschau ersetzt ein Klick eine gespielte Runde.<br>Entdeckte Dinge kannst du noch einmal antippen.</p></div></main><div class="veil" id="veil"></div>
 <script>
