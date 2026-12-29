@@ -73,6 +73,11 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
      assert.equal(await page.evaluate(()=>previewRuns.length),before+1,'Replay restarts the same loop, not a second track');
     }
    }
+   const pictureFit=await art.locator('.scene').evaluate(e=>{
+    const r=e.getBoundingClientRect(),scroll=e.closest('.canvas-wrap,.scene-scroll');
+    return {width:r.width,height:r.height,viewport:innerHeight,client:scroll.clientWidth,ratio:r.width/r.height};
+   });
+   assert(pictureFit.width<=pictureFit.client+2&&pictureFit.height<=pictureFit.viewport+2&&Math.abs(pictureFit.ratio-(oak?1:8/9))<.035,JSON.stringify(pictureFit));
    await page.screenshot({path:`/tmp/word-trees/${id}-${width}x${height}-normal.png`});
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
    await art.locator(oak?'#textZoom':'#textSize').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}));});

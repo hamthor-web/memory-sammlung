@@ -7,6 +7,7 @@
   // title are not child-facing controls in the embedded reward.
   document.querySelectorAll('header,#grow,#reset,.help,.footer .hint,#nextHint').forEach(el=>el.hidden=true);
   if(!oak){
+   sizeScene();
    const help=document.querySelector('.help');
    if(help){help.textContent='Entdeckte Dinge kannst du noch einmal antippen.';help.hidden=false;}
   }

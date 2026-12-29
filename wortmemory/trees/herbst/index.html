@@ -17,6 +17,19 @@
 .memory-tree-embedded .toolbar{padding-block:4px}
 .memory-tree-embedded .bottom{padding-block:8px}
 .memory-tree-embedded .control{flex-wrap:wrap;justify-content:center;max-width:100%}
+
+/* At the normal picture size show the complete artwork. Deliberate
+   picture zoom remains scrollable, separately from the text zoom. */
+.memory-tree-embedded .canvas-wrap{min-height:0;max-height:none}
+.memory-tree-embedded .scene{margin-inline:auto}
+@media (orientation:landscape){
+ .memory-tree-embedded body{min-height:100dvh;display:grid;grid-template-columns:minmax(0,60%) minmax(0,40%);grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:center}
+ .memory-tree-embedded main{display:contents}
+ .memory-tree-embedded .canvas-wrap{grid-column:1;grid-row:1/3;align-self:center;max-height:100dvh!important;overflow:auto}
+ .memory-tree-embedded .toolbar{grid-column:2;grid-row:1;align-self:end;min-width:0}
+ .memory-tree-embedded .bottom{grid-column:2;grid-row:2;align-self:start;min-width:0;overflow-wrap:anywhere}
+ .memory-tree-embedded .progress{flex-wrap:wrap}
+}
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style></head><body><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><filter id="paint-alpha" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1"/></feComponentTransfer></filter></defs></svg>
 <header><h1>Dein Herbstzauberbaum</h1><p>Nach jeder Runde wartet eine neue Entdeckung.</p></header>
 <div class="toolbar"><label class="control">Baumgröße <input id="treeSize" type="range" min="80" max="180" value="100" step="10" aria-label="Baumgröße"><output id="treeValue">100 %</output></label><label class="control">Schriftgröße <input id="textSize" type="range" min="100" max="150" value="100" step="10" aria-label="Schriftgröße"><output id="textValue">100 %</output></label></div>
