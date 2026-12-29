@@ -156,8 +156,9 @@
    // tabletop uses the receipt's exact pre-award part count.
    for(const g of receipt.grants){const figure=document.createElement('figure');figure.append(picture(g.id,g.before,6,false,false));content.append(figure);}
    if(!receipt.grants.length&&byId(run.puzzle))content.append(picture(run.puzzle,count(state(),run.puzzle),6,false,false));
-   CollectionStar.show({host:mount,lock:[content],controls:[$('again'),$('puzzleMenu')],onReveal:reveal,onReplay:()=>CollectionRewardSound.stop()});
-  }else reveal();
+   CollectionStar.show({host:mount,world:'eigenschaften',round:run.id,lock:[content],controls:[$('again'),$('puzzleMenu')],onReveal:reveal,onReplay:()=>CollectionRewardSound.stop()});
+  }else if(window.CollectionStar)CollectionStar.show({host:mount,world:'eigenschaften',lock:[content],controls:[$('again'),$('puzzleMenu')],onReveal:reveal,onReplay:()=>CollectionRewardSound.stop()});
+  else reveal();
   return true;
  }
  $('puzzleManual').onclick=()=>{mode='choose';refresh();open('choose');};
