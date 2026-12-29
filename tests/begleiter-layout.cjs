@@ -82,7 +82,7 @@ async function run(browser, width, height, large){
           await card(wrong).click();
           assert.equal(await l('feedback').getAttribute('data-kind'),'miss');
           await check('wrong card',base.stage);
-          await card(wrong).click();
+          await page.waitForFunction(()=>game.phase!=='miss');
           if(mode===2) await l('take-turn').click();
           await card(wrong).click();
           assert.equal(await l('feedback').getAttribute('data-kind'),'solution');

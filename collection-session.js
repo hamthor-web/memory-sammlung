@@ -82,6 +82,12 @@
  addEventListener('pageshow',()=>{const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}});
  addEventListener('storage',event=>{if(event.key===MemoryProfiles.KEY){const active=MemoryProfiles.createStore(storage).active();if(active?.id!==owner?.id){flush();location.reload();}}});
  document.addEventListener('click',event=>{if(event.target.closest('a[href]'))flush();},true);
+ function withOrchestraReplayHint(source){
+  return source
+   .replace('<p id="meldung" role="status"></p>','<p id="meldung" role="status"></p><p id="replay-hint" hidden>Tippe auf ein Tier, um es noch einmal spielen zu lassen.</p>')
+   .replace("  $('zaehler').textContent = stufe + ' von ' + anzahl + ' Tieren';","  $('zaehler').textContent = stufe + ' von ' + anzahl + ' Tieren';\n  $('replay-hint').hidden = stufe === 0;")
+   .replace("'Tippe auf ein Tier und höre sein Instrument.'","''");
+ }
  function alignBegleiter(){
   const homeLink=document.getElementById('collection-home'),setup=document.getElementById('setup');
   if(!homeLink||!setup)return;
@@ -143,7 +149,9 @@
   const originalRenderPictureOptions=renderPictureOptions;
   renderPictureOptions=function(){
    originalRenderPictureOptions();
-   const id=selectedPicture(),src=new URL(thumbnails[id],assetRoot).href;
+   const chosen=selectedPicture();
+   document.getElementById('chosen-picture').textContent=pictures[chosen].title+' · '+pictureLabel(chosen);
+   const id=chosen,src=new URL(thumbnails[id],assetRoot).href;
    progress.textContent=pictures[id].title;
    if(preview.src!==src)preview.src=src;
   };
@@ -157,7 +165,7 @@
    const params=new URLSearchParams({stufe:stage});
    frame.title=pictures[id].title;
    frame.dataset.picture=id;
-   const source=id==='maschine'?machineDocument:orchestraDocument;
+   const source=id==='maschine'?machineDocument:withOrchestraReplayHint(orchestraDocument);
    const font=new URL('andika.css',assetRoot).href;
    frame.srcdoc=source.replace('<html lang="de">','<html lang="de" data-params="'+String(params)+'">')
     .replace('</head>','<link rel="stylesheet" href="'+font+'"><style>:root,body,h1,button,input,label,summary{font-family:Andika,sans-serif} header h1{display:none} header{justify-content:flex-end} header:has(p){justify-content:space-between}</style></head>');
@@ -235,7 +243,7 @@
   // The new animal's original MP3 is played by the visible top-level
   // document in the actual final card gesture. A running Web Audio context
   // in a hidden frame was not sufficient on a real Android device.
-  let orchestraAudio=null,rewardMedia=null,recordings=null,soundOn=true;
+  let orchestraAudio=null,machineAudio=null,rewardMedia=null,recordings=null,soundOn=true;
   // Retain the orchestra's existing sound switch across reward-frame rebuilds.
   // Assign mute before play(), including when a new frame is still loading.
   window.begleiterRewardSound=value=>{
@@ -262,6 +270,23 @@
    if(orchestraAudio.state!=='running'&&orchestraAudio.state!=='closed')orchestraAudio.resume().catch(()=>{});
    return orchestraAudio;
   }
+  function releaseMachineAudio(){
+   const context=machineAudio;machineAudio=null;
+   if(context&&context.state!=='closed')context.close().catch(()=>{});
+  }
+  function primeMachineAudio(event){
+   // The reward iframe is decoded after a real card gesture. Unlock a
+   // parent context now, and keep the original synthesized sound cues.
+   if(!event.isTrusted||view.hidden||game?.mode!==1||game.picture!=='maschine'||!['hit','solution'].includes(game.phase))return;
+   if(game.cards.some((card,i)=>!card.done&&i!==game.turned))return;
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)return;
+   try{
+    if(!machineAudio||machineAudio.state==='closed')machineAudio=new Audio();
+    if(machineAudio.state!=='running')machineAudio.resume().catch(()=>{});
+   }catch{}
+  }
+  window.begleiterMachineAudio=()=>machineAudio;
   window.begleiterRewardAudio=acquireOrchestraAudio;
   window.begleiterRewardMedia=index=>rewardMedia?.index===index?rewardMedia:null;
   function playRewardMedia(stage){
@@ -287,6 +312,17 @@
   };
   const originalOpenPicture=openPicture;
   openPicture=function(frame,id,stage,embedded=false,newPart=false){
+   if(frame.id==='reward-frame'&&id==='maschine'&&embedded){
+    releaseOrchestraAudio();
+    const params=new URLSearchParams({stufe:stage,eingebettet:'1'});
+    if(newPart)params.set('neu','1');
+    frame.title=pictures[id].title;frame.dataset.picture=id;
+    frame.srcdoc=machineDocument
+     .replace('let context;','let context; let triedSharedAudio=false;')
+     .replace('if (!context) {\n    context = new Audio();','if (!context || context.state === \'closed\' || (triedSharedAudio && context === window.parent.begleiterMachineAudio() && context.state !== \'running\')) {\n    context = (!triedSharedAudio && window.parent.begleiterMachineAudio()) || new Audio();\n    triedSharedAudio = true;')
+     .replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
+    return;
+   }
    if(frame.id!=='reward-frame'||id!=='orchester'||!embedded){
     if(frame.id==='reward-frame')releaseOrchestraAudio();
     return originalOpenPicture(frame,id,stage,embedded,newPart);
@@ -296,7 +332,7 @@
    if(newPart)params.set('neu','1');
    frame.title=pictures[id].title;
    frame.dataset.picture=id;
-   const source=orchestraDocument
+   const source=withOrchestraReplayHint(orchestraDocument)
     .replace("if (!audio) {\n    audio = new AudioContext();","if (!audio || audio.state === 'closed') {\n    audio = new AudioContext();")
     .replace('audio = new AudioContext();','audio = window.parent.begleiterRewardAudio() || new AudioContext();')
     .replace("if (audio.state === 'suspended') audio.resume().catch(() => {});",
@@ -344,8 +380,12 @@
    }
   }
   board.addEventListener('click',settleOrchestraHit);
+  board.addEventListener('click',primeMachineAudio);
+  next.addEventListener('click',primeMachineAudio,true);
   document.getElementById('resume')?.addEventListener('click',settleOrchestraHit);
+  document.getElementById('resume')?.addEventListener('click',primeMachineAudio);
   window.addEventListener('pagehide',releaseOrchestraAudio);
+  window.addEventListener('pagehide',releaseMachineAudio);
   // The gallery is outside main and its independent srcdoc does not inherit
   // the game's font. Share the existing finish text control with the gallery.
   const rewardFrame=document.getElementById('reward-frame'),finish=document.getElementById('finish');
@@ -383,7 +423,8 @@
     if(!embedded||frame.dataset.picture!=='orchester')return;
     const message=currentDoc?.getElementById('meldung');
     if(!message)return;
-    const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height-24));
+    const replay=currentDoc.getElementById('replay-hint');
+    const extra=Math.max(0,Math.ceil(message.getBoundingClientRect().height+(replay&&!replay.hidden?replay.getBoundingClientRect().height+6:0)-24));
     const value=extra+'px';
     if(frame.style.getPropertyValue('--orchestra-message-extra')!==value)
      frame.style.setProperty('--orchestra-message-extra',value);
@@ -400,11 +441,12 @@
      link.addEventListener('load',()=>doc.fonts?.ready.then(fitMessage),{once:true});
      doc.head.append(link);
      const style=doc.createElement('style');
-     style.textContent=':root, body, h1, button, input, label, summary, #meldung {font-family:Andika,sans-serif} #meldung {font-size:calc(1rem * var(--reward-type-size,1));overflow-wrap:anywhere} header p {font-size:calc(1rem * var(--reward-type-size,1))} #zaehler {font-size:calc(.88rem * var(--reward-type-size,1));white-space:normal} .stand-zeile {flex-wrap:wrap}';
+     style.textContent=':root, body, h1, button, input, label, summary, #meldung, #replay-hint {font-family:Andika,sans-serif} #meldung, #replay-hint {font-size:calc(1rem * var(--reward-type-size,1));overflow-wrap:anywhere} #meldung:empty{display:none} #replay-hint {margin:6px 0 0;color:#5e4d60} header p {font-size:calc(1rem * var(--reward-type-size,1))} #zaehler {font-size:calc(.88rem * var(--reward-type-size,1));white-space:normal} .stand-zeile {flex-wrap:wrap}';
      doc.head.append(style);
      if(embedded&&typeof ResizeObserver==='function'){
       observer=new ResizeObserver(fitMessage);
       observer.observe(message);
+      const replay=doc.getElementById("replay-hint");if(replay)observer.observe(replay);
      }
     }
     const size=Math.max(.8,Math.min(2,Number(section.style.getPropertyValue('--type-size'))||1));
@@ -426,31 +468,45 @@
    timer=null;pending=null;
   }
   function schedule(){
-   if(view.hidden||document.visibilityState==='hidden'||!game||game.phase!=='hit'){cancel();return;}
-   if(pending?.round===game&&pending.index===game.turned)return;
+   if(view.hidden||document.visibilityState==='hidden'||!game||!['hit','miss'].includes(game.phase)){cancel();return;}
+   if(pending?.round===game&&pending.index===game.turned&&pending.phase===game.phase)return;
    cancel();
-   const token={round:game,index:game.turned};pending=token;
+   const token={round:game,index:game.turned,phase:game.phase};pending=token;
    timer=setTimeout(()=>{
     if(pending!==token)return;
     cancel();
-    if(!view.hidden&&document.visibilityState!=='hidden'&&game===token.round&&game.phase==='hit'&&game.turned===token.index){
-     next.click();
+    if(!view.hidden&&document.visibilityState!=='hidden'&&game===token.round&&game.phase===token.phase&&game.turned===token.index){
+     if(token.phase==='miss')originalChoose(token.index);
+     else next.click();
     }
-   },1500);
+   },token.phase==='miss'?550:1500);
   }
   const originalRender=renderGame;
   renderGame=function(){
    originalRender();
-   if(game.phase==='hit'){
+   document.getElementById('part-hint').hidden=true;
+   if(game.phase==='miss'){
+    document.getElementById('feedback').textContent=game.mode===1?'Fast! Versuch es noch einmal.':'Fast!';
+    schedule();
+   }else if(game.phase==='hit'){
     next.hidden=true;
     actions.hidden=true;
     schedule();
    }else cancel();
   };
   const originalShow=show;
-  show=function(viewName){cancel();if(viewName==='setup')releaseOrchestraAudio();originalShow(viewName);};
+  show=function(viewName){cancel();if(viewName==='setup')releaseOrchestraAudio();if(viewName!=='finish')releaseMachineAudio();originalShow(viewName);};
+  const originalFinish=renderFinish;
+  renderFinish=function(){
+   originalFinish();
+   const note=document.getElementById('reward-note'),id=game.picture||'maschine',stage=progressStage(id);
+   const fresh=id==='maschine'?'Ein neues Teil für deine Maschine!':'Ein neues Tier spielt mit!';
+   note.textContent=(game.newPart?fresh+' '+stage+' von 10.':'')+(stage===10?' '+pictures[id].title+' ist fertig.':'');
+   note.hidden=!note.textContent.trim();
+  };
   const originalChoose=chooseCard;
   chooseCard=function(index){
+   if(game?.phase==='miss')return; // do not require or accept a second tap to dismiss the miss
    const incorrect=game?.phase==='search'&&!game.cards[index]?.done&&
     game.cards[index]&&!matches(game.query,game.cards[index],game.direction);
    originalChoose(index);
@@ -461,10 +517,10 @@
   };
   document.addEventListener('visibilitychange',()=>{
    if(document.visibilityState==='hidden')cancel();
-   else if(!view.hidden&&game?.phase==='hit')schedule();
+   else if(!view.hidden&&['hit','miss'].includes(game?.phase))schedule();
   });
   window.addEventListener('pagehide',cancel);
-  window.addEventListener('pageshow',()=>{if(!view.hidden&&game?.phase==='hit')schedule();});
+  window.addEventListener('pageshow',()=>{if(!view.hidden&&['hit','miss'].includes(game?.phase))schedule();});
  }
  function ready(){rewriteAssets(document);badge();alignBegleiter();
   // Begleiter's existing click starts immediately; restore the finished round's

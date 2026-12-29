@@ -47,7 +47,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     const prompt = (await snapshot()).round.query;
     await resume();
     assert.equal(await phase(),'miss');
-    await click('#board [data-index="' + wrong + '"]');
+    await page.waitForFunction(()=>game.phase!=='miss');
     await choose(false);
     assert.equal(await phase(),'solution');
     const solution = await snapshot();
@@ -111,7 +111,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
       const canMiss = await page.evaluate(() => game.cards.some(card => !card.done && !matches(game.query,card,game.direction)));
       if (canMiss) {
         const index = await choose(false);
-        await click('#board [data-index="' + index + '"]');
+        await page.waitForFunction(()=>game.phase!=='miss');
         await choose(false);
       } else {
         await choose(true);
@@ -127,7 +127,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.equal(partial.completed.orchester.length,0);
     assert.equal(partial.units.maschine,22);
     assert.deepEqual(partial.completed.maschine,finished.completed.maschine);
-    assert.match(await page.locator('#reward-note').textContent(),/Noch .* richtige Zuordnung.*Orchester/);
+    assert(!/Noch .* richtige Zuordnung/.test(await page.locator('#reward-note').textContent()));
     await page.reload();
     assert.deepEqual(await snapshot(),partial);
     assert.deepEqual(errors,[]);
