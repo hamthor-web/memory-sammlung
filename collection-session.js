@@ -96,7 +96,7 @@
    clear();if(!host){onReveal(null);return;}
    const owner=CollectionSession.profile()?.id;
    const prior=owner?CollectionSession.progress.loadStars(owner,world):[];
-   const earned=round&&owner?CollectionSession.progress.awardStar(owner,world,round,()=>1+Math.floor(Math.random()*5)):null;
+   const earned=round&&owner?CollectionSession.progress.awardStar(owner,world,round):null;
    const fresh=earned?.fresh===true,entries=owner?CollectionSession.progress.loadStars(owner,world):prior;
    if(!fresh&&!entries.length){onReveal(null);return;}
    const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),row=document.createElement('div');
@@ -131,7 +131,7 @@
     video.src=url(index,'mp4');video.poster=url(index,'webp');
     // Keep the last frame and Koshi audible after the video ends.
     const start=()=>{if(active!==state||!state.playing||state.started||document.hidden)return;
-     state.started=true;clearTimeout(state.timer);if(sound)cue();panel.hidden=false;panel.scrollIntoView({block:'nearest'});};
+     state.started=true;clearTimeout(state.timer);if(sound)cue();panel.hidden=false;};
     video.onplaying=start;video.onerror=start;
     state.timer=setTimeout(start,2500);
     const attempt=()=>{if(active!==state||!state.playing)return;try{video.play()?.catch(start);}catch{start();}};

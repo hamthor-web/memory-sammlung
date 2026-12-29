@@ -13,7 +13,8 @@ function boxes(b,start,end){
  return result;
 }
 const dir=path.resolve('dist/assets/stars');
-for(let i=1;i<=5;i++){
+const {STAR_COUNT}=require('../progress-store.js');
+for(let i=1;i<=STAR_COUNT;i++){
  const b=fs.readFileSync(path.join(dir,'stern-'+i+'.mp4'));
  const moov=boxes(b,0,b.length).find(x=>x.type==='moov');assert(moov);
  const handlers=boxes(b,moov.start,moov.end).filter(x=>x.type==='trak').map(trak=>{
@@ -23,4 +24,4 @@ for(let i=1;i<=5;i++){
  });
  assert.deepEqual(handlers,['vide'],'star '+i+' contains exactly one video track and no audio');
 }
-console.log('PASS five MP4 files each contain exactly one video track and no audio tracks.');
+console.log('PASS all seven MP4 files each contain exactly one video track and no audio tracks.');
