@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),E=MemoryEngine,pool=MEMORY_CARDS;
 const studyInstruction='Schau dir die Bilder in Ruhe an und merke dir, wo sie liegen. Tippe ein Bild an, um es groß zu lesen.';
 const animations=['01_Der_hoefliche_Papierkorb.mp4','02_Der_huepfende_Deckel.mp4','03_Der_kleine_Zaubertrick.mp4','04_Der_freche_Papierkorb.mp4'];
-let puzzleRun=null;
+let puzzleRun=null,perfect=true;
 let duo=false,turn=0,points=[0,0],names=['Spieler 1','Spieler 2'];
 function showDuo(){
  const score=$('duoScore');score.hidden=!duo||stage==='finish';
@@ -85,6 +85,7 @@ for(const [control,group] of [['level','levelButtons'],['count','countButtons']]
  });
 }
 function reset(){
+ window.CollectionStar?.clear();perfect=true;
  window.CollectionRewardSound?.stop();
  document.body.classList.add('start-layout');
  puzzleRun=null;
@@ -141,7 +142,7 @@ function choose(i){
 }
 function finishReading(){
  if(stage!=='success'||!correctId)return;
- if(!duo&&found.size===field.length)window.CollectionRewardSound?.unlock();
+ if(!duo&&found.size===field.length){window.CollectionRewardSound?.unlock();if(perfect)window.CollectionStar?.prepare();}
  if($('successReading').open)$('successReading').close();
  playReward(epoch);
 }
@@ -166,7 +167,7 @@ function answer(c){
   return;
  }
  if(stage==='wrong'){if(c.id!==wrongId)return;wrongId=null;if(duo){switchTurn();stage='handoff';render();openHandoff();}else{stage='answer';$('message').textContent='Versuche eine andere Bildkarte.';render();}return;}if(stage!=='answer'||found.has(c.id))return;
- if(!E.matches(c,question)){wrongId=c.id;stage='wrong';$('message').textContent='Das passt noch nicht. Tippe dieselbe Karte an, um sie wieder zu verdecken.';render();return;}
+ if(!E.matches(c,question)){perfect=false;wrongId=c.id;stage='wrong';$('message').textContent='Das passt noch nicht. Tippe dieselbe Karte an, um sie wieder zu verdecken.';render();return;}
  found.add(c.id);if(duo)points[turn]++;correctId=c.id;stage='success';$('message').textContent='Lies den Text. Tippe dann auf Weiter.';render();
  queueReward();openSuccessReading(c);
 }
@@ -177,7 +178,7 @@ function playReward(token){
  if(duo){
   $('duoFinish').hidden=false;
   $('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');
- }else {$('duoFinish').hidden=true;if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}
+ }else {$('duoFinish').hidden=true;if(window.PropertyPuzzles?.complete(puzzleRun,{star:perfect})&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}
  $('puzzleMenu').hidden=duo;
 }else{
  stage='choose';$('message').textContent=duo?'Richtig! '+names[turn]+' darf die nächste Fragekarte wählen.':'Wähle deine nächste Fragekarte.';
@@ -221,14 +222,14 @@ function roundSnapshot(){
  if(stage==='success'||stage==='reward')savedStage=found.size===field.length?'finish':'choose';
  if(!duo&&stage==='success'&&found.size===field.length)savedStage='success';
 
- return {puzzleRun,field:field.map(c=>c.id),found:[...found],used:[...used],history:[...history],question:savedStage==='choose'?null:question,stage:savedStage,level,count:field.length,duo,turn,points,names,wrongId,correctId:savedStage==='success'?correctId:null,totalQuestions};
+ return {puzzleRun,perfect,field:field.map(c=>c.id),found:[...found],used:[...used],history:[...history],question:savedStage==='choose'?null:question,stage:savedStage,level,count:field.length,duo,turn,points,names,wrongId,correctId:savedStage==='success'?correctId:null,totalQuestions};
 }
 function checkpoint(){if(typeof CollectionSession==='undefined')return;if(stage==='finish'&&(duo||!puzzleRun||puzzleRun.rewardSaved)){CollectionSession.clear('eigenschaften');return;}const state=roundSnapshot();if(state)CollectionSession.save('eigenschaften',state);}
 function restoreRound(state){
  if(!Array.isArray(state.field)||!state.field.length||state.field.some(id=>!pool.some(c=>c.id===id)))throw Error('Ungültige Runde');
- reset();puzzleRun=state.puzzleRun?{...state.puzzleRun,owner:CollectionSession.profile()?.id}:null;field=state.field.map(id=>pool.find(c=>c.id===id));found=new Set(state.found);used=new Set(state.used);history=new Set(state.history);question=state.question;stage=state.stage;level=state.level;duo=state.duo;turn=state.turn;points=state.points;names=state.names;wrongId=state.wrongId;correctId=state.correctId||null;totalQuestions=state.totalQuestions;
+ reset();perfect=state.perfect===true;puzzleRun=state.puzzleRun?{...state.puzzleRun,owner:CollectionSession.profile()?.id}:null;field=state.field.map(id=>pool.find(c=>c.id===id));found=new Set(state.found);used=new Set(state.used);history=new Set(state.history);question=state.question;stage=state.stage;level=state.level;duo=state.duo;turn=state.turn;points=state.points;names=state.names;wrongId=state.wrongId;correctId=state.correctId||null;totalQuestions=state.totalQuestions;
  $('level').value=String(level);$('count').value=String(state.count);$('duoName0').value=names[0];$('duoName1').value=names[1];$('modeSolo').setAttribute('aria-pressed',String(!duo));$('modeTwo').setAttribute('aria-pressed',String(duo));
- document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent=stage==='study'?studyInstruction:stage==='choose'?'Wähle deine nächste Fragekarte.':'Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(window.PropertyPuzzles?.complete(puzzleRun)&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}$('puzzleMenu').hidden=duo;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
+ document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent=stage==='study'?studyInstruction:stage==='choose'?'Wähle deine nächste Fragekarte.':'Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(perfect)window.CollectionStar?.prepare();if(window.PropertyPuzzles?.complete(puzzleRun,{star:perfect})&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}$('puzzleMenu').hidden=duo;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
 }
 $('wrongContinue').onclick=()=>{const card=field.find(c=>c.id===wrongId);if(card)answer(card);};
 CollectionSession.track('eigenschaften',roundSnapshot);

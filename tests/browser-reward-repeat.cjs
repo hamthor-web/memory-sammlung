@@ -55,7 +55,7 @@ try{for(const offline of [false,true]){
  const result=await page.evaluate(id=>{const s=PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(p=>p.id));let before=s.count(s.load('repeat'),id);s.award('repeat',{id:'repeat-puzzle-1',level:3,puzzle:id,complete:true});s.layout('repeat',id,[{x:10,y:15,placed:false}]);const partial=s.load('repeat');s.award('repeat',{id:'repeat-puzzle-2',level:3,puzzle:id,complete:true});const layout=Array.from({length:6},()=>({x:0,y:0,placed:true}));s.layout('repeat',id,layout);s.layout('repeat',id,layout);return [before,partial.layouts[id][0].x,s.count(s.load('repeat'),id),s.completions(s.load('repeat'),id)];},puzzle);assert.deepEqual(result,[0,10,6,2]);
  await page.reload();if(await page.locator('#puzzleSetup').isHidden())await click('#puzzleToggle');await click('#puzzleManual');assert.match(await page.locator('#puzzleChoices button').first().textContent(),/2× gelöst/);
  await page.locator('#puzzleDialogClose').click();await click('#startGame');
- const previousPuzzle=await page.evaluate(()=>{const s=roundSnapshot();restoreRound({...s,found:s.field,correctId:s.field[0],stage:'success'});return {puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length};});
+ const previousPuzzle=await page.evaluate(()=>{const s=roundSnapshot();restoreRound({...s,perfect:false,found:s.field,correctId:s.field[0],stage:'success'});return {puzzle:puzzleRun.puzzle,id:puzzleRun.id,level,count:field.length};});
  await click('#successReadNext');
  await page.waitForFunction(()=>stage==='reward'&&typeof document.getElementById('rewardVideo').onended==='function');
  await page.evaluate(()=>{document.getElementById('rewardVideo').dispatchEvent(new Event('ended'));});

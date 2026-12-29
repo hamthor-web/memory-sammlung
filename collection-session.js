@@ -55,6 +55,90 @@
   addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   return {unlock,play,playPreview,replayPreview,stop};
  })();
+ // One optional congratulation, never a second progress award. The original
+ // videos have no audio track; this existing short Koshi cue ends on its own.
+ window.CollectionStar=(()=>{
+  const clip=new URL('assets/intro/koshi-intro-kurz.m4a',assetRoot).href;
+  const url=(index,ext)=>new URL('assets/stars/stern-'+index+'.'+ext,assetRoot).href;
+  let active=null,context=null,decoded=null,source=null,sequence=0;
+  function prepare(){
+   try{
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    context??=new C();if(context.state!=='running')context.resume().catch(()=>{});
+    decoded??=fetch(clip).then(r=>{if(!r.ok)throw Error('Koshi fehlt');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).catch(()=>{decoded=null;return null;});
+   }catch{}
+  }
+  function stopCue(){sequence++;if(source){try{source.stop();}catch{}source=null;}}
+  async function cue(){
+   stopCue();const token=sequence;prepare();const buffer=await decoded;
+   if(!buffer||token!==sequence||context?.state!=='running'||document.hidden)return;
+   try{const node=context.createBufferSource();node.buffer=buffer;node.connect(context.destination);source=node;node.onended=()=>{node.disconnect();if(source===node)source=null;};node.start();}catch{}
+  }
+  function clear(){
+   const state=active;active=null;stopCue();if(!state)return;
+   clearTimeout(state.timer);state.video.pause();state.video.removeAttribute('src');state.video.load();
+   if(state.media){state.media.pause();state.media.removeAttribute('src');state.media.load();}
+   state.panel.remove();state.still.remove();state.host.classList.remove('star-celebration-host');
+   state.lock.forEach(e=>{e.inert=false;});state.controls.forEach(e=>{e.disabled=false;});
+  }
+  function show({host,index=1+Math.floor(Math.random()*5),lock=[],controls=[],native=false,sound=true,onReveal=()=>{},canReplay=()=>true,onReplay=()=>{}}){
+   clear();if(!host||document.hidden){onReveal(null);return;}
+   index=Number.isInteger(index)&&index>=1&&index<=5?index:1;
+   const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),still=document.createElement('button'),image=document.createElement('img');
+   panel.className='star-celebration';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
+   title.textContent='Super! Alles auf Anhieb richtig!';title.setAttribute('role','status');
+   video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');video.src=url(index,'mp4');video.poster=url(index,'webp');
+   skip.type='button';skip.className='primary star-skip';skip.textContent='Überspringen';
+   still.type='button';still.className='star-still';still.setAttribute('aria-label','Sternchen noch einmal ansehen');still.hidden=true;
+   image.alt='';image.src=url(index,'webp');still.append(image);
+   panel.append(title,video,skip);host.classList.add('star-celebration-host');host.prepend(still);host.append(panel);
+   const state={host,panel,video,still,lock,controls,media:null,timer:null,first:true,playing:false};active=state;
+   function stopVideo(){clearTimeout(state.timer);video.pause();video.onended=null;video.onerror=null;video.onplaying=null;stopCue();if(state.media)state.media.pause();}
+   function done(){
+    if(active!==state||!state.playing)return;state.playing=false;stopVideo();
+    panel.hidden=true;still.hidden=false;lock.forEach(e=>{e.inert=false;});controls.forEach(e=>{e.disabled=false;});
+    if(state.first){state.first=false;const media=state.media;state.media=null;onReveal(media);}
+    else if(state.media){state.media.removeAttribute('src');state.media.load();state.media=null;}
+   }
+   function play(first){
+    if(active!==state||state.playing)return;
+    if(!first){if(!canReplay())return;onReplay();}
+    state.playing=true;panel.hidden=false;still.hidden=true;lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});
+    if(typeof panel.scrollIntoView==='function')panel.scrollIntoView({block:'nearest'});
+    try{video.currentTime=0;}catch{}
+    if(sound){
+     if(native&&first){
+      try{state.media??=new Audio(clip);state.media.loop=false;state.media.volume=.85;state.media.muted=false;state.media.currentTime=0;state.media.play().catch(()=>{if(active===state&&state.playing)cue();});}catch{if(active===state&&state.playing)cue();}
+     }else cue();
+    }
+    video.onended=done;video.onerror=done;video.onplaying=()=>{clearTimeout(state.timer);state.timer=setTimeout(done,Math.min(16000,(video.duration||8)*1000+3000));};
+    state.timer=setTimeout(done,12000);
+    try{const p=video.play();p?.catch(done);}catch{done();}
+   }
+   skip.onclick=done;still.onclick=()=>play(false);
+   // Show the existing scene first, without starting its original sound.
+   // Unlock the short cue in the real final gesture before the visual pause.
+   lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});
+   if(sound){
+    prepare();
+    if(native){
+     try{
+      const media=state.media=new Audio(clip);media.muted=true;media.loop=false;
+      media.play().then(()=>{if(active===state&&!state.playing){media.pause();media.currentTime=0;}}).catch(()=>{});
+     }catch{}
+    }
+   }
+   state.start=()=>{if(active===state)play(true);};
+   state.timer=setTimeout(state.start,800);
+  }
+  addEventListener('pagehide',clear);
+  document.addEventListener('visibilitychange',()=>{
+   const state=active;if(!state?.playing){if(state?.first){clearTimeout(state.timer);if(document.hidden)state.media?.pause();else state.timer=setTimeout(state.start,800);}return;}
+   if(document.hidden){clearTimeout(state.timer);state.video.pause();state.media?.pause();stopCue();}
+   else {state.timer=setTimeout(()=>state.panel.querySelector('button').click(),12000);try{state.video.play().catch(()=>state.panel.querySelector('button').click());}catch{state.panel.querySelector('button').click();}}
+  });
+  return {show,clear,prepare};
+ })();
  function resolveAsset(value){try{const url=new URL(value,location.href);if(url.origin!==assetRoot.origin||!url.pathname.startsWith(assetRoot.pathname))return value;const relative=decodeURIComponent(url.pathname.slice(assetRoot.pathname.length)),target=assetAliases[relative];return target?new URL(target,assetRoot).href:value;}catch{return value;}}
  function rewriteAssetMarkup(html){return String(html).replace(/(\b(?:src|href|poster|xlink:href)\s*=\s*)(["'])(.*?)\2/g,(_,prefix,quote,value)=>prefix+quote+resolveAsset(value)+quote).replace(/url\(\s*(['"]?)([^'"\)]+)\1\s*\)/g,(_,quote,value)=>'url('+quote+resolveAsset(value)+quote+')');}
  function rewriteAssets(node){for(const image of node.querySelectorAll('img[src],video[poster],image[href]'))for(const attribute of ['src','poster','href'])if(image.hasAttribute(attribute)){const old=image.getAttribute(attribute),next=resolveAsset(old);if(next!==old)image.setAttribute(attribute,next);}}
@@ -160,7 +244,8 @@
   // Provide the reading font before the document is painted, without touching
   // any audio, progress or embedded reward-frame logic.
   const originalGalleryOpen=openPicture;
-  openPicture=function(frame,id,stage,embedded=false,newPart=false){
+  openPicture=function(frame,id,stage,embedded=false,newPart=false,still=false){
+   frame.dataset.stage=String(stage);
    if(frame.id!=='picture-frame')return originalGalleryOpen(frame,id,stage,embedded,newPart);
    const params=new URLSearchParams({stufe:stage});
    frame.title=pictures[id].title;
@@ -289,14 +374,15 @@
   window.begleiterMachineAudio=()=>machineAudio;
   window.begleiterRewardAudio=acquireOrchestraAudio;
   window.begleiterRewardMedia=index=>rewardMedia?.index===index?rewardMedia:null;
-  function playRewardMedia(stage){
+  function playRewardMedia(stage,prepared=null){
    stopRewardMedia();
    // The existing, offline embedded recordings are unchanged. Extract only
    // the ten musician MP3 fields, never the later concert recording.
    recordings??=Array.from(orchestraDocument.matchAll(/aufnahme: '([A-Za-z0-9+/=]+)'/g),match=>match[1]).slice(0,10);
    const recording=recordings[stage-1];
    if(!recording)return;
-   const media=new Audio('data:audio/mpeg;base64,'+recording);
+   const media=prepared||new Audio();
+   media.src='data:audio/mpeg;base64,'+recording;
    media.volume=.75;
    media.muted=!soundOn;
    let started;
@@ -306,18 +392,49 @@
    rewardMedia={index:stage-1,media,started};
   }
   const originalShowRoundPicture=showRoundPicture;
+  let starredRound=null,starPending=false;
+  function revealPicture(id,stage,media=null){
+   starPending=false;
+   if(id==='orchester'&&game.newPart)playRewardMedia(stage,media);
+   else if(media){media.removeAttribute('src');media.load();}
+   originalShowRoundPicture(id,stage);
+   document.getElementById('reward-frame').dataset.stage=String(stage);
+   const note=document.getElementById('reward-note');
+   note.hidden=!note.textContent.trim();
+  }
   showRoundPicture=function(id,stage){
-   if(id==='orchester'&&game.newPart)playRewardMedia(stage);
-   return originalShowRoundPicture(id,stage);
+   if(game.mode!==1||game.perfect!==true||game.points[0]!==game.cards.length||!game.cards.every(card=>card.done&&!card.shownFor)||starredRound===game.id)return revealPicture(id,stage);
+   starredRound=game.id;starPending=true;
+   const round=game,frame=document.getElementById('reward-frame'),oldStage=stage-Number(!!game.newPart);
+   const previousReady=frame.dataset.picture===id&&frame.dataset.stage===String(oldStage)&&frame.hasAttribute('srcdoc');
+   if(!previousReady)openPicture(frame,id,oldStage,true,false,true);
+   const note=document.getElementById('reward-note');
+   note.hidden=true;
+   CollectionStar.show({host:document.getElementById('reward'),lock:[frame],controls:[document.getElementById('again')],native:true,sound:soundOn,
+    onReveal:media=>{if(game===round&&game.phase==='finish'&&!document.getElementById('finish').hidden)revealPicture(id,stage,media);},
+    canReplay:()=>{const doc=frame.contentDocument;return (!rewardMedia||rewardMedia.media.paused||rewardMedia.media.ended)&&!doc?.querySelector('.spielt')&&(doc?.getElementById('stopp')?.hidden!==false);},
+    onReplay:()=>CollectionRewardSound.stop()});
   };
+  const originalPrepare=prepareRoundPicture;
+  prepareRoundPicture=function(){
+   if(game.mode===1&&game.picture==='maschine')openPicture(document.getElementById('reward-frame'),'maschine',progressStage('maschine'),true,false,true);
+   else originalPrepare();
+  };
+  const originalStart=startRound;
+  startRound=function(){originalStart();if(game&&game.phase!=='finish'){game.perfect=true;saveRound();}};
+  // Do not infer a perfect round from an old save without an error history.
+
   const originalOpenPicture=openPicture;
-  openPicture=function(frame,id,stage,embedded=false,newPart=false){
+  openPicture=function(frame,id,stage,embedded=false,newPart=false,still=false){
+   frame.dataset.stage=String(stage);
    if(frame.id==='reward-frame'&&id==='maschine'&&embedded){
     releaseOrchestraAudio();
     const params=new URLSearchParams({stufe:stage,eingebettet:'1'});
     if(newPart)params.set('neu','1');
+    if(still)params.set('still','1');
     frame.title=pictures[id].title;frame.dataset.picture=id;
     frame.srcdoc=machineDocument
+     .replace("const autoStart = params.get('eingebettet') === '1';","const autoStart = params.get('eingebettet') === '1' && !params.has('still');")
      .replace('let context;','let context; let triedSharedAudio=false;')
      .replace('if (!context) {\n    context = new Audio();','if (!context || context.state === \'closed\' || (triedSharedAudio && context === window.parent.begleiterMachineAudio() && context.state !== \'running\')) {\n    context = (!triedSharedAudio && window.parent.begleiterMachineAudio()) || new Audio();\n    triedSharedAudio = true;')
      .replace('<html lang="de">','<html lang="de" data-params="'+String(params).replaceAll('&','&amp;')+'">');
@@ -556,20 +673,21 @@
    }else cancel();
   };
   const originalShow=show;
-  show=function(viewName){cancel();if(viewName!=='game')showConfirmation(false);if(viewName==='setup')releaseOrchestraAudio();if(viewName!=='finish')releaseMachineAudio();originalShow(viewName);};
+  show=function(viewName){cancel();if(viewName!=='finish'){CollectionStar.clear();starPending=false;}if(viewName!=='game')showConfirmation(false);if(viewName==='setup')releaseOrchestraAudio();if(viewName!=='finish')releaseMachineAudio();originalShow(viewName);};
   const originalFinish=renderFinish;
   renderFinish=function(){
    originalFinish();
    const note=document.getElementById('reward-note'),id=game.picture||'maschine',stage=progressStage(id);
    const fresh=id==='maschine'?'Ein neues Teil für deine Maschine!':'Ein neues Tier spielt mit!';
    note.textContent=(game.newPart?fresh+' '+stage+' von 10.':'')+(stage===10?' '+pictures[id].title+' ist fertig.':'');
-   note.hidden=!note.textContent.trim();
+   note.hidden=starPending||!note.textContent.trim();
   };
   const originalChoose=chooseCard;
   chooseCard=function(index){
    if(game?.phase==='miss')return; // do not require or accept a second tap to dismiss the miss
    const incorrect=game?.phase==='search'&&!game.cards[index]?.done&&
     game.cards[index]&&!matches(game.query,game.cards[index],game.direction);
+   if(incorrect)game.perfect=false;
    originalChoose(index);
    if(incorrect){
     const card=board.querySelector('.card[data-index="'+index+'"]');
@@ -594,6 +712,7 @@
     document.getElementById('first-name').value=game.names[0];
     document.getElementById('second-name').value=game.names[1];
    },true);
+   document.getElementById('again')?.addEventListener('click',()=>{if(game&&game.phase!=='finish'){game.perfect=true;saveRound();}});
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();

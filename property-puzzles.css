@@ -60,3 +60,7 @@
 #puzzleDialogTitle {margin-top:0}
 #puzzleSetup > .setting-options {grid-template-columns:minmax(0,1fr)}
 #puzzleSetup > .setting-options > button {scroll-margin-top:8px}
+
+/* Preserve the original flexible reward tabletop when the star owns its overlay. */
+.star-puzzle-content{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;align-items:start;flex-basis:100%;min-width:0}
+#puzzleReward .star-celebration p{color:#1d5e36;margin:0;font:750 calc(clamp(20px,3.8vw,30px)*var(--button-zoom,1))/1.18 Andika,sans-serif}

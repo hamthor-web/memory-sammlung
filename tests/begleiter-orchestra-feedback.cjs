@@ -57,7 +57,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    await page.evaluate(({visibility})=>{
     selectPicture('orchester');
     Object.assign(setup,{mode:1,visibility,variant:'mixed',direction:'word',count:4});
-    startRound();
+    startRound();game.perfect=false;saveRound();
    },{visibility});
    let frame=await currentFrame();
    if(stage===1){
@@ -188,7 +188,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
    await page.evaluate(()=>{
     selectPicture('orchester');
     Object.assign(setup,{mode:1,visibility:'open',variant:'mixed',direction:'word',count:4});
-    startRound();
+    startRound();game.perfect=false;saveRound();
    });
    const frame=await currentFrame();
    for(let i=0;i<4;i++){

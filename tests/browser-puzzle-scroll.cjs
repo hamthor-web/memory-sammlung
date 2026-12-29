@@ -87,7 +87,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   async function finishReward(){
    await prepare();
    await page.locator('#startGame').tap();
-   await page.evaluate(()=>{const s=roundSnapshot();if(!s?.puzzleRun)throw Error('Missing puzzle reward');restoreRound({...s,found:s.field,stage:'finish'});});
+   await page.evaluate(()=>{const s=roundSnapshot();if(!s?.puzzleRun)throw Error('Missing puzzle reward');restoreRound({...s,perfect:false,found:s.field,stage:'finish'});});
    const board=page.locator('#puzzleReward .puzzle-picture').first();
    await board.waitFor({state:'visible'});
    await page.waitForFunction(()=>document.querySelector('#puzzleReward .puzzle-piece')?.hasAttribute('transform'));

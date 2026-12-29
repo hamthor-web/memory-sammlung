@@ -392,3 +392,20 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 .begleiter-layout #reward-frame[data-picture=orchester] {
  height:var(--reward-content-height,calc(70cqw + 114px));
 }
+
+/* A single bonus character, above the already-earned scene. */
+.star-celebration-host{position:relative}
+.star-celebration{
+ position:absolute;z-index:15;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:min(95%,30rem);max-height:calc(100dvh - 16px);overflow:auto;
+ box-sizing:border-box;display:grid;justify-items:center;gap:.45rem;
+ background:#fffdf7;border:2px solid #c5a35b;border-radius:20px;
+ padding:clamp(8px,2vw,18px);box-shadow:0 6px 24px #152f4830;
+}
+.star-celebration[hidden],.star-still[hidden]{display:none}
+.star-celebration p{margin:0;text-align:center;color:#1d5e36;font:750 calc(clamp(20px,3.8vw,30px) * var(--type-size,1))/1.18 Andika,sans-serif}
+.star-celebration video{display:block;width:auto;max-width:100%;height:auto;max-height:min(46dvh,300px);object-fit:contain}
+.star-celebration .star-skip{font-family:Andika,sans-serif;min-height:44px;padding:.4em 1em;margin:0}
+.star-still{display:block;margin:0 auto .25rem;padding:0;background:transparent;border:0;box-shadow:none;width:clamp(62px,12vw,110px);height:auto;cursor:pointer}
+.star-still img{display:block;width:100%;height:auto;max-height:110px;object-fit:contain}
+.star-still:focus-visible{outline:3px solid #24776b;outline-offset:3px}

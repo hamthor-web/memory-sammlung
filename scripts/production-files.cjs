@@ -11,7 +11,7 @@ function productionFiles(){
  // Cached older game pages can still request their former icon/manifest addresses.
  for(const file of ['wortmemory/icon-192.png','wortmemory/icon-180.png'])add(file);
  // Every animation is selectable; paths are assembled dynamically by the games.
- for(const dir of ['assets/animations','assets/intro'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|m4a|webp)$/.test(name))add(dir+'/'+name);
+ for(const dir of ['assets/animations','assets/intro','assets/stars'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|m4a|webp)$/.test(name))add(dir+'/'+name);
  // The clearing assembles creature filenames dynamically. Cache all ten approved sprites.
  for(const name of fs.readdirSync(path.join(root,'synonymmemory/wonder-assets')))if(/\.(?:png|webp|jpe?g|m4a)$/.test(name))add('synonymmemory/wonder-assets/'+name);
  // Garden cue filenames are selected dynamically by animation duration.
