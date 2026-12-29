@@ -135,6 +135,57 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await page.locator('#puzzleMenu').click();await round();await panel.waitFor({state:'visible'});assert.equal(await still.count(),1);await skip.click();assert.equal(await still.count(),2);assert.equal(await page.evaluate(()=>new Set(CollectionSession.progress.loadStars(CollectionSession.profile().id,'eigenschaften').map(e=>e.index)).size),2);await page.locator('#puzzleMenu').click();await round(true);assert(await panel.isHidden());assert.equal(await still.count(),2);assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),1);
   await page.reload();assert.equal(await page.evaluate(()=>CollectionSession.progress.loadStars(CollectionSession.profile().id,'eigenschaften').length),2);
   await round(true);assert.equal(await still.count(),2);assert(await panel.isHidden());
+  // Regression: the real reward scene with five, six and seven saved
+  // stars must not wrap or cover the orchestra at any picture-size step.
+  await page.goto(base+'prototypen/begleiter-memory/index.html');
+  await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
+  await page.setViewportSize({width:1180,height:820});
+  await begin('orchester','open');
+  await page.evaluate(()=>{game.perfect=false;saveRound();});
+  await solve();
+  assert(await panel.isHidden());
+  const rewardRow=page.locator('.star-collection');
+  const fieldSize=page.locator('#finish-size .size-row').nth(1);
+  await page.locator('#finish-size summary').click();
+  async function checkStarRow(expected,allFit=true){
+   await rewardRow.scrollIntoViewIfNeeded();
+   const geometry=await rewardRow.evaluate(row=>{
+    const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+    const rr=rect(row),frame=rect(document.getElementById('reward-frame'));
+    const stars=[...row.querySelectorAll('button')].map(b=>({box:rect(b),image:rect(b.querySelector('img')),loaded:b.querySelector('img').naturalWidth>0}));
+    return {row:rr,frame,stars,overflow:row.scrollWidth-row.clientWidth,vertical:row.scrollHeight-row.clientHeight};
+   });
+   assert.equal(geometry.stars.length,expected);
+   assert(geometry.row.bottom<=geometry.frame.top+1&&geometry.vertical<=1,JSON.stringify(geometry));
+   assert(geometry.stars.every(s=>s.loaded&&s.box.top>=geometry.row.top-1&&s.box.bottom<=geometry.row.bottom+1&&s.image.height>0),JSON.stringify(geometry));
+   assert(geometry.stars.every((s,i,a)=>i===0||s.box.left>=a[i-1].box.right-1),JSON.stringify(geometry));
+   if(allFit)assert(geometry.overflow<=1&&geometry.stars.every(s=>s.box.left>=geometry.row.left-1&&s.box.right<=geometry.row.right+1),JSON.stringify(geometry));
+  }
+  for(const count of [5,6,7,14]){
+   await page.evaluate(count=>{
+    const owner=CollectionSession.profile().id,store=CollectionSession.progress;
+    while(store.loadStars(owner,'orchester').length<count)store.awardStar(owner,'orchester','layout-'+store.loadStars(owner,'orchester').length);
+    CollectionStar.show({host:document.getElementById('reward'),world:'orchester'});
+   },count);
+   await page.waitForFunction(()=>[...document.querySelectorAll('.star-still img')].every(i=>i.complete&&i.naturalWidth));
+   for(const viewport of [{width:1180,height:820},{width:1024,height:768},{width:844,height:390}]){
+    await page.setViewportSize(viewport);
+    await fieldSize.locator('button').nth(1).click();
+    await fieldSize.locator('button').first().click();await fieldSize.locator('button').first().click();
+    for(let zoom=80;zoom<=200;zoom+=10){
+     assert.equal(await fieldSize.locator('button').nth(1).innerText(),zoom+' %');
+     await checkStarRow(count,count<=7);
+     if(count===7&&[80,110,200].includes(zoom)&&viewport.width===1024)await page.screenshot({path:'/tmp/stars/collection-'+zoom+'.png'});
+     if(zoom<200)await fieldSize.locator('button').last().click();
+    }
+   }
+   if(count===14){
+    await still.last().scrollIntoViewIfNeeded();assert(await still.last().isVisible());
+    await still.first().scrollIntoViewIfNeeded();assert(await still.first().isVisible());
+   }
+  }
+  await page.setViewportSize({width:768,height:1024});
+  assert.equal(await still.count(),14,'rotation keeps every earned star');
   // The other two games have no prior card-position preview.
   for(const entry of ['wortmemory/index.html','synonymmemory/index.html']){await page.goto(base+entry);assert.equal(await panel.count(),0);}
   assert.deepEqual(errors,[]);await c.close();
