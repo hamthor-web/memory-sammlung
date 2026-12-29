@@ -6,6 +6,7 @@
   // The actual game awards stages. Prototype-only controls and the duplicate
   // title are not child-facing controls in the embedded reward.
   document.querySelectorAll('header,#grow,#reset,.help,.footer .hint,#nextHint').forEach(el=>el.hidden=true);
+  if(oak){document.querySelector('.side').prepend(document.getElementById('worldNote'));}
   if(!oak){
    sizeScene();
    status.textContent='Tippe auf die entdeckten Dinge.';
