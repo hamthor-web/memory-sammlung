@@ -7,6 +7,7 @@ const profile=(id,name)=>({id,name,level:1,count:6});
  const checkpoints={eigenschaften:{field:[1,2,3,4,5,6],found:[1],names:['Anna','Ben'],points:[1,0],stage:'answer'},wortmemory:{pairIds:['bank'],deck:[{pairId:'bank',side:'a'},{pairId:'bank',side:'b'}],matched:[],playerNames:['Anna','Ben'],playerScores:[1,0],pendingPair:'bank'},synonymmemory:{deck:[{id:0,word:'a'},{id:0,word:'b'}],found:[],names:['Anna','Ben'],scores:[0,0],open:[0],phase:'picking'}};
  checkpoints['begleiter-memory']={picture:'maschine',units:{maschine:4,orchester:8},completed:{maschine:['one','two'],orchester:['three']},pictureCompletions:{maschine:1,orchester:2},pastCompleted:{maschine:['old1'],orchester:['old2']},round:{id:'begleiter-active',variant:'articles',direction:'word',mode:1,phase:'search',names:['Anna','Ben'],points:[0,0],cards:Array.from({length:4},()=>({kind:'noun',word:'Auto'}))}};
  for(const [game,state] of Object.entries(checkpoints))assert(store.saveRound('anna',game,state));
+ store.awardStar('anna','maschine','star-1',()=>3);store.awardStar('anna','eigenschaften','star-2',()=>2);
  const rewardState=JSON.parse(source.getItem(Progress.PREFIX+'anna'));
  rewardState.propertyPuzzles={version:1,selected:'p',pieces:{p:2},completions:{p:1},layouts:{p:[{x:10,y:15,placed:false}]},receipts:{run:{total:2}}};
  rewardState.wordTrees={version:1,selected:'rosa',counts:{herbst:2,mond:2,rosa:1,zauber:2},completions:{rosa:1},receipts:{},pending:null};
@@ -24,7 +25,7 @@ const profile=(id,name)=>({id,name,level:1,count:6});
  assert.equal(lines.length,4);
  assert.equal(Backup.preview({rounds:{'begleiter-memory':{state:{pictureCompletions:{maschine:1}}}}})[3].includes('kein laufender Spielstand'),true);
  const destination=memory(),plan=await Backup.prepare(destination,document,options);assert.equal(destination.data.size,0,'preview must not write');assert.equal(Backup.apply(destination,plan).added,2);const registered=JSON.parse(destination.getItem(Backup.PROFILE_KEY));assert.equal(registered.activeId,plan.added.find(p=>p.sourceId==='ben').profile.id);
- const restored=Progress.createStore(destination);for(const item of plan.added){const original=document.profiles.find(p=>p.id===item.sourceId);const actual=JSON.parse(destination.getItem(Progress.PREFIX+item.profile.id));for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing'])assert.deepEqual(actual[key],original.progress[key],key);for(const [game,round] of Object.entries(original.progress.rounds||{}))assert.deepEqual(restored.loadRound(item.profile.id,game),round.state);}
+ const restored=Progress.createStore(destination);for(const item of plan.added){const original=document.profiles.find(p=>p.id===item.sourceId);const actual=JSON.parse(destination.getItem(Progress.PREFIX+item.profile.id));for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing','stars'])assert.deepEqual(actual[key],original.progress[key],key);for(const [game,round] of Object.entries(original.progress.rounds||{}))assert.deepEqual(restored.loadRound(item.profile.id,game),round.state);}
  const again=await Backup.prepare(destination,document,options);assert.equal(again.added.length,0);assert.equal(again.skipped.length,2);const repeatBefore=[...destination.data];assert.equal(Backup.apply(destination,again).added,0);assert.deepEqual([...destination.data],repeatBefore);
  const originalProgress=JSON.stringify({rounds:{},rewards:{used:[],finished:{}}}),occupied=memory([[Backup.PROFILE_KEY,JSON.stringify({profiles:[profile('local','Anna')],activeId:'local'})],[Progress.PREFIX+'local',originalProgress],['unrelated-setting','keep']]);const copies=await Backup.prepare(occupied,document,options);assert.equal(copies.added[0].profile.name,'Anna (Sicherung)');Backup.apply(occupied,copies);assert.equal(occupied.getItem(Progress.PREFIX+'local'),originalProgress);assert.equal(JSON.parse(occupied.getItem(Backup.PROFILE_KEY)).activeId,'local');assert.equal(occupied.getItem('unrelated-setting'),'keep');
  for(let failAt=1;failAt<=plan.added.length+2;failAt++){const target=memory([[Backup.PROFILE_KEY,JSON.stringify({profiles:[profile('local','Anna')],activeId:'local'})],[Progress.PREFIX+'local',originalProgress]]);const p=await Backup.prepare(target,document,options),saved=[...target.data];let writes=0;const set=target.setItem;target.setItem=(k,v)=>{if(++writes===failAt)throw Error('QuotaExceededError');set(k,v);};assert.throws(()=>Backup.apply(target,p),/Vorhandene Profile/);assert.deepEqual([...target.data],saved,'quota failure '+failAt+' must preserve every existing byte');}
@@ -53,6 +54,7 @@ const profile=(id,name)=>({id,name,level:1,count:6});
  // a repeated picture, local live checkpoints, and a new profile.
  const mergedFixture=JSON.parse(JSON.stringify(document.profiles[0].progress));
  const loc=JSON.parse(JSON.stringify(mergedFixture));
+ loc.stars={maschine:[{round:'star-local',index:5},{round:'star-1',index:3}]};
  loc.propertyPuzzles.pieces.p=4;loc.propertyPuzzles.pieces.localPuzzle=3;loc.propertyPuzzles.completions.p=2;
  loc.wordTrees.counts.mond=6;loc.wordTrees.counts.rosa=5;loc.wordTrees.completions.rosa=2;
  loc.synonymSuccess.garden={version:1,count:3,roundIds:['g','local-g','local-g2'],completions:1};
@@ -65,6 +67,7 @@ const profile=(id,name)=>({id,name,level:1,count:6});
  const beforeMerge=[...mergeTarget.data],mergeChoice=(await Backup.prepare(mergeTarget,document,options)).merging;
  assert.ok(mergeChoice);assert.deepEqual([...mergeTarget.data],beforeMerge);
  const item=mergeChoice.added.find(x=>x.replaceId==='local'),m=item.progress;
+ assert.deepEqual(m.stars,{maschine:[{round:'star-local',index:5},{round:'star-1',index:3}],eigenschaften:[{round:'star-2',index:2}]});
  assert.equal(m.propertyPuzzles.pieces.p,4);assert.equal(m.propertyPuzzles.pieces.localPuzzle,3);assert.equal(m.propertyPuzzles.completions.p,2);
  assert.equal(m.wordTrees.counts.mond,6);assert.equal(m.wordTrees.counts.rosa,5);assert.equal(m.wordTrees.completions.rosa,2);
  assert.equal(m.synonymSuccess.garden.count,3);assert.equal(m.wonderClearing.count,7);

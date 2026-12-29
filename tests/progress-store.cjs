@@ -9,3 +9,12 @@ let errors=0;const failed=createStore({getItem:k=>storage.getItem(k),setItem(){t
 assert.equal(failed.saveRound('anna','word',{score:99}),false);assert.equal(errors,1);assert.deepEqual(store.loadRound('anna','word'),{score:2});
 assert.throws(()=>store.saveRound(null,'word',{}));
 console.log('PASS profile isolation, round checkpoints, quota failures');
+assert.deepEqual(store.loadStars('anna','maschine'),[]);
+assert.equal(store.awardStar('anna','maschine','r1',()=>2).fresh,true);
+assert.equal(store.awardStar('anna','maschine','r1',()=>5).fresh,false);
+assert.equal(store.awardStar('anna','maschine','r2',()=>2).fresh,true);
+assert.equal(store.awardStar('anna','orchester','r3',()=>4).fresh,true);
+assert.deepEqual(createStore(storage).loadStars('anna','maschine'),[{round:'r1',index:2},{round:'r2',index:2}]);
+assert.deepEqual(store.loadStars('ben','maschine'),[]);
+assert.equal(failed.awardStar('anna','maschine','r3',()=>1),null);
+assert.equal(store.loadStars('anna','maschine').length,2);

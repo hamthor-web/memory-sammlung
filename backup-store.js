@@ -21,6 +21,7 @@
  function names(value){return Array.isArray(value)&&value.length===2&&value.every(n=>typeof n==='string'&&n.length<=64);}
  function progress(value){
   if(!object(value))fail();
+  if(value.stars!==undefined&&(!object(value.stars)||Object.entries(value.stars).some(([world,entries])=>!['eigenschaften','maschine','orchester'].includes(world)||!Array.isArray(entries)||entries.some(e=>!object(e)||typeof e.round!=='string'||!e.round||e.round.length>200||!Number.isInteger(e.index)||e.index<1||e.index>5)||new Set(entries.map(e=>e.round)).size!==entries.length)))fail();
   if(value.rounds!==undefined){if(!object(value.rounds))fail();for(const [game,round] of Object.entries(value.rounds)){if(!games.includes(game))continue;if(!object(round)||round.version!==1||!object(round.state))fail();const s=round.state;
    if(game==='begleiter-memory'){
     const pictures=['maschine','orchester'];
@@ -62,7 +63,7 @@
  function currentProgress(value){
   if(!object(value))fail();
   const result={};
-  for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing'])if(Object.hasOwn(value,key))result[key]=value[key];
+  for(const key of ['propertyPuzzles','wordTrees','synonymSuccess','wonderClearing','stars'])if(Object.hasOwn(value,key))result[key]=value[key];
   if(value.rounds!==undefined){if(!object(value.rounds))fail();result.rounds=Object.fromEntries(Object.entries(value.rounds).filter(([game])=>games.includes(game)));}
   return result;
  }
@@ -181,6 +182,11 @@
  }
  function mergeProgress(a,b){
   const result={...a};
+  if(a.stars||b.stars){result.stars={};for(const world of ['eigenschaften','maschine','orchester']){
+   const entries=[...(a.stars?.[world]||[])],seen=new Set(entries.map(e=>e.round));
+   for(const e of b.stars?.[world]||[])if(!seen.has(e.round)){entries.push(e);seen.add(e.round);}
+   if(entries.length)result.stars[world]=entries;
+  }}
   for(const [key,puzzle] of [['propertyPuzzles',true],['wordTrees',false]])if(a[key]||b[key])result[key]=mergeSequential(a[key],b[key],puzzle);
   if(a.synonymSuccess||b.synonymSuccess){
    const s=a.synonymSuccess,t=b.synonymSuccess;

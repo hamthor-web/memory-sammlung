@@ -55,87 +55,101 @@
   addEventListener('pagehide',stop);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   return {unlock,play,playPreview,replayPreview,stop};
  })();
- // One optional congratulation, never a second progress award. The original
- // videos have no audio track; this existing short Koshi cue ends on its own.
+ // The bonus is persisted by round ID, independently of ordinary rewards.
+ // Prepare the existing Koshi clip in a real tap, then start the loop at
+ // the video's playing event. The child alone decides when to continue.
  window.CollectionStar=(()=>{
-  const clip=new URL('assets/intro/koshi-intro-kurz.m4a',assetRoot).href;
+  const clip=new URL('assets/intro/koshi-intro.m4a',assetRoot).href;
   const url=(index,ext)=>new URL('assets/stars/stern-'+index+'.'+ext,assetRoot).href;
-  let active=null,context=null,decoded=null,source=null,sequence=0;
+  let active=null,context=null,decoded=null,buffer=null,sounding=null;
   function prepare(){
    try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve();
     context??=new C();if(context.state!=='running')context.resume().catch(()=>{});
-    decoded??=fetch(clip).then(r=>{if(!r.ok)throw Error('Koshi fehlt');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).catch(()=>{decoded=null;return null;});
+    decoded??=fetch(clip).then(r=>{if(!r.ok)throw Error('Koshi fehlt');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>buffer=b).catch(()=>{decoded=null;return null;});
+    return decoded;
+   }catch{return Promise.resolve();}
+  }
+  function stopCue(fade=false){
+   const playing=sounding;sounding=null;if(!playing)return;
+   try{
+    const now=context.currentTime;
+    if(fade){playing.gain.gain.cancelScheduledValues(now);playing.gain.gain.setValueAtTime(playing.gain.gain.value,now);playing.gain.gain.linearRampToValueAtTime(0,now+.45);playing.node.stop(now+.46);}
+    else playing.node.stop();
    }catch{}
   }
-  function stopCue(){sequence++;if(source){try{source.stop();}catch{}source=null;}}
-  async function cue(){
-   stopCue();const token=sequence;prepare();const buffer=await decoded;
-   if(!buffer||token!==sequence||context?.state!=='running'||document.hidden)return;
-   try{const node=context.createBufferSource();node.buffer=buffer;node.connect(context.destination);source=node;node.onended=()=>{node.disconnect();if(source===node)source=null;};node.start();}catch{}
+  function cue(){
+   stopCue();if(!buffer||context?.state!=='running'||document.hidden)return;
+   try{
+    const node=context.createBufferSource(),gain=context.createGain();
+    node.buffer=buffer;node.loop=true;node.connect(gain);gain.connect(context.destination);
+    gain.gain.value=.85;sounding={node,gain};node.onended=()=>{node.disconnect();gain.disconnect();if(sounding?.node===node)sounding=null;};node.start();
+   }catch{}
   }
   function clear(){
    const state=active;active=null;stopCue();if(!state)return;
    clearTimeout(state.timer);state.video.pause();state.video.removeAttribute('src');state.video.load();
-   if(state.media){state.media.pause();state.media.removeAttribute('src');state.media.load();}
-   state.panel.remove();state.still.remove();state.host.classList.remove('star-celebration-host');
+   state.panel.remove();state.row.remove();state.host.classList.remove('star-celebration-host');
    state.lock.forEach(e=>{e.inert=false;});state.controls.forEach(e=>{e.disabled=false;});
   }
-  function show({host,index=1+Math.floor(Math.random()*5),lock=[],controls=[],native=false,sound=true,onReveal=()=>{},canReplay=()=>true,onReplay=()=>{}}){
-   clear();if(!host||document.hidden){onReveal(null);return;}
-   index=Number.isInteger(index)&&index>=1&&index<=5?index:1;
-   const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),still=document.createElement('button'),image=document.createElement('img');
+  function show({host,world,round=null,lock=[],controls=[],sound=true,onReveal=()=>{},canReplay=()=>true,onReplay=()=>{}}){
+   clear();if(!host){onReveal(null);return;}
+   const owner=CollectionSession.profile()?.id;
+   const prior=owner?CollectionSession.progress.loadStars(owner,world):[];
+   const earned=round&&owner?CollectionSession.progress.awardStar(owner,world,round,()=>1+Math.floor(Math.random()*5)):null;
+   const fresh=earned?.fresh===true,entries=owner?CollectionSession.progress.loadStars(owner,world):prior;
+   if(!fresh&&!entries.length){onReveal(null);return;}
+   const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),row=document.createElement('div');
    panel.className='star-celebration';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
    title.textContent='Super! Alles auf Anhieb richtig!';title.setAttribute('role','status');
-   video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');video.src=url(index,'mp4');video.poster=url(index,'webp');
-   skip.type='button';skip.className='primary star-skip';skip.textContent='Überspringen';
-   still.type='button';still.className='star-still';still.setAttribute('aria-label','Sternchen noch einmal ansehen');still.hidden=true;
-   image.alt='';image.src=url(index,'webp');still.append(image);
-   panel.append(title,video,skip);host.classList.add('star-celebration-host');host.prepend(still);host.append(panel);
-   const state={host,panel,video,still,lock,controls,media:null,timer:null,first:true,playing:false};active=state;
-   function stopVideo(){clearTimeout(state.timer);video.pause();video.onended=null;video.onerror=null;video.onplaying=null;stopCue();if(state.media)state.media.pause();}
+   video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');
+   skip.type='button';skip.className='primary star-skip';skip.textContent='Weiter';
+   row.className='star-collection';row.setAttribute('aria-label','Deine Sterne');
+   panel.append(title,video,skip);host.classList.add('star-celebration-host');host.prepend(row);host.append(panel);
+   const state={host,panel,video,row,lock,controls,timer:null,first:fresh,playing:false,started:false,index:null,sound};active=state;
+   function renderStars(){
+    row.replaceChildren();
+    for(const entry of entries){
+     if(state.first&&entry.round===round)continue;
+     const still=document.createElement('button'),image=document.createElement('img');
+     still.type='button';still.className='star-still';still.setAttribute('aria-label','Sternchen noch einmal ansehen');
+     image.alt='';image.src=url(entry.index,'webp');still.append(image);still.onclick=()=>play(entry.index,false);row.append(still);
+    }
+    row.hidden=!row.children.length;
+   }
+   function unlock(){lock.forEach(e=>{e.inert=false;});controls.forEach(e=>{e.disabled=false;});row.inert=false;}
+   function lockScene(){lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});row.inert=true;}
    function done(){
-    if(active!==state||!state.playing)return;state.playing=false;stopVideo();
-    panel.hidden=true;still.hidden=false;lock.forEach(e=>{e.inert=false;});controls.forEach(e=>{e.disabled=false;});
-    if(state.first){state.first=false;const media=state.media;state.media=null;onReveal(media);}
-    else if(state.media){state.media.removeAttribute('src');state.media.load();state.media=null;}
+    if(active!==state||!state.playing)return;state.playing=false;clearTimeout(state.timer);
+    video.pause();video.onplaying=null;video.onerror=null;stopCue(true);panel.hidden=true;unlock();
+    if(state.first){state.first=false;renderStars();onReveal(null);}
    }
-   function play(first){
+   function play(index,first){
     if(active!==state||state.playing)return;
-    if(!first){if(!canReplay())return;onReplay();}
-    state.playing=true;panel.hidden=false;still.hidden=true;lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});
-    if(typeof panel.scrollIntoView==='function')panel.scrollIntoView({block:'nearest'});
-    try{video.currentTime=0;}catch{}
-    if(sound){
-     if(native&&first){
-      try{state.media??=new Audio(clip);state.media.loop=false;state.media.volume=.85;state.media.muted=false;state.media.currentTime=0;state.media.play().catch(()=>{if(active===state&&state.playing)cue();});}catch{if(active===state&&state.playing)cue();}
-     }else cue();
-    }
-    video.onended=done;video.onerror=done;video.onplaying=()=>{clearTimeout(state.timer);state.timer=setTimeout(done,Math.min(16000,(video.duration||8)*1000+3000));};
-    state.timer=setTimeout(done,12000);
-    try{const p=video.play();p?.catch(done);}catch{done();}
+    if(!first){if(!canReplay())return;onReplay();if(sound)prepare();}
+    state.playing=true;state.started=false;state.index=index;lockScene();
+    video.src=url(index,'mp4');video.poster=url(index,'webp');
+    // Keep the last frame and Koshi audible after the video ends.
+    const start=()=>{if(active!==state||!state.playing||state.started||document.hidden)return;
+     state.started=true;clearTimeout(state.timer);if(sound)cue();panel.hidden=false;panel.scrollIntoView({block:'nearest'});};
+    video.onplaying=start;video.onerror=start;
+    state.timer=setTimeout(start,2500);
+    const attempt=()=>{if(active!==state||!state.playing)return;try{video.play()?.catch(start);}catch{start();}};
+    if(sound)Promise.resolve(prepare()).then(attempt,attempt);else attempt();
    }
-   skip.onclick=done;still.onclick=()=>play(false);
-   // Show the existing scene first, without starting its original sound.
-   // Unlock the short cue in the real final gesture before the visual pause.
-   lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});
-   if(sound){
-    prepare();
-    if(native){
-     try{
-      const media=state.media=new Audio(clip);media.muted=true;media.loop=false;
-      media.play().then(()=>{if(active===state&&!state.playing){media.pause();media.currentTime=0;}}).catch(()=>{});
-     }catch{}
-    }
-   }
-   state.start=()=>{if(active===state)play(true);};
-   state.timer=setTimeout(state.start,800);
+   skip.onclick=done;renderStars();
+   if(fresh){lockScene();if(sound)prepare();state.start=()=>{if(active===state&&!document.hidden)play(earned.index,true);};state.timer=setTimeout(state.start,800);}
+   else onReveal(null);
   }
   addEventListener('pagehide',clear);
+  // Pre-decode early in the two eligible games, and resume again at every
+  // real tap, including the final confirmation and resumed round.
+  document.addEventListener('click',event=>{if(event.isTrusted&&event.target.closest('button')&&/\/(eigenschaften\.html|prototypen\/begleiter-memory\/(index\.html)?)$/.test(location.pathname))prepare();},true);
   document.addEventListener('visibilitychange',()=>{
-   const state=active;if(!state?.playing){if(state?.first){clearTimeout(state.timer);if(document.hidden)state.media?.pause();else state.timer=setTimeout(state.start,800);}return;}
-   if(document.hidden){clearTimeout(state.timer);state.video.pause();state.media?.pause();stopCue();}
-   else {state.timer=setTimeout(()=>state.panel.querySelector('button').click(),12000);try{state.video.play().catch(()=>state.panel.querySelector('button').click());}catch{state.panel.querySelector('button').click();}}
+   const state=active;if(!state)return;
+   if(document.hidden){clearTimeout(state.timer);state.video.pause();stopCue();}
+   else if(state.playing){state.started=false;state.video.onplaying=()=>{if(active===state&&state.playing&&!state.started){state.started=true;if(state.sound)cue();state.panel.hidden=false;}};if(state.video.ended){state.video.onplaying=null;if(state.sound)cue();state.panel.hidden=false;}else state.video.play().catch(()=>{state.panel.hidden=false;});}
+   else if(state.first)state.timer=setTimeout(state.start,800);
   });
   return {show,clear,prepare};
  })();
@@ -403,17 +417,21 @@
    note.hidden=!note.textContent.trim();
   }
   showRoundPicture=function(id,stage){
-   if(game.mode!==1||game.perfect!==true||game.points[0]!==game.cards.length||!game.cards.every(card=>card.done&&!card.shownFor)||starredRound===game.id)return revealPicture(id,stage);
+   const eligible=game.mode===1&&game.perfect===true&&game.points[0]===game.cards.length&&game.cards.every(card=>card.done&&!card.shownFor)&&starredRound!==game.id;
+   const options={host:document.getElementById('reward'),world:id,lock:[document.getElementById('reward-frame')],controls:[document.getElementById('again')],sound:soundOn,
+    onReveal:media=>{if(game.phase==='finish'&&!document.getElementById('finish').hidden)revealPicture(id,stage,media);},
+    canReplay:()=>{const doc=document.getElementById('reward-frame').contentDocument;return (!rewardMedia||rewardMedia.media.paused||rewardMedia.media.ended)&&!doc?.querySelector('.spielt')&&(doc?.getElementById('stopp')?.hidden!==false);},
+    onReplay:()=>CollectionRewardSound.stop()};
+   if(!eligible||CollectionSession.progress.loadStars(CollectionSession.profile()?.id,id).some(s=>s.round===game.id)){
+    CollectionStar.show(options);return;
+   }
    starredRound=game.id;starPending=true;
    const round=game,frame=document.getElementById('reward-frame'),oldStage=stage-Number(!!game.newPart);
    const previousReady=frame.dataset.picture===id&&frame.dataset.stage===String(oldStage)&&frame.hasAttribute('srcdoc');
    if(!previousReady)openPicture(frame,id,oldStage,true,false,true);
    const note=document.getElementById('reward-note');
    note.hidden=true;
-   CollectionStar.show({host:document.getElementById('reward'),lock:[frame],controls:[document.getElementById('again')],native:true,sound:soundOn,
-    onReveal:media=>{if(game===round&&game.phase==='finish'&&!document.getElementById('finish').hidden)revealPicture(id,stage,media);},
-    canReplay:()=>{const doc=frame.contentDocument;return (!rewardMedia||rewardMedia.media.paused||rewardMedia.media.ended)&&!doc?.querySelector('.spielt')&&(doc?.getElementById('stopp')?.hidden!==false);},
-    onReplay:()=>CollectionRewardSound.stop()});
+   CollectionStar.show({...options,round:round.id});
   };
   const originalPrepare=prepareRoundPicture;
   prepareRoundPicture=function(){
