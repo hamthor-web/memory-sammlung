@@ -346,3 +346,49 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
 
 /* Selected reward artwork, complete and undistorted within the existing tile. */
 .begleiter-layout #begleiter-progress-preview {display:block;object-fit:contain;min-width:0;max-width:100%;height:0}
+
+/* Begleiter: the original Würstchen sign is the main action surface,
+   including round completion and reward-gallery navigation. */
+.begleiter-layout :is(#game,#finish,#picture-view,dialog) .begleiter-action.sign-button {
+ --art-width:clamp(2rem,8vw,3.8rem);
+ background:transparent;color:#152f48;border:0;box-shadow:none;
+ min-width:0;max-width:100%;
+ min-height:calc(58px * var(--type-size,1));
+ padding:.55em .8em .55em calc(var(--art-width) + .45rem);
+ font-size:calc(clamp(19px,3.2vw,27px) * var(--type-size,1));
+ font-weight:850;line-height:1.2;
+}
+.begleiter-layout :is(#game,#finish) :is(#ready,#take-turn,#again).begleiter-action {
+ width:min(100%,26rem);
+}
+.begleiter-layout :is(#game,#finish,#picture-view,dialog) .begleiter-action.sign-button::before {
+ inset:3px 0 3px .53rem;
+}
+.begleiter-layout #begleiter-confirmation {
+ position:fixed;z-index:20;left:50%;top:var(--confirmation-center,50%);
+ transform:translate(-50%,-50%);
+ width:min(calc(100% - 24px),46rem);max-height:calc(100dvh - 16px);
+ overflow:auto;box-sizing:border-box;
+ background:#fff;border:2px solid #398455;border-radius:18px;
+ box-shadow:0 6px 26px #152f4830;
+ padding:clamp(10px,2.4vw,24px);
+ display:grid;justify-items:center;gap:12px;
+}
+.begleiter-layout #begleiter-confirmation[hidden]{display:none}
+.begleiter-layout #begleiter-confirmation #feedback {
+ margin:0;color:#1d5e36;font-weight:800;
+ font-size:calc(clamp(24px,4.4vw,38px) * var(--type-size,1));
+ line-height:1.2;overflow-wrap:anywhere;max-width:100%;
+}
+.begleiter-layout #begleiter-confirmation #next.sign-button {
+ --art-width:clamp(2rem,8vw,3.2rem);
+ width:min(100%,20rem);margin:0;
+ min-height:calc(58px * var(--type-size,1));
+ padding:.4em .8em .4em calc(var(--art-width) + .45rem);
+ font-size:calc(clamp(20px,3.6vw,30px) * var(--type-size,1));
+}
+.begleiter-layout #begleiter-confirmation #next.sign-button::before {inset:3px 0 3px .53rem}
+.begleiter-layout #reward-frame[data-picture=maschine],
+.begleiter-layout #reward-frame[data-picture=orchester] {
+ height:var(--reward-content-height,calc(70cqw + 114px));
+}

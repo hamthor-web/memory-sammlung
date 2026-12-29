@@ -98,7 +98,7 @@ async function run(browser, width, height, large){
           await check('hit '+(i+1),base.stage);
         }
         if(demonstrated) await l('next').click();
-        else await page.waitForFunction(()=>game.phase!=='hit');
+        else await page.locator('#next').click();
         if(demonstrated && mode===2 && i+1<count) await l('take-turn').click();
         if(i+1<count) await check('next '+(i+1),base.stage);
       }

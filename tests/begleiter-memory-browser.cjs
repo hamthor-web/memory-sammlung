@@ -54,7 +54,7 @@ async function playRound(page, variant, direction, mode, checkResume, count = 6)
     if (answers.length > 1) multipleAnswers++;
     await page.locator(`#board [data-index="${answers.at(-1)}"]`).click();
     assert.match(await page.locator('#feedback').textContent(), /^Richtig!/);
-    await page.waitForFunction(()=>game.phase!=='hit');
+    await page.locator('#next').click();
   }
   assert.ok(await page.locator('#finish').isVisible());
   console.log(variant, direction, 'bis zum Abschluss gespielt, Suchaufträge mit mehreren Treffern:', multipleAnswers);
@@ -122,7 +122,7 @@ async function checkLegacyRounds(page) {
       assert.equal(await card.locator('.card-word').textContent(), 'Pflaster');
       assert.ok(await card.locator('img').evaluate(image => image.complete && image.naturalWidth > 0));
     }
-    await page.waitForFunction(()=>game.phase!=='hit');
+    await page.locator('#next').click();
     assert.equal(await page.locator('#progress').textContent(), '1 von 6 gefunden');
     await page.locator('#back').click();
     const savedRound = await page.evaluate(() => readRound());

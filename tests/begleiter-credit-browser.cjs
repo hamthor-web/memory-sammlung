@@ -85,14 +85,14 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.equal((await snapshot()).units.maschine,6);
     assert.equal(await page.evaluate(() => progressStage()),0);
     await choose(true);
-    await page.waitForFunction(()=>game.phase!=='hit');
+    await page.locator('#next').click();
     await replace(8);
     assert.equal((await snapshot()).units.maschine,10);
     assert.equal(await page.evaluate(() => progressStage()),0);
     for(let i=0;i<8;i++){
       await choose(true);
       assert.equal(await page.evaluate(() => progressStage()),0);
-      await page.waitForFunction(()=>game.phase!=='hit');
+      await page.locator('#next').click();
     }
     assert.equal(await phase(),'finish');
     const finished = await snapshot();
@@ -118,7 +118,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
         own++;
       }
       if(await phase()==='solution') await click('#next');
-      else await page.waitForFunction(()=>game.phase!=='hit');
+      else await page.locator('#next').click();
     }
     // An eight-card article field contains at most three nouns of one article.
     assert(own > 0 && own < 4);
