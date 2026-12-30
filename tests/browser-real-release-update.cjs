@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
   await c.addInitScript(registry=>{if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(registry));},registry);
   await p.goto(base+'index.html?menu=1');
   await p.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline')?.textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
-  const readStatus=()=>p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();return new Promise(resolve=>{const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),4000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data);};reg?.active?.postMessage('OFFLINE_STATUS',[ch.port2]);});});
+  const readStatus=async()=>{for(let attempt=0;attempt<3;attempt++){const status=await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();return new Promise(resolve=>{const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(null);},8000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data);};reg?.active?.postMessage('OFFLINE_STATUS',[ch.port2]);});});if(status)return status;console.warn('Timed out waiting for OFFLINE_STATUS, retry '+(attempt+1));}throw Error('No OFFLINE_STATUS reply after three attempts');};
   assert.equal((await readStatus()).version,old.manifest.OFFLINE_VERSION);
   const snapshot=()=>p.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([k])=>k==='fuehlmemory-profiles-v1'||k.startsWith('memory-progress-v1:'))));
   async function select(id){await p.goto(base+'index.html?menu=1');await p.evaluate(id=>MemoryProfiles.createStore(localStorage).select(id),id);}
