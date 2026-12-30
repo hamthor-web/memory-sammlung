@@ -1,4 +1,34 @@
-# Abschlussprüfung vor dem Android-Bau
+# Android-Abnahme – aktueller Stand und historische Nachweise
+
+**30.12.2026 · Produkt `v76-9c2c621352215113` · PR #86 · Android 0.2.12-test / 14.**
+
+Der gemeinsame Webbestand ist veröffentlicht und technisch bestätigt. Die Android-Test-APK aus dem identischen Stand wurde signiert und erfolgreich gebaut; sie ist keine Store-Fassung. Siehe [Android-Testversion](android-test.md) für Build, APK-Prüfsumme und Installationsweg.
+
+| Prüfung | Stand |
+|---|---|
+| Web-Gesamtregression, Offline, Profile, Medien und Live-Dateien | bestanden |
+| Android-CI, Build, Lint, App-Identität, 457 byteidentische Produktionsdateien und Testzertifikat | bestanden |
+| Native Bridge im Browser (simulierte Datei-, Zurück-, Hintergrund- und Linkfunktionen) | bestanden; keine echte Android-Geräteprüfung |
+| Start im Flugmodus, tatsächliche Android-Dateidialoge, Prozessabbruch, Sperre/Rückkehr, Ton und native Navigation | echte Geräteabnahme offen |
+| Speicherprofiling auf Android, insbesondere längere Runden/Medien/Hintergrund, Geräte-RAM und Prozesszustände | offen; Webtests sind kein Messnachweis |
+| DEX-Größe des CI-Release-Bundles | 7.119.660 Bytes unkomprimiert; R8 im Release-Build derzeit deaktiviert; anwendbare Store-Anforderungen und finaler Release-Build separat prüfen |
+| Store-Signierung, Datenschutz-/Zielgruppenangaben, Store-Freigabe | separat offen, kein Play-Release |
+
+## Gezielte Android-Geräteabnahme
+
+- Installations-/Updateweg mit vorhandenen Testprofilen: zuvor Sicherung außerhalb der App; ohne Deinstallation aktualisieren, anschließend Fortschritt abgleichen.
+- Im Flugmodus Start aller vier Spiele, Runden bei Treffer/Lesedialog unterbrechen; App in den Hintergrund legen, sperren, vollständig beenden und fortsetzen. Zwei Testprofile mit unterschiedlichen Belohnungen; keine Doppelgutschrift.
+- Native Zurückgeste, Bildschirmdrehung, Systemschrift, Bild-/Tonwiedergabe und Tonstopp beim Verlassen prüfen.
+- Lokaler Dateidialog: sichern, Auswahl abbrechen, Sicherung auswählen, Vorschau, ergänzende Zusammenführung an Testprofilen prüfen. Externer Dokumentanbieter (z. B. OneDrive) separat; ersetzt keine Offline-Prüfung. Keine realen Testfortschritte überschreiben.
+- Reale Speicher-/Bitmapmessung am release-nahen Build über wiederholte Medien-/Spielwechsel und Hintergrundzustände; RAM-Klasse und Messwerte dokumentieren. Physische Hörbarkeit und Prozessabbruch lassen sich nicht aus Chromium ableiten.
+
+## Historische Prüfungen
+
+Die nachfolgenden ursprünglichen Aussagen sind ein Archiv der früheren Web-/Android-Etappen. Historische Spielumfänge, Paketgrößen und damalige Store-Anforderungen sind **nicht** der aktuelle Nachweis oder eine Freigabe. Aktuelle Vorgaben vor einer späteren Store-Freigabe gesondert prüfen.
+
+<details>
+<summary>Früherer Android-Bau und Abnahmestand (November 2026)</summary>
+
 
 Stand: 8. November 2026. Inzwischen ist ein Android-Projekt mit einer kompilierten Test-APK vorhanden. Build, Android-Lint und die Browserprüfungen der nativen Schnittstelle sind geprüft; echte Geräte-/Speicheranbietertests stehen noch aus. Aktuelle Anleitung: [Android-Testversion](android-test.md). Die folgenden Abschnitte dokumentieren außerdem die vorangegangenen Webprüfungen.
 
@@ -85,3 +115,6 @@ Die Funktion ist für Browser/PWA geprüft. Beim Android-Bau müssen Downloads, 
 ## Android-Testpaket umgesetzt
 
 Capacitor-Projekt mit lokalem Webbestand, Ziel-API 36, gesonderter Test-Kennung, Android-Dateidialogen, nativer Zurück-/Hintergrundanbindung und Launcher-Icons ist ergänzt. Keine Play-Store-Veröffentlichung erfolgt. Die endgültige Abnahme auf echten Geräten, OneDrive/anderen Dokumentanbietern und mit späteren Updates bleibt offen.
+
+
+</details>

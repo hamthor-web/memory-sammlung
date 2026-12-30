@@ -11,7 +11,7 @@ Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit
 
 Die vier Spiele gehören zum vorgesehenen Veröffentlichungspaket. Der historische Pfad des Begleiter-Memorys bleibt aus Kompatibilitätsgründen bestehen. Die [Gestaltungsfestlegungen vom 27.12.2026](docs/Memory_Gestaltung_2026-12-27.md) gelten für die gesamte Sammlung; die Umsetzung erfolgt schrittweise. Dies ist keine Google-Play-Erstveröffentlichungsfreigabe.
 
-Die aktualisierten Regeln für Profile, Wiederaufnahme, Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen werden dadurch ergänzt.
+Die aktualisierten Regeln für Profile, Wiederaufnahme, Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen sind keine aktuelle Bedienungsanleitung. Maßgeblich sind die live geprüfte Vier-Spiele-Fassung und die aktuelle technische Spielakte.
 
 Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen abgeglichen. Die aktuelle Oberfläche und das Manifest nennen die Sammlung **Lesen mit Memories**. Die eigenständige Android-App verwendet `de.heikeamthor.memoriesammlung`; die Testfassung verwendet `de.heikeamthor.memoriesammlung.test`.
 
@@ -33,7 +33,7 @@ Das Kind betrachtet zunächst alle Bildkarten ohne feste Lernzeit. Mit **Ich bin
 - Die Eigenschaftsmatrix steht in [CARD_MATRIX.csv](CARD_MATRIX.csv), die Bildkarten in [cards.js](cards.js). Der Bernhardiner ist dort schwer und kuschelig.
 - Die Rundenauswahl bietet 6, 12 oder 18 Bildkarten. Je nach geeigneten Karten kann der Code eine Auswahl deaktivieren oder herabsetzen.
 - Pro Runde gibt es zwei Fragekarten mehr als Bildkarten; bei sechs Bildern also acht Fragekarten.
-- Eine falsche Bildkarte bleibt offen, bis **dieselbe Karte erneut angetippt** wird. Andere Bildkarten bleiben währenddessen gesperrt.
+- Historischer Stand (30.10.2026, inzwischen geändert): Eine falsche Karte erforderte früher erneutes Antippen. In der aktuellen Oberfläche wackelt die falsche Karte kurz und das Spiel kann danach fortgesetzt werden.
 - Eine richtige Karte bleibt ohne Zeitlimit zum Lesen sichtbar. Mit „Weiter“ folgt die Papierkorb-/Kartenanimation; anschließend wird sie ausgegraut.
 - Die vier kurzen Papierkorb-Animationen mit dem Würstchen sind MP4-Dateien (höflicher Papierkorb, hüpfender Deckel, Zaubertrick mit geschwenktem Zauberstab und frecher Papierkorb). Nach „Weiter“ wird zufällig eine davon abgespielt; die unmittelbar zuvor gewählte Animation ist bei der nächsten Auswahl ausgeschlossen. Beim letzten Treffer bleibt die bisherige Jubelanimation als Rundenabschluss erhalten.
 
@@ -105,7 +105,7 @@ Karten, Rückseiten und Animationen stammen aus den bereitgestellten Materialien
 
 ## Produktionspaket
 
-`node scripts/build-production.cjs` erstellt `dist/` mit ausschließlich den benötigten Spieldateien (etwa 113 MB). Tests, Dokumentation und Entwicklungsskripte werden nicht mitverpackt. Die Bereinigung, Bildprüfung und Kompatibilität älterer Fortschrittsbilder sind unter [Produktionsbestand](docs/production-assets.md) dokumentiert.
+`node scripts/build-production.cjs` erstellt `dist/` mit ausschließlich den benötigten Spieldateien (Produktstand vom 30.12.2026: 457 Dateieinträge, etwa 109,1 MB unkomprimiert). Tests, Dokumentation und Entwicklungsskripte werden nicht mitverpackt. Die Bereinigung, Bildprüfung und Kompatibilität älterer Fortschrittsbilder sind unter [Produktionsbestand](docs/production-assets.md) dokumentiert.
 
 ## Sicherung und Wiederherstellung
 
@@ -117,4 +117,4 @@ Dies ist eine manuelle Dateiübertragung ohne Cloud-Dienst. Das tatsächliche Sp
 
 ## Android-Testversion
 
-Das Android-Projekt verwendet den lokalen Produktionsbestand und native System-Dateidialoge für Sicherungen. Build, Test-Signierung und die Abnahme auf dem Handy sind unter [Android-Testversion](docs/android-test.md) beschrieben. Es wurde noch nichts in den Play Store hochgeladen.
+Das Android-Projekt verwendet den lokalen Produktionsbestand und native System-Dateidialoge für Sicherungen. Build, Test-Signierung und die Abnahme auf dem Handy sind unter [Android-Testversion](docs/android-test.md) beschrieben. Aktueller geprüfter Teststand: 0.2.12-test / 14, Produktfingerprint `v76-9c2c621352215113`. [Android-Abnahme und verbleibende Prüfungen](docs/android-readiness.md). Keine Play-Store-Veröffentlichung.

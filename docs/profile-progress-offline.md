@@ -1,5 +1,42 @@
 # Kinderprofile, Spielerwechsel und Offlinebetrieb
 
+**Aktueller technischer Stand: 30.12.2026 · PR #86 · Produktversion `v76-9c2c621352215113`.** Geprüfter Quellstand: [a520a35](https://github.com/hamthor-web/memory-sammlung/commit/a520a35fdf2cec07cd9b93aabc62d4debc03c181).
+
+## Umfang und Spielstände
+
+Die Sammlung enthält vier Spiele: Eigenschaften merken und finden, Ein Wort, zwei Bilder, Zwei Wörter, eine Sache sowie Wörter und ihre Begleiter. Der historische Begleiter-Pfad bleibt erhalten. „Verrückt gesucht!“ ist ein eigenständiges Spiel und nicht Bestandteil der aktuellen Memory-Sicherung.
+
+- Jede Runde gehört zum ausgewählten Kinderprofil (feste Profil-ID). Namen sind keine Speicherschlüssel. Teilnehmer einer Zweispielerrunde sind nicht automatisch zusätzliche Profile.
+- Laufende Runden, Punkte und verdiente Belohnungen bleiben bei Navigation, erneutem Öffnen und Profilwechsel erhalten. Ein mehrfach ausgeführter Rundenabschluss darf keine doppelte Gutschrift erzeugen. Eine bewusst gewählte neue Runde ist von Wiederaufnahme zu unterscheiden.
+- Richtige Treffer geben einen weiteren Zug; eine erforderliche Spielerübergabe wartet auf Bestätigung. Korrekturen in Leseaufgaben dürfen ohne zusätzlichen Punktabzug erfolgen.
+- Profile: `fuehlmemory-profiles-v1`; Fortschritte: `memory-progress-v1:<profil-id>`. Diese Schlüssel und bestehende Profil-IDs wurden durch PR #86 nicht geändert.
+- Puzzle, vier Bäume, Garten/Lichtung, Maschine/Orchester sowie gewonnene Sterne sind profilbezogen. Wiederholungen und eindeutige Abschlussbelege werden getrennt von laufenden Runden gespeichert.
+- Lokale Speicherung ist weder eine Benutzeranmeldung noch eine Cloud-Synchronisation. Browser-/Website-Daten löschen oder deinstallieren kann Daten verlieren; PWA und native App haben getrennte Speicher. Manuelle Übertragung über [Sicherung und Wiederherstellung](backups.md), bevorzugt Zusammenführen bei Namensgleichheit.
+
+## Web-Offline-Paket und Aktualisierung
+
+Der gemeinsame Service Worker deckt alle vier Spiele einschließlich Bilder, lokalem Andika, Videos und Audio ab. Der geprüfte Produktionsstand hat 457 Dateieinträge und rund 109,1 MB unkomprimierte Daten. Erst nach vollständiger Prüfung des Pakets meldet die Oberfläche „Offline bereit – alle vier Spiele“. Bei der ersten Installation wird ausreichend lokaler Browserspeicher benötigt.
+
+- PR #86 lagert 145 unveränderte Begleiter-Bild-/Videodateien und 13 unveränderte Musikaufnahmen aus dem HTML aus. Medieninhalt und Spielstände bleiben gleich.
+- Bei inkrementellen Updates werden unveränderte, hashgeprüfte Dateien wiederverwendet; nur neue oder geänderte Inhalte benötigen zusätzlichen Speicher. Die neue Version wird erst nach Vollständigkeitsprüfung und bewusster Update-Aktivierung verwendet. Bei Quota-/Netzfehler bleibt eine bereits vollständige bisherige Version offline nutzbar; kein Löschen von Kinderprofilen durch das Update. Diagnose/Wiederaufnahme sind über die vorhandenen Aktualisierungsseiten möglich.
+- Browser-Schätzungen für freien Speicher sind nicht gleichbedeutend mit der tatsächlich verfügbaren CacheStorage-Schreibquote. In einem kontrollierten Chromium-Test trat ein nativer Quota-Fehler bei 64 MiB trotz rund 10 GiB Schätzung auf. Bei 160 MiB gelang vollständige Installation. Die konkrete Cloud-Vorschau-Grenze wurde nicht unabhängig vermessen.
+- Manifest und Fingerabdruck werden mit `node scripts/build-offline.cjs` erzeugt; `node scripts/build-production.cjs` erstellt `dist/`. Dokumentation und Tests gehören nicht in das Produktionspaket. MP4-Teilabrufe funktionieren auch offline.
+- Native Android-Variante: lokaler Produktionsbestand in der APK, kein zusätzlicher Web-Service-Worker und keine Browser-Updatefunktion; Installation/Update über APK bzw. später Store. Siehe [Android-Testversion](android-test.md).
+
+## Nachweise / Testgrenzen
+
+[PR #86](https://github.com/hamthor-web/memory-sammlung/pull/86) und Main-Regression [52794752079](https://github.com/hamthor-web/memory-sammlung/actions/runs/52794752079) erfolgreich. Der [Migrationsjob](https://github.com/hamthor-web/memory-sammlung/actions/runs/52794752079/job/163416888975) prüft exakte historische Releases, Quota-Fehler und Wiederaufnahme aller vier Spiele zweier Profile, Folgeupdate mit unveränderten Medien sowie 156 tatsächlich ausgelieferte öffentliche HTTP-Dateien. Der [Regressionsjob](https://github.com/hamthor-web/memory-sammlung/actions/runs/52794752079/job/163416888816) prüft Erststart aller vier Spiele offline, Wiederaufnahme, Sicherung/Import/Zusammenführung, belohnungsbezogene Doppelvergabevermeidung und zehn Video-Byte-Ranges. [Pages](https://github.com/hamthor-web/memory-sammlung/actions/runs/52794749693) ist erfolgreich.
+
+Automatisierte Browsertests ersetzen keine native Android-Prozess-, Datei- oder Hörabnahme. Der aktuelle Android-Abnahmestand befindet sich in [android-readiness.md](android-readiness.md).
+
+## Historische Dokumentation
+
+Die folgenden früheren Erläuterungen bleiben als Archiv erhalten. Angaben über drei Spiele, „Verrückt gesucht!“, 74 MB Paketgröße, frühere Update-Strategie und frühere Testbefehle **sind nicht der aktuelle Stand**. Maßgeblich ist die obige Fassung.
+
+<details>
+<summary>Frühere technische Spielakte (vor PR #86)</summary>
+
+
 ## Verhalten
 
 „Verrückt gesucht!“ ist als Einzelspiel ausgegliedert. Hinweise zu seinen alten Speicherständen gelten für vorhandene Sicherungen.
@@ -152,3 +189,6 @@ Die Browsertests prüfen Profiltrennung und die ausdrückliche Altbildzuordnung,
 Übergabe und Wiederaufnahme, offene Leseaufgaben, vollständige Runden und den
 allerersten Aufruf aller drei Spiele ohne Netzwerk. Das ersetzt keinen Test auf
 einem physischen Android-Gerät oder einen Beobachtungstest mit Kindern.
+
+
+</details>
