@@ -189,3 +189,30 @@ jobs:
           name: star-reward-screenshots
           path: /tmp/stars/*.png
           retention-days: 14
+
+  real-release-migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser automation
+        run: npm install --no-save --no-package-lock playwright
+      - name: Select Chromium
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
+      - name: Build exact production package
+        run: node scripts/build-production.cjs
+      - name: Verify unchanged Begleiter media and exact previous releases under simulated quota
+        run: |
+          node tests/begleiter-media-contract.cjs
+          node tests/real-release-update.cjs
+      - name: Migrate a real cached release under constrained Chromium quota; preserve two profiles
+        run: node tests/browser-real-release-update.cjs

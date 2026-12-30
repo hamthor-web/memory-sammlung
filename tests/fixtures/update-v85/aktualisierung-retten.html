@@ -1,0 +1,84 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aktualisierung erneut starten – Lesen mit Memories</title>
+<link rel="stylesheet" href="andika.css">
+<style>body{margin:0;background:#fffdf4;color:#244b46;font:clamp(20px,3vw,26px)/1.5 Andika,sans-serif}main{max-width:780px;margin:auto;padding:clamp(20px,5vw,48px)}h1{font-size:1.5em}button,a{font:inherit}button{display:block;width:100%;padding:18px;margin:24px 0;border:2px solid #24776b;border-radius:16px;background:#dfeecd;color:#163e38;font-weight:bold;cursor:pointer}button:disabled{opacity:.65}progress{width:100%;height:30px}a{color:#135d66}#status{min-height:4.5em}</style>
+<main><h1>Aktualisierung retten · Version 2</h1><p>Hier kannst du eine abgebrochene Aktualisierung erneut laden. Deine Kinderprofile und Spielstände bleiben erhalten.</p><p>Bitte bleibe während des Ladens auf dieser Seite. Vorhandene Dateien werden geprüft und übernommen. Nur geänderte oder fehlende Dateien werden neu geladen.</p><button id="retry">Aktualisierung starten</button><progress id="progress" value="0" max="1"></progress><p id="elapsed" aria-live="off">Noch nicht gestartet.</p><p id="status" role="status" aria-live="polite">Die bisherige Version bleibt verfügbar, bis die neue vollständig geladen ist.</p><a href="index.html">Zur Spielauswahl</a></main>
+<script>
+'use strict';
+const button=document.getElementById('retry'),status=document.getElementById('status'),progress=document.getElementById('progress'),elapsed=document.getElementById('elapsed');
+let reg=null,watchdog,attempt=0,started=0,lastFailure=null,targetURL=null,targetVersion=null,checking=0,activationSent=false,registeredAt=0;
+const stopped='Das Laden wurde unterbrochen. Deine bisherige Version und deine Spielstände bleiben erhalten. Bitte später erneut versuchen.';
+function finish(text){clearTimeout(watchdog);button.disabled=false;button.textContent='Erneut versuchen';status.textContent=text;}
+function arm(){clearTimeout(watchdog);watchdog=setTimeout(()=>finish(lastFailure||'Das Laden dauert zu lange. Prüfe die Internetverbindung und tippe auf „Erneut versuchen“. Bereits geladene Dateien dieser Version werden weiterverwendet.'),45000);}
+function ask(worker){return new Promise(resolve=>{
+ const c=new MessageChannel(),timer=setTimeout(()=>{c.port1.close();resolve(null);},4000);
+ c.port1.onmessage=e=>{clearTimeout(timer);c.port1.close();resolve(e.data);};
+ try{worker.postMessage('OFFLINE_STATUS',[c.port2]);}catch{clearTimeout(timer);c.port1.close();resolve(null);}
+});}
+const isTarget=worker=>!!worker&&worker.scriptURL===targetURL;
+async function check(current){
+ if(current!==attempt||!reg||!button.disabled||checking===current||lastFailure)return;
+ checking=current;
+ try{
+  // A prior active worker is NOT proof that this particular retry succeeded.
+  // Match the unique retry URL, then positively verify its complete release.
+  const waiting=isTarget(reg.waiting)?reg.waiting:null,active=isTarget(reg.active)?reg.active:null;
+  if(waiting&&waiting.state==='installed'&&!activationSent){
+   const info=await ask(waiting);
+   if(current!==attempt||!button.disabled||lastFailure)return;
+   if(info?.ready&&typeof info.version==='string'){
+    targetVersion=info.version;activationSent=true;arm();
+    status.textContent='Alles geladen. Die neue Version wird geöffnet …';
+    waiting.postMessage('SKIP_WAITING');
+   }else if(info&&!info.ready)finish('Die neue Version ist noch nicht vollständig. Deine bisherige Version bleibt erhalten.');
+   return;
+  }
+  if(active&&active.state==='activated'&&isTarget(navigator.serviceWorker.controller)){
+   const info=await ask(active);
+   if(current!==attempt||!button.disabled||lastFailure)return;
+   if(info?.ready&&typeof info.version==='string'&&(!targetVersion||info.version===targetVersion)&&isTarget(reg.active)&&isTarget(navigator.serviceWorker.controller)){
+    targetVersion=info.version;clearTimeout(watchdog);
+    status.textContent='Die neue Version ist vollständig bereit.';
+    location.replace('index.html?menu=1');
+   }else if(info&&!info.ready)finish('Die neue Version ist noch nicht vollständig. Deine Spielstände bleiben erhalten.');
+   return;
+  }
+  if(!waiting&&!active&&!isTarget(reg.installing)&&Date.now()-registeredAt>1500)finish(lastFailure||stopped);
+ }finally{if(checking===current)checking=0;}
+}
+setInterval(()=>{
+ if(!button.disabled||!started)return;
+ elapsed.textContent='Läuft seit '+Math.floor((Date.now()-started)/1000)+' Sekunden.';
+ check(attempt).catch(()=>finish(lastFailure||stopped));
+},1000);
+navigator.serviceWorker?.addEventListener('message',event=>{
+ const d=event.data;
+ if(!targetURL||(event.source?.scriptURL!==targetURL&&d?.scriptURL!==targetURL))return;
+ if(d?.type==='COLLECTION_DOWNLOAD_ERROR'){
+  lastFailure=d.code==='QUOTA'||/quota exceeded/i.test(d.detail||'')?'Nicht genug freier Browser-Speicher für die neuen Dateien. Deine bisherige Version und deine Spielstände bleiben erhalten. Wenn wieder Platz verfügbar ist, kannst du es erneut versuchen.':('Das Laden wurde unterbrochen. '+(d.detail||'Bitte später erneut versuchen.')+' Deine Spielstände bleiben erhalten.');
+  finish(lastFailure);return;
+ }
+ if(!button.disabled||d?.type!=='COLLECTION_DOWNLOAD')return;
+ progress.hidden=false;progress.max=d.total;progress.value=d.completed;
+ status.textContent=d.completed+' von '+d.total+' Dateien bereit (übernommen oder geladen).';arm();
+});
+navigator.serviceWorker?.addEventListener('controllerchange',()=>check(attempt).catch(()=>finish(lastFailure||stopped)));
+button.onclick=async()=>{
+ if(!('serviceWorker' in navigator)){finish('Bitte öffne diese Seite im selben Browser wie deine Memory-Sammlung.');return;}
+ const current=++attempt;reg=null;lastFailure=null;targetVersion=null;activationSent=false;
+ targetURL=new URL('sw.js?retry='+Date.now()+'-'+current,location.href).href;
+ button.disabled=true;progress.hidden=false;progress.value=0;started=Date.now();
+ status.textContent='0 Dateien geprüft. Neue Aktualisierung wird angefordert …';arm();
+ try{
+  const next=await navigator.serviceWorker.register(targetURL,{scope:'./',updateViaCache:'none'});
+  if(current!==attempt||!button.disabled)return;
+  reg=next;registeredAt=Date.now();
+  function observe(){
+   if(current!==attempt)return;
+   const worker=reg.installing;
+   if(isTarget(worker))worker.addEventListener('statechange',()=>{if(current===attempt)check(current).catch(()=>finish(lastFailure||stopped));});
+   check(current).catch(()=>finish(lastFailure||stopped));
+  }
+  reg.addEventListener('updatefound',observe);observe();
+ }catch{if(current===attempt)finish(lastFailure||stopped);}
+};
+</script></html>

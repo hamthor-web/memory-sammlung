@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-bbea8f0b1746edb8';
+const VERSION='v76-9c2c621352215113';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
@@ -64,7 +64,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await discardAbandonedStages();
  const cache=await caches.open(CACHE);let cursor=0,completed=0;
  const previous=[];for(const name of await caches.keys())if(owned(name)&&name!==CACHE)previous.push({name,cache:await caches.open(name)});
- const sources={};
+ const sources={};let writtenBytes=0;
+ // Purely local diagnostic counters; no child/profile data is inspected.
  async function matches(response,expected){
   if(!response?.ok)return false;
   if(!expected)return true;
@@ -91,14 +92,18 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
      response=await fetch(new Request(url,{cache:'reload'}),{signal:controller.signal});
      if(!await matches(response,expected))throw Error('Offline-Datei hat einen anderen Stand: '+file);
     }
-    await cache.put(request,response);return;
+    await cache.put(request,response);writtenBytes+=self.OFFLINE_SIZES?.[file]||0;return;
    }catch(error){if(lowSpace(error))throw error;failure=error;}finally{clearTimeout(timer);}
    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)));
   }
   throw Error('Offline-Datei '+file+': '+(failure?.message||'Download unterbrochen'));
  }
  const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD',version:VERSION,scriptURL:self.location.href,completed,total:files.length});};
- const reportError=async(file,error)=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD_ERROR',version:VERSION,scriptURL:self.location.href,file,code:lowSpace(error)?'QUOTA':'DOWNLOAD',detail:lowSpace(error)?'Nicht genug freier Browser-Speicher für die neuen Dateien.':'Offline-Datei '+file+': '+(error?.message||'Download unterbrochen')});};
+ const reportError=async(file,error)=>{
+  let storage=null;try{if(typeof navigator!=='undefined'&&navigator.storage?.estimate)storage=await navigator.storage.estimate();}catch{}
+  const diagnostic={completed,total:files.length,writtenBytes,fileBytes:self.OFFLINE_SIZES?.[file]??null,storage:storage?{usage:storage.usage,quota:storage.quota}:null};
+  for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'COLLECTION_DOWNLOAD_ERROR',version:VERSION,scriptURL:self.location.href,file,code:lowSpace(error)?'QUOTA':'DOWNLOAD',detail:lowSpace(error)?'Nicht genug freier Browser-Speicher für die neuen Dateien.':'Offline-Datei '+file+': '+(error?.message||'Download unterbrochen'),diagnostic});
+ };
  // Wait for all started tasks on failure; no later writes after rejection.
  let failure;
  await Promise.all(Array.from({length:4},async()=>{while(!failure&&cursor<files.length){

@@ -1,7 +1,7 @@
 /* Explicit application roots plus their static and data-driven dependencies. */
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),origin='https://production.invalid/';
-const entries=['index.html','aktualisieren.html','aktualisierung-retten.html','web-app-aktualisieren.html','eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','verrueckt-gesucht/index.html'];
+const entries=['index.html','aktualisieren.html','aktualisierung-retten.html','update-diagnose.html','web-app-aktualisieren.html','eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','verrueckt-gesucht/index.html'];
 function productionFiles(){
  const selected=new Set(),queue=[];
  function add(file){file=file.replace(/\\/g,'/');if(file==='sw.js'||selected.has(file)||!fs.existsSync(path.join(root,file))||!fs.statSync(path.join(root,file)).isFile())return;selected.add(file);queue.push(file);}
@@ -18,6 +18,8 @@ function productionFiles(){
  for(const name of fs.readdirSync(path.join(root,'synonymmemory/verrueckter-garten/assets')))if(/^koshi-garten-\d+\.m4a$/.test(name))add('synonymmemory/verrueckter-garten/assets/'+name);
  function treeFiles(dir){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory())treeFiles(file);else add(file);}}
  treeFiles('wortmemory/trees');
+ // Begleiter media include paths inside escaped srcdoc documents.
+ treeFiles('prototypen/begleiter-memory/media');
  const context=vm.createContext({});
  vm.runInContext(fs.readFileSync(path.join(root,'cards.js'),'utf8'),context);
  function strings(value,base){if(typeof value==='string')reference(value,base);else if(Array.isArray(value))value.forEach(v=>strings(v,base));else if(value&&typeof value==='object')Object.values(value).forEach(v=>strings(v,base));}

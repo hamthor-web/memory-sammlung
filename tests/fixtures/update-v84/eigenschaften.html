@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de"><head><script src="native-shell.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#24776b"><meta name="description" content="Eigenschaften merken und passende Bildkarten finden. Mit drei Schwierigkeitsstufen und lokalen Kinderprofilen. Offline spielbar."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lesen mit Memories"><link rel="apple-touch-icon" href="icon-192.png?v=crown-hero-1"><link rel="icon" href="icon-192.png?v=crown-hero-1" type="image/png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="setting-tiles.css"><title>Eigenschaften merken und finden · Lesen mit Memories</title><link rel="stylesheet" href="button-schilder.css"><link rel="stylesheet" href="collection-navigation.css"><link rel="stylesheet" href="collection-session.css"><link rel="stylesheet" href="property-puzzles.css"><link rel="stylesheet" href="play-instructions.css"><link rel="stylesheet" href="andika.css"></head>
+<body class="andika-ui"><script src="profile-store.js"></script><script src="progress-store.js"></script><script src="collection-session.js"></script><main><header><a href="index.html?menu=1">← Spielmenü</a><span>EIGENSCHAFTEN MERKEN UND FINDEN</span><div class="header-actions"><button id="profileSwitch">Kind wechseln</button> <button id="reset">Wie spielen?</button></div></header><h1>Eigenschaften merken und finden</h1>
+<section id="start">
+<details class="property-size" data-size-view="start" data-size-label="Menügröße">
+  <summary>Schrift- und Menügröße</summary>
+</details>
+<div class="mode-picker" role="group" aria-label="Spielmodus wählen">
+<button id="modeSolo" class="mode-selected" type="button" aria-pressed="true">Allein spielen</button>
+<button id="modeTwo" type="button" aria-pressed="false">Zu zweit spielen</button>
+</div>
+<div id="duoNames" class="duo-names" hidden>
+<p>Richtig gefunden? Du darfst noch einmal. Bei einem Fehler ist das andere Kind dran.</p>
+<label>Spieler 1 <input id="duoName0" maxlength="20" value="Spieler 1"></label>
+<label>Spieler 2 <input id="duoName1" maxlength="20" value="Spieler 2"></label>
+</div>
+<div id="propertySettings">
+  <div class="setting-tiles" role="group" aria-label="Spieleinstellungen">
+    <button id="levelToggle" class="setting-tile" aria-label="Wie schwer?" type="button" aria-expanded="false" aria-controls="levelSetup" aria-describedby="selectedLevel">
+      <img src="assets/menu/properties-level.webp" alt="" width="480" height="480">
+      <span class="setting-tile-label"><span id="selectedLevel"></span></span>
+    </button>
+    <button id="countToggle" class="setting-tile" aria-label="Wie viele Karten?" type="button" aria-expanded="false" aria-controls="countSetup" aria-describedby="selectedCount">
+      <img src="assets/menu/properties-count.webp" alt="" width="480" height="480">
+      <span class="setting-tile-label"><span id="selectedCount"></span></span>
+    </button>
+    <button id="puzzleToggle" class="setting-tile" type="button" aria-expanded="false" aria-controls="puzzleSetup" aria-describedby="selectedPuzzle">
+      <img src="assets/menu/properties-puzzles.webp" alt="Deine Puzzle" width="480" height="480">
+      <span class="setting-tile-label"><span id="selectedPuzzle">Zufall beim Start</span></span>
+    </button>
+  </div>
+  <div id="levelSetup" class="setting-panel setting-buttons" role="group" aria-labelledby="levelToggle" hidden>
+    <div id="levelButtons" class="setting-options">
+      <button type="button" data-value="1"><strong>Leicht</strong><small>Finde ein Bild mit einer passenden Eigenschaft.</small></button>
+      <button type="button" data-value="2"><strong>Knifflig</strong><small>Finde ein Bild, zu dem zwei Eigenschaften passen.</small></button>
+      <button type="button" data-value="3"><strong>Sehr knifflig</strong><small>Lies alle Hinweise und achte auch auf „nicht“.</small></button>
+    </div>
+  </div>
+  <div id="countSetup" class="setting-panel setting-buttons" role="group" aria-labelledby="countToggle" hidden>
+    <div id="countButtons" class="setting-options">
+      <button type="button" data-value="6"><strong>6 Karten</strong><small>Merke dir 6 Bilder. Das ist die kürzeste Runde.</small></button>
+      <button type="button" data-value="12"><strong>12 Karten</strong><small>Merke dir 12 Bilder und finde sie wieder.</small></button>
+      <button type="button" data-value="18"><strong>18 Karten</strong><small>Merke dir 18 Bilder. Das ist die längste Runde.</small></button>
+    </div>
+    <p id="cardCountHint" hidden>Für diese Stufe kannst du 6 oder 12 Karten wählen.</p>
+  </div>
+  <section id="puzzleSetup" class="setting-panel setting-buttons" aria-labelledby="puzzleToggle" hidden>
+    <div class="setting-options">
+      <button id="puzzleManual" type="button" aria-expanded="false" aria-controls="puzzleDialog" aria-pressed="false"><strong>Puzzle selbst wählen</strong><small>Such dir ein Bild aus. Beim Spielen sammelst du Teile dafür.</small></button>
+      <button id="puzzleRandom" type="button" aria-pressed="false"><strong>Zufallspuzzle</strong><small>Das Spiel sucht ein Puzzle für dich aus.</small></button>
+      <button id="puzzleResume" type="button" aria-expanded="false" aria-controls="puzzleDialog" aria-pressed="false" disabled><strong>Puzzle fertigstellen</strong><small>Lege mit deinen gesammelten Teilen weiter.</small></button>
+      <button id="puzzleGallery" type="button" aria-expanded="false" aria-controls="puzzleDialog"><strong>Meine Puzzle ansehen</strong><small>Schau nach, für welche Bilder du schon Teile gesammelt hast.</small></button>
+    </div>
+    <p id="puzzleCurrent" role="status"></p>
+    <div id="puzzlePreview"></div>
+  </section>
+</div>
+<div class="native-settings" hidden aria-hidden="true"><label>Schwierigkeit <select id="level" aria-label="Schwierigkeit"><option value="1">1 · Eine Eigenschaft</option><option value="2">2 · Zwei Eigenschaften</option><option value="3">3 · Kombination & Ausschluss</option></select></label><label>Bildkarten <select id="count" aria-label="Bildkarten"><option value="6">6 Karten</option><option value="12">12 Karten</option><option value="18">18 Karten</option></select></label></div>
+<p id="puzzleSaveWarning" role="alert" hidden></p><div class="start-action"><button type="button" id="startGame" class="primary">Spiel starten</button></div>
+<details class="play-instructions"><summary>So wird gespielt</summary><p>Schau dir die Bilder in Ruhe an und merke dir, wo sie liegen. Du kannst ein Bild antippen, um es groß zu lesen. Tippe dann auf „Ich bin bereit!“. Die Bilder werden verdeckt.</p><p>Wähle eine Fragekarte und lies die Hinweise. Tippe auf die Bildkarte, die dazu passt. Lies nach einem Treffer den Text auf der gefundenen Karte. Mit „Weiter“ geht es weiter.</p><p>Zu zweit: Wer richtig liegt, darf noch einmal. Bei einem Fehler ist das andere Kind dran.</p></details>
+</section>
+<section id="game" hidden>
+<div id="duoScore" class="duo-score" hidden aria-live="polite">
+<div id="duoCard0" class="duo-player active"><strong id="duoLabel0">Spieler 1</strong><span id="duoPoints0">0 Karten</span></div>
+<div id="duoTurn" class="duo-turn">Spieler 1 ist dran</div>
+<div id="duoCard1" class="duo-player"><strong id="duoLabel1">Spieler 2</strong><span id="duoPoints1">0 Karten</span></div>
+</div>
+<div class="status"><span id="progress"></span><span id="phase"></span></div><p id="message" role="status" aria-live="polite"></p><button id="wrongContinue" type="button" hidden>Noch einmal versuchen</button>
+<section id="questionZone" hidden aria-label="Fragekarten">
+  <div id="question" hidden aria-live="polite"></div>
+  <div id="fan" aria-label="Fragekartenfächer"></div>
+</section>
+<div id="readPrompt" class="read-prompt" hidden role="group" aria-label="Lesehinweis für die gefundene Karte">
+  <p>Lies den Text auf der gefundenen Karte.</p>
+  <button type="button" id="readContinue">Weiter</button>
+  <span class="read-arrow" aria-hidden="true">↓</span>
+</div>
+<details class="property-size" data-size-view="game" data-size-label="Spielfeldgröße">
+  <summary>Schrift- und Spielfeldgröße</summary>
+</details>
+<div id="fieldViewport"><div id="cards" aria-label="Bildkarten"></div></div>
+<div class="ready-row"><button id="ready" class="primary">Ich bin bereit!</button></div></section>
+<section id="finish" hidden><div class="stars" aria-hidden="true">✦ · ✧ · ✦</div><h2 id="finishTitle">Schön, alles gefunden!</h2><div id="puzzleConfetti" aria-hidden="true"></div><details class="property-size" data-size-view="finish" data-size-label="Bildgröße">
+  <summary>Schrift- und Bildgröße</summary>
+</details>
+<div id="puzzleReward" aria-live="polite"></div><div id="duoFinish" hidden></div><button id="puzzleMenu" type="button" class="primary">Wie spielen?</button><button id="again" class="primary">Noch einmal spielen</button></section>
+<footer><span id="offlineStatus" hidden></span><span id="profileStorageNote" role="status"></span></footer></main>
+<dialog id="successReading" class="success-reading" aria-labelledby="successReadTitle" aria-describedby="successReadHint">
+  <div class="success-reading-content">
+    <h2 id="successReadTitle" tabindex="-1" autofocus>Richtig gefunden!</h2>
+    <img id="successReadImage" alt="">
+    <p id="successReadHint">Lies den Text. Tippe dann auf Weiter.</p>
+    <button id="successReadNext" class="banner-button banner-blue" type="button"><span class="banner-label">Weiter</span></button>
+  </div>
+</dialog>
+<dialog id="cardPreview" class="card-preview" aria-labelledby="previewTitle">
+  <button id="previewClose" type="button">Schließen</button>
+  <h2 id="previewTitle"></h2>
+  <img id="previewImage" alt="">
+  <p id="previewDescription"></p>
+</dialog>
+<div id="reward" hidden role="dialog" aria-modal="true" aria-label="Papierkorb-Animation"><div class="animation-box"><video id="rewardVideo" muted playsinline preload="auto"></video><img id="rewardImage" hidden alt="Eine Karte dreht sich neben dem Papierkorb"><p id="videoStatus" hidden></p><button id="playVideo" hidden>Animation starten</button></div></div>
+<dialog id="profileDialog" class="profile-panel" aria-labelledby="profileHeading" aria-describedby="profileDescription"><h2 id="profileHeading">Wer spielt heute?</h2><p id="profileDescription">Tippe auf deinen Namen. Für ein neues Profil verwende am besten einen Spitznamen.</p><p id="profileRoundNote" class="hint" hidden>Deine Runde wird für dich gespeichert. Du kannst später weiterspielen.</p><div id="profileList" class="profile-list"></div><p id="profileEmpty" class="hint">Trage deinen Spitznamen ein.</p><form id="profileForm"><label for="profileName">Dein Spitzname</label><input id="profileName" name="name" maxlength="32" autocomplete="off" placeholder="Spitzname" required><button type="submit">Los geht’s</button></form><p id="profileError" class="profile-error" role="alert"></p><button id="profileClose" type="button" hidden>Zurück zum Spiel</button></dialog>
+<template id="propertySizeControls">
+  <div class="property-size-controls">
+    <div class="property-size-row" role="group" data-size-control="font">
+      <strong>Schriftgröße</strong>
+      <button type="button" data-size-step="-1">−</button>
+      <button type="button" data-size-step="0">100 %</button>
+      <button type="button" data-size-step="1">+</button>
+    </div>
+    <div class="property-size-row" role="group" data-size-control="field">
+      <strong></strong>
+      <button type="button" data-size-step="-1">−</button>
+      <button type="button" data-size-step="0">100 %</button>
+      <button type="button" data-size-step="1">+</button>
+    </div>
+  </div>
+</template>
+<section hidden id="puzzleDialog" class="puzzle-dialog" aria-labelledby="puzzleDialogTitle"><h2 id="puzzleDialogTitle"></h2><p id="puzzleDialogHint"></p><div id="puzzleChoices" class="puzzle-choices"></div><button id="puzzleDialogClose" type="button">Zurück zur Spielauswahl</button></section>
+<dialog id="puzzleImageDialog" class="puzzle-dialog" aria-labelledby="puzzleImageTitle"><h2 id="puzzleImageTitle"></h2><div id="puzzleImageMount"></div><button id="puzzleImageClose" type="button">Zurück zu meinen Puzzles</button></dialog>
+<script src="puzzle-data.js"></script><script src="puzzle-store.js"></script><script src="cards.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="profiles.js"></script><script src="property-puzzles.js"></script>
+<script src="property-sizing.js"></script><script src="button-schilder.js"></script><script src="collection-navigation.js"></script><script src="offline-client.js"></script></body></html>
+
