@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speicherdiagnose – Lesen mit Memories</title><link rel="stylesheet" href="andika.css">
+<style>body{margin:0;background:#fffdf4;color:#244b46;font:clamp(18px,3vw,24px)/1.5 Andika,sans-serif}main{max-width:780px;margin:auto;padding:clamp(20px,5vw,48px)}h1{font-size:1.55em}button,a{font:inherit;color:#135d66}button{padding:10px 20px;margin:12px 0}dl{display:grid;grid-template-columns:1fr;gap:4px}dd{margin:0 0 12px;overflow-wrap:anywhere}dt{font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}</style>
+<main><h1>Speicherdiagnose</h1><p>Diese technischen Informationen bleiben im Browser. Es werden weder Spielstände noch Profile verändert oder übermittelt. Speicherwerte sind Schätzungen für die gesamte Webadresse, nicht nur für dieses Spiel.</p>
+<button id="refresh" type="button">Neu prüfen</button><dl><dt>Aktive Version</dt><dd id="version">Wird geprüft …</dd><dt>Geschätzte Speicherbelegung / Kontingent</dt><dd id="quota">Wird geprüft …</dd><dt>Geschätzter zusätzlicher Platz</dt><dd id="free">Wird geprüft …</dd><dt>Offline-Caches der Memories</dt><dd id="inventory">Wird geprüft …</dd><dt>Letzter Updatefehler seit Öffnen dieser Seite</dt><dd id="failure">Keiner beobachtet.</dd></dl><a href="index.html">Zur Spielauswahl</a></main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id),fmt=n=>Number.isFinite(n)?(n/1048576).toFixed(2)+' MiB':'unbekannt';
+const scope=new URL('./',location.href).href,prefix='fuehlmemory:'+scope+':';
+function ask(worker){return new Promise(resolve=>{if(!worker){resolve(null);return;}const c=new MessageChannel(),timer=setTimeout(()=>{c.port1.close();resolve(null);},4000);c.port1.onmessage=e=>{clearTimeout(timer);c.port1.close();resolve(e.data);};try{worker.postMessage('OFFLINE_STATUS',[c.port2]);}catch{clearTimeout(timer);c.port1.close();resolve(null);}});}
+async function refresh(){
+ try{const s=await navigator.storage.estimate();byId('quota').textContent=fmt(s.usage)+' / '+fmt(s.quota);byId('free').textContent=Number.isFinite(s.quota)&&Number.isFinite(s.usage)?fmt(Math.max(0,s.quota-s.usage)):'unbekannt';}catch{byId('quota').textContent=byId('free').textContent='Nicht verfügbar.';}
+ try{const reg=await navigator.serviceWorker.getRegistration(scope),info=await ask(reg?.active);byId('version').textContent=info?.version?info.version+(info.ready?' · offline bereit':' · nicht vollständig'):'Nicht ermittelbar.';}catch{byId('version').textContent='Nicht ermittelbar.';}
+ try{const names=(await caches.keys()).filter(n=>n.startsWith(prefix));const inventory=await Promise.all(names.map(async n=>n.slice(prefix.length)+': '+(await (await caches.open(n)).keys()).length+' Einträge'));byId('inventory').textContent=inventory.join(' · ')||'Keine vorhanden.';}catch{byId('inventory').textContent='Nicht ermittelbar.';}
+}
+navigator.serviceWorker?.addEventListener('message',e=>{const d=e.data;if(d?.type!=='COLLECTION_DOWNLOAD_ERROR')return;const detail=d.diagnostic||{};byId('failure').textContent=(d.code||'Fehler')+' · Ziel: '+(d.version||'unbekannt')+' · Datei: '+(d.file||'unbekannt')+' · Dateigröße: '+fmt(detail.fileBytes)+' · Neu geschrieben: '+fmt(detail.writtenBytes)+' · Fertig: '+(detail.completed??'?')+'/'+(detail.total??'?');refresh();});
+byId('refresh').onclick=refresh;refresh();
+</script></html>
