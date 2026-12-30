@@ -5,7 +5,7 @@ const MiB=1048576,modern=targetFiles(),old=olderFiles('v85',modern),next=nextFil
 let release=old,requests=[];
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.m4a':'audio/mp4','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
- const u=new URL(req.url,'http://localhost'),f=decodeURIComponent(u.pathname.slice(prefix.length))||'./',bytes=u.pathname.startsWith(prefix)&&release.files.get(f);
+ const u=new URL(req.url,'http://localhost');if(u.pathname==='/control.html'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Independent CacheStorage control</title>');return;}const f=decodeURIComponent(u.pathname.slice(prefix.length))||'./',bytes=u.pathname.startsWith(prefix)&&release.files.get(f);
  requests.push({f,mode:req.headers['sec-fetch-mode'],version:release.manifest.OFFLINE_VERSION});
  if(!bytes){res.writeHead(404);res.end('missing');return;}
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type',mime[path.extname(f==='./'?'index.html':f)]||'application/octet-stream');res.end(bytes);
@@ -76,5 +76,50 @@ const server=http.createServer((req,res)=>{
   assert.equal(requests.slice(requestStart).filter(r=>r.f.startsWith('prototypen/begleiter-memory/media/')).length,0);
   console.log('PASS two profiles resumed all four games offline, next text-only update under 1 MiB, unchanged media not fetched and progress intact');
   await c.close();
+
+  // Independent cold-install and CacheStorage control: distinguish genuine
+  // quota failure from malformed assets or a broken production package.
+  release=modern;
+  const limited=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await limited.addInitScript(registry=>{
+   if(!localStorage.getItem('fuehlmemory-profiles-v1'))localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify(registry));
+   window.qaErrors=[];
+   navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='COLLECTION_DOWNLOAD_ERROR')window.qaErrors.push(e.data);});
+  },registry);
+  const lp=await limited.newPage(),lc=await limited.newCDPSession(lp);
+  await lc.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:64*MiB});
+  await lp.goto(base+'index.html?menu=1');
+  await lp.waitForFunction(()=>window.qaErrors.length>0,null,{timeout:120000});
+  const coldError=await lp.evaluate(()=>window.qaErrors[0]);
+  assert.equal(coldError.code,'QUOTA');assert(coldError.diagnostic.completed>0&&coldError.diagnostic.completed<coldError.diagnostic.total);
+  const coldUsage=await lc.send('Storage.getUsageAndQuota',{origin});
+  const coldProfiles=await lp.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1'));
+  console.log('PASS cold exact production package reproduces safe partial QUOTA at 64 MiB:',{error:coldError.code,diagnostic:coldError.diagnostic,usage:coldUsage.usage,quota:coldUsage.quota});
+  await lp.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing,null,{timeout:30000});
+  await lc.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:160*MiB});
+  await lp.goto(base+'aktualisierung-retten.html');await lp.locator('#retry').click();
+  await lp.waitForURL('**/index.html?menu=1',{timeout:120000});
+  await lp.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline')?.textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+  assert.equal(await lp.evaluate(()=>localStorage.getItem('fuehlmemory-profiles-v1')),coldProfiles);
+  await limited.setOffline(true);
+  for(const [f,button] of [['eigenschaften.html','#startGame'],['wortmemory/index.html','#startWordMemory'],['synonymmemory/index.html','#syn-start'],[game,'#start']]){
+   const response=await lp.goto(base+f);assert(response?.ok());await lp.locator(button).waitFor({state:'attached'});
+  }
+  console.log('PASS exact cold package resumes after raising quota to 160 MiB; both profiles preserved, all four pages offline');
+  await limited.close();
+
+  // No application code on control.html, no worker, no profile fixture:
+  // a raw browser CacheStorage put with synthetic bytes must also fail.
+  const control=await browser.newContext(),cp=await control.newPage(),cc=await control.newCDPSession(cp);
+  await cp.goto(origin+'/control.html');
+  await cc.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:64*MiB});
+  const raw=await cp.evaluate(async()=>{
+   const cache=await caches.open('qa-independent-synthetic');let n=0;
+   try{for(;n<70;n++)await cache.put('/control-'+n,new Response(new Uint8Array(1048576)));return {n};}
+   catch(e){return {n,name:e.name,message:e.message,estimate:await navigator.storage.estimate()};}
+  });
+  assert.equal(raw.name,'QuotaExceededError');assert(raw.n>0&&raw.n<70);
+  console.log('PASS independent CacheStorage-only control reaches native quota error:',raw);
+  await control.close();
  }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
