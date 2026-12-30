@@ -121,5 +121,32 @@ const server=http.createServer((req,res)=>{
   assert.equal(raw.name,'QuotaExceededError');assert(raw.n>0&&raw.n<70);
   console.log('PASS independent CacheStorage-only control reaches native quota error:',raw);
   await control.close();
+
+  // Actual live-origin evidence when main is deployed; on the PR, verify
+  // the currently released base is reachable before using this path.
+  if(modern.manifest.OFFLINE_VERSION==='v76-9c2c621352215113'&&process.env.GITHUB_ACTIONS==='true'){
+  const liveBase='https://hamthor-web.github.io/memory-sammlung/';
+  const isMain=process.env.GITHUB_EVENT_NAME==='push'&&process.env.GITHUB_REF==='refs/heads/main';
+  const expected=isMain?modern:old;
+  const {sha}=require('./update-release-fixtures.cjs');
+  async function liveBytes(f){
+   const url=new URL(f==='./'?'':f,liveBase);url.searchParams.set('qa',Date.now().toString());
+   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+   if(!response.ok)throw Error('Live HTTP '+response.status+' for '+f);
+   return Buffer.from(await response.arrayBuffer());
+  }
+  let liveOK=false,lastLiveError;
+  for(let i=0;i<(isMain?35:3);i++){
+   try{const b=await liveBytes('sw.js');if(sha(b)!==sha(expected.files.get('sw.js')))throw Error('Live worker does not yet match expected version');liveOK=true;break;}
+   catch(e){lastLiveError=e;await new Promise(r=>setTimeout(r,isMain?10000:2000));}
+  }
+  assert(liveOK,'Live worker check: '+lastLiveError?.message);
+  const files=['./','index.html','sw.js','offline-files.js','eigenschaften.html','wortmemory/index.html','synonymmemory/index.html',game];
+  if(isMain)files.push('update-diagnose.html','aktualisierung-retten.html',...modern.manifest.OFFLINE_FILES.filter(f=>f.startsWith('prototypen/begleiter-memory/media/')));
+  // Rate-limit concurrent public GETs; do not submit any profile data.
+  let li=0;
+  await Promise.all(Array.from({length:4},async()=>{while(li<files.length){const f=files[li++];assert.equal(sha(await liveBytes(f)),sha(expected.files.get(f)),'Live exact bytes '+f);}}));
+  console.log('PASS '+(isMain?'published main version':'unchanged public base preflight')+' '+expected.manifest.OFFLINE_VERSION+', '+files.length+' exact live HTTP files on '+liveBase);
+  }
  }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});
