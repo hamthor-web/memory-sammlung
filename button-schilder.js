@@ -22,7 +22,7 @@
    });
   }
   if(properties){
-   ['startGame','ready','again','successReadNext'].forEach(id=>skin(document.getElementById(id),'blue'));
+   ['startGame','ready','again','puzzleMenu','successReadNext'].forEach(id=>skin(document.getElementById(id),'blue'));
   }
   if(word){
    document.querySelectorAll('#again,#back,#galleryBack,#skipWordJubel,.mode-picker .mode,.collection-actions button').forEach(el=>skin(el,'paper'));

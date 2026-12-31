@@ -232,3 +232,7 @@ body:has(#startWordMemory) button.banner-button.banner-paper::after {
 #selection .mode-picker > button.banner-button:focus-visible{
  outline:3px solid #b56f27!important;outline-offset:3px!important;
 }
+
+/* Ergebnis-Schilder: eine gleich große Fläche pro Aktion, auch bei Zeilenumbruch. */
+.memory-finish-actions,.finish-actions,.collection-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:1fr;gap:12px;width:min(100%,640px);margin:18px auto;align-items:stretch}
+.memory-finish-actions>button.banner-button,.finish-actions>button.banner-button,.collection-actions>button.banner-button{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch!important;white-space:normal!important}
