@@ -51,7 +51,9 @@ jobs:
             echo '::warning::No stable test key: building for validation only; no installable APK will be published.'
           fi
       - name: Check all animation videos and preload safeguards
-        run: node scripts/verify-video-playback.cjs
+        run: |
+          node scripts/verify-video-playback.cjs
+          node tests/native-bootstrap.cjs
       - name: Copy local production assets
         run: npm run android:sync
       - name: Build and lint test version
@@ -65,6 +67,10 @@ jobs:
           EXPECTED=$(cat android/test-signing-certificate.sha256)
           ACTUAL=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
           test "$ACTUAL" = "$EXPECTED" || { echo 'Wrong test signing certificate; refusing APK delivery.'; exit 1; }
+      - name: Build native upgrade instrumentation for issue 94
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/94-android-update'
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebugAndroidTest
       - name: Stage build outputs without distributing temporary-key APKs
         working-directory: android/app/build
         env:
@@ -74,6 +80,9 @@ jobs:
           cp --parents outputs/bundle/release/app-release.aab reports/lint-results-debug.html "$RUNNER_TEMP/android-artifact/"
           if [ -n "$MEMORY_TEST_KEYSTORE" ] || [ -n "$PREPARED_APK" ]; then
             cp --parents outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-artifact/"
+            if [ -f outputs/apk/androidTest/debug/app-debug-androidTest.apk ]; then
+              cp --parents outputs/apk/androidTest/debug/app-debug-androidTest.apk "$RUNNER_TEMP/android-artifact/"
+            fi
           else
             printf '%s\n' 'No installable APK: the permanent test key must be configured as ANDROID_TEST_KEYSTORE. This artifact contains the unsigned Play bundle and the lint report only.' > "$RUNNER_TEMP/android-artifact/README.txt"
           fi
@@ -83,6 +92,55 @@ jobs:
           path: ${{ runner.temp }}/android-artifact/
           retention-days: 14
 
+  native-upgrade-94:
+    # Historical artifacts have limited retention. This exact audit is gated
+    # to the issue 94 branch; later audits should supply their own signed inputs.
+    if: github.event_name == 'pull_request' && github.head_ref == 'fix/94-android-update'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          run-id: 52960599211
+          github-token: ${{ github.token }}
+          path: legacy
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          run-id: 52968876601
+          github-token: ${{ github.token }}
+          path: intermediate
+      - name: Verify the exact previously delivered intermediate package
+        run: echo 'b853b0da29a4f025ffce7ecaec9b39d32df0547af35e05a2ac6e83e0d80c7972  intermediate/outputs/apk/debug/app-debug.apk' | sha256sum -c
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/audit-installed-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-android-upgrade-94
+          path: android-audit/
+          if-no-files-found: warn
   deliver:
     if: github.event_name == 'workflow_dispatch'
     needs: android
