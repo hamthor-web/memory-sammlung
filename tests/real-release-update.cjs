@@ -1,6 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),{webcrypto}=require('node:crypto');
 const {targetFiles,olderFiles,nextFiles,game}=require('./update-release-fixtures.cjs');
 const scope='https://example.test/memory-sammlung/',prefix='fuehlmemory:'+scope+':',indexURL=scope+'__memory_offline_release_index__';
+// The historic 8 MiB allowance covers non-star changes. Bound the new media separately.
+function starBytes(release){
+ const bytes=[...release.files].reduce((n,[f,b])=>n+(f.startsWith('assets/stars/')?b.length:0),0);
+ assert(bytes>0&&bytes<5*MiB);
+ return bytes;
+}
 const url=f=>new URL(f,scope).href,key=r=>typeof r==='string'?new URL(r,scope).href:r.url,MiB=1048576;
 class R{constructor(b){this.b=Buffer.isBuffer(b)?b:Buffer.from(b);this.ok=true;}clone(){return new R(this.b)}arrayBuffer(){return this.b.buffer.slice(this.b.byteOffset,this.b.byteOffset+this.b.byteLength)}json(){return JSON.parse(this.b.toString())}}
 async function scenario(name,modern){
@@ -23,11 +29,11 @@ async function scenario(name,modern){
  let w=worker(modern);
  await assert.rejects(()=>w.dispatch('install'),/quota exceeded/);
  assert(messages.some(m=>m.code==='QUOTA'&&m.diagnostic?.fileBytes>0));assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
- quota=start+8*MiB;w=worker(modern);await w.dispatch('install');assert((await w.status()).ready);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
+ quota=start+8*MiB+starBytes(modern);w=worker(modern);await w.dispatch('install');assert((await w.status()).ready);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
  await w.dispatch('activate');let status=await w.status();assert(status.ready);assert.equal(data.get(foreign).get(url('sentinel')).toString(),'do not touch');
- const migrationPeak=peak-start;assert(migrationPeak<8*MiB);
+ const migrationPeak=peak-start;assert(migrationPeak<8*MiB+starBytes(modern));
  active=handle(status);quota=used()+512*1024;const before=used();peak=before;downloads=[];
  const next=worker(nextFiles(modern));await next.dispatch('install');assert((await next.status()).ready);assert.deepEqual(downloads.sort(),['offline-files.js',game].sort());await next.dispatch('activate');assert((await next.status()).ready);
- console.log('PASS',name,'exact old release; 2 MiB failure safe, 8 MiB migration, 512 KiB subsequent text-only update, other cache intact',{migrationBytes:migrationPeak,futurePeakBytes:peak-before});
+ console.log('PASS',name,'exact old release; 2 MiB failure safe, 8 MiB plus seven stars migration, 512 KiB subsequent text-only update, other cache intact',{migrationBytes:migrationPeak,futurePeakBytes:peak-before});
 }
 (async()=>{const modern=targetFiles();for(const name of ['v84','v85'])await scenario(name,modern)})().catch(e=>{console.error(e);process.exitCode=1});

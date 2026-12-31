@@ -142,7 +142,7 @@ function choose(i){
 }
 function finishReading(){
  if(stage!=='success'||!correctId)return;
- if(!duo&&found.size===field.length){window.CollectionRewardSound?.unlock();if(perfect)window.CollectionStar?.prepare();}
+ if(!duo&&found.size===field.length){window.CollectionRewardSound?.unlock();}
  if($('successReading').open)$('successReading').close();
  playReward(epoch);
 }

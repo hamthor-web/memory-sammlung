@@ -1,6 +1,6 @@
 {
   "name": "memory-lesespiele",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "private": true,
   "description": "memoriesammlung \u2013 lokale Lernspiele von Heike Amthor",
   "scripts": {
