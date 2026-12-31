@@ -75,6 +75,26 @@
  let fontDialog=$('syn-settings');
  if(!game.openSizing&&!fontDialog){fontDialog=document.createElement('dialog');fontDialog.id='collectionFontDialog';fontDialog.className='collection-font-dialog';fontDialog.setAttribute('aria-labelledby','collectionFontTitle');const title=document.createElement('h2');title.id='collectionFontTitle';title.textContent='Schriftgröße';fontDialog.append(title);const controls=game.fontControls?.()||document.querySelector('.button-zoom,.interface-zoom,.setupTextZoom');if(controls)fontDialog.append(controls);const cardSize=document.querySelector('.zoom-controls');if(cardSize){const label=document.createElement('h3');label.textContent='Karten';fontDialog.append(label,cardSize);}const done=document.createElement('button');done.type='button';done.textContent='Fertig';done.onclick=()=>fontDialog.close();fontDialog.append(done);document.body.append(fontDialog);}
  const font=document.createElement('button');font.id='collectionFont';font.className='collection-font-button';font.type='button';font.textContent='Aa';font.setAttribute('aria-label','Schriftgröße');font.title='Schriftgröße';font.onclick=game.openSizing||(()=>fontDialog.showModal());(profile||toolbar).append(font);
+ // Setup and round sizing remain discoverable as in the other two games.
+ // Reuse the existing Aa action; preserve the actual view-local controls.
+ if(document.body.dataset.collectionGame==='word'||document.body.dataset.collectionGame==='synonyms'){
+  const setupPanel=$('selection')||$('syn-setup');
+  const modeHeading=setupPanel.querySelector('#selection-title,fieldset');
+  if(modeHeading){
+   const sizing=document.createElement('button');sizing.type='button';
+   sizing.className='memory-inline-sizing';sizing.textContent='Schrift- und Menügröße';
+   sizing.addEventListener('click',()=>font.click());modeHeading.before(sizing);
+  }
+  const gamePanel=$('syn-game')||$('status');
+  if(gamePanel){
+   const sizing=document.createElement('button');sizing.type='button';
+   sizing.className='memory-inline-sizing memory-round-sizing';sizing.textContent='Schrift- und Spielgröße';
+   sizing.addEventListener('click',()=>font.click());
+   if($('syn-game'))$('syn-instruction').after(sizing);
+   else $('status').after(sizing);
+  }
+ }
+
  function render(){const activeProfile=$('collectionProfile');if(activeProfile&&font.parentElement!==activeProfile)activeProfile.append(font);const label=reopen&&['treeDialog','reward'].includes(reopen.id)?'Bild ansehen':'Weiterlesen';if(continueReading.textContent!==label)continueReading.textContent=label;hidden(settings,setup()||($('finish')&&!$('finish').hidden&&$('puzzleMenu')&&!$('puzzleMenu').hidden)||($('syn-modal')?.open&&!$('syn-end').hidden)||!!document.querySelector('#modal.show #panel .finish-actions #back'));if(game.canReopen&&reopen&&!game.canReopen(reopen.id))reopen=null;hidden(continueReading,!reopen||setup());}
  function sync(){
   if(choice?.button.closest('[hidden]'))closeChoice(false);

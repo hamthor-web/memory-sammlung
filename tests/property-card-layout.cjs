@@ -58,6 +58,14 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   if(shots)await page.locator('#cards').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-board.png'});
   await page.locator('#cards .card').first().click();
   await page.locator('#cardPreview[open]').waitFor();
+  await page.locator('#previewImage').evaluate(i=>i.decode());
+  assert(await page.locator('#cardPreview').evaluate(d=>{
+    const i=d.querySelector('#previewImage'), b=d.querySelector('#previewClose'), r=i.getBoundingClientRect(), br=b.getBoundingClientRect(), dr=d.getBoundingClientRect();
+    return d.scrollWidth<=d.clientWidth+1&&br.top>=dr.top-1&&br.bottom<=dr.bottom+1&&br.top>=r.top&&
+     (innerWidth<=innerHeight||innerHeight>520||r.top>=dr.top-1&&r.bottom<=dr.bottom+1);
+  }),'enlarged card: close visible, no horizontal overflow, landscape image in view');
+
+  if(shots)await page.screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-card-preview.png'});
   await fonts(['#cardPreview','#previewTitle','#previewClose','#previewDescription']);
   // All original images through the production preview implementation (no substitution).
   const images=await page.evaluate(async()=>{
@@ -88,6 +96,12 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
    return {fit:getComputedStyle(i).objectFit,nw:i.naturalWidth,nh:i.naturalHeight,w:r.width,h:r.height,scroll:d.scrollWidth,client:d.clientWidth,labelLeft:lr.left,labelRight:lr.right,buttonLeft:br.left,buttonRight:br.right,scrollTop:d.scrollTop,dialogTop:dr.top,dialogBottom:dr.bottom,titleTop:tr.top,imageTop:r.top,imageBottom:r.bottom,labelTop:lr.top,labelBottom:lr.bottom,buttonTop:br.top,buttonBottom:br.bottom,scrollable:d.scrollHeight>d.clientHeight+3};
   });
   assert(dialog.fit==='contain'&&dialog.nw===1448&&dialog.nh===1086&&dialog.w>0&&dialog.h>0&&dialog.scroll<=dialog.client+3&&dialog.labelLeft>=dialog.buttonLeft-1&&dialog.labelRight<=dialog.buttonRight+1&&dialog.labelTop>=dialog.buttonTop-1&&dialog.labelBottom<=dialog.buttonBottom+1&&dialog.scrollTop<=1&&dialog.titleTop>=dialog.dialogTop&&dialog.imageTop>=dialog.dialogTop&&dialog.imageBottom<=dialog.dialogBottom+1,JSON.stringify(dialog));
+  if(w>h && h<=520){
+   assert(await page.locator('#successReadNext').evaluate(b=>{
+    const d=b.closest('dialog'),r=b.getBoundingClientRect(),dr=d.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+    return r.top>=dr.top-1&&r.bottom<=dr.bottom+1&&r.top>=0&&r.bottom<=innerHeight+1&&b.contains(hit)&&d.scrollTop<=1;
+   }),'Weiter must be visible and tappable without dialog scrolling '+w+' '+zoom);
+  }
   if(shots)await page.locator('#successReading').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-reading.png'});
   if(dialog.scrollable){
    await page.locator('#successReadNext').scrollIntoViewIfNeeded();
@@ -113,3 +127,4 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
  await context.close();
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+

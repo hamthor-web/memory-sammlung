@@ -114,11 +114,18 @@ jobs:
         run: node tests/browser-progress.cjs
       - name: Check external artwork and legacy image references
         run: node tests/browser-production-assets.cjs
-      - name: First-ever offline start of all three games
+      - name: First-ever offline start of all four games
         run: node tests/browser-offline.cjs
         # Repeat regression runs as a separate step to exercise the cached production app.
       - name: Repeat every completed reward online and offline
         run: node tests/browser-reward-repeat.cjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue88-additional-screen-states
+          path: /tmp/issue88/*.png
+          retention-days: 14
 
   puzzle-touch:
     runs-on: ubuntu-latest
@@ -151,6 +158,13 @@ jobs:
         run: node tests/browser-puzzle-assembly.cjs
       - name: Verify inline puzzle and tree lists, focus and Back
         run: node tests/direct-choices.cjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue88-puzzle-screen-states
+          path: /tmp/issue88/*.png
+          retention-days: 14
 
   stars:
     runs-on: ubuntu-latest
@@ -216,3 +230,9 @@ jobs:
           node tests/real-release-update.cjs
       - name: Migrate a real cached release under constrained Chromium quota; preserve two profiles
         run: node tests/browser-real-release-update.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue88-update-diagnostic-screens
+          path: /tmp/migration-screens/*.png
+          retention-days: 14

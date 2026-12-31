@@ -649,10 +649,19 @@
    const viewport=window.visualViewport;
    const top=viewport?.offsetTop||0,height=viewport?.height||window.innerHeight;
    const bottom=top+height,rect=board.getBoundingClientRect();
-   const visibleTop=Math.max(top,rect.top),visibleBottom=Math.min(bottom,rect.bottom);
-   const midpoint=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2:top+height/2;
-   const half=Math.min(confirmation.offsetHeight/2+8,height/2);
-   confirmation.style.setProperty('--confirmation-center',Math.max(top+half,Math.min(bottom-half,midpoint))+'px');
+   // A reading confirmation belongs over the board, never over the profile
+   // switch or the navigation when the child scrolls up to leave the round.
+   let contentTop=top;
+   for(const chrome of document.querySelectorAll('.collection-profile,.begleiter-navigation')){
+    const bounds=chrome.getBoundingClientRect();
+    if(bounds.height>0&&bounds.bottom>top&&bounds.top<bottom)contentTop=Math.max(contentTop,bounds.bottom);
+   }
+   const available=Math.max(1,bottom-contentTop-16);
+   confirmation.style.setProperty('--confirmation-room',available+'px');
+   const visibleTop=Math.max(contentTop,rect.top),visibleBottom=Math.min(bottom,rect.bottom);
+   const midpoint=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2:(contentTop+bottom)/2;
+   const half=Math.min(confirmation.offsetHeight/2+8,(bottom-contentTop)/2);
+   confirmation.style.setProperty('--confirmation-center',Math.max(contentTop+half,Math.min(bottom-half,midpoint))+'px');
   }
   function showConfirmation(show){
    if(show){
@@ -747,4 +756,49 @@
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+})();
+
+/* Visual classification only. No storage, game state, history, media or
+   click handlers are touched. Dynamic result/dialog buttons retain identity. */
+(function(){
+ 'use strict';
+ // Keep the new visual layer after the existing styles. Resolve the file
+ // against the shared script, not against one game's URL.
+ const sharedScript=document.currentScript;
+ if(sharedScript){const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('collection-consistency.css',sharedScript.src).href;document.head.append(style);}
+ function start(){
+  const body=document.body;
+  const selectors=[
+   '#modeSolo','#modeTwo','#startGame','#ready','#wrongContinue','#readContinue','#successReadNext','#again','#puzzleMenu','#previewClose','#playVideo','#puzzleDialogClose','#puzzleImageClose',
+   '#selection .mode-picker button','#startWordMemory','#skipWordJubel','#back','#galleryBack','#treeWant','#treeClose',
+   '#syn-setup .row.mode button','#syn-start','#syn-yes','#syn-no','#syn-next','#syn-skip-jubel','#syn-wonder-see','#syn-again','#syn-end-back','#syn-success-close','#syn-garden-close','#syn-wonder-close',
+   '.begleiter-layout #setup .mode-picker button','.begleiter-layout #setup button#start','.begleiter-layout #resume','.begleiter-layout #next','.begleiter-layout #take-turn','.begleiter-layout #replace-round','.begleiter-layout #keep-round','.begleiter-layout #close-preview','.begleiter-layout #close-pictures','.begleiter-layout #close-picture-view',
+   '.star-skip','.memory-finish-actions > button','.finish-actions > button','.syn-end-actions > button'
+  ].join(',');
+  function render(){
+   const game=body.dataset.collectionGame;
+   const begleiter=body.classList.contains('begleiter-layout');
+   if(!['properties','word','synonyms'].includes(game)&&!begleiter)return;
+   body.id='memory-consistency';
+   for(const button of body.querySelectorAll(selectors)){
+    if(button.tagName!=='BUTTON'||button.closest('.collection-game-nav,.begleiter-navigation'))continue;
+    button.classList.add('memory-primary');
+   }
+   for(const button of body.querySelectorAll('.collection-game-nav .memory-primary,.begleiter-navigation .memory-primary'))button.classList.remove('memory-primary');
+   if(game==='properties'||begleiter){
+    const picker=body.querySelector(game==='properties'?'#start .mode-picker':'#setup .mode-picker');
+    if(picker&&!picker.previousElementSibling?.classList.contains('memory-mode-title')){
+     const heading=document.createElement('h2');heading.className='memory-mode-title';heading.textContent='Wie möchtest du spielen?';picker.before(heading);
+    }
+   }
+  }
+  let pending=false;
+  function schedule(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;render();});}
+  render();
+  new MutationObserver(schedule).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','data-collection-game']});
+  // Begleiter initializes its class during DOMContentLoaded; all scripts
+  // finish first, then the observer sees the original controls.
+  queueMicrotask(render);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

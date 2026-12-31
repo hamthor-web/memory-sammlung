@@ -42,8 +42,8 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   const indexes=await page.evaluate(()=>{const els=[...document.querySelectorAll('#grid .card')],first=els.find(e=>!e.classList.contains('matched'));return els.map((el,i)=>el.dataset.pair===first.dataset.pair?i:-1).filter(i=>i>=0);});
   await page.locator('#grid .card').nth(indexes[0]).click();await page.locator('#grid .card').nth(indexes[1]).click();await page.locator('#choices button').first().waitFor();const answer=await page.evaluate(()=>pendingQuiz.question.answer);await page.locator('#choices button').nth(answer==='a'?0:1).click();await page.waitForTimeout(850);
  }
- await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);
- await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress&&previewRuns[0].audio.loop);let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.locator('#treeClose').click();
+ await page.locator('#treeWant').waitFor();await page.screenshot({path:'/tmp/word-trees/earned-tree-invitation.png'});assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);await page.reload();await page.getByRole('button',{name:'Weiterspielen',exact:true}).click();await page.locator('#treeWant').waitFor();assert.equal(await page.evaluate(()=>WordTrees.pending().after),1);
+ await page.locator('#treeWant').click();await page.locator('#treeClose:enabled').waitFor();await page.waitForFunction(()=>previewRuns.length===1&&previewRuns[0].gesture&&previewRuns[0].progress&&previewRuns[0].audio.loop);let art=page.frameLocator('.tree-dialog iframe');assert.equal(await art.locator('.item.visible').count(),1);await page.screenshot({path:'/tmp/word-trees/earned-tree-reveal.png'});await page.locator('#treeClose').click();
  const last=await page.evaluate(()=>({id:treeRun.id,names:playerNames,zoom:boardZoom}));
  await page.locator('#again').click();assert(await page.locator('#grid').isVisible());
  const next=await page.evaluate(()=>({id:treeRun.id,tree:treeRun.tree,names:playerNames,zoom:boardZoom,count:currentPairs.length,found}));
@@ -84,6 +84,14 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
    await art.locator(oak?'#textZoom':'#textSize').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}));});
    const pictureAfter=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
+   for(const selector of oak?['#treeZoom','#textZoom']:['#treeSize','#textSize']){
+    assert(await art.locator(selector).evaluate(input=>{
+     const root=input.closest('.control'), label=root.querySelector('label,span'), value=root.querySelector('output');
+     const a=label.getBoundingClientRect(),b=value.getBoundingClientRect(),r=input.getBoundingClientRect();
+     return a.left>=0&&b.right<=innerWidth+1&&r.top>=Math.min(a.bottom,b.bottom)-1&&r.width>0&&r.right<=innerWidth+1&&r.height>=28;
+    }),id+' readable complete zoom label/value and separate slider '+width+'x'+height);
+   }
+
    assert(Math.abs(pictureAfter-pictureBefore)<1,`Text zoom preserves tree width: ${id} ${width}x${height}: ${pictureBefore} -> ${pictureAfter}`);
    const fontBefore=await art.locator('body').evaluate(e=>getComputedStyle(e).fontSize);
    await art.locator(oak?'#treeZoom':'#treeSize').evaluate(e=>{e.value='180';e.dispatchEvent(new Event('input',{bubbles:true}));});

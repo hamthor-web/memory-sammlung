@@ -28,7 +28,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
     localStorage.setItem(key,JSON.stringify(profile));PropertyPuzzles.refresh();
    },n);
    const preview=page.locator('#puzzlePreview .puzzle-picture');
-   await preview.waitFor({state:'visible'});
+   await preview.waitFor({state:'visible'});require('node:fs').mkdirSync('/tmp/issue88',{recursive:true});await page.screenshot({path:'/tmp/issue88/puzzle-preview-'+n+'.png',fullPage:true});
    await page.evaluate(()=>{const e=document.querySelector('#puzzlePreview .puzzle-picture');window.scrollTo(0,e.getBoundingClientRect().top+scrollY-80);});
    await page.waitForTimeout(100);
    const point=await preview.evaluate((e,n)=>{
@@ -169,3 +169,4 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
+

@@ -44,6 +44,7 @@ const server=http.createServer((req,res)=>{
   release=modern;
   await p.goto(base+'aktualisierung-retten.html');await p.locator('#retry').click();
   await p.waitForFunction(()=>!document.getElementById('retry').disabled&&/Speicher/.test(document.getElementById('status').textContent),null,{timeout:120000});
+  require('node:fs').mkdirSync('/tmp/migration-screens',{recursive:true});await p.screenshot({path:'/tmp/migration-screens/update-quota-safe-failure.png'});
   await p.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing,{}, {timeout:30000});
   assert.equal((await readStatus()).version,old.manifest.OFFLINE_VERSION);assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);
   await c.setOffline(true);await p.goto(base+'index.html?menu=1');assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);await c.setOffline(false);
@@ -56,7 +57,14 @@ const server=http.createServer((req,res)=>{
   const migrated=await cdp.send('Storage.getUsageAndQuota',{origin});
   console.log('PASS actual previous release, constrained migration following failed update, identical saved profiles and all four rounds:',{initial:initial.usage,after:migrated.usage,quota:migrated.quota});
   // Diagnostic page must only read local metadata.
-  await p.goto(base+'update-diagnose.html');await p.waitForFunction(()=>document.getElementById('version').textContent.includes('offline bereit'));assert.deepEqual(await snapshot(),saved);
+  // Test the user-visible diagnostics rather than the browser's unrelated
+  // load-event timing; wait for its actual metadata and check the same data.
+  await p.goto(base+'update-diagnose.html',{waitUntil:'domcontentloaded',timeout:45000});
+  await p.waitForFunction(()=>document.getElementById('version')?.textContent.includes('offline bereit')&&document.getElementById('quota')?.textContent.includes('MiB'));
+  assert.deepEqual(await snapshot(),saved);
+  require('node:fs').mkdirSync('/tmp/migration-screens',{recursive:true});
+  await p.screenshot({path:'/tmp/migration-screens/diagnostics.png'});
+
   assert.match(await p.locator('#quota').innerText(),/MiB/);
   await c.setOffline(true);
   for(const id of ['anna','ben']){

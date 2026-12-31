@@ -133,7 +133,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.equal(await done(),1);
   assert.equal(await page.evaluate(()=>game.points[0]),1);
   for(let i=1;i<4;i++){await card(await index(true)).click();await advance();}
-  assert.equal(await phase(),'finish');
+  assert.equal(await phase(),'finish');await page.screenshot({path:'/tmp/begleiter-layout/audit-finish.png',fullPage:true});
   assert.equal(await page.evaluate(()=>game.points[0]),4);
   const finished=await page.evaluate(()=>checkpoint());
   await page.waitForTimeout(1700);
@@ -142,6 +142,8 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   await begin('open','verbs','partner',2);
   const bad=await index(false);await card(bad).click();await retry();
   assert.equal(await phase(),'handover');
+  require('node:fs').mkdirSync('/tmp/issue88',{recursive:true});
+  await page.screenshot({path:'/tmp/issue88/begleiter-handoff.png',fullPage:true});
   assert.equal(await page.evaluate(()=>game.player),1);
   await page.locator('#take-turn').click();
   await card(await index(true)).click();await advance();
@@ -153,8 +155,10 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   const badReduced=await index(false);await card(badReduced).click();
   assert.equal(await card(badReduced).evaluate(e=>getComputedStyle(e).animationName),'none');
   assert.equal(await phase(),'miss');
+  await page.screenshot({path:'/tmp/issue88/begleiter-wrong.png',fullPage:true});
   await retry();assert.equal(await phase(),'search');
   assert.deepEqual(errors,[]);
   console.log('PASS persistent reading confirmation in',checks,'offline combinations; retries, solution, resume, finish, two-player and reduced motion.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

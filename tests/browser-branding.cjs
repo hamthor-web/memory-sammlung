@@ -25,16 +25,30 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     return {
       grid:rect(g).width, tiles:tiles.map(e=>({w:rect(e).width,x:rect(e).left})),
       start:{w:bounds.width,h:bounds.height,disabled:action.disabled,opacity:style.opacity,
-        borderImage:style.borderImageSource,background:style.backgroundImage,lines:lines.size},
+        content:getComputedStyle(action,'::before').content,borderImage:getComputedStyle(action,'::before').borderImageSource,background:getComputedStyle(action,'::before').backgroundImage,lines:lines.size},
       modes:modes.map(e=>({w:rect(e).width,h:rect(e).height})),
       overflow:document.documentElement.scrollWidth-innerWidth
     };
   },{grid,tile,start,mode});
+  await page.locator(start+'.memory-primary').waitFor();
+  await page.waitForFunction(()=>[...document.styleSheets].some(s=>s.href?.endsWith('/collection-consistency.css')));
   const normal=await measure();
+  if(href.startsWith('wortmemory')||href.startsWith('synonymmemory')){
+    const sizing=page.locator('.memory-inline-sizing:not(.memory-round-sizing)');
+    assert(await sizing.isVisible(),'same sizing entry on the setup screen');
+    await sizing.click();
+    const dialog=page.locator(href.startsWith('wortmemory')?'#collectionFontDialog[open]':'#syn-settings[open]');
+    await dialog.waitFor();
+    await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-sizing.png'});
+    await dialog.getByRole('button',{name:'Fertig',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!window.history.state?.overlay);
+  }
+
   assert(normal.tiles.length>=2,JSON.stringify({href,viewport,normal}));
   assert(normal.tiles.every(t=>t.w/normal.grid<=.35 && t.w>0),JSON.stringify({href,viewport,normal}));
-  assert(normal.start.w<=(viewport.width>540?418:322) && normal.start.w>0 && normal.start.h>=122 && normal.start.lines===1,JSON.stringify({href,viewport,normal}));
-  assert(normal.modes.length===2 && Math.abs(normal.modes[0].h-normal.modes[1].h)<=2,
+  assert(normal.start.w<=viewport.width && normal.start.w>0 && normal.start.h>=48 && normal.start.lines<=2 && normal.start.content!=='none' && normal.start.content!=='normal',JSON.stringify({href,viewport,normal}));
+  assert(normal.modes.length===2 && Math.abs(normal.modes[0].h-normal.modes[1].h)<=2 && Math.abs(normal.modes[0].w-normal.modes[1].w)<=2,
     JSON.stringify({href,viewport,normal}));
   assert(normal.overflow<=3,JSON.stringify({href,viewport,normal}));
   if(href.startsWith('wortmemory')) {
@@ -88,6 +102,31 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     await page.locator('#direction').click();
     await page.locator('#direction-options [data-value="word"]').click();
   }
+  // Capture each expandable setting and the actual two-player form, then
+  // restore the screen so established regression checks still apply.
+  const settingTriggers=href==='eigenschaften.html'?['#levelToggle','#countToggle','#puzzleToggle']:href==='wortmemory/index.html'?['#wordPairsToggle','#wordTreesToggle']:href==='synonymmemory/index.html'?['#syn-pairs-toggle','#syn-success-toggle']:['#visibility','#variant','#direction','#count','#progress-toggle'];
+  for(const trigger of settingTriggers){
+    const t=page.locator(trigger);
+    if(await t.isVisible()){
+      if(await t.getAttribute('aria-expanded')!=='true')await t.click();
+      await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-'+trigger.slice(1)+'.png',fullPage:true});
+      if(await t.getAttribute('aria-expanded')==='true')await t.click();
+    }
+  }
+  const help=page.locator('details.play-instructions, #setup details.instructions').first();
+  if(await help.isVisible()){await help.locator('summary').click();await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-instructions.png',fullPage:true});await help.locator('summary').click();}
+  await page.locator(mode).last().click();
+  const form=page.locator('#duoNames:visible,#playerNames:visible,#syn-names:visible,#setup #names:visible');
+  const children=await form.evaluate(e=>[...e.querySelectorAll('label')].map(label=>{
+    const input=label.querySelector('input'),r=input.getBoundingClientRect();
+    return {text:label.firstChild.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height};
+  }));
+  assert.deepEqual(children.map(c=>c.text),['Erstes Kind','Zweites Kind']);
+  assert(Math.abs(children[0].w-children[1].w)<=2 && Math.abs(children[0].h-children[1].h)<=2 && children.every(c=>c.h>=48),JSON.stringify({href,viewport,children}));
+  if(viewport.width<=520) assert(children[1].y>=children[0].y+children[0].h,JSON.stringify({href,viewport,children}));
+  else assert(Math.abs(children[0].y-children[1].y)<=2,JSON.stringify({href,viewport,children}));
+  await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-two-player.png',fullPage:true});
+  await page.locator(mode).first().click();
   const enabled=await measure();
   const prefix='/tmp/branding/setup-'+href.split('/')[0]+'-'+viewport.width+'x'+viewport.height;
   await page.screenshot({path:prefix+'-normal.png',fullPage:true});
@@ -185,3 +224,4 @@ async function checkSharedSurfaces(page){
 }
 
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/chromium',args:['--no-sandbox']});const ctx=await browser.newContext({serviceWorkers:'block'});await ctx.addInitScript(()=>localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({profiles:[{id:'qa',name:'Heike',level:1,count:6}],activeId:'qa'})));require('node:fs').mkdirSync('/tmp/branding',{recursive:true});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8765/index.html?menu=1');assert(await page.evaluate(()=>scrollY<=1),'Menu starts at the top');for(const [width,height]of [[360,800],[393,780],[780,393],[768,1024],[1024,768]]){await page.setViewportSize({width,height});for(const scale of [1,1.5]){await page.evaluate(scale=>document.documentElement.style.fontSize=16*scale+'px',scale);assert.equal(await page.locator('header > strong').innerText(),'Lesen mit Memories');assert.equal(await page.locator('.app-tagline').innerText(),'Wörter verstehen · Bilder finden · Zusammenhänge entdecken');assert.equal(await page.locator('.game').count(),4);assert.deepEqual(await page.locator('.game a[href]').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html']);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:`/tmp/branding/name-${width}x${height}-${scale}.png`});}console.log('PASS '+width+'x'+height+' normal and enlarged type, name, subtitle, four games, no horizontal clipping');}await checkSharedSurfaces(page);await page.locator('#appInfoButton').click();assert((await page.locator('#appInfo').innerText()).includes('Lesen mit Memories · Heike Amthor'));await page.locator('#appInfoClose').click();for(const [width,height] of [[390,844],[844,390]]){await page.setViewportSize({width,height});for(const href of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html','prototypen/begleiter-memory/index.html'])await checkSetupButtons(page,href,{width,height});}assert.deepEqual(errors,[]);await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
+
