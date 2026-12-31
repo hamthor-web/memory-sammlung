@@ -3,7 +3,8 @@
   "appName": "Lesen mit Memories",
   "webDir": "dist",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "appStartPath": "/native-start-v18.html"
   },
   "android": {
     "allowMixedContent": false,

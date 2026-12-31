@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesen mit Memories</title>
+<style>body{font-family:system-ui,sans-serif;background:#f9f6ec;color:#193e35;margin:0;padding:24px;min-height:80vh;display:grid;place-items:center}main{max-width:28rem}button{font:inherit;padding:12px 20px}</style>
+</head><body><main><h1>Lesen mit Memories</h1><p id="status" role="status">Die installierte Spielversion wird vorbereitet …</p><button id="retry" hidden>Erneut versuchen</button></main>
+<script>
+'use strict';
+const expected=__NATIVE_EXPECTED__;
+const cleanURL=new URL(location.pathname,location.origin);
+const status=document.getElementById('status'),retry=document.getElementById('retry');
+retry.addEventListener('click',()=>location.replace(cleanURL.href));
+let stopped=false;
+function fail(error){
+ stopped=true;
+ status.textContent='Die installierte Spielversion konnte nicht sicher geöffnet werden. Deine Spielstände bleiben erhalten. Bitte versuche es erneut.';
+ retry.hidden=false;console.error('Android resource startup:',error);
+}
+async function start(){
+ if(location.origin!=='https://localhost')throw Error('wrong native origin');
+ // The Android app uses embedded resources, never a service worker. Unregister
+ // only registrations of this app origin. No deletion of CacheStorage or WebStorage.
+ if('serviceWorker' in navigator){
+  const workers=navigator.serviceWorker;
+  const registrations=(await workers.getRegistrations()).filter(r=>new URL(r.scope).origin===location.origin);
+  await Promise.all(registrations.map(r=>r.unregister()));
+  if(workers.controller||registrations.length){
+   // A controlling worker can finish its current client even after unregister.
+   // Leave that document and check again before loading any actual game scripts.
+   const pass=Number(new URL(location.href).searchParams.get('pass')||'0');
+   if(pass>=3)throw Error('old service worker still controlling');
+   cleanURL.searchParams.set('pass',String(pass+1));
+   if(!stopped)location.replace(cleanURL.href);return;
+  }
+ }
+ // Validate actual startup / affected visual files from the packaged asset server.
+ // This is intentionally a small list, not a second copy of the full offline package.
+ const results=await Promise.all(Object.entries(expected.files).map(async ([path,hash])=>{
+  const url=new URL(path,location.origin);url.searchParams.set('native',expected.version);
+  const response=await fetch(url.href,{cache:'no-store'});
+  if(!response.ok)throw Error(path+' unavailable');
+  const bytes=await response.arrayBuffer();
+  const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(actual!==hash)throw Error(path+' mismatch');
+  return path;
+ }));
+ if(results.length!==Object.keys(expected.files).length)throw Error('incomplete verification');
+ if(stopped)return;
+ sessionStorage.setItem('memory-native-assets-verified',expected.version);
+ location.replace('/index.html');
+}
+const timer=setTimeout(()=>fail(Error('verification timeout')),20000);
+start().catch(fail).finally(()=>clearTimeout(timer));
+</script></body></html>
