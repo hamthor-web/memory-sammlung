@@ -1,0 +1,23 @@
+/* Only Android packaging. The ordinary dist/ and web service worker remain byte-identical. */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const config=JSON.parse(fs.readFileSync(path.join(root,'capacitor.config.json'),'utf8'));
+const version=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
+const gradle=fs.readFileSync(path.join(root,'android/app/build.gradle'),'utf8');
+const code=gradle.match(/\bversionCode (\d+)/)[1];
+assert(gradle.includes('versionName "'+version+'"'));
+const start='/native-start-v'+code+'.html';
+assert.equal(config.server.appStartPath,start,'Android bootstrap path must advance with versionCode');
+const assets=path.join(root,'android/app/src/main/assets');
+const embedded=JSON.parse(fs.readFileSync(path.join(assets,'capacitor.config.json'),'utf8'));
+assert.equal(embedded.server.appStartPath,start);
+const dist=path.join(root,'dist'),publicDir=path.join(assets,'public');
+const fingerprint=fs.readFileSync(path.join(dist,'sw.js'),'utf8').match(/^const VERSION='([^']+)';$/m)[1];
+const paths=['index.html','native-shell.js','collection-session.js','collection-consistency.css','synonymmemory/app.js','synonymmemory/style.css','offline-files.js'];
+const files=Object.fromEntries(paths.map(f=>['/'+f,crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('hex')]));
+const expected={version:version+'-'+fingerprint,files};
+const template=fs.readFileSync(path.join(root,'android/native-start-template.html'),'utf8');
+assert.equal(template.split('__NATIVE_EXPECTED__').length,2);
+assert(!fs.existsSync(path.join(dist,start.slice(1))),'Never add native bootstrap to web dist');
+fs.writeFileSync(path.join(publicDir,start.slice(1)),template.replace('__NATIVE_EXPECTED__',JSON.stringify(expected)));
+console.log('Android-only startup guard:',expected.version,start,paths.length,'verified file hashes');

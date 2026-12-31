@@ -1,11 +1,11 @@
 {
   "name": "memory-lesespiele",
-  "version": "0.2.15",
+  "version": "0.2.16",
   "private": true,
-  "description": "memoriesammlung – lokale Lernspiele von Heike Amthor",
+  "description": "memoriesammlung \u2013 lokale Lernspiele von Heike Amthor",
   "scripts": {
     "build": "node scripts/build-production.cjs",
-    "android:sync": "npm run build && cap sync android",
+    "android:sync": "npm run build && cap sync android && node scripts/prepare-android-bootstrap.cjs",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
     "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease"
   },

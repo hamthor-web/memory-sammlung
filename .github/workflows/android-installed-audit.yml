@@ -1,4 +1,4 @@
-name: Targeted installed Android audit (issue 94)
+name: Supplemental clean-screen Android audit (issue 94)
 on:
   push:
     branches: [qa/94-installed-android]
@@ -33,15 +33,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: memoriesammlung-android-test
-          run-id: 52975825574
+          run-id: 52981045002
           github-token: ${{ github.token }}
           path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          run-id: 52968876601
+          github-token: ${{ github.token }}
+          path: intermediate
       - name: Build instrumentation only, verify exact signed APKs
         env:
           TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
         run: |
-          echo 'd9b649aff1bfd367cad66d113d7d8f2038511bfdc5dc1ff49e636efab283256f  current/outputs/apk/debug/app-debug.apk' | sha256sum -c
-          for pkg in legacy current; do
+          echo 'd997e9a04df647ceba75b09c6752a65bc2f6642894bd991560c6b387c5e1a182  current/outputs/apk/debug/app-debug.apk' | sha256sum -c
+          echo 'b853b0da29a4f025ffce7ecaec9b39d32df0547af35e05a2ac6e83e0d80c7972  intermediate/outputs/apk/debug/app-debug.apk' | sha256sum -c
+          for pkg in legacy intermediate current; do
             ACTUAL=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$pkg/outputs/apk/debug/app-debug.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
             test "$ACTUAL" = "$(cat android/test-signing-certificate.sha256)"
           done
@@ -51,7 +58,7 @@ jobs:
           export MEMORY_TEST_KEYSTORE="$RUNNER_TEMP/memory-test.jks"
           npm ci
           npm run android:sync
-          (cd android && ./gradlew --no-daemon :app:assembleDebugAndroidTest)
+          (cd android && ./gradlew --no-daemon assembleDebugAndroidTest)
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
