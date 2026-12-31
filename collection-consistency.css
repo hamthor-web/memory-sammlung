@@ -532,8 +532,15 @@ body#memory-consistency #cardPreview #previewClose{margin:0 auto!important}
  body#memory-consistency #cardPreview #previewTitle{grid-column:2;grid-row:1}
  body#memory-consistency #cardPreview #previewDescription{grid-column:2;grid-row:2}
 }
-/* Keep the return path visible while the original puzzle tabletop retains
-   its vertical scroll and independent horizontal image zoom. */
-body#memory-consistency #puzzleImageDialog #puzzleImageClose{
- position:sticky!important;bottom:0;z-index:2;margin:8px auto 0!important;
+/* A separate footer keeps the return path visible without covering even
+   a loose puzzle piece. Only the original tabletop/content area scrolls. */
+body#memory-consistency #puzzleImageDialog[open]{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;
+ max-height:calc(100dvh - 20px);overflow:hidden;box-sizing:border-box;
 }
+body#memory-consistency #puzzleImageDialog #puzzleImageTitle{margin:.25em 0;overflow-wrap:anywhere}
+body#memory-consistency #puzzleImageDialog #puzzleImageMount{
+ width:min(100%,720px);max-width:100%;margin:0 auto;min-width:0;
+ min-height:0;overflow:auto;overscroll-behavior:contain;
+}
+body#memory-consistency #puzzleImageDialog #puzzleImageClose{margin:0 auto!important}
