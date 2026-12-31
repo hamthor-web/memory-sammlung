@@ -649,10 +649,19 @@
    const viewport=window.visualViewport;
    const top=viewport?.offsetTop||0,height=viewport?.height||window.innerHeight;
    const bottom=top+height,rect=board.getBoundingClientRect();
-   const visibleTop=Math.max(top,rect.top),visibleBottom=Math.min(bottom,rect.bottom);
-   const midpoint=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2:top+height/2;
-   const half=Math.min(confirmation.offsetHeight/2+8,height/2);
-   confirmation.style.setProperty('--confirmation-center',Math.max(top+half,Math.min(bottom-half,midpoint))+'px');
+   // A reading confirmation belongs over the board, never over the profile
+   // switch or the navigation when the child scrolls up to leave the round.
+   let contentTop=top;
+   for(const chrome of document.querySelectorAll('.collection-profile,.begleiter-navigation')){
+    const bounds=chrome.getBoundingClientRect();
+    if(bounds.height>0&&bounds.bottom>top&&bounds.top<bottom)contentTop=Math.max(contentTop,bounds.bottom);
+   }
+   const available=Math.max(1,bottom-contentTop-16);
+   confirmation.style.setProperty('--confirmation-room',available+'px');
+   const visibleTop=Math.max(contentTop,rect.top),visibleBottom=Math.min(bottom,rect.bottom);
+   const midpoint=visibleBottom>visibleTop?(visibleTop+visibleBottom)/2:(contentTop+bottom)/2;
+   const half=Math.min(confirmation.offsetHeight/2+8,(bottom-contentTop)/2);
+   confirmation.style.setProperty('--confirmation-center',Math.max(contentTop+half,Math.min(bottom-half,midpoint))+'px');
   }
   function showConfirmation(show){
    if(show){

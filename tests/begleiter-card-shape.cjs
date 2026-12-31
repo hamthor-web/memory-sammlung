@@ -120,9 +120,22 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
         assert.deepEqual(await cards(),before);
         openChecks++;
       }
+      // A pending reading confirmation must leave the visible navigation
+      // reachable even after scrolling back up, including Aa 200%.
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.waitForFunction(()=>{
+        const back=document.querySelector('#back'),r=back.getBoundingClientRect();
+        return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#back')===back;
+      });
+      const hitTargets=await page.evaluate(()=>[...document.querySelectorAll('.collection-profile a,.collection-profile button,.begleiter-navigation a,.begleiter-navigation button')].filter(el=>el.getClientRects().length).map(el=>{
+       const r=el.getBoundingClientRect();return {text:el.textContent,reachable:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+      }));
+      assert(hitTargets.every(t=>t.reachable),JSON.stringify({viewport,hitTargets}));
+      await page.screenshot({path:'/tmp/begleiter-layout/audit-feedback-navigation-'+viewport.width+'.png'});
       await page.locator('#back').click();
     }
     console.log('PASS open four-card rounds, both directions, all variants:',openChecks);
     console.log('PASS square memory cards, parchment, labels and stable positions:',checks);
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

@@ -330,3 +330,22 @@ body#memory-consistency.begleiter-layout #game #round-actions:not([hidden]){
 body#memory-consistency.begleiter-layout #game .round-info{
  width:min(100%,42rem);margin-inline:auto;
 }
+
+/* Fixed reading feedback cannot cover reachable navigation. Its available
+   height is calculated against the current visual viewport by the existing
+   placement handler, including when a child scrolls up during the feedback. */
+body#memory-consistency.begleiter-layout #begleiter-confirmation{
+ max-height:min(calc(100dvh - 16px),var(--confirmation-room,100dvh));
+}
+@media(max-width:420px){
+ body#memory-consistency #collectionProfile{
+  grid-template-columns:minmax(0,1fr) auto auto;
+  row-gap:3px;padding-block:4px;
+ }
+ body#memory-consistency #collectionProfile>span{
+  line-height:1.15;font-size:1rem;
+ }
+ body#memory-consistency #collectionProfile>:is(a,.collection-font-button){
+  margin:0;min-height:48px;box-sizing:border-box;
+ }
+}
