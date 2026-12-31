@@ -51,7 +51,7 @@ jobs:
           export MEMORY_TEST_KEYSTORE="$RUNNER_TEMP/memory-test.jks"
           npm ci
           npm run android:sync
-          (cd android && ./gradlew --no-daemon assembleDebugAndroidTest)
+          (cd android && ./gradlew --no-daemon :app:assembleDebugAndroidTest)
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
