@@ -373,3 +373,51 @@ body#memory-consistency :is(#duoNames,#playerNames,#syn-names,#setup #names)>lab
   grid-template-columns:minmax(0,1fr)!important;
  }
 }
+
+/* Lesen und Vergleichen: bei kurzem Querformat bleibt die Abschlussaktion
+   dauerhaft sichtbar. Nur die eigentlichen Lese-/Vergleichsinhalte dürfen bei
+   sehr großer gewählter Schrift scrollen. Keine Verkleinerung der Leseschrift. */
+body#memory-consistency #successReading .success-reading-description{display:contents}
+body#memory-consistency #successReading #successReadTitle{order:1}
+body#memory-consistency #successReading #successReadImage{order:2}
+body#memory-consistency #successReading #successReadHint{order:3}
+body#memory-consistency #successReading #successReadNext{order:4}
+@media(orientation:landscape) and (max-height:520px){
+ body#memory-consistency #successReading .success-reading-content{
+  box-sizing:border-box;height:calc(100dvh - 28px);max-height:calc(100dvh - 28px);
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;gap:8px 12px;padding:8px;align-items:stretch;
+ }
+ body#memory-consistency #successReading .success-reading-description{
+  display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;
+  grid-column:2;grid-row:1;overflow:auto;overscroll-behavior:contain;
+ }
+ body#memory-consistency #successReading #successReadImage{
+  grid-column:1;grid-row:1/3;min-height:0;max-height:calc(100dvh - 52px);
+  width:min(100%,calc((100dvh - 52px) * 4 / 3));height:auto;
+  align-self:center;justify-self:center;object-fit:contain;
+ }
+ body#memory-consistency #successReading #successReadNext.memory-primary{
+  grid-column:2;grid-row:2;margin:0 auto!important;min-height:max(48px,calc(2.6rem * var(--read-scale)))!important;
+  padding-block:.42em!important;
+ }
+ body#memory-consistency #synonym-demo #syn-modal[open]:has(#syn-reveal:not([hidden])){
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+  height:min(100%,calc(100dvh - 20px));overflow:hidden;padding:8px 12px;gap:8px;
+ }
+ body#memory-consistency #synonym-demo #syn-modal:has(#syn-reveal:not([hidden]))>h2{
+  margin:0;
+ }
+ body#memory-consistency #synonym-demo #syn-reveal:not([hidden]){
+  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-height:0;
+ }
+ body#memory-consistency #synonym-demo #syn-reveal #syn-images{
+  overflow:auto;overscroll-behavior:contain;min-height:0;align-content:start;
+  width:100%;max-width:min(100%,max(300px,calc((100dvh - 165px) * 2)));
+  margin-block:0;grid-auto-rows:max-content;
+ }
+ body#memory-consistency #synonym-demo #syn-reveal #syn-next.memory-primary{
+  margin:0 auto!important;min-height:max(48px,calc(2.6rem * var(--fontzoom)))!important;
+  padding-block:.42em!important;
+ }
+}

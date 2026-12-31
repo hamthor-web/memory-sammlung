@@ -131,6 +131,12 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     },zoom===100);
     assert.deepEqual(all.bad,[],'all original images and words use the same layout');
     assert.equal(all.labels,all.expected,'all original words must be exercised');
+    if(width>height && height<=520){
+     assert(await page.locator('#syn-next').evaluate(b=>{
+      const r=b.getBoundingClientRect(),d=b.closest('dialog'),dr=d.getBoundingClientRect(),hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+      return r.top>=dr.top-1&&r.bottom<=dr.bottom+1&&r.top>=0&&r.bottom<=innerHeight+1&&b.contains(hit)&&d.scrollTop<=1;
+     }),'Weiter must be visible and tappable without dialog scrolling '+width+' '+zoom);
+    }
     await page.locator('#syn-next').click();
     await page.locator('#collectionDialog').getByRole('button',{name:'Ich bin bereit',exact:true}).click();
     assert.match(await page.locator('#syn-turn').innerText(),/Ben/);
@@ -141,3 +147,4 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
   await context.close();
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

@@ -87,9 +87,11 @@
 <footer><span id="offlineStatus" hidden></span><span id="profileStorageNote" role="status"></span></footer></main>
 <dialog id="successReading" class="success-reading" aria-labelledby="successReadTitle" aria-describedby="successReadHint">
   <div class="success-reading-content">
-    <h2 id="successReadTitle" tabindex="-1" autofocus>Richtig gefunden!</h2>
+    <div class="success-reading-description">
+      <h2 id="successReadTitle" tabindex="-1" autofocus>Richtig gefunden!</h2>
+      <p id="successReadHint">Lies den Text. Tippe dann auf Weiter.</p>
+    </div>
     <img id="successReadImage" alt="">
-    <p id="successReadHint">Lies den Text. Tippe dann auf Weiter.</p>
     <button id="successReadNext" class="banner-button banner-blue" type="button"><span class="banner-label">Weiter</span></button>
   </div>
 </dialog>
