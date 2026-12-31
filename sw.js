@@ -1,6 +1,6 @@
 /* Generated manifest: every game is installed before offline readiness is announced. */
 // Generated release fingerprint. Keep this line in sync with the offline manifest.
-const VERSION='v76-f03308cd5d8e9ece';
+const VERSION='v76-4283e1b78bc252a4';
 importScripts('offline-files.js?v='+VERSION);
 if(self.OFFLINE_VERSION!==VERSION)throw new Error('Das Offline-Manifest passt nicht zur App-Version.');
 const PREFIX='fuehlmemory:'+self.registration.scope+':';
