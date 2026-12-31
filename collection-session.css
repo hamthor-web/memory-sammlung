@@ -66,6 +66,7 @@ dialog.collection-dialog button,dialog.collection-dialog select{box-sizing:borde
  border:solid currentColor;border-width:0 2px 2px 0;
  transform:translateY(-.1em) rotate(45deg);z-index:auto
 }
+.begleiter-layout #setup .begleiter-tile>button:disabled::after {content:none}
 .begleiter-layout #setup .begleiter-tile>button[aria-expanded=true]::after {transform:translateY(.1em) rotate(225deg)}
 .begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true]) {border-color:#116e62;background:#d6f3e8}
 .begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true])>button {background:#d6f3e8}

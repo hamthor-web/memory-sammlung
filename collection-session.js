@@ -186,6 +186,8 @@
    .replace("  $('zaehler').textContent = stufe + ' von ' + anzahl + ' Tieren';","  $('zaehler').textContent = stufe + ' von ' + anzahl + ' Tieren';\n  $('replay-hint').hidden = stufe === 0;")
    .replace("'Tippe auf ein Tier und höre sein Instrument.'","''");
  }
+ function begleiterTogether(){return setup.mode===2;}
+ function forceBegleiterMemory(){if(begleiterTogether())setup.visibility='memory';}
  function alignBegleiter(){
   const homeLink=document.getElementById('collection-home'),setup=document.getElementById('setup');
   if(!homeLink||!setup)return;
@@ -198,8 +200,21 @@
    if(option.getAttribute('aria-pressed')==='true')source.textContent=option.textContent;
   }
   for(const paragraph of setup.querySelectorAll('.instructions p')){
-   paragraph.textContent=paragraph.textContent.replace('„Offene Karten“','„Mit offenen Karten spielen“').replace('„Karten merken“','„Karten verdeckt spielen“');
+   paragraph.textContent=paragraph.textContent.replace('Bei „Offene Karten“','Nur allein: Bei „Offene Karten“').replace('„Offene Karten“','„Mit offenen Karten spielen“').replace('„Karten merken“','„Karten verdeckt spielen“').replace('Zu zweit darfst du','Zu zweit spielt ihr immer mit verdeckten Karten. Merkt euch die Karten gemeinsam. Du darfst');
   }
+  // The multiplayer rule is enforced in the menu AND when starting a round.
+  // Leave the selected field size and all stored progress untouched.
+  const openOption=visibilityOptions.querySelector('[data-value="open"]');
+  const originalRenderSetup=renderSetup;
+  renderSetup=function(){
+   const together=begleiterTogether();
+   if(together)forceBegleiterMemory();
+   source.disabled=together;
+   openOption.disabled=together;
+   openOption.hidden=together;
+   if(together)setDropdown(source,false);
+   originalRenderSetup();
+  };
   const paper=getComputedStyle(source,'::before').backgroundImage;
   const figures=getComputedStyle(source,'::after').backgroundImage;
   document.body.classList.add('begleiter-layout');
@@ -266,7 +281,7 @@
    progress.textContent=pictures[id].title;
    if(preview.src!==src)preview.src=src;
   };
-  renderPictureOptions();
+  renderSetup();
   // Only the standalone gallery already has the title in its parent header.
   // Provide the reading font before the document is painted, without touching
   // any audio, progress or embedded reward-frame logic.
@@ -452,7 +467,7 @@
    else originalPrepare();
   };
   const originalStart=startRound;
-  startRound=function(){originalStart();if(game&&game.phase!=='finish'){game.perfect=true;saveRound();}};
+  startRound=function(){forceBegleiterMemory();originalStart();if(game&&game.phase!=='finish'){game.perfect=true;saveRound();}};
   // Do not infer a perfect round from an old save without an error history.
 
   const originalOpenPicture=openPicture;
@@ -704,6 +719,15 @@
   }
   const originalRender=renderGame;
   renderGame=function(){
+   // An interrupted round from an earlier version may have permanently
+   // open cards. Convert visibility only, before drawing the board. Preserve
+   // the exact card order, prompt, score, turn, pending feedback and reward
+   // state; never discard or restart the child's round.
+   if(game.mode===2&&game.visibility!=='memory'){
+    game.visibility='memory';
+    setup.visibility='memory';
+    saveRound();
+   }
    originalRender();
    document.getElementById('part-hint').hidden=true;
    showConfirmation(game.phase==='hit');

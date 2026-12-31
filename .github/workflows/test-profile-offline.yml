@@ -62,6 +62,8 @@ jobs:
         run: node tests/begleiter-card-shape.cjs
       - name: Check selected Begleiter picture and navigation offline
         run: node tests/begleiter-preview-navigation.cjs
+      - name: Check fair two-player Begleiter and legacy round recovery offline
+        run: node tests/begleiter-two-player.cjs
       - name: Check Begleiter automatic feedback, errors and round recovery offline
         run: node tests/begleiter-feedback.cjs
       - name: Check all ten new orchestra recordings and enlarged descriptions offline

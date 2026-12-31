@@ -176,4 +176,45 @@ public class InstalledUpgradeTest {
             }
         }
     }
+    @Test public void prepareBegleiterOpen96() throws Exception {
+        try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
+            gotoPage(a,"/index.html?menu=1");
+            js(a,"localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'qa96',profiles:[{id:'qa96',name:'Anna',level:1,count:6},{id:'qa96b',name:'Zweitprofil',level:1,count:6}]}))");
+            gotoPage(a,"/prototypen/begleiter-memory/index.html");
+            waitFor(a,"document.body.classList.contains('begleiter-layout')");
+            click(a,"[data-mode='2']");click(a,"#visibility");click(a,"#visibility-options [data-value='open']");
+            click(a,"#start");
+            waitFor(a,"game.mode===2 && game.visibility==='open' && game.phase==='search'");
+            js(a,"chooseCard(game.cards.findIndex(c=>matches(game.query,c,game.direction)))");
+            waitFor(a,"game.phase==='hit'");click(a,"#next");
+            waitFor(a,"game.points[0]===1 && game.cards.filter(c=>c.done).length===1");
+            js(a,"(()=>{const s=checkpoint();s.completed={maschine:['qa96-prior-part']};s.units={maschine:6};s.selectedCount=8;CollectionSession.save(gameKey,s);MemoryProgress.createStore(localStorage).awardStar('qa96b','eigenschaften','qa96-star',a=>a[0]);CollectionSession.flush();localStorage.setItem('qa96-before',JSON.stringify(checkpoint()));localStorage.setItem('qa96-other',localStorage.getItem('memory-progress-v1:qa96b'));localStorage.setItem('qa96-profiles',localStorage.getItem('fuehlmemory-profiles-v1'))})()");
+            waitFor(a,"JSON.parse(localStorage.getItem('qa96-other')).stars.eigenschaften.length===1");
+            screenshot(a,"legacy-begleiter-open");
+        }
+    }
+
+    @Test public void verifyBegleiter96() throws Exception {
+        try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
+            waitFor(a,"location.pathname==='/index.html' && !!window.CollectionNative && !!window.CollectionSession && sessionStorage.getItem('memory-native-assets-verified')?.startsWith('0.2.17-') && !navigator.serviceWorker.controller");
+            assertEquals("true",js(a,"localStorage.getItem('fuehlmemory-profiles-v1')===localStorage.getItem('qa96-profiles') && localStorage.getItem('memory-progress-v1:qa96b')===localStorage.getItem('qa96-other')"));
+            gotoPage(a,"/prototypen/begleiter-memory/index.html");
+            waitFor(a,"document.body.classList.contains('begleiter-layout') && !document.querySelector('#resume').hidden");
+            assertEquals("true",js(a,"JSON.stringify(checkpoint())===localStorage.getItem('qa96-before')"));
+            click(a,"#resume");
+            waitFor(a,"game.visibility==='memory' && game.points[0]===1 && document.querySelectorAll('#board [data-state=covered]').length===3");
+            assertEquals("true",js(a,"(()=>{const old=JSON.parse(localStorage.getItem('qa96-before'));old.round.visibility='memory';return JSON.stringify(checkpoint())===JSON.stringify(old)})()"));
+            bothOrientations(a,"begleiter-96-resumed","#board");
+            click(a,"#back");click(a,"[data-mode='1']");click(a,"#visibility");click(a,"#visibility-options [data-value='open']");
+            click(a,"[data-mode='2']");
+            waitFor(a,"document.querySelector('#visibility').disabled && setup.visibility==='memory' && document.querySelector('#visibility-options [data-value=open]').hidden");
+            screenshot(a,"updated-begleiter-96-menu");
+            click(a,"#start");click(a,"#replace-round");
+            waitFor(a,"game.mode===2 && game.phase==='study' && game.visibility==='memory'");
+            click(a,"#ready");
+            waitFor(a,"game.phase==='search' && document.querySelectorAll('#board [data-state=covered]').length===game.cards.length");
+            assertEquals("true",js(a,"checkpoint().completed.maschine.includes('qa96-prior-part') && localStorage.getItem('memory-progress-v1:qa96b')===localStorage.getItem('qa96-other')"));
+            bothOrientations(a,"begleiter-96-new","#board");
+        }
+    }
 }
