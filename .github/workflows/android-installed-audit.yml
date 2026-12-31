@@ -1,0 +1,73 @@
+name: Targeted installed Android audit (issue 94)
+on:
+  push:
+    branches: [qa/94-installed-android]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  installed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '13114758'
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          run-id: 52960599211
+          github-token: ${{ github.token }}
+          path: legacy
+      - uses: actions/download-artifact@v4
+        with:
+          name: memoriesammlung-android-test
+          run-id: 52975825574
+          github-token: ${{ github.token }}
+          path: current
+      - name: Build instrumentation only, verify exact signed APKs
+        env:
+          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          echo 'd9b649aff1bfd367cad66d113d7d8f2038511bfdc5dc1ff49e636efab283256f  current/outputs/apk/debug/app-debug.apk' | sha256sum -c
+          for pkg in legacy current; do
+            ACTUAL=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$pkg/outputs/apk/debug/app-debug.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            test "$ACTUAL" = "$(cat android/test-signing-certificate.sha256)"
+          done
+          test -n "$TEST_KEYSTORE"
+          printf '%s' "$TEST_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/memory-test.jks"
+          chmod 600 "$RUNNER_TEMP/memory-test.jks"
+          export MEMORY_TEST_KEYSTORE="$RUNNER_TEMP/memory-test.jks"
+          npm ci
+          npm run android:sync
+          (cd android && ./gradlew --no-daemon assembleDebugAndroidTest)
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/audit-installed-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-android-audit
+          path: android-audit/
+          if-no-files-found: warn
