@@ -45,11 +45,15 @@ public class Offline101Test {
         waitFor(a, "!!document.querySelector("+q+")");
         js(a, "document.querySelector("+q+").click()");
     }
+    private void evidence(String line) throws Exception {
+        File file=new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getFilesDir(),"star101-media.txt");
+        try(FileOutputStream out=new FileOutputStream(file,true)){out.write((line+"\n").getBytes("UTF-8"));}
+    }
     private void screenshot(ActivityScenario<MainActivity> a, String name) throws Exception {
         SystemClock.sleep(600);
         Bitmap bmp = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
         File file = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getFilesDir(),name+".png");
-        try (FileOutputStream stream = new FileOutputStream(file)) { assertTrue(bmp.compress(Bitmap.CompressFormat.PNG,101,stream)); }
+        try (FileOutputStream stream = new FileOutputStream(file)) { assertTrue(bmp.compress(Bitmap.CompressFormat.PNG,100,stream)); }
         bmp.recycle();
     }
     @Test public void prepareStars101() throws Exception {
@@ -99,7 +103,7 @@ public class Offline101Test {
             waitFor(a,"location.pathname==='/index.html' && !!window.CollectionNative && !!window.CollectionSession && sessionStorage.getItem('memory-native-assets-verified')==='0.2.18-v76-c45a93539bc06548' && !navigator.serviceWorker.controller");
             assertEquals("true",js(a,"localStorage.getItem('memory-progress-v1:qa101')===localStorage.getItem('qa101-progress') && localStorage.getItem('memory-progress-v1:qa101b')===localStorage.getItem('qa101-other') && localStorage.getItem('fuehlmemory-profiles-v1')===localStorage.getItem('qa101-profiles')"));
             assertEquals("true",js(a,"!!localStorage.getItem('qa101-other') && !!localStorage.getItem('qa101-profiles') && JSON.parse(localStorage.getItem('qa101-profiles')).profiles.length===2"));
-            System.out.println("Version 20 startup guard, both profiles and progress snapshots verified");
+            evidence("Version 20 startup guard, both profiles and progress snapshots verified");
             gotoPage(a,"/eigenschaften.html");
             waitFor(a,"CollectionSession.profile()?.id==='qa101' && CollectionSession.progress.loadStars('qa101','orchester').length===7");
             js(a,"(()=>{const host=document.createElement('div');host.id='qa101Reward';host.style.cssText='position:fixed;inset:8px;z-index:10100;background:white;overflow:auto';document.body.append(host);CollectionStar.show({host,world:'orchester'});})()");
@@ -111,7 +115,7 @@ public class Offline101Test {
                 waitFor(a,"!document.querySelector('#qa101Reward .star-celebration').hidden");
                 if("true".equals(js(a,"document.querySelector('#qa101Reward video').controls")))touchStarControl(a,"#qa101Reward video");
                 waitFor(a,"(()=>{const v=document.querySelector('#qa101Reward video');return v.currentTime>.15&&!v.muted&&!v.paused&&v.videoWidth>0&&v.src.endsWith('stern-"+i+".mp4')})()");
-                System.out.println("Star "+i+" actual offline WebView media: "+js(a,"(()=>{const v=document.querySelector('#qa101Reward video');return {src:v.src,time:v.currentTime,muted:v.muted,width:v.videoWidth,audioDecoded:v.webkitAudioDecodedByteCount??null}})()"));
+                evidence("Star "+i+" actual offline WebView media: "+js(a,"(()=>{const v=document.querySelector('#qa101Reward video');return {src:v.src,time:v.currentTime,muted:v.muted,width:v.videoWidth,audioDecoded:v.webkitAudioDecodedByteCount??null}})()"));
                 if(i==1||i==6)screenshot(a,"star101-"+i+"-portrait");
                 if(i==6){
                     a.onActivity(activity -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
@@ -126,7 +130,7 @@ public class Offline101Test {
             }
             assertEquals("true",js(a,"localStorage.getItem('memory-progress-v1:qa101')===localStorage.getItem('qa101-progress') && localStorage.getItem('memory-progress-v1:qa101b')===localStorage.getItem('qa101-other')"));
             assertEquals("true",js(a,"CollectionSession.progress.loadRound('qa101','synonymmemory').marker==='preserve-round-101'"));
-            System.out.println("All seven stars, other profile and round marker preserved after playback");
+            evidence("All seven stars, other profile and round marker preserved after playback");
             js(a,"CollectionStar.clear();document.getElementById('qa101Reward').remove()");
         }
     }

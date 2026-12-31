@@ -42,4 +42,6 @@ sleep 3
 adb shell dumpsys connectivity | grep -i 'Active default network' | tee android-audit-101/network.txt || true
 check_launcher
 run_test verifyStars101
+adb exec-out run-as "$pkg" cat files/star101-media.txt | tee android-audit-101/media.txt
+test "$(grep -c 'actual offline WebView media' android-audit-101/media.txt)" = 7
 capture
