@@ -140,6 +140,38 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     await page.locator('#syn-next').click();
     await page.locator('#collectionDialog').getByRole('button',{name:'Ich bin bereit',exact:true}).click();
     assert.match(await page.locator('#syn-turn').innerText(),/Ben/);
+    // A real correct pair must stay face-up, muted and inert in its original
+    // positions, also after offline reload/resume.
+    const positions=fixture.deck.map((c,i)=>c.id===fixture.deck[0].id?i:-1).filter(i=>i>=0);
+    const tiles=page.locator('#syn-board button');
+    await tiles.nth(positions[0]).click();
+    const openSize=await tiles.nth(positions[0]).evaluate(b=>getComputedStyle(b).fontSize);
+    await tiles.nth(positions[1]).click();
+    await page.locator('#syn-yes').click();
+    await page.locator('#syn-next').click();
+    async function checkFound(){
+     await page.locator('#syn-board .tile.found').first().waitFor();
+     const found=await tiles.evaluateAll(bs=>bs.flatMap((b,i)=>{
+      if(!b.classList.contains('found'))return [];
+      const c=getComputedStyle(b);
+      return [{i,word:b.textContent,disabled:b.disabled,
+       bg:c.backgroundColor,color:c.color,fill:c.webkitTextFillColor,image:c.backgroundImage,size:c.fontSize,
+       label:b.getAttribute('aria-label')}];
+     }));
+     assert.deepEqual(found,positions.map(i=>({i,word:fixture.deck[i].word,disabled:true,
+      bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',fill:'rgb(93, 100, 94)',image:'none',size:openSize,
+      label:fixture.deck[i].word+', gefunden'})));
+     assert.equal(await page.locator('#syn-progress').innerText(),'1 / 6 Paare');
+     assert.equal(await tiles.nth(positions[0]).evaluate(b=>{b.click();return b.disabled;}),true);
+     assert.equal(await page.locator('#syn-modal').evaluate(d=>d.open),false);
+     assert.equal(await page.locator('#syn-board .tile.open').count(),0);
+    }
+    await checkFound();
+    if(process.env.SYN_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'-found.png',fullPage:true});
+    await page.reload();
+    await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();
+    await checkFound();
+
     console.log('PASS offline landscape image comparison, Andika, square cards and equal text, all images/labels, Next + handoff: '+width+'x'+height+', Aa '+zoom+'%');
    }
   }
