@@ -5,6 +5,8 @@ for(const image of report.images){assert.equal(hash(fs.readFileSync(path.join(ro
 assert(report.images.length>=30);assert(saved>0);
 for(const item of report.removed)assert(!fs.existsSync(path.join(root,item.path)),item.path+' must remain outside the runtime inventory');
 assert(files.every(file=>!file.startsWith('tests/')&&!file.startsWith('docs/')&&!file.startsWith('scripts/')&&!file.includes('.git/')));
+for(let i=0;i<10;i++){const f=`synonymmemory/wonder-assets/melody-${i}.m4a`;assert(fs.existsSync(path.join(root,f)),f+' archival source is preserved');assert(!files.includes(f),f+' must not be distributed');}
+assert.equal(files.filter(f=>/^synonymmemory\/wonder-assets\/koshi-lichtung-\d+\.m4a$/.test(f)).length,25,'all active Koshi cues are preserved');
 assert.deepEqual(files.filter(file=>file.startsWith('verrueckt-gesucht/')),['verrueckt-gesucht/index.html']);
 assert(files.includes('wortmemory/index.html')&&files.includes('wortmemory/app.js')&&files.includes('wortmemory/data.js')&&files.includes('wortmemory/style.css'));
 assert(!fs.readFileSync(path.join(root,'wortmemory/index.html'),'utf8').includes('data:image/'));

@@ -14,7 +14,7 @@ function olderFiles(name,modern){
  const old=legacyHtml(),restored=name==='v84'?old.replace('Bei einem Treffer tippe auf „Weiter“.</p>','Bei einem Treffer tippe auf „Weiter“. Passt sie nicht? Tippe dieselbe Karte noch einmal an.</p>'):old;
  const files=new Map();
  for(const f of [...manifest.OFFLINE_FILES,'sw.js']){
-  const override=path.join(dir,pathOf(f)),common=path.join(__dirname,'fixtures/update-v84-v85-shared',pathOf(f));const bytes=f===game?Buffer.from(restored):fs.existsSync(override)?fs.readFileSync(override):fs.existsSync(common)?fs.readFileSync(common):f.startsWith('assets/stars/')?require('node:child_process').execFileSync('git',['show','2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4:'+f]):modern.files.get(f);
+  const override=path.join(dir,pathOf(f)),common=path.join(__dirname,'fixtures/update-v84-v85-shared',pathOf(f));const bytes=f===game?Buffer.from(restored):fs.existsSync(override)?fs.readFileSync(override):fs.existsSync(common)?fs.readFileSync(common):f.startsWith('assets/stars/')?require('node:child_process').execFileSync('git',['show','2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4:'+f]):/^synonymmemory\/wonder-assets\/melody-\d+\.m4a$/.test(f)?fs.readFileSync(path.join(__dirname,'..',pathOf(f))):modern.files.get(f);
   assert(bytes,'old file missing: '+f);
   if(manifest.OFFLINE_HASHES[f])assert.equal(sha(bytes),manifest.OFFLINE_HASHES[f],name+' exact old bytes: '+f);
   files.set(f,bytes);
