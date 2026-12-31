@@ -67,8 +67,8 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
 #synonym-demo .board .tile.found{display:flex;align-items:center;justify-content:center;overflow:hidden}
 #synonym-demo .board .found-content{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;height:100%;min-height:0;overflow:hidden}
 #synonym-demo .board .found-image{display:block;flex:1 1 0px;width:100%;height:0;min-height:0;object-fit:contain;filter:grayscale(1);opacity:.72}
-#synonym-demo .board .found-label{display:block;flex:0 0 auto;width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto;line-height:1.1}
-#synonym-demo .board .found-label-probe{position:absolute;visibility:hidden;pointer-events:none;font:700 clamp(16px,calc(17px * var(--fontzoom)),20px)/1.1 Andika,sans-serif}
+#synonym-demo .board .found-label{display:block;flex:0 0 auto;width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto;line-height:1.5}
+#synonym-demo .board .found-label-probe{position:absolute;visibility:hidden;pointer-events:none;font:700 clamp(16px,calc(17px * var(--fontzoom)),20px)/1.5 Andika,sans-serif}
 
 @media(max-width:450px){#synonym-demo .large-cards.long-words,#synonym-demo #syn-decision .decision-words.long-words{grid-template-columns:1fr}}
 
