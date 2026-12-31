@@ -11,13 +11,13 @@ const output = '/tmp/begleiter-layout';
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => {let seed=246813579;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);});
-  await page.goto(base);
-  await page.locator('#name').fill('Fairness-Test');
-  await page.locator('#newProfile button').click();
-  await page.waitForFunction(()=>document.querySelector('#offline').textContent.includes('Offline bereit'),null,{timeout:120000});
-  await page.locator('.begleiter-link').click();
-  await page.locator('#introSkip').click();
-  await page.waitForURL('**/prototypen/begleiter-memory/index.html');
+  await page.goto(base+'index.html?menu=1');
+  await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.getElementById('offline').textContent==='Offline bereit – alle vier Spiele',null,{timeout:120000});
+  if(await page.locator('#login').evaluate(e=>e.open)){
+   await page.locator('#name').fill('Fairness-Test');
+   await page.locator('#newProfile button').click();
+  }
+  await page.goto(base+'prototypen/begleiter-memory/index.html');
   await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
   const $ = id => page.locator('#'+id);
   const clickMode = n => page.locator('[data-mode="'+n+'"]').click();
