@@ -104,6 +104,15 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
   const help=page.locator('details.play-instructions, #setup details.instructions').first();
   if(await help.isVisible()){await help.locator('summary').click();await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-instructions.png',fullPage:true});await help.locator('summary').click();}
   await page.locator(mode).last().click();
+  const form=page.locator('#duoNames:visible,#playerNames:visible,#syn-names:visible,#setup #names:visible');
+  const children=await form.evaluate(e=>[...e.querySelectorAll('label')].map(label=>{
+    const input=label.querySelector('input'),r=input.getBoundingClientRect();
+    return {text:label.firstChild.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height};
+  }));
+  assert.deepEqual(children.map(c=>c.text),['Erstes Kind','Zweites Kind']);
+  assert(Math.abs(children[0].w-children[1].w)<=2 && Math.abs(children[0].h-children[1].h)<=2 && children.every(c=>c.h>=48),JSON.stringify({href,viewport,children}));
+  if(viewport.width<=520) assert(children[1].y>=children[0].y+children[0].h,JSON.stringify({href,viewport,children}));
+  else assert(Math.abs(children[0].y-children[1].y)<=2,JSON.stringify({href,viewport,children}));
   await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-two-player.png',fullPage:true});
   await page.locator(mode).first().click();
   const enabled=await measure();
