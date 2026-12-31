@@ -169,6 +169,14 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
         unclipped:ir.height>=30&&ir.width>0&&ir.top>=r.top&&ir.bottom<=lr.top+1&&lr.bottom<=r.bottom&&label.scrollHeight<=label.clientHeight+1&&label.scrollWidth<=label.clientWidth+1}];
       });
      });
+     if(found.some(c=>!c.unclipped)){
+      const details=await tiles.evaluateAll(bs=>bs.filter(b=>b.classList.contains('found')).map(b=>{
+       const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,scrollH:e.scrollHeight,clientH:e.clientHeight,scrollW:e.scrollWidth,clientW:e.clientWidth}};
+       return {card:rect(b),content:rect(b.querySelector('.found-content')),image:rect(b.querySelector('img')),label:rect(b.querySelector('.found-label')),board:rect(b.parentElement)};
+      }));
+      if(process.env.SYN_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'-failed-found.png',fullPage:true});
+      assert.fail('Found image and caption need separate visible space '+JSON.stringify({width,height,zoom,details}));
+     }
      assert.deepEqual(found,positions.map(i=>({i,word:fixture.deck[i].word,disabled:true,
       bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',fill:'rgb(93, 100, 94)',back:'none',size:openSize,
       label:fixture.deck[i].word+', gefunden',image:true,filter:'grayscale(1)',opacity:.72,fit:'contain',decoded:true,unclipped:true})));
