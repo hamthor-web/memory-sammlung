@@ -33,6 +33,18 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
   await page.locator(start+'.memory-primary').waitFor();
   await page.waitForFunction(()=>[...document.styleSheets].some(s=>s.href?.endsWith('/collection-consistency.css')));
   const normal=await measure();
+  if(href.startsWith('wortmemory')||href.startsWith('synonymmemory')){
+    const sizing=page.locator('.memory-inline-sizing:not(.memory-round-sizing)');
+    assert(await sizing.isVisible(),'same sizing entry on the setup screen');
+    await sizing.click();
+    const dialog=page.locator(href.startsWith('wortmemory')?'#collectionFontDialog[open]':'#syn-settings[open]');
+    await dialog.waitFor();
+    await page.screenshot({path:'/tmp/branding/audit-'+href.split('/')[0]+'-'+viewport.width+'-sizing.png'});
+    await dialog.getByRole('button',{name:'Fertig',exact:true}).click();
+    await dialog.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>!window.history.state?.overlay);
+  }
+
   assert(normal.tiles.length>=2,JSON.stringify({href,viewport,normal}));
   assert(normal.tiles.every(t=>t.w/normal.grid<=.35 && t.w>0),JSON.stringify({href,viewport,normal}));
   assert(normal.start.w<=viewport.width && normal.start.w>0 && normal.start.h>=48 && normal.start.lines<=2 && normal.start.content!=='none' && normal.start.content!=='normal',JSON.stringify({href,viewport,normal}));

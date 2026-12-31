@@ -20,7 +20,16 @@ const profileState={profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',
  let correct=await page.evaluate(()=>field.find(c=>!found.has(c.id)&&E.matches(c,question)).id);await page.locator('#cards [data-id="'+correct+'"]').click();await snap('properties-reading');await page.locator('#successReadNext').click();
  await page.reload();await resume();assert.deepEqual(await page.evaluate(()=>({turn,points,found:found.size,stage})),{turn:1,points:[0,1],found:1,stage:'choose'});
  for(let n=0;n<5;n++){await page.locator('#fan button').last().click();const id=await page.evaluate(()=>field.find(c=>!found.has(c.id)&&E.matches(c,question)).id);await page.locator('#cards [data-id="'+id+'"]').click();await page.locator('#successReadNext').click();if(n<4)await page.waitForFunction(()=>stage==='choose');}
- await page.reload();await resume();assert.match(await page.locator('#duoFinish').innerText(),/Ben: 6 Karten/);assert.equal(await page.locator('#finish').isVisible(),true);await snap('properties-result');assert.equal(await page.evaluate(()=>CollectionSession.progress.loadRound('anna','eigenschaften')),null);
+ await page.reload();await resume();assert.match(await page.locator('#duoFinish').innerText(),/Ben: 6 Karten/);assert.equal(await page.locator('#finish').isVisible(),true);assert(await page.locator('#puzzleMenu').isVisible(),'properties finish exposes the same Wie spielen? action as other games');
+ for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+  await page.setViewportSize(viewport);await snap('properties-result');
+  const controls=page.locator('#finish .memory-finish-actions button:visible');
+  assert.equal(await controls.count(),2);
+  const sizes=await controls.evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight]));assert.deepEqual(sizes[0],sizes[1],'equal properties finish buttons');
+ }
+ await page.locator('#puzzleMenu').click();await page.locator('#start').waitFor();
+ await page.setViewportSize({width:390,height:844});
+ assert.equal(await page.evaluate(()=>CollectionSession.progress.loadRound('anna','eigenschaften')),null);
  console.log('PASS properties handover, interrupted animations, six consecutive hits and interrupted final-result resume');
  await page.goto(base+'wortmemory/index.html');await page.locator('.mode[data-mode="2"]').click();await page.locator('#player2Name').fill('Ben');await page.locator('#wordPairsToggle').click();await page.locator('.count[data-count="6"]').click();await page.locator('#startWordMemory').click();await snap('word-board');
  const cards=await page.locator('#grid .card').evaluateAll(es=>es.map(e=>e.dataset.pair));const other=cards.findIndex(x=>x!==cards[0]);await page.locator('#grid .card').nth(0).click();await page.locator('#grid .card').nth(0).click();assert.equal(await page.locator('#grid .card').nth(0).evaluate(el=>el.classList.contains('flipped')),true,'first card remains open on repeat tap');await page.reload();await resume();assert.equal(await page.locator('#grid .card').nth(0).evaluate(el=>el.classList.contains('flipped')),true,'first card survives reload');await page.locator('#grid .card').nth(other).click();await snap('word-mismatch');await page.locator('#compareTray button').first().click();await page.locator('#compareTray button').first().click();
@@ -30,7 +39,14 @@ const profileState={profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',
  await wordPair();await snap('word-quiz');const quiz=await page.locator('.quiztext').innerText();await page.reload();await resume();assert.equal(await page.locator('.quiztext').innerText(),quiz);assert.deepEqual(await page.evaluate(()=>playerScores),[0,1]);await wordAnswer();assert.equal(await page.evaluate(()=>activePlayer),1);
  for(let i=0;i<5;i++){await wordPair();await wordAnswer();}
  await page.getByText('Super! Alle Wortpaare sind gefunden.',{exact:true}).waitFor();assert.deepEqual(await page.evaluate(()=>playerScores),[0,6]);assert.equal(await page.evaluate(()=>CollectionSession.progress.loadRound('anna','wortmemory')),null);
- for(const viewport of [{width:390,height:844},{width:844,height:390}]){await page.setViewportSize(viewport);await snap('word-result');const sizes=await page.locator('#panel .finish-actions button').evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight]));assert.deepEqual(sizes[0],sizes[1],'equal word finish buttons');}
+ for(const viewport of [{width:390,height:844},{width:844,height:390}]){await page.setViewportSize(viewport);await snap('word-result');
+ const controls=page.locator('#panel :is(.finish-actions,.collection-actions)>button');
+ const sizes=await controls.evaluateAll(bs=>bs.map(b=>[b.offsetWidth,b.offsetHeight]));
+ assert.equal(sizes.length,4);assert(sizes.every(x=>Math.abs(x[0]-sizes[0][0])<=1),'all word result actions have the same width');
+ for(const button of await controls.all()){
+  await button.scrollIntoViewIfNeeded();
+  assert(await button.evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'word result action is reachable');
+ }}
  await page.setViewportSize({width:390,height:844});
  console.log('PASS word mismatch handover, exact quiz resume, no duplicate scores, six consecutive hits and result');
  await page.route('**/synonymmemory/app.js',route=>route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'../synonymmemory/app.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.__synState=()=>({deck,phase,open,turn,scores,found:[...found]});})();')}));

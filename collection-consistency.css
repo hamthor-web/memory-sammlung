@@ -421,3 +421,46 @@ body#memory-consistency #successReading #successReadNext{order:4}
   padding-block:.42em!important;
  }
 }
+
+/* Closing review #88: expose the existing size controls from the same
+   setup/round positions. All four keep the Aa access in the profile bar. */
+body#memory-consistency :is(.memory-inline-sizing,.property-size,.begleiter-layout .size-panel){
+ width:min(100%,42rem);margin:8px auto;box-sizing:border-box;
+}
+body#memory-consistency button.memory-inline-sizing{
+ display:block;border:1px solid #8e9f90;border-radius:10px;background:#fffdf6;
+ min-height:44px;padding:8px 12px;font:700 1rem/1.35 Andika,sans-serif;
+ color:#214635;text-align:left;white-space:normal;
+}
+body#memory-consistency .memory-inline-sizing::before{content:"▸ ";color:inherit}
+body#memory-consistency .memory-inline-sizing:focus-visible{outline:3px solid #a34a10;outline-offset:2px}
+body#memory-consistency.choosing-pairs .memory-round-sizing,
+body#memory-consistency:has(#status[hidden]) .memory-round-sizing{display:none!important}
+/* The current game's identity stays in the same header on the actual
+   playing field; no extra lead-in copy on the synonym board. */
+body#memory-consistency #synonym-demo.playing:has(#syn-game:not([hidden]))>#syn-heading{display:block}
+body#memory-consistency[data-collection-game="word"]:not(.choosing-pairs) .wrap .title-row{margin-bottom:0}
+body#memory-consistency[data-collection-game="word"]:not(.choosing-pairs) .wrap .title-row .sub{display:none!important}
+body#memory-consistency #synonym-demo #syn-modal-title{
+ overflow-wrap:normal;word-break:normal;hyphens:auto;text-wrap:balance;
+}
+body#memory-consistency #synonym-demo #syn-images figcaption{
+ overflow-wrap:anywhere;hyphens:auto;word-break:normal;
+}
+/* Equal roles use the same action axis, not a separate fit-content width
+   calculated from each label. In short landscape, pairs of actions stay
+   together and the complete panel remains scrollable as needed. */
+body#memory-consistency :is(.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions){
+ width:min(100%,var(--memory-action-width))!important;max-width:100%!important;
+ min-width:0;margin-inline:auto!important;
+}
+@media (orientation:landscape) and (max-height:520px) {
+ body#memory-consistency :is(.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions):has(>button:not([hidden]) + button:not([hidden])){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:min(100%,42rem)!important;width:min(100%,42rem)!important;
+ }
+ body#memory-consistency #modal.show #panel:has(.finish-actions):not(:has(video)){
+  padding:12px 16px;max-height:calc(100dvh - 28px);overscroll-behavior:contain;
+ }
+ body#memory-consistency #panel:has(.finish-actions) :is(.quiztext,h2){margin:.3em 0;line-height:1.25}
+ body#memory-consistency #panel:has(.finish-actions) :is(.finish-actions,.collection-actions){margin-block:.5rem!important}
+}

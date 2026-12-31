@@ -89,7 +89,7 @@ function reset(){
  window.CollectionRewardSound?.stop();
  document.body.classList.add('start-layout');
  puzzleRun=null;
- $('puzzleReward').replaceChildren();$('puzzleConfetti').replaceChildren();$('finishTitle').textContent='Schön, alles gefunden!';$('puzzleMenu').hidden=duo;$('again').hidden=false;
+ $('puzzleReward').replaceChildren();$('puzzleConfetti').replaceChildren();$('finishTitle').textContent='Schön, alles gefunden!';$('puzzleMenu').hidden=false;$('again').hidden=false;
  turn=0;points=[0,0];
  names=[$('duoName0').value.trim()||'Spieler 1',$('duoName1').value.trim()||'Spieler 2'];
  $('duoFinish').hidden=true;
@@ -179,7 +179,7 @@ function playReward(token){
   $('duoFinish').hidden=false;
   $('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');
  }else {$('duoFinish').hidden=true;if(window.PropertyPuzzles?.complete(puzzleRun,{star:perfect})&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}
- $('puzzleMenu').hidden=duo;
+ $('puzzleMenu').hidden=false;
 }else{
  stage='choose';$('message').textContent=duo?'Richtig! '+names[turn]+' darf die nächste Fragekarte wählen.':'Wähle deine nächste Fragekarte.';
 }render();if(stage==='finish')$('again').focus();}
@@ -229,7 +229,7 @@ function restoreRound(state){
  if(!Array.isArray(state.field)||!state.field.length||state.field.some(id=>!pool.some(c=>c.id===id)))throw Error('Ungültige Runde');
  reset();perfect=state.perfect===true;puzzleRun=state.puzzleRun?{...state.puzzleRun,owner:CollectionSession.profile()?.id}:null;field=state.field.map(id=>pool.find(c=>c.id===id));found=new Set(state.found);used=new Set(state.used);history=new Set(state.history);question=state.question;stage=state.stage;level=state.level;duo=state.duo;turn=state.turn;points=state.points;names=state.names;wrongId=state.wrongId;correctId=state.correctId||null;totalQuestions=state.totalQuestions;
  $('level').value=String(level);$('count').value=String(state.count);$('duoName0').value=names[0];$('duoName1').value=names[1];$('modeSolo').setAttribute('aria-pressed',String(!duo));$('modeTwo').setAttribute('aria-pressed',String(duo));
- document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent=stage==='study'?studyInstruction:stage==='choose'?'Wähle deine nächste Fragekarte.':'Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(perfect)window.CollectionStar?.prepare();if(window.PropertyPuzzles?.complete(puzzleRun,{star:perfect})&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}$('puzzleMenu').hidden=duo;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
+ document.body.classList.remove('start-layout');$('start').hidden=true;$('game').hidden=false;$('message').textContent=stage==='study'?studyInstruction:stage==='choose'?'Wähle deine nächste Fragekarte.':'Deine Runde geht weiter.';$('cards').replaceChildren();render();if(stage==='finish'){if(!duo){if(perfect)window.CollectionStar?.prepare();if(window.PropertyPuzzles?.complete(puzzleRun,{star:perfect})&&puzzleRun)puzzleRun.rewardSaved=true;$('again').hidden=false;}$('puzzleMenu').hidden=false;$('game').hidden=true;$('finish').hidden=false;$('duoFinish').hidden=!duo;$('duoFinish').textContent=names[0]+': '+points[0]+' Karten · '+names[1]+': '+points[1]+' Karten · '+(points[0]===points[1]?'Unentschieden!':names[points[0]>points[1]?0:1]+' hat die meisten Karten gefunden.');}if(stage==='finish')checkpoint();if(stage==='success'&&correctId)openSuccessReading(field.find(c=>c.id===correctId));if(stage==='handoff')openHandoff();
 }
 $('wrongContinue').onclick=()=>{const card=field.find(c=>c.id===wrongId);if(card)answer(card);};
 CollectionSession.track('eigenschaften',roundSnapshot);
