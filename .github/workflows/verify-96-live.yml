@@ -1,0 +1,71 @@
+name: Live verification issue 96
+on:
+  push:
+    branches: ['verify/96-live']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Require live Pages files to match the merged release
+        run: |
+          set -e
+          BASE=https://hamthor-web.github.io/memory-sammlung
+          for f in collection-session.js collection-session.css offline-files.js sw.js; do
+            curl --fail --silent --show-error --retry 3 "$BASE/$f?verify=4283e1b78bc252a4" -o "/tmp/$f"
+            cmp "$f" "/tmp/$f"
+            sha256sum "/tmp/$f"
+          done
+          grep -F 'v76-4283e1b78bc252a4' /tmp/sw.js
+      - name: Fresh Chromium live user interface (no cached release)
+        run: |
+          npm ci
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          CHROME_BIN="$CHROME" node <<'JS'
+          const assert=require('node:assert/strict');
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
+            try {
+              const context=await browser.newContext({serviceWorkers:'block',viewport:{width:390,height:844}});
+              const page=await context.newPage();
+              const base='https://hamthor-web.github.io/memory-sammlung/';
+              await page.goto(base+'index.html?menu=1');
+              await page.locator('#name').fill('Live-QA-96');
+              await page.locator('#newProfile button').click();
+              await page.goto(base+'prototypen/begleiter-memory/index.html');
+              await page.waitForFunction(()=>document.body.classList.contains('begleiter-layout'));
+              const button=page.locator('#visibility');
+              await button.click();
+              await page.locator('#visibility-options [data-value=open]').click();
+              assert.equal(await button.textContent(),'Mit offenen Karten spielen');
+              await page.locator('[data-mode="2"]').click();
+              assert.equal(await button.textContent(),'Karten verdeckt spielen');
+              assert(await button.isDisabled());
+              assert(await page.locator('#visibility-options [data-value=open]').isHidden());
+              await page.screenshot({path:'/tmp/live96-menu.png',fullPage:true});
+              await page.locator('#start').click();
+              assert.equal(await page.locator('#board [data-state=open]').count(),4);
+              await page.locator('#ready').click();
+              assert.equal(await page.locator('#board [data-state=covered]').count(),4);
+              await page.screenshot({path:'/tmp/live96-board.png',fullPage:true});
+              console.log('PASS published Pages bytes and fresh live two-player menu, preview and covered board');
+            } finally {await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue96-live-screens
+          path: /tmp/live96-*.png
+          retention-days: 14
