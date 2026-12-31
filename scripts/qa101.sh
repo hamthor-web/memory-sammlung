@@ -14,6 +14,21 @@ capture() {
 }
 trap 'adb exec-out screencap -p > android-audit-101/last-screen.png || true; capture || true' EXIT
 sha256sum legacy/outputs/apk/debug/app-debug.apk current/outputs/apk/debug/app-debug.apk | tee android-audit-101/apk-sha256.txt
+# Let the fresh emulator settle before running the installed-app test.
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+adb shell svc power stayon true
+sleep 35
+check_launcher() {
+  local focus
+  focus=$(adb shell dumpsys window windows | grep 'mCurrentFocus=' || true)
+  echo "$focus"
+  if [[ "$focus" == *"Not Responding:"*"launcher"* || "$focus" == *"Not Responding:"*"Launcher"* ]]; then
+    adb shell input keyevent KEYCODE_BACK
+    sleep 5
+  fi
+}
+check_launcher
 adb install legacy/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package "$pkg" | grep 'versionCode=19 ' | tee android-audit-101/legacy-version.txt
 adb install instrumentation.apk
@@ -25,5 +40,6 @@ adb shell svc wifi disable
 adb shell svc data disable
 sleep 3
 adb shell dumpsys connectivity | grep -i 'Active default network' | tee android-audit-101/network.txt || true
+check_launcher
 run_test verifyStars101
 capture

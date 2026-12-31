@@ -76,11 +76,21 @@ public class Offline101Test {
             point[0]=origin[0]+(float)values.optDouble(0)*scale;
             point[1]=origin[1]+(float)values.optDouble(1)*scale;
         });
+        // Dispatch an Android touch to the tested WebView only, in view coordinates.
+        a.onActivity(activity -> {
+            android.webkit.WebView v=activity.getBridge().getWebView();
+            int[] pos=new int[2];v.getLocationOnScreen(pos);
+            point[0]-=pos[0];point[1]-=pos[1];
+            assertTrue(point[0]>=0 && point[0]<v.getWidth() && point[1]>=0 && point[1]<v.getHeight());
+        });
         long at=SystemClock.uptimeMillis();
         android.view.MotionEvent down=android.view.MotionEvent.obtain(at,at,android.view.MotionEvent.ACTION_DOWN,point[0],point[1],0);
         android.view.MotionEvent up=android.view.MotionEvent.obtain(at,at+90,android.view.MotionEvent.ACTION_UP,point[0],point[1],0);
-        InstrumentationRegistry.getInstrumentation().sendPointerSync(down);
-        InstrumentationRegistry.getInstrumentation().sendPointerSync(up);
+        a.onActivity(activity -> {
+            android.webkit.WebView v=activity.getBridge().getWebView();
+            v.dispatchTouchEvent(down);
+            v.dispatchTouchEvent(up);
+        });
         down.recycle();up.recycle();
     }
 
