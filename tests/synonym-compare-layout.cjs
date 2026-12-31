@@ -155,11 +155,11 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
       if(!b.classList.contains('found'))return [];
       const c=getComputedStyle(b);
       return [{i,word:b.textContent,disabled:b.disabled,
-       bg:c.backgroundColor,color:c.color,image:c.backgroundImage,size:c.fontSize,
+       bg:c.backgroundColor,color:c.color,fill:c.webkitTextFillColor,image:c.backgroundImage,size:c.fontSize,
        label:b.getAttribute('aria-label')}];
      }));
      assert.deepEqual(found,positions.map(i=>({i,word:fixture.deck[i].word,disabled:true,
-      bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',image:'none',size:openSize,
+      bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',fill:'rgb(93, 100, 94)',image:'none',size:openSize,
       label:fixture.deck[i].word+', gefunden'})));
      assert.equal(await page.locator('#syn-progress').innerText(),'1 / 6 Paare');
      assert.equal(await tiles.nth(positions[0]).evaluate(b=>{b.click();return b.disabled;}),true);
