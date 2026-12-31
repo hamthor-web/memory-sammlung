@@ -4,7 +4,7 @@
   "webDir": "dist",
   "server": {
     "androidScheme": "https",
-    "appStartPath": "/native-start-v20.html"
+    "appStartPath": "/native-start-v21.html"
   },
   "android": {
     "allowMixedContent": false,
