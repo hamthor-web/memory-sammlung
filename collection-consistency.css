@@ -320,3 +320,13 @@ body#memory-consistency :is(.collection-game-nav,.begleiter-navigation)>:is(a,bu
  body#memory-consistency .collection-profile{row-gap:3px;padding-block:6px}
  body#memory-consistency .collection-profile>span{line-height:1.15}
 }
+
+/* Keep the ready/continue group on the same axis as the setup action. The
+   original Begleiter action wrapper otherwise expands to the entire tablet. */
+body#memory-consistency.begleiter-layout #game #round-actions:not([hidden]){
+ width:min(100%,var(--memory-action-width));max-width:100%;margin-inline:auto;
+ display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;
+}
+body#memory-consistency.begleiter-layout #game .round-info{
+ width:min(100%,42rem);margin-inline:auto;
+}
