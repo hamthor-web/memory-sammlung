@@ -1,0 +1,262 @@
+/* Reading with Memories – shared visual roles (issue #88).
+   Game-specific art and game mechanics remain in their original files.
+   This stylesheet is loaded after the page styles. Controls are sized by
+   their content; equal-ranked actions share grid rows, never fixed heights. */
+body#memory-consistency:where(.collection-managed,.begleiter-layout){
+  --memory-ui-scale:var(--button-zoom,var(--control-zoom,var(--fontzoom,var(--type-size,1))));
+  --memory-title:calc(clamp(1.65rem,4.6vw,2.55rem) * var(--memory-ui-scale));
+  --memory-action:calc(clamp(1rem,2.65vw,1.35rem) * var(--memory-ui-scale));
+  --memory-gap:clamp(8px,2vw,14px);
+  --memory-menu-width:42rem;
+  --memory-action-width:30rem;
+  --memory-green:#214635;
+  --memory-panel:#fffdf6;
+  min-height:100dvh;
+}
+body[data-collection-game="properties"]{--memory-sign:url("assets/buttons/eigenschaften-efeu.webp");--memory-sign-color:#23452c}
+body[data-collection-game="word"]{--memory-sign:url("assets/buttons/memory-ohne-deko.webp");--memory-sign-color:#101918;--memory-decoration:url("assets/buttons/cards-overlay-standalone.svg")}
+body[data-collection-game="synonyms"]{--memory-sign:url("assets/buttons/synonymmemory-paper.webp");--memory-sign-color:#18352e}
+body.begleiter-layout{
+ --memory-sign-color:#152f48;
+ --memory-paper:url("prototypen/begleiter-memory/media/c34eff15885a6d4dd583c4eb01d2142ede934e82361a63095587d9cfd0523b44.webp");
+ --memory-decoration:url("prototypen/begleiter-memory/media/9af67060830a274fd73db6e79a3a366bef853a949939afd649fb4e969f78192f.webp");
+}
+/* System navigation: same bar on every game, also on narrow/large type. */
+body :is(.collection-profile,.begleiter-layout .collection-profile){
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+ align-items:center;gap:8px;box-sizing:border-box;padding:8px 12px;
+}
+body .collection-profile>span{min-width:0;overflow-wrap:break-word;word-break:normal;line-height:1.35}
+body .collection-profile>a{white-space:normal;overflow-wrap:normal;min-height:44px;display:grid;place-items:center;text-align:center;padding:5px 8px}
+body :is(.collection-game-nav,.begleiter-navigation){
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
+ width:min(100%,42rem);gap:8px;padding:8px 12px;margin:0 auto;
+}
+body :is(.collection-game-nav,.begleiter-navigation)>:is(a,button):not([hidden]){
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ width:100%;margin:0;min-width:0;min-height:48px;
+ padding:.5em .7em;border:2px solid #416c55;border-radius:12px;
+ background:#f4f5e9;color:#214635;font:700 1rem/1.3 Andika,sans-serif;
+ text-align:center;text-decoration:none;overflow-wrap:break-word;white-space:normal;
+}
+body :is(.collection-game-nav,.begleiter-navigation)>a:only-child{max-width:16rem}
+@media(max-width:420px){
+ body :is(.collection-game-nav,.begleiter-navigation){grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr))}
+ body .collection-profile{grid-template-columns:minmax(0,1fr) auto auto}
+ body .collection-profile>span{grid-column:1/-1}
+ body .collection-profile>a{grid-column:1/3;justify-self:start}
+ body .collection-profile .collection-font-button{grid-column:3}
+}
+/* Unified setup composition. Keep game-specific introduction, examples and
+   instructions, not a second introductory card over the playing field. */
+body.collection-managed[data-collection-game="properties"]>main,
+body.begleiter-layout>main,
+body.collection-managed #synonym-demo,
+body.collection-managed .wrap{
+  box-sizing:border-box;max-width:1180px;width:100%;padding:clamp(10px,2vw,22px);
+  margin:0 auto;min-height:0;
+}
+body.start-layout[data-collection-game="properties"]>main{min-height:0;display:block}
+body#memory-consistency.choosing-pairs[data-collection-game="word"] .wrap{min-height:0;display:block}
+body#memory-consistency[data-collection-game="word"] .wrap .top{
+ width:100%;max-width:none;padding:0;margin:0 auto;
+ background:transparent;border:0;box-shadow:none;
+}
+body#memory-consistency[data-collection-game="word"] .wrap .title-row{display:flex;justify-content:center;align-items:center;gap:.7em;text-align:center;margin:0 auto .65rem;max-width:42rem}
+body#memory-consistency[data-collection-game="word"] .wrap .title-row>div{flex:1;min-width:0}
+body#memory-consistency[data-collection-game="word"] .wrap .title-row .logo{width:clamp(50px,12vw,90px);height:auto;aspect-ratio:1;object-fit:contain;flex:none}
+body[data-collection-game="word"]:not(.choosing-pairs) .title-row :is(.logo,.sub){display:none}
+body#memory-consistency[data-collection-game="word"] .wrap .title-row .sub{font-size:calc(1rem * var(--memory-ui-scale));line-height:1.4;margin:.4em 0 0}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(main>h1,.page-title,#syn-heading h1,.title-row h1){
+ font-family:Andika,sans-serif;font-size:var(--memory-title)!important;line-height:1.18!important;
+ text-align:center;margin:clamp(12px,3vw,24px) auto!important;max-width:100%;
+ overflow-wrap:break-word;hyphens:auto;
+}
+body#memory-consistency[data-collection-game="synonyms"] #syn-heading .eyebrow{display:none}
+body#memory-consistency[data-collection-game="synonyms"] #syn-setup>p:first-child{text-align:center;margin:.45em auto;max-width:50ch}
+body#memory-consistency[data-collection-game="synonyms"] #syn-setup .thumbs{max-width:30rem;margin:.75rem auto}
+body#memory-consistency[data-collection-game="synonyms"] #syn-start-hint{margin:.5em auto;text-align:center}
+body#memory-consistency[data-collection-game="synonyms"] #syn-start-hint:not(:empty){font-size:.9em}
+body#memory-consistency:where(.collection-managed,.begleiter-layout) :is(#start:not(button),#setup,#selection,#syn-setup){
+ width:min(100%,var(--memory-menu-width));max-width:var(--memory-menu-width);
+ margin:0 auto!important;text-align:center;min-width:0;
+}
+body#memory-consistency:where(.collection-managed,.begleiter-layout) :is(#start,#setup,#selection,#syn-setup) .memory-mode-title,
+body#memory-consistency:where(.collection-managed,.begleiter-layout) :is(#selection-title,#syn-setup legend){
+ display:block;text-align:center;width:100%;font:700 calc(1.12rem * var(--memory-ui-scale))/1.3 Andika,sans-serif;
+ margin:.75em auto .4em;padding:0;
+}
+body#memory-consistency[data-collection-game="word"] .wrap #selection{margin:0 auto}
+body#memory-consistency[data-collection-game="synonyms"] #synonym-demo #syn-setup fieldset{margin:.5rem auto;padding:0;border:0;min-width:0}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(#start,#setup,#selection,#syn-setup) :is(.mode-picker,.row.mode){
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(8rem * var(--memory-ui-scale))),1fr))!important;
+ gap:var(--memory-gap);grid-auto-rows:1fr;width:100%;max-width:42rem!important;margin:.5rem auto 1rem!important;align-items:stretch;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(.setting-options,.dropdown-actions,.answer-buttons,.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions){
+ grid-auto-rows:1fr;align-items:stretch;gap:var(--memory-gap);
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions){
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ width:min(100%,var(--memory-action-width))!important;margin:1rem auto!important;
+}
+body.begleiter-layout #setup>.actions{display:grid;grid-auto-rows:1fr;width:min(100%,var(--memory-action-width));gap:var(--memory-gap)}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(.setting-options,.dropdown-actions)>button:not([hidden]){
+ height:auto;align-self:stretch;min-height:2.8rem;white-space:normal;overflow-wrap:break-word;
+}
+/* All child-facing progress actions: one size and one font, own game sign.
+   Explicit IDs/containers deliberately exclude memory cards, image targets,
+   adult/system controls, zoom, mute and selectable reward artwork. */
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary:not([hidden]){
+ position:relative!important;isolation:isolate;display:flex!important;
+ align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+ width:min(100%,var(--memory-action-width))!important;max-width:100%!important;
+ height:auto!important;min-height:calc(3.2rem * var(--memory-ui-scale))!important;
+ margin:.55rem auto!important;padding:.65em clamp(10px,3vw,20px)!important;
+ border:0!important;border-image:none!important;border-radius:12px!important;background:transparent!important;
+ color:var(--memory-sign-color)!important;-webkit-text-fill-color:currentColor!important;
+ box-shadow:none!important;text-shadow:none!important;
+ font:750 calc(clamp(1rem,2.65vw,1.35rem) * var(--memory-ui-scale))/1.25 Andika,sans-serif!important;
+ text-align:center;white-space:normal!important;overflow-wrap:break-word!important;hyphens:auto;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary:not([hidden])::before{
+ content:""!important;display:block!important;position:absolute!important;
+ inset:0!important;z-index:-1!important;pointer-events:none;
+ background:transparent!important;border:solid transparent!important;
+ border-width:0 clamp(16px,5vw,36px)!important;
+ border-image:var(--memory-sign) 0 170 0 170 fill / 0 clamp(16px,5vw,36px) 0 clamp(16px,5vw,36px) stretch!important;
+ border-radius:12px;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary .banner-label{
+ font:inherit!important;top:0!important;overflow-wrap:break-word;white-space:normal!important;
+}
+body#memory-consistency[data-collection-game="word"] button.memory-primary:not([hidden]){
+ padding-right:calc(clamp(26px,7vw,48px) + 10px)!important;
+}
+body#memory-consistency[data-collection-game="word"] button.memory-primary:not([hidden])::after,
+body#memory-consistency.begleiter-layout button.memory-primary:not([hidden])::after{
+ content:""!important;display:block!important;position:absolute!important;z-index:-1!important;
+ top:50%!important;transform:translateY(-50%)!important;
+ width:clamp(26px,8vw,48px)!important;height:clamp(26px,8vw,48px)!important;
+ left:auto!important;right:5px!important;
+ background:var(--memory-decoration) center / contain no-repeat!important;pointer-events:none;
+}
+body#memory-consistency.begleiter-layout button.memory-primary:not([hidden]){
+ padding-left:calc(clamp(28px,8vw,48px) + 12px)!important;
+}
+body#memory-consistency.begleiter-layout button.memory-primary:not([hidden])::before{
+ border:1.5px solid #61a1bd!important;border-image:none!important;
+ inset:3px 0 3px 9px!important;border-radius:14px!important;
+ background:#f5efd9 var(--memory-paper) center repeat!important;
+}
+body#memory-consistency.begleiter-layout button.memory-primary:not([hidden])::after{right:auto!important;left:1px!important}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(.mode-picker,.row.mode,.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions,.answer-buttons,.actions)>button.memory-primary:not([hidden]){
+ width:100%!important;margin:0!important;align-self:stretch!important;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary[aria-pressed="true"]{
+ outline:3px solid #1453a0!important;outline-offset:2px!important;filter:none!important;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary:focus-visible{outline:3px solid #a34a10!important;outline-offset:3px!important}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary:disabled{opacity:.55!important}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary[hidden]{display:none!important}
+/* Help is always the last setup block, and always aligned on the same axis. */
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(#start,#selection,#setup,#syn-setup) :is(.play-instructions,.instructions){
+ width:100%;max-width:42rem;text-align:left!important;margin:1rem auto!important;font-size:calc(1rem * var(--memory-ui-scale));line-height:1.45;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(#start,#selection,#setup,#syn-setup) :is(.play-instructions,.instructions)>summary{
+ text-align:left;padding:.6em 0;min-height:44px;font-weight:700;
+}
+/* Feedback/dialogs align around the task and action. Never force a fixed
+   dialog height or hide overflow at large font sizes. */
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(dialog.collection-dialog,dialog.collection-font-dialog,dialog#successReading,dialog#cardPreview,dialog#syn-modal,dialog#syn-settings,dialog#preview-dialog,dialog#replace-dialog,dialog#picture-dialog,#modal.show #panel){
+ box-sizing:border-box;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(#game #message,#syn-instruction,.task,.status){overflow-wrap:break-word}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) .star-celebration{
+ width:min(calc(100vw - 20px),42rem);height:min(32rem,calc(100dvh - 24px));
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:auto;gap:.5rem;padding:clamp(8px,2vw,16px);
+}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) .star-celebration[hidden]{display:none}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) .star-celebration>p{font:750 calc(clamp(1.1rem,3vw,1.5rem) * var(--memory-ui-scale))/1.2 Andika,sans-serif;margin:0}
+body#memory-consistency:is(.collection-managed,.begleiter-layout) .star-celebration button.memory-primary:not([hidden]){
+ width:min(100%,var(--memory-action-width))!important;margin:0!important;align-self:end;
+}
+/* No giant action on short landscape: reserve space for the task/video. */
+@media(orientation:landscape) and (max-height:520px){
+ body#memory-consistency:is(.collection-managed,.begleiter-layout) button.memory-primary:not([hidden]){
+ min-height:calc(2.6rem * var(--memory-ui-scale))!important;padding-block:.42em!important;
+ }
+ body#memory-consistency:is(.collection-managed,.begleiter-layout) :is(main>h1,.page-title,#syn-heading h1,.title-row h1){margin:.35em auto!important}
+}
+/* Common adult/profile navigation, consciously neutral and without play art. */
+body #game-menu .menu-tools,body #login .profile-system-actions{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));grid-auto-rows:1fr;gap:8px;align-items:stretch;
+}
+body #game-menu .menu-tools>button,body #login .profile-system-actions>button{
+ width:100%;min-width:0;min-height:48px;height:auto;margin:0;white-space:normal;overflow-wrap:break-word;
+}
+body #login :is(#closeLogin,#newProfile button){width:100%;min-height:48px}
+body #login #profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));grid-auto-rows:1fr;gap:8px}
+body #login #profiles>button{width:100%;height:auto;min-height:48px;overflow-wrap:break-word}
+
+/* View-local Aa variables (Eigenschaften and Begleiter) are inherited from
+   their current section, not from the body. */
+body#memory-consistency :is(section,dialog,.memory-primary,.mode-picker,.row.mode,.memory-mode-title,.star-celebration,.play-instructions,.instructions){
+ --memory-ui-scale:var(--button-zoom,var(--control-zoom,var(--fontzoom,var(--type-size,1))));
+}
+body#memory-consistency[data-collection-game="properties"] #start .start-action,
+body#memory-consistency[data-collection-game="word"] #selection .controls.start-action{
+ width:min(100%,var(--memory-action-width))!important;margin:1rem auto .5rem!important;
+}
+body#memory-consistency #setup>.actions :is(#start,#resume).memory-primary,
+body#memory-consistency #start #startGame.memory-primary,
+body#memory-consistency #selection #startWordMemory.memory-primary,
+body#memory-consistency #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel).memory-primary{
+ height:auto!important;min-height:calc(3.2rem * var(--memory-ui-scale))!important;
+ width:min(100%,var(--memory-action-width))!important;
+ padding-block:.65em!important;
+}
+body#memory-consistency :is(#start,#selection,#syn-setup,#setup) :is(.mode-picker,.row.mode)>button.memory-primary:not([hidden]){
+ min-height:calc(3.2rem * var(--memory-ui-scale))!important;padding-block:.65em!important;
+ height:auto!important;align-self:stretch!important;
+}
+body#memory-consistency #synonym-demo #syn-decision .answer-buttons button.memory-primary{padding:.65em 12px!important;min-height:calc(3.2rem * var(--memory-ui-scale))!important;font-size:calc(clamp(1rem,2.65vw,1.35rem) * var(--memory-ui-scale))!important}
+body#memory-consistency #synonym-demo #syn-decision .answer-buttons button.memory-primary::before{border-width:0 clamp(16px,5vw,36px)!important}
+/* Shared reward navigation: title and close on the same row where space
+   permits; short screens wrap rather than reducing the close action. */
+body#memory-consistency :is(.tree-dialog-top,#syn-garden-top,#syn-wonder-top,.picture-top){
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+ padding:8px 12px;box-sizing:border-box;
+}
+body#memory-consistency :is(.tree-dialog-top,#syn-garden-top,#syn-wonder-top,.picture-top)>h2{
+ flex:1 1 11rem;margin:0;font:700 calc(clamp(1.15rem,3vw,1.75rem) * var(--memory-ui-scale))/1.2 Andika,sans-serif;
+ min-width:0;overflow-wrap:break-word;
+}
+body#memory-consistency :is(.tree-dialog-top,#syn-garden-top,#syn-wonder-top,.picture-top)>button.memory-primary:not([hidden]){
+ flex:0 1 auto;width:auto!important;min-width:min(100%,9rem)!important;margin:0!important;
+}
+@media(min-height:760px) and (orientation:portrait){
+ body#memory-consistency[data-collection-game="properties"]:has(#start:not([hidden])),
+ body#memory-consistency[data-collection-game="word"].choosing-pairs,
+ body#memory-consistency[data-collection-game="synonyms"]:has(#syn-setup:not([hidden])),
+ body#memory-consistency.begleiter-layout:has(#setup:not([hidden])){
+ display:flex;flex-direction:column;
+ }
+ body#memory-consistency[data-collection-game="properties"]:has(#start:not([hidden]))>main,
+ body#memory-consistency[data-collection-game="word"].choosing-pairs>.wrap,
+ body#memory-consistency[data-collection-game="synonyms"]:has(#syn-setup:not([hidden]))>#synonym-demo,
+ body#memory-consistency.begleiter-layout:has(#setup:not([hidden]))>main{
+ margin-block:auto;flex:0 0 auto;
+ }
+}
+
+body#memory-consistency[data-collection-game="synonyms"] #syn-setup:has(#syn-start:not(:disabled)) #syn-start-hint{display:none}
+body#memory-consistency :is(.memory-finish-actions,.finish-actions,.collection-actions,.syn-end-actions){
+ width:fit-content!important;max-width:min(100%,var(--memory-action-width))!important;
+ min-width:min(100%,12rem);
+}
+/* Include the local zoom variables in the same visual role after CSS
+   inheritance. The view and its text remain independently scaleable. */
+body#memory-consistency :is(#start,#selection,#setup,#syn-setup) .memory-mode-title{
+ font-size:calc(1.12rem * var(--memory-ui-scale));
+}
+body#memory-consistency :is(.collection-game-nav,.begleiter-navigation):not(:has(>button:not([hidden]))){grid-template-columns:fit-content(100%);justify-content:start}

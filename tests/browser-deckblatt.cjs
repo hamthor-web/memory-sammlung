@@ -22,7 +22,7 @@ const key='fuehlmemory-profiles-v1';
   await p.locator('#manageAppFromLogin').click();assert(await p.locator('#exportBackup').isVisible());await p.locator('#appManagement').getByRole('button',{name:'Schließen',exact:true}).click();
   await p.locator('#name').fill('Testkind');await p.locator('#newProfile button').click();
   await p.waitForFunction(()=>!document.getElementById('intro-video').paused&&document.getElementById('intro-video').currentTime>.1);
-  await p.waitForFunction(()=>!document.getElementById('intro-music').paused&&document.getElementById('intro-music').currentTime>.1);
+  await p.waitForFunction(()=>!document.getElementById('intro-music').paused&&document.getElementById('intro-music').currentTime>.1);require('node:fs').mkdirSync('/tmp/issue88',{recursive:true});await p.screenshot({path:'/tmp/issue88/intro.png'});
   await p.locator('#play').waitFor({state:'visible',timeout:15000});
   assert(await p.locator('#intro-still').isVisible());assert(await p.locator('#intro-still').evaluate(img=>img.complete&&img.naturalWidth>0));
   assert(await p.locator('#intro-music').evaluate(a=>!a.paused&&a.loop));
@@ -58,3 +58,4 @@ const key='fuehlmemory-profiles-v1';
   console.log('PASS approved cover, production profiles, privacy/management before login, video and continuous Koshi, mute/leave/replay, five screen sizes, offline playback, return to menu and media fallback');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

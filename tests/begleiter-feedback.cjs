@@ -133,7 +133,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     assert.equal(await done(),1);
   assert.equal(await page.evaluate(()=>game.points[0]),1);
   for(let i=1;i<4;i++){await card(await index(true)).click();await advance();}
-  assert.equal(await phase(),'finish');
+  assert.equal(await phase(),'finish');await page.screenshot({path:'/tmp/begleiter-layout/audit-finish.png',fullPage:true});
   assert.equal(await page.evaluate(()=>game.points[0]),4);
   const finished=await page.evaluate(()=>checkpoint());
   await page.waitForTimeout(1700);
@@ -158,3 +158,4 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   console.log('PASS persistent reading confirmation in',checks,'offline combinations; retries, solution, resume, finish, two-player and reduced motion.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

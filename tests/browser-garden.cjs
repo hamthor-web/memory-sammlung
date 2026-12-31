@@ -47,6 +47,7 @@ const hits=['hit0','snail-hit','flower-hit','mole-hit','frog-hit','house-hit','h
   assert(await frame.locator('#garden').evaluate(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1}));
  }
  await page.locator('#syn-garden-close').click();
- await page.goto(garden(10));await check(page,10);await page.screenshot({path:'/tmp/verrueckter-garten-komplett.png'});await page.locator('#wurst-hit').click();await page.locator('#wurst-show.visible').waitFor();await page.locator('#wurst-show').evaluate(e=>new Promise(resolve=>{if(!e.classList.contains("visible"))return resolve();const observer=new MutationObserver(()=>{if(!e.classList.contains('visible')){observer.disconnect();resolve();}});observer.observe(e,{attributes:true});}));await check(page,10);
+ await page.goto(garden(10));await check(page,10);require('node:fs').mkdirSync('/tmp/issue88',{recursive:true});await page.screenshot({path:'/tmp/issue88/garden-complete.png',fullPage:true});await page.locator('#wurst-hit').click();await page.locator('#wurst-show.visible').waitFor();await page.locator('#wurst-show').evaluate(e=>new Promise(resolve=>{if(!e.classList.contains("visible"))return resolve();const observer=new MutationObserver(()=>{if(!e.classList.contains('visible')){observer.disconnect();resolve();}});observer.observe(e,{attributes:true});}));await check(page,10);
  assert.deepEqual(errors,[]);console.log('PASS: all ten stages in corrected order, real reward, no duplicate, complete garden, responsive layouts and targeted replay.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+
