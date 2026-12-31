@@ -62,6 +62,13 @@ html,body{margin:0;background:#f6efd9;color:#18352e;color-scheme:only light;font
 @media(max-width:450px){#synonym-demo dialog{padding:12px}#synonym-demo .large-word{min-height:112px;padding:10px}#synonym-demo .large-cards{gap:8px}#synonym-demo figcaption{font-size:calc(23px * var(--fontzoom))}}
 @media(max-height:480px) and (orientation:landscape){#syn-round-status{margin:0}#synonym-demo .large-word{min-height:80px}#synonym-demo .single-word{min-height:100px}#synonym-demo #syn-instruction{margin:3px 0}#synonym-demo dialog{max-height:calc(100dvh - 8px)}}
 #synonym-demo .board .tile.open,#synonym-demo .board .tile.found{font-size:clamp(16px,calc(17px * var(--fontzoom)),20px)}
+/* The solved card shows the original motif, not the card back or a checkmark.
+   Match the other games' grayscale treatment without washing out its word. */
+#synonym-demo .board .tile.found{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:3px;align-items:center;justify-items:center;overflow:hidden}
+#synonym-demo .board .found-image{display:block;width:100%;height:100%;min-height:0;object-fit:contain;filter:grayscale(1);opacity:.72}
+#synonym-demo .board .found-label{display:block;width:100%;text-align:center;overflow-wrap:anywhere;hyphens:auto;line-height:1.1}
+#synonym-demo .board .found-label-probe{position:absolute;visibility:hidden;pointer-events:none;font:700 clamp(16px,calc(17px * var(--fontzoom)),20px)/1.1 Andika,sans-serif}
+
 @media(max-width:450px){#synonym-demo .large-cards.long-words,#synonym-demo #syn-decision .decision-words.long-words{grid-template-columns:1fr}}
 
 #synonym-demo .collection-nav{margin-bottom:14px}#synonym-demo .collection-nav a{color:#18352e;font-size:calc(1.1rem * var(--fontzoom,1));font-weight:700;text-underline-offset:4px}

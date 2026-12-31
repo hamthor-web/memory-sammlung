@@ -82,6 +82,13 @@ const views=[[320,640],[390,844],[844,390],[768,1024],[1024,768]];
    await page.locator('.choice').nth(answer==='a'?0:1).click();
    await page.locator('#modal').waitFor({state:'hidden'});
    assert.equal(await page.evaluate(()=>found),1);
+   const finished=await page.locator('#grid .card.matched').evaluateAll(async cards=>{
+    await Promise.all(cards.map(c=>c.querySelector('.front img').decode()));
+    return cards.map(c=>({filter:getComputedStyle(c.querySelector('.front')).filter,fit:getComputedStyle(c.querySelector('.front img')).objectFit,flipped:c.classList.contains('flipped'),loaded:c.querySelector('.front img').naturalWidth>0}));
+   });
+   assert.equal(finished.length,2);assert(finished.every(c=>c.filter.includes('grayscale(1)')&&c.fit==='contain'&&c.flipped&&c.loaded),JSON.stringify(finished));
+   if(process.env.WORD_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.WORD_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'-found.png',fullPage:true});
+
    const board=await page.locator('#grid .card').evaluateAll(cards=>cards.map(c=>{const r=c.getBoundingClientRect();return {w:r.width,h:r.height,front:getComputedStyle(c.querySelector('.front img')).objectFit,back:getComputedStyle(c.querySelector('.back img')).objectFit};}));
    assert(board.every(c=>Math.abs(c.w-c.h)<1.1&&c.front==='contain'&&c.back==='contain'));
    console.log('PASS offline word comparison and sentence choice, all 40 motives, square board, Andika, correction and handoff: '+width+'x'+height+' Aa '+zoom+'%');
