@@ -2,6 +2,12 @@ const assert=require('node:assert/strict'),http=require('node:http'),path=requir
 const {chromium}=require('playwright');
 const {targetFiles,olderFiles,nextFiles,game}=require('./update-release-fixtures.cjs');
 const MiB=1048576,modern=targetFiles(),old=olderFiles('v85',modern),next=nextFiles(modern),prefix='/memory-sammlung/';
+// The historic 8 MiB allowance covers non-star changes. Bound the new media separately.
+function starBytes(release){
+ const bytes=[...release.files].reduce((n,[f,b])=>n+(f.startsWith('assets/stars/')?b.length:0),0);
+ assert(bytes>0&&bytes<5*MiB);
+ return bytes;
+}
 let release=old,requests=[];
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.m4a':'audio/mp4','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
@@ -48,7 +54,7 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing,{}, {timeout:30000});
   assert.equal((await readStatus()).version,old.manifest.OFFLINE_VERSION);assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);
   await c.setOffline(true);await p.goto(base+'index.html?menu=1');assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);await c.setOffline(false);
-  await cdp.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:Math.ceil(initial.usage+8*MiB)});
+  await cdp.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:Math.ceil(initial.usage+8*MiB+starBytes(modern))});
   await p.goto(base+'aktualisierung-retten.html');await p.locator('#retry').click();
   await p.waitForURL('**/index.html?menu=1',{timeout:120000});
   await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();if(r?.waiting)r.waiting.postMessage('SKIP_WAITING');return r?.active?.scriptURL===new URL('sw.js',location.href).href&&r.active.state==='activated'&&!r.installing&&!r.waiting;},null,{timeout:60000});

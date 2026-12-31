@@ -185,12 +185,13 @@ jobs:
             CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
           fi
           echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
-      - name: Verify seven silent video assets and isolated production package
+      - name: Verify seven videos with original audio and isolated production package
         run: |
           node scripts/build-production.cjs
           node verify-pwa.cjs
           git diff --exit-code -- sw.js offline-files.js collection-session.js
           node tests/star-video-tracks.cjs
+          node tests/star-reward-lifecycle.cjs
           test "$(find dist/assets/stars -name '*.mp4' | wc -l)" = 7
           test "$(find dist/assets/stars -name '*.webp' | wc -l)" = 7
           python3 -m http.server 8765 --directory dist --bind 127.0.0.1 >/tmp/star-server.log 2>&1 &
@@ -211,6 +212,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch pinned pre-update assets for hash-verified migration tests
+        run: git fetch --depth=1 origin 2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

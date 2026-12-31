@@ -22,6 +22,6 @@ for(let i=1;i<=STAR_COUNT;i++){
   const h=boxes(b,mdia.start,mdia.end).find(x=>x.type==='hdlr');assert(h);
   return b.toString('ascii',h.start+8,h.start+12);
  });
- assert.deepEqual(handlers,['vide'],'star '+i+' contains exactly one video track and no audio');
+ assert.deepEqual(handlers.sort(),['soun','vide'],'star '+i+' contains exactly one video track and its original audio');
 }
-console.log('PASS all seven MP4 files each contain exactly one video track and no audio tracks.');
+console.log('PASS all seven MP4 files each contain one video track and one audio track.');

@@ -56,38 +56,13 @@
   return {unlock,play,playPreview,replayPreview,stop};
  })();
  // The bonus is persisted by round ID, independently of ordinary rewards.
- // Prepare the existing Koshi clip in a real tap, then start the loop at
- // the video's playing event. The child alone decides when to continue.
+ // Original video audio follows the existing sound setting; never add a Koshi loop.
+ // The child alone decides when to continue.
  window.CollectionStar=(()=>{
-  const clip=new URL('assets/intro/koshi-intro.m4a',assetRoot).href;
   const url=(index,ext)=>new URL('assets/stars/stern-'+index+'.'+ext,assetRoot).href;
-  let active=null,context=null,decoded=null,buffer=null,sounding=null;
-  function prepare(){
-   try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve();
-    context??=new C();if(context.state!=='running')context.resume().catch(()=>{});
-    decoded??=fetch(clip).then(r=>{if(!r.ok)throw Error('Koshi fehlt');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>buffer=b).catch(()=>{decoded=null;return null;});
-    return decoded;
-   }catch{return Promise.resolve();}
-  }
-  function stopCue(fade=false){
-   const playing=sounding;sounding=null;if(!playing)return;
-   try{
-    const now=context.currentTime;
-    if(fade){playing.gain.gain.cancelScheduledValues(now);playing.gain.gain.setValueAtTime(playing.gain.gain.value,now);playing.gain.gain.linearRampToValueAtTime(0,now+.45);playing.node.stop(now+.46);}
-    else playing.node.stop();
-   }catch{}
-  }
-  function cue(){
-   stopCue();if(!buffer||context?.state!=='running'||document.hidden)return;
-   try{
-    const node=context.createBufferSource(),gain=context.createGain();
-    node.buffer=buffer;node.loop=true;node.connect(gain);gain.connect(context.destination);
-    gain.gain.value=.85;sounding={node,gain};node.onended=()=>{node.disconnect();gain.disconnect();if(sounding?.node===node)sounding=null;};node.start();
-   }catch{}
-  }
+  let active=null;
   function clear(){
-   const state=active;active=null;stopCue();if(!state)return;
+   const state=active;active=null;if(!state)return;
    clearTimeout(state.timer);state.video.pause();state.video.removeAttribute('src');state.video.load();
    state.panel.remove();state.row.remove();state.host.classList.remove('star-celebration-host');
    state.lock.forEach(e=>{e.inert=false;});state.controls.forEach(e=>{e.disabled=false;});
@@ -102,7 +77,7 @@
    const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),row=document.createElement('div');
    panel.className='star-celebration';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
    title.textContent='Super! Alles auf Anhieb richtig!';title.setAttribute('role','status');
-   video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');
+   video.muted=!sound;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');video.setAttribute('aria-label','Zusatzbelohnung abspielen');
    skip.type='button';skip.className='primary star-skip';skip.textContent='Weiter';
    row.className='star-collection';row.setAttribute('aria-label','Deine Sterne');
    panel.append(title,video,skip);host.classList.add('star-celebration-host');host.prepend(row);host.append(panel);
@@ -121,37 +96,42 @@
    function lockScene(){lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});row.inert=true;}
    function done(){
     if(active!==state||!state.playing)return;state.playing=false;clearTimeout(state.timer);
-    video.pause();video.onplaying=null;video.onerror=null;stopCue(true);panel.hidden=true;unlock();
+    video.pause();video.onplaying=null;video.onerror=null;video.controls=false;panel.hidden=true;unlock();
     if(state.first){state.first=false;renderStars();onReveal(null);}
    }
    function play(index,first){
     if(active!==state||state.playing)return;
-    if(!first){if(!canReplay())return;onReplay();if(sound)prepare();}
+    if(!first){if(!canReplay())return;onReplay();}
     state.playing=true;state.started=false;state.index=index;lockScene();
     video.src=url(index,'mp4');video.poster=url(index,'webp');
-    // Keep the last frame and Koshi audible after the video ends.
-    const start=()=>{if(active!==state||!state.playing||state.started||document.hidden)return;
-     state.started=true;clearTimeout(state.timer);if(sound)cue();panel.hidden=false;};
-    video.onplaying=start;video.onerror=start;
-    state.timer=setTimeout(start,2500);
-    const attempt=()=>{if(active!==state||!state.playing)return;try{video.play()?.catch(start);}catch{start();}};
-    if(sound)Promise.resolve(prepare()).then(attempt,attempt);else attempt();
+    // If audible autoplay is blocked (e.g. Safari after an async round),
+    // reveal the original video with native playback controls for a real tap.
+    // Do not silently drop its soundtrack or wait indefinitely.
+    video.controls=false;
+    const valid=()=>active===state&&state.playing&&!document.hidden;
+    const reveal=()=>{if(!valid())return;state.started=true;clearTimeout(state.timer);panel.hidden=false;};
+    const fallback=()=>{if(!valid())return;video.controls=true;reveal();};
+    const attempt=()=>{if(!valid())return;try{video.play()?.catch(fallback);}catch{fallback();}};
+    state.resume=()=>{
+     if(video.ended){reveal();return;}
+     video.onplaying=()=>{video.controls=false;reveal();};video.onerror=fallback;
+     clearTimeout(state.timer);state.timer=setTimeout(()=>{if(video.paused)fallback();else reveal();},2500);
+     attempt();
+    };
+    state.resume();
    }
    skip.onclick=done;renderStars();
-   if(fresh){lockScene();if(sound)prepare();state.start=()=>{if(active===state&&!document.hidden)play(earned.index,true);};state.timer=setTimeout(state.start,800);}
+   if(fresh){lockScene();state.start=()=>{if(active===state&&!document.hidden)play(earned.index,true);};state.timer=setTimeout(state.start,800);}
    else onReveal(null);
   }
   addEventListener('pagehide',clear);
-  // Pre-decode early in the two eligible games, and resume again at every
-  // real tap, including the final confirmation and resumed round.
-  document.addEventListener('click',event=>{if(event.isTrusted&&event.target.closest('button')&&/\/(eigenschaften\.html|prototypen\/begleiter-memory\/(index\.html)?)$/.test(location.pathname))prepare();},true);
   document.addEventListener('visibilitychange',()=>{
    const state=active;if(!state)return;
-   if(document.hidden){clearTimeout(state.timer);state.video.pause();stopCue();}
-   else if(state.playing){state.started=false;state.video.onplaying=()=>{if(active===state&&state.playing&&!state.started){state.started=true;if(state.sound)cue();state.panel.hidden=false;}};if(state.video.ended){state.video.onplaying=null;if(state.sound)cue();state.panel.hidden=false;}else state.video.play().catch(()=>{state.panel.hidden=false;});}
+   if(document.hidden){clearTimeout(state.timer);state.video.pause();}
+   else if(state.playing)state.resume();
    else if(state.first)state.timer=setTimeout(state.start,800);
   });
-  return {show,clear,prepare};
+  return {show,clear,setSound(enabled){if(active)active.video.muted=!enabled;}};
  })();
  function resolveAsset(value){try{const url=new URL(value,location.href);if(url.origin!==assetRoot.origin||!url.pathname.startsWith(assetRoot.pathname))return value;const relative=decodeURIComponent(url.pathname.slice(assetRoot.pathname.length)),target=assetAliases[relative];return target?new URL(target,assetRoot).href:value;}catch{return value;}}
  function rewriteAssetMarkup(html){return String(html).replace(/(\b(?:src|href|poster|xlink:href)\s*=\s*)(["'])(.*?)\2/g,(_,prefix,quote,value)=>prefix+quote+resolveAsset(value)+quote).replace(/url\(\s*(['"]?)([^'"\)]+)\1\s*\)/g,(_,quote,value)=>'url('+quote+resolveAsset(value)+quote+')');}
@@ -376,6 +356,7 @@
   window.begleiterRewardSound=value=>{
    if(typeof value==='boolean'){
     soundOn=value;
+    CollectionStar.setSound(value);
     if(rewardMedia)rewardMedia.media.muted=!soundOn;
    }
    return soundOn;

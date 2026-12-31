@@ -70,21 +70,24 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    assert.equal(await page.locator('#reward-note').isHidden(),true);
    assert.equal(await panel.locator('p').innerText(),'Super! Alles auf Anhieb richtig!');
    assert.match(await panel.locator('p').evaluate(e=>getComputedStyle(e).fontFamily),/^Andika/i);
-   assert.equal(await page.evaluate(()=>starAudioPlays.length),audioBefore+1);
-   assert.equal(await page.evaluate(()=>starAudioPlays.at(-1)?.loop),true);
-   assert.equal(await page.evaluate(()=>starAudioPlays.at(-1)?.state),'running');
+   assert.equal(await page.evaluate(()=>starAudioPlays.length),audioBefore,'no additional loop over the original soundtrack');
    await page.waitForFunction(()=>document.querySelector('.star-celebration video').currentTime>.15);
-   const clip=await starClip();assert(clip.src.endsWith('stern-'+i+'.mp4'));assert(clip.muted&&!clip.loop);
+   const clip=await starClip();assert(clip.src.endsWith('stern-'+i+'.mp4'));assert(!clip.muted&&!clip.loop);
    if(id==='orchester')assert.equal(await page.evaluate(n=>window.begleiterRewardMedia(n),before),null,'no animal sound before star');
+   if(i===1){
+    await page.evaluate(()=>window.begleiterRewardSound(false));
+    assert.equal((await starClip()).muted,true);
+    await page.evaluate(()=>window.begleiterRewardSound(true));
+    assert.equal((await starClip()).muted,false);
+   }
    if(i===2||i===4||i===6||i===7)await page.evaluate(()=>document.getElementById('finish').style.setProperty('--type-size','2'));
    await page.evaluate(()=>document.fonts.ready);
    checkFit(await fit());
    await page.screenshot({path:'/tmp/stars/star-'+i+'.png'});
    if(i===7){await page.setViewportSize({width:1180,height:820});checkFit(await fit());await page.setViewportSize({width:844,height:390});checkFit(await fit());await page.screenshot({path:'/tmp/stars/rotate-large.png'});}
    if(i===1){await page.waitForFunction(()=>document.querySelector('.star-celebration video').ended,null,{timeout:16000});assert(await panel.isVisible(),'end of video must not continue automatically');await page.waitForTimeout(1700);assert(await panel.isVisible());}
-   const stops=await page.evaluate(()=>starStops.length);
    await skip.click();assert(await panel.isHidden());
-   assert(await page.evaluate(n=>starStops.slice(n).some(t=>t>.3&&t<.7),stops),'Koshi fades instead of stopping immediately');
+   assert(await panel.locator('video').evaluate(v=>v.paused),'Weiter stops soundtrack immediately');
    assert.equal(await still.count(),Math.ceil(i/2));assert(await still.last().isVisible());assert.match(await still.last().locator('img').getAttribute('src'),new RegExp('stern-'+i+'\\.webp$'));
    assert.equal(await page.locator('#reward-frame').getAttribute('data-stage'),String(before+1));
    assert.equal(await page.locator('#again').isEnabled(),true);
@@ -93,7 +96,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
     await page.waitForFunction(n=>window.begleiterRewardMedia(n)?.media.ended||window.begleiterRewardMedia(n)?.media.paused,before,{timeout:20000});
    }
    if(i===1){
-    const checkpointBefore=await page.evaluate(()=>checkpoint());await still.first().click();await panel.waitFor({state:'visible'});await skip.click();
+    const checkpointBefore=await page.evaluate(()=>checkpoint());await still.first().click();await panel.waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('.star-celebration video').currentTime>.15);assert.equal(await panel.locator('video').evaluate(v=>v.muted),false);await skip.click();
     assert.deepEqual(await page.evaluate(()=>checkpoint()),checkpointBefore,'star replay cannot award anything again');
    }
    await page.locator('#back').click();
@@ -126,7 +129,7 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   await panel.waitFor({state:'visible'});assert.equal(await page.locator('#puzzleReward .puzzle-new').count(),0);assert.equal(await page.evaluate(()=>CollectionSession.progress.loadStars(CollectionSession.profile().id,'eigenschaften')[0].cycle),1);
   assert.equal(await page.locator('#again').isDisabled(),true);
   await page.waitForFunction(()=>document.querySelector('.star-celebration video').currentTime>.15);
-  assert.equal(await page.evaluate(()=>starAudioPlays.at(-1)?.state),'running');
+  assert.equal(await panel.locator('video').evaluate(v=>v.muted),false,'property video uses original sound');
   await page.evaluate(()=>document.getElementById('finish').style.setProperty('--button-zoom','2'));
   await page.setViewportSize({width:844,height:390});await page.evaluate(()=>document.fonts.ready);checkFit(await fit());
   await page.screenshot({path:'/tmp/stars/property-star.png'});await skip.click();
@@ -186,9 +189,24 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
   }
   await page.setViewportSize({width:768,height:1024});
   assert.equal(await still.count(),14,'rotation keeps every earned star');
+  // A deliberately rejected autoplay attempt exposes real native controls and
+  // a muted replay honours the existing sound-off policy.
+  await page.evaluate(()=>{
+   window.originalStarPlay=HTMLMediaElement.prototype.play;
+   HTMLMediaElement.prototype.play=function(){if(this.closest('.star-celebration'))return Promise.reject(new DOMException('Gesture required','NotAllowedError'));return window.originalStarPlay.apply(this,arguments);};
+   CollectionStar.show({host:document.getElementById('reward'),world:'orchester',round:'blocked-first',sound:true});
+  });
+  await panel.waitFor({state:'visible'});
+  assert.equal(await panel.locator('video').evaluate(v=>v.controls),true);
+  assert.equal(await panel.locator('video').evaluate(v=>v.muted),false);
+  await skip.click();
+  await page.evaluate(()=>{HTMLMediaElement.prototype.play=window.originalStarPlay;delete window.originalStarPlay;CollectionStar.show({host:document.getElementById('reward'),world:'orchester',sound:false});});
+  await still.first().click();await panel.waitFor({state:'visible'});
+  assert.equal(await panel.locator('video').evaluate(v=>v.muted),true);
+  await skip.click();
   // The other two games have no prior card-position preview.
   for(const entry of ['wortmemory/index.html','synonymmemory/index.html']){await page.goto(base+entry);assert.equal(await panel.count(),0);}
   assert.deepEqual(errors,[]);await c.close();
-  console.log('PASS seven actual silent reward clips, global deck renewal and fully visible Weiter; old scene -> star -> regular award and sound, replay, skip, Aa, resume, wrong/card-preview eligibility, progress exactly once, ordinary rewards retained.');
+  console.log('PASS seven reward clips with their original tracks, global deck renewal and fully visible Weiter; old scene -> star -> regular award and sound, replay, skip, Aa, resume, wrong/card-preview eligibility, progress exactly once, ordinary rewards retained.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
