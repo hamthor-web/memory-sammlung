@@ -1,0 +1,429 @@
+@import url("andika.css");
+.collection-profile{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:#edf4e8;color:#173c2a;font:18px/1.4 system-ui,sans-serif}
+.collection-profile a{color:inherit;font-weight:700;padding:8px}
+dialog.collection-dialog{box-sizing:border-box;width:min(94vw,540px);max-height:90dvh;overflow:auto;padding:24px;border:2px solid #24776b;border-radius:20px;background:#fffdf2;color:#173c2a;font:21px/1.5 system-ui,sans-serif}
+dialog.collection-dialog::backdrop{background:#18352eaa}
+dialog.collection-dialog h2{font-size:26px;line-height:1.3;margin:0 0 16px}
+dialog.collection-dialog button,dialog.collection-dialog select{box-sizing:border-box;display:block;width:100%;min-height:58px;margin:12px 0;padding:12px;border:2px solid #24776b;border-radius:12px;background:#fffdf2;color:#173c2a;font:700 20px/1.4 system-ui,sans-serif}
+.collection-save-warning{position:sticky;bottom:0;z-index:100;padding:12px;background:#fff0c0;color:#673300;font:18px/1.4 system-ui,sans-serif}
+.collection-profile>span{min-width:0;overflow-wrap:anywhere}
+
+/* Begleiter-Memory: Auswahlkacheln nach dem Vorbild des Fühl-Memorys.
+   Figuren und Papiertextur stammen aus den bisherigen Begleiter-Schildern. */
+.begleiter-layout .collection-profile {
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px
+}
+.begleiter-layout .collection-profile a {white-space:nowrap;margin:0;font-size:16px}
+.begleiter-layout .collection-font-button,
+.begleiter-layout .begleiter-navigation a,
+.begleiter-layout .begleiter-navigation button {
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:52px;padding:9px 14px;border:2px solid #416c55;border-radius:14px;
+ background:#f4f5e9;color:#214635;font:700 18px/1.3 system-ui,sans-serif;text-decoration:none;
+}
+.begleiter-layout .collection-font-button {min-width:48px;padding:6px 10px;background:#fffdf0;font-size:20px}
+.begleiter-layout .begleiter-navigation {display:flex;flex-wrap:wrap;gap:8px;width:min(100%,1180px);padding:8px 12px;margin:auto}
+.begleiter-layout main>header {display:block}
+.begleiter-layout .page-title {font-size:clamp(2rem,5.7vw,3.2rem);line-height:1.2;margin:clamp(12px,4vw,36px) 0 16px}
+.begleiter-layout .size-panel {text-align:left}
+.begleiter-layout #setup .mode-picker {width:100%;max-width:42rem}
+.begleiter-layout #setup .setup-options {
+ --tile-gap:clamp(7px,2vw,14px);
+ --tile-width:calc((100% - 2 * var(--tile-gap)) / 3);
+ display:flex;flex-wrap:wrap;justify-content:center;
+ width:100%;max-width:42rem;gap:var(--tile-gap);
+}
+.begleiter-layout #setup .begleiter-tile {
+ flex:0 0 min(100%,calc(var(--tile-width) * var(--field-size,1)));
+ display:flex;flex-direction:column;min-width:0;overflow:hidden;
+ border:2px solid #8da99e;border-radius:14px;background:#fff;
+ text-align:center;cursor:pointer;
+}
+.begleiter-layout .begleiter-tile:has(button[hidden]) {display:none}
+.begleiter-layout .begleiter-tile-art {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:.25em;padding:.35em .2em;
+ min-height:0;aspect-ratio:1;
+ background-color:#f5efd9;background-position:center;background-repeat:repeat;
+ font-size:clamp(.72rem,2.1vw,1.05rem);
+ overflow-wrap:anywhere;line-height:1.18
+}
+.begleiter-layout .begleiter-figures {
+ width:100%;flex:1;min-height:0;background-size:contain;background-position:center;background-repeat:no-repeat
+}
+.begleiter-layout .begleiter-tile-art>span:last-child {font-weight:750;color:#152f48}
+.begleiter-layout #setup .begleiter-tile>button {
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:.35em;
+ width:100%;min-width:0;min-height:44px;flex:1;
+ margin:0;padding:.35em .2em;line-height:1.23;
+ font-size:calc(clamp(.77rem,2.1vw,1.05rem) * var(--type-size,1));
+ color:#244b46;background:#fff;border:0;border-radius:0;box-shadow:none;
+ overflow-wrap:anywhere
+}
+.begleiter-layout #setup .begleiter-tile>button::before {content:none}
+.begleiter-layout #setup .begleiter-tile>button::after {
+ content:"";position:static;width:.42em;height:.42em;aspect-ratio:auto;background:none;
+ border:solid currentColor;border-width:0 2px 2px 0;
+ transform:translateY(-.1em) rotate(45deg);z-index:auto
+}
+.begleiter-layout #setup .begleiter-tile>button[aria-expanded=true]::after {transform:translateY(.1em) rotate(225deg)}
+.begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true]) {border-color:#116e62;background:#d6f3e8}
+.begleiter-layout #setup .begleiter-tile:has(button[aria-expanded=true])>button {background:#d6f3e8}
+.begleiter-layout #setup .begleiter-tile:focus-within {outline:3px solid #a34a10;outline-offset:2px}
+/* The active choice panel occupies the full width immediately after its
+   own row; all subsequent illustrated tiles move below it. */
+.begleiter-layout #setup .setup-options>.dropdown-panel {
+ flex:0 0 100%;width:100%;min-width:0;margin:0;
+ padding:clamp(8px,2vw,14px);border:2px solid #8da99e;
+ border-radius:16px;background:#fffdf6;
+}
+.begleiter-layout #setup .setup-options>.dropdown-actions,
+.begleiter-layout #setup .setup-options>.dropdown-panel .dropdown-actions {display:grid;gap:8px}
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button,
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button {
+ display:block;width:100%;min-height:48px;
+ padding:.65em .8em;border:1px solid #b6cdc4;border-radius:14px;
+ background:#fff;color:inherit;text-align:left;line-height:1.35;
+}
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button[aria-pressed=true],
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button[aria-pressed=true] {
+ border:2px solid #116e62;background:#d6f3e8;box-shadow:none;
+}
+.begleiter-layout #setup .dropdown-panel .dropdown-actions button:disabled,
+.begleiter-layout #setup .dropdown-panel.dropdown-actions button:disabled {
+ background:#f0f0eb;color:#5d645e;border-color:#afb5b1;
+}
+.begleiter-layout #setup #search-example {
+ flex:0 0 auto;margin:0;padding:.2em .25em .4em;
+ font-size:calc(clamp(.7rem,2vw,.9rem) * var(--type-size,1));
+ line-height:1.3;overflow-wrap:anywhere;cursor:default;
+}
+.begleiter-layout #setup #search-example:not(:empty)::before {content:"Beispiel: "}
+.begleiter-layout #setup>.actions {width:min(100%,42rem);margin:18px auto 8px;display:grid;grid-template-columns:minmax(0,1fr)}
+.begleiter-layout #setup>.actions button {width:min(100%,28rem);margin:0 auto;min-height:64px;font-size:1.2em}
+.begleiter-layout #setup .instructions {text-align:left;margin:16px auto 10px}
+.begleiter-layout #setup .instructions summary {padding-left:0}
+.begleiter-layout .board .card[data-state=covered] {
+ background:#faf6ef url("assets/backs/begleiter-rueckseite.webp") center / contain no-repeat !important;
+}
+
+/* Begleiter-Memory: all game cards have the same square footprint,
+   irrespective of their content or reveal state. */
+.begleiter-layout #board.board .card {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  align-self: start;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: 0;
+  gap: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 3px #152f4826, 0 4px 7px #152f4814;
+}
+.begleiter-layout #board.board .card::before { content: none; }
+.begleiter-layout #board.board .card .card-word {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: .3em .16em;
+  font-size: min(1em, 22cqw);
+}
+.begleiter-layout #board.board .card[data-picture=true] {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.begleiter-layout #board.board .card[data-picture=true] .illustration {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.begleiter-layout #board.board .card[data-picture=true] .card-word {
+  grid-area: 2 / 1;
+  /* A complete word is easier to decode than an arbitrary last-letter wrap. */
+  font-size: min(1em, 22cqw, calc(130cqw / var(--letters)));
+  white-space: nowrap;
+}
+.begleiter-layout #board.board .card:not([data-picture=true]):not([data-state=covered]) {
+  background: #f5efd9 url(data:image/webp;base64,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) center repeat;
+  border-color: #b6a582;
+}
+
+/* Use the Begleiter sign itself, not the plain blue primary background. */
+.begleiter-layout #setup>.actions #start.sign-button {
+ background:transparent;color:#152f48;border:0;box-shadow:none;
+ padding-inline:calc(var(--art-width) + .36rem) .8em;
+}
+
+/* Common setup proportions, based on the approved Eigenschaften screen.
+   Each game retains its own original paper sign and game-specific figures.
+   Main actions may grow with the text/menu size; small navigation stays compact. */
+body.choosing-pairs #selection .controls.start-action {
+ display:flex!important;
+ justify-content:center;
+ width:min(100%,calc(20rem * var(--control-zoom,1)))!important;
+ max-width:none!important;
+ min-height:0;
+ margin:22px auto 10px!important;
+}
+#startWordMemory.banner-button {
+ height:auto!important;
+ min-height:calc(124px * var(--control-zoom,1))!important;
+ padding-inline:4px clamp(30px,6vw,48px)!important;
+ border-width:0 40px!important;border-image-width:0 40px 0 40px!important;
+ font-size:calc(clamp(26.4px,4vw,32px) * var(--control-zoom,1))!important;
+ font-weight:900!important;
+}
+/* Reserve the full parchment center for the label. System-font metrics
+   differ between Android, desktop Chrome and the CI runner. */
+#start #startGame.banner-button {padding-inline:8px!important;}
+#start #startGame.banner-button .banner-label {overflow-wrap:normal;}
+@media(max-width:540px) {
+ #startWordMemory.banner-button {border-width:0 36px!important;border-image-width:0 36px 0 36px!important;}
+}
+body:has(#startWordMemory) #startWordMemory.banner-button::after {
+ width:clamp(34px,10vw,64px);
+ height:clamp(34px,10vw,64px);
+}
+#selection .mode-picker > .banner-button,
+#synonym-demo .row.mode > button[data-mode]:not(:disabled),
+.begleiter-layout #setup .mode-picker > button.sign-button {
+ min-height:calc(76px * var(--control-zoom,var(--fontzoom,var(--field-size,1))))!important;
+ font-size:calc(clamp(16px,3vw,23px) * var(--control-zoom,var(--fontzoom,var(--type-size,1))))!important;
+ line-height:1.2!important;
+}
+
+/* Synonymmemory: the same broad primary sign is visible before and after a
+   selection. Disabled means faded, never a different grey button design. */
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel) {
+ display:flex;align-items:center;justify-content:center;
+ box-sizing:border-box;
+ width:min(100%,calc(20rem * var(--fontzoom,1)));
+ min-height:calc(124px * var(--fontzoom,1));
+ height:auto;
+ margin:22px auto 10px;
+ padding:calc(9px * var(--fontzoom,1)) 4px;
+ border-style:solid;border-width:0 40px;
+ border-image:url("assets/buttons/synonymmemory-paper.webp") 0 170 0 170 fill / 0 40px 0 40px stretch;
+ border-radius:0;
+ background:#fff!important;
+ color:#18352e!important;-webkit-text-fill-color:#18352e!important;
+ box-shadow:none;
+ font-family:system-ui,sans-serif;
+ font-weight:900;
+ font-size:calc(clamp(26.4px,4vw,32px) * var(--fontzoom,1));
+ line-height:1.22;
+ text-align:center;
+}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel)::before {content:none!important}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel):disabled {
+ opacity:.55!important;cursor:not-allowed;
+}
+#synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel):focus-visible {
+ outline:3px solid #b56f27;outline-offset:3px;
+}
+
+#synonym-demo .row.mode > button[data-mode]:not(:disabled) {
+ padding-inline:clamp(14px,4vw,24px);
+}
+
+/* Begleiter: keep the original separate decoration on its paper sign. Match
+   the compact white selection strip and the primary action footprint. */
+.begleiter-layout #setup .begleiter-tile-art {
+ font-size:clamp(11.52px,2.1vw,16.8px);
+}
+.begleiter-layout #setup .begleiter-tile > button {
+ min-height:0;
+ line-height:1.3;
+ font-size:calc(clamp(12.32px,2.1vw,16.8px) * var(--type-size,1));
+}
+.begleiter-layout #setup .mode-picker > button.sign-button::before {
+ inset-block:calc(13px * var(--field-size,1));
+}
+.begleiter-layout #setup .mode-picker > button.sign-button {
+ padding-block:calc(12px * var(--field-size,1));
+}
+.begleiter-layout #setup>.actions :is(#start,#resume).sign-button,
+.begleiter-layout #game #next.sign-button {
+ --art-width:clamp(2.45rem,9vw,4rem);
+ width:min(100%,calc(320px * var(--field-size,1)));
+ min-height:calc(124px * var(--field-size,1));
+ margin:8px auto;
+ padding:calc(12px * var(--field-size,1)) .8em calc(12px * var(--field-size,1)) calc(var(--art-width) + .36rem);
+ background:transparent;
+ color:#152f48;
+ border:0;border-radius:0;box-shadow:none;
+ font-size:calc(clamp(26.4px,4vw,32px) * var(--type-size,1));
+ font-weight:900;
+ line-height:1.22;
+}
+.begleiter-layout #setup>.actions :is(#start,#resume).sign-button::before,
+.begleiter-layout #game #next.sign-button::before {
+ inset-block:calc(22px * var(--field-size,1));
+}
+@media(min-width:541px) {
+ #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel) {
+  border-width:0 58px;
+  border-image-width:0 58px 0 58px;
+ }
+}
+/* The word-memory round-completion action is generated dynamically. */
+#skipWordJubel.banner-button {
+ width:min(100%,calc(20rem * var(--control-zoom,1)))!important;
+ min-height:calc(124px * var(--control-zoom,1))!important;
+ height:auto!important;
+ font-size:calc(clamp(26.4px,4vw,32px) * var(--control-zoom,1))!important;
+ font-weight:900!important;
+}
+
+/* Wide screens have room for a single-line main label, including the
+   original sign endcaps. Keep the three-column reference grid width. */
+.begleiter-layout #setup .mode-picker,
+.begleiter-layout #setup .setup-options {max-width:672px}
+@media(min-width:541px) {
+ #start .start-action {
+  width:min(100%,calc(26rem * var(--menu-size,1)));
+ }
+ body.choosing-pairs #selection .controls.start-action {
+  width:min(100%,calc(26rem * var(--control-zoom,1)))!important;
+ }
+ #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel),
+ #skipWordJubel.banner-button {
+  width:min(100%,calc(26rem * var(--fontzoom,var(--control-zoom,1))))!important;
+ }
+ .begleiter-layout #setup>.actions :is(#start,#resume).sign-button,
+ .begleiter-layout #game #next.sign-button {
+  width:min(100%,calc(416px * var(--field-size,1)));
+ }
+}
+
+/* Begleiter: use the same local reading font as the other word games.
+   Keep the illustrations complete, including the search/preview image. */
+body.begleiter-layout,
+body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profile,.collection-save-warning,.begleiter-navigation a,.collection-profile a) {
+ font-family: Andika, sans-serif;
+}
+.begleiter-layout .illustration {object-fit:contain}
+.begleiter-layout #setup .begleiter-tile-art {
+ font-size:calc(clamp(11.52px,2.1vw,16.8px) * var(--type-size,1));
+}
+
+/* Make the enlarged choice labels wrap at spaces, not within "spielen".
+   Cap only the long resume label to the space available on narrow phones. */
+.begleiter-layout #setup .mode-picker {
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(132px * var(--type-size,1))),1fr));
+}
+@media (max-width:540px) {
+ .begleiter-layout #setup>.actions #resume.sign-button {
+  font-size:min(calc(clamp(26.4px,4vw,32px) * var(--type-size,1)),calc((100vw - 96px) / 8));
+ }
+}
+
+/* Brief, non-punitive feedback for an incorrectly chosen card. */
+@keyframes begleiter-wrong-shake {
+ 0%,100% {transform:translateX(0)}
+ 20%,60% {transform:translateX(-4px)}
+ 40%,80% {transform:translateX(4px)}
+}
+.begleiter-layout #board .card.begleiter-wrong-shake {
+ animation:begleiter-wrong-shake .36s ease-in-out;
+}
+@media (prefers-reduced-motion:reduce) {
+ .begleiter-layout #board .card.begleiter-wrong-shake {animation:none}
+}
+
+/* The orchestra description can grow beyond its normal one-line height. */
+.begleiter-layout #reward-frame[data-picture=orchester] {
+ height:calc(70cqw + 114px + var(--orchestra-message-extra,0px));
+}
+
+/* Gallery Aa controls share the reward text setting, outside main. */
+.begleiter-layout #picture-view {grid-template-rows:auto auto minmax(70dvh,1fr)}
+.begleiter-layout #picture-size {width:min(calc(100% - 24px),42rem);margin:8px auto}
+
+/* Selected reward artwork, complete and undistorted within the existing tile. */
+.begleiter-layout #begleiter-progress-preview {display:block;object-fit:contain;min-width:0;max-width:100%;height:0}
+
+/* Begleiter: the original Würstchen sign is the main action surface,
+   including round completion and reward-gallery navigation. */
+.begleiter-layout :is(#game,#finish,#picture-view,dialog) .begleiter-action.sign-button {
+ --art-width:clamp(2rem,8vw,3.8rem);
+ background:transparent;color:#152f48;border:0;box-shadow:none;
+ min-width:0;max-width:100%;
+ min-height:calc(58px * var(--type-size,1));
+ padding:.55em .8em .55em calc(var(--art-width) + .45rem);
+ font-size:calc(clamp(19px,3.2vw,27px) * var(--type-size,1));
+ font-weight:850;line-height:1.2;
+}
+.begleiter-layout :is(#game,#finish) :is(#ready,#take-turn,#again).begleiter-action {
+ width:min(100%,26rem);
+}
+.begleiter-layout :is(#game,#finish,#picture-view,dialog) .begleiter-action.sign-button::before {
+ inset:3px 0 3px .53rem;
+}
+.begleiter-layout #begleiter-confirmation {
+ position:fixed;z-index:20;left:50%;top:var(--confirmation-center,50%);
+ transform:translate(-50%,-50%);
+ width:min(calc(100% - 24px),46rem);max-height:calc(100dvh - 16px);
+ overflow:auto;box-sizing:border-box;
+ background:#fff;border:2px solid #398455;border-radius:18px;
+ box-shadow:0 6px 26px #152f4830;
+ padding:clamp(10px,2.4vw,24px);
+ display:grid;justify-items:center;gap:12px;
+}
+.begleiter-layout #begleiter-confirmation[hidden]{display:none}
+.begleiter-layout #begleiter-confirmation #feedback {
+ margin:0;color:#1d5e36;font-weight:800;
+ font-size:calc(clamp(24px,4.4vw,38px) * var(--type-size,1));
+ line-height:1.2;overflow-wrap:anywhere;max-width:100%;
+}
+.begleiter-layout #begleiter-confirmation #next.sign-button {
+ --art-width:clamp(2rem,8vw,3.2rem);
+ width:min(100%,20rem);margin:0;
+ min-height:calc(58px * var(--type-size,1));
+ padding:.4em .8em .4em calc(var(--art-width) + .45rem);
+ font-size:calc(clamp(20px,3.6vw,30px) * var(--type-size,1));
+}
+.begleiter-layout #begleiter-confirmation #next.sign-button::before {inset:3px 0 3px .53rem}
+.begleiter-layout #reward-frame[data-picture=maschine],
+.begleiter-layout #reward-frame[data-picture=orchester] {
+ height:var(--reward-content-height,calc(70cqw + 114px));
+}
+
+/* Collected bonus characters above the already-earned scene. */
+.star-celebration-host{position:relative}
+.star-celebration{
+ position:fixed;z-index:15;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:min(calc(100vw - 16px),45rem);height:min(34rem,calc(100dvh - 16px));overflow:hidden;
+ box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:.45rem;
+ background:#fffdf7;border:2px solid #c5a35b;border-radius:20px;
+ padding:clamp(8px,2vw,18px);box-shadow:0 6px 24px #152f4830;
+}
+.star-celebration[hidden],.star-still[hidden]{display:none}
+.star-celebration p{margin:0;text-align:center;color:#1d5e36;font:750 calc(clamp(20px,3.8vw,30px) * var(--type-size,var(--button-zoom,1)))/1.18 Andika,sans-serif}
+.star-celebration video{display:block;width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}
+.star-celebration .star-skip{font-family:Andika,sans-serif;min-height:44px;padding:.4em 1em;margin:0;align-self:start;max-width:100%}
+.star-collection{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem;max-height:clamp(72px,22dvh,180px);overflow:auto;margin:0 auto .25rem}
+.star-collection[hidden]{display:none}
+.star-still{display:block;margin:0;padding:0;background:transparent;border:0;box-shadow:none;width:clamp(50px,10vw,90px);height:auto;cursor:pointer}
+.star-still img{display:block;width:100%;height:auto;max-height:110px;object-fit:contain}
+.star-still:focus-visible{outline:3px solid #24776b;outline-offset:3px}
+
+/* Keep the collected stars on one line in landscape, independent of the
+   reward-picture zoom. Grow the row in normal flow before the reward scene. */
+@media (orientation:landscape){
+ .star-collection{
+  box-sizing:border-box;width:100%;min-width:0;max-height:none;
+  flex-wrap:nowrap;align-items:center;justify-content:flex-start;
+  overflow:auto;padding:6px;margin:0 auto .5rem;
+ }
+ .star-still{flex:0 1 90px;min-width:0}
+ .star-still:first-child{margin-inline-start:auto}
+ .star-still:last-child{margin-inline-end:auto}
+ /* Later cycles may contain arbitrarily many earned stars. Keep them tappable
+    in the same horizontally scrollable row rather than hiding or wrapping. */
+ .star-collection:has(>.star-still:nth-child(8)) .star-still{min-width:44px}
+}
