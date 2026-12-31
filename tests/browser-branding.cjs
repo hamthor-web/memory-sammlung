@@ -25,7 +25,7 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
     return {
       grid:rect(g).width, tiles:tiles.map(e=>({w:rect(e).width,x:rect(e).left})),
       start:{w:bounds.width,h:bounds.height,disabled:action.disabled,opacity:style.opacity,
-        borderImage:getComputedStyle(action,'::before').borderImageSource,background:getComputedStyle(action,'::before').backgroundImage,lines:lines.size},
+        content:getComputedStyle(action,'::before').content,borderImage:getComputedStyle(action,'::before').borderImageSource,background:getComputedStyle(action,'::before').backgroundImage,lines:lines.size},
       modes:modes.map(e=>({w:rect(e).width,h:rect(e).height})),
       overflow:document.documentElement.scrollWidth-innerWidth
     };
@@ -35,7 +35,7 @@ async function checkSetupButtons(page, href, viewport, base='http://127.0.0.1:87
   const normal=await measure();
   assert(normal.tiles.length>=2,JSON.stringify({href,viewport,normal}));
   assert(normal.tiles.every(t=>t.w/normal.grid<=.35 && t.w>0),JSON.stringify({href,viewport,normal}));
-  assert(normal.start.w<=viewport.width && normal.start.w>0 && normal.start.h>=48 && normal.start.lines<=2,JSON.stringify({href,viewport,normal}));
+  assert(normal.start.w<=viewport.width && normal.start.w>0 && normal.start.h>=48 && normal.start.lines<=2 && normal.start.content!=='none' && normal.start.content!=='normal',JSON.stringify({href,viewport,normal}));
   assert(normal.modes.length===2 && Math.abs(normal.modes[0].h-normal.modes[1].h)<=2 && Math.abs(normal.modes[0].w-normal.modes[1].w)<=2,
     JSON.stringify({href,viewport,normal}));
   assert(normal.overflow<=3,JSON.stringify({href,viewport,normal}));

@@ -283,3 +283,19 @@ body#memory-consistency #treeChoice .setting-options:has(>#treeGallery + #treeOp
 }
 body #game-menu .menu-tools{grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 19rem;max-width:100%}
 @media(max-width:350px){body #game-menu .menu-tools{grid-template-columns:minmax(0,1fr)}}
+
+/* Earlier game rules must not suppress the common sign or override the
+   shared navigation axis. Avoid a transient layout shift on initial load. */
+body#memory-consistency #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel).memory-primary:not([hidden]){
+ background:transparent!important;
+}
+body#memory-consistency #synonym-demo :is(#syn-start,#syn-next,#syn-skip-jubel).memory-primary:not([hidden])::before{
+ content:""!important;
+}
+body#memory-consistency :is(.collection-game-nav,.begleiter-navigation){
+ width:min(100%,42rem)!important;box-sizing:border-box;
+}
+body#memory-consistency[data-collection-game="word"] .wrap .top{
+ transition:none!important;
+}
+body#memory-consistency[data-collection-game="word"] .wrap .title-row :is(h1,.sub){transition:none!important}
