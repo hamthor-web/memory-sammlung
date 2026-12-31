@@ -56,39 +56,17 @@
   return {unlock,play,playPreview,replayPreview,stop};
  })();
  // The bonus is persisted by round ID, independently of ordinary rewards.
- // Prepare the existing Koshi clip in a real tap, then start the loop at
- // the video's playing event. The child alone decides when to continue.
+ // The replacement videos contain their own soundtrack. Never add a Koshi
+ // loop over it; retain the child's existing sound option and skip behavior.
  window.CollectionStar=(()=>{
-  const clip=new URL('assets/intro/koshi-intro.m4a',assetRoot).href;
   const url=(index,ext)=>new URL('assets/stars/stern-'+index+'.'+ext,assetRoot).href;
-  let active=null,context=null,decoded=null,buffer=null,sounding=null;
-  function prepare(){
-   try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve();
-    context??=new C();if(context.state!=='running')context.resume().catch(()=>{});
-    decoded??=fetch(clip).then(r=>{if(!r.ok)throw Error('Koshi fehlt');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).then(b=>buffer=b).catch(()=>{decoded=null;return null;});
-    return decoded;
-   }catch{return Promise.resolve();}
-  }
-  function stopCue(fade=false){
-   const playing=sounding;sounding=null;if(!playing)return;
-   try{
-    const now=context.currentTime;
-    if(fade){playing.gain.gain.cancelScheduledValues(now);playing.gain.gain.setValueAtTime(playing.gain.gain.value,now);playing.gain.gain.linearRampToValueAtTime(0,now+.45);playing.node.stop(now+.46);}
-    else playing.node.stop();
-   }catch{}
-  }
-  function cue(){
-   stopCue();if(!buffer||context?.state!=='running'||document.hidden)return;
-   try{
-    const node=context.createBufferSource(),gain=context.createGain();
-    node.buffer=buffer;node.loop=true;node.connect(gain);gain.connect(context.destination);
-    gain.gain.value=.85;sounding={node,gain};node.onended=()=>{node.disconnect();gain.disconnect();if(sounding?.node===node)sounding=null;};node.start();
-   }catch{}
-  }
+  let active=null;
+  // Retain the existing callers' preparation interface. HTML media now loads
+  // its embedded audio with the video; no separate audio buffer is needed.
+  function prepare(){return Promise.resolve();}
   function clear(){
-   const state=active;active=null;stopCue();if(!state)return;
-   clearTimeout(state.timer);state.video.pause();state.video.removeAttribute('src');state.video.load();
+   const state=active;active=null;if(!state)return;
+   state.request++;clearTimeout(state.timer);state.video.pause();state.video.removeAttribute('src');state.video.load();
    state.panel.remove();state.row.remove();state.host.classList.remove('star-celebration-host');
    state.lock.forEach(e=>{e.inert=false;});state.controls.forEach(e=>{e.disabled=false;});
   }
@@ -99,14 +77,16 @@
    const earned=round&&owner?CollectionSession.progress.awardStar(owner,world,round):null;
    const fresh=earned?.fresh===true,entries=owner?CollectionSession.progress.loadStars(owner,world):prior;
    if(!fresh&&!entries.length){onReveal(null);return;}
-   const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),row=document.createElement('div');
+   const panel=document.createElement('div'),title=document.createElement('p'),video=document.createElement('video'),skip=document.createElement('button'),retry=document.createElement('button'),actions=document.createElement('div'),row=document.createElement('div');
    panel.className='star-celebration';panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label','Zusatzbelohnung');
    title.textContent='Super! Alles auf Anhieb richtig!';title.setAttribute('role','status');
-   video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');
+   video.muted=!sound;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');
+   retry.type='button';retry.className='primary star-play';retry.textContent='Abspielen';retry.hidden=true;
    skip.type='button';skip.className='primary star-skip';skip.textContent='Weiter';
+   actions.className='star-actions';actions.append(retry,skip);
    row.className='star-collection';row.setAttribute('aria-label','Deine Sterne');
-   panel.append(title,video,skip);host.classList.add('star-celebration-host');host.prepend(row);host.append(panel);
-   const state={host,panel,video,row,lock,controls,timer:null,first:fresh,playing:false,started:false,index:null,sound};active=state;
+   panel.append(title,video,actions);host.classList.add('star-celebration-host');host.prepend(row);host.append(panel);
+   const state={host,panel,video,row,lock,controls,timer:null,first:fresh,playing:false,index:null,request:0};active=state;
    function renderStars(){
     row.replaceChildren();
     for(const entry of entries){
@@ -120,35 +100,43 @@
    function unlock(){lock.forEach(e=>{e.inert=false;});controls.forEach(e=>{e.disabled=false;});row.inert=false;}
    function lockScene(){lock.forEach(e=>{e.inert=true;});controls.forEach(e=>{e.disabled=true;});row.inert=true;}
    function done(){
-    if(active!==state||!state.playing)return;state.playing=false;clearTimeout(state.timer);
-    video.pause();video.onplaying=null;video.onerror=null;stopCue(true);panel.hidden=true;unlock();
+    if(active!==state||!state.playing)return;state.playing=false;state.request++;clearTimeout(state.timer);
+    video.pause();video.onplaying=null;video.onerror=null;retry.hidden=true;panel.hidden=true;unlock();
     if(state.first){state.first=false;renderStars();onReveal(null);}
    }
+   function attempt(){
+    if(active!==state||!state.playing||document.hidden)return;
+    const request=++state.request;
+    retry.hidden=true;
+    const visible=()=>{if(active!==state||!state.playing||request!==state.request||document.hidden)return;clearTimeout(state.timer);panel.hidden=false;};
+    const failed=error=>{
+     if(active!==state||!state.playing||request!==state.request||document.hidden)return;
+     // Safari/WebView may require direct user activation for audible playback.
+     // Offer an explicit tap instead of silently muting the supplied soundtrack.
+     retry.hidden=error?.name!=='NotAllowedError';visible();
+    };
+    video.onplaying=()=>{retry.hidden=true;visible();};video.onerror=()=>{retry.hidden=true;visible();};
+    clearTimeout(state.timer);state.timer=setTimeout(visible,2500);
+    try{video.play()?.catch(failed);}catch(error){failed(error);}
+   }
+   retry.onclick=attempt;
    function play(index,first){
     if(active!==state||state.playing)return;
-    if(!first){if(!canReplay())return;onReplay();if(sound)prepare();}
-    state.playing=true;state.started=false;state.index=index;lockScene();
-    video.src=url(index,'mp4');video.poster=url(index,'webp');
-    // Keep the last frame and Koshi audible after the video ends.
-    const start=()=>{if(active!==state||!state.playing||state.started||document.hidden)return;
-     state.started=true;clearTimeout(state.timer);if(sound)cue();panel.hidden=false;};
-    video.onplaying=start;video.onerror=start;
-    state.timer=setTimeout(start,2500);
-    const attempt=()=>{if(active!==state||!state.playing)return;try{video.play()?.catch(start);}catch{start();}};
-    if(sound)Promise.resolve(prepare()).then(attempt,attempt);else attempt();
+    if(!first){if(!canReplay())return;onReplay();}
+    state.playing=true;state.index=index;lockScene();
+    window.CollectionRewardSound?.stop();
+    video.src=url(index,'mp4');video.poster=url(index,'webp');attempt();
    }
    skip.onclick=done;renderStars();
-   if(fresh){lockScene();if(sound)prepare();state.start=()=>{if(active===state&&!document.hidden)play(earned.index,true);};state.timer=setTimeout(state.start,800);}
+   if(fresh){lockScene();state.start=()=>{if(active===state&&!document.hidden)play(earned.index,true);};state.timer=setTimeout(state.start,800);}
    else onReveal(null);
+   state.resume=()=>{if(video.ended)panel.hidden=false;else attempt();};
   }
   addEventListener('pagehide',clear);
-  // Pre-decode early in the two eligible games, and resume again at every
-  // real tap, including the final confirmation and resumed round.
-  document.addEventListener('click',event=>{if(event.isTrusted&&event.target.closest('button')&&/\/(eigenschaften\.html|prototypen\/begleiter-memory\/(index\.html)?)$/.test(location.pathname))prepare();},true);
   document.addEventListener('visibilitychange',()=>{
    const state=active;if(!state)return;
-   if(document.hidden){clearTimeout(state.timer);state.video.pause();stopCue();}
-   else if(state.playing){state.started=false;state.video.onplaying=()=>{if(active===state&&state.playing&&!state.started){state.started=true;if(state.sound)cue();state.panel.hidden=false;}};if(state.video.ended){state.video.onplaying=null;if(state.sound)cue();state.panel.hidden=false;}else state.video.play().catch(()=>{state.panel.hidden=false;});}
+   if(document.hidden){state.request++;clearTimeout(state.timer);state.video.pause();}
+   else if(state.playing)state.resume();
    else if(state.first)state.timer=setTimeout(state.start,800);
   });
   return {show,clear,prepare};
