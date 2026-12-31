@@ -155,7 +155,7 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
   await page.waitForTimeout(1700);
   assert.deepEqual(await page.evaluate(()=>checkpoint()),finished);
   // Two players: an incorrect attempt continues to hand over, a correct one advances.
-  await begin('open','verbs','partner',2);
+  await begin('memory','verbs','partner',2);
   const bad=await index(false);await card(bad).click();await retry();
   assert.equal(await phase(),'handover');
   require('node:fs').mkdirSync('/tmp/issue88',{recursive:true});
