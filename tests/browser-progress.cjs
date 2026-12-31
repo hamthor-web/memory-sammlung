@@ -48,6 +48,9 @@ const profileState={profiles:[{id:'anna',name:'Anna',level:1,count:6},{id:'ben',
   assert(await button.evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'word result action is reachable');
  }}
  await page.setViewportSize({width:390,height:844});
+ await page.locator('#showCollection1').click();
+ await snap('word-collected-pairs');
+ await page.locator('#galleryBack').click();
  console.log('PASS word mismatch handover, exact quiz resume, no duplicate scores, six consecutive hits and result');
  await page.route('**/synonymmemory/app.js',route=>route.fulfill({contentType:'application/javascript',body:fs.readFileSync(path.join(__dirname,'../synonymmemory/app.js'),'utf8').replace(/\}\)\(\);\s*$/,'window.__synState=()=>({deck,phase,open,turn,scores,found:[...found]});})();')}));
  await page.goto(base+'synonymmemory/index.html');await page.locator('[data-mode="2"]').click();await page.locator('#syn-name2').fill('Ben');await page.locator('#syn-pairs-toggle').click();await page.locator('[data-count="6"]').click();await page.locator('#syn-start').click();await snap('synonym-board');

@@ -42,6 +42,17 @@ svg .reward{opacity:0;visibility:hidden}svg .reward.shown{opacity:1;visibility:v
  .memory-tree-embedded .controls{grid-template-columns:1fr}
  .memory-tree-embedded .side .world-note{margin:0;text-align:center}
 }
+
+.memory-tree-embedded .controls-card .smallheading{display:none}
+.memory-tree-embedded .controls-card input[type=range]{min-height:28px}
+@media (orientation:landscape){
+ .memory-tree-embedded .side .controls-card{background:transparent;border:0;box-shadow:none;padding:6px 12px}
+ .memory-tree-embedded .side .world-note{order:2}
+}
+@media (orientation:portrait){
+ .memory-tree-embedded .side .world-note{grid-row:4}
+ .memory-tree-embedded body>main>.side>.message-card{grid-row:5}
+}
 </style><style>#grow,#reset,.help,.subtext,.badge,.eyebrow{display:none!important}.discovery-title{white-space:normal!important;width:max-content;max-width:90vw}header{padding-top:10px}.canvas-wrap{max-height:none!important}</style><style>main{display:flex;flex-direction:column;padding:8px}.side{display:flex;flex-direction:column}.scene-scroll{height:min(80vh,850px);min-height:280px}.scene-wrap{min-width:0}.message{min-height:0}.card{padding:12px}.footer{display:none}.world-note{position:static;text-align:center}.world-label{display:none}</style><style>.control,.help,.hint,.countrow,.world-note,.step-label{font-size:1em!important}.control input{min-height:44px}.canvas-wrap{overflow:auto}.scene{flex-shrink:0}</style><style>
 /* Same tree gallery content order as the other three trees (issue #88).
    Preserve the first tree's own leaves, artwork and reveal animation. */

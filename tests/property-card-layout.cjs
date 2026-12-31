@@ -58,6 +58,7 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   if(shots)await page.locator('#cards').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-board.png'});
   await page.locator('#cards .card').first().click();
   await page.locator('#cardPreview[open]').waitFor();
+  if(shots)await page.screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-card-preview.png'});
   await fonts(['#cardPreview','#previewTitle','#previewClose','#previewDescription']);
   // All original images through the production preview implementation (no substitution).
   const images=await page.evaluate(async()=>{

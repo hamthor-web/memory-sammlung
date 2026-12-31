@@ -84,6 +84,14 @@ const base=process.env.TEST_BASE||'http://127.0.0.1:8765/';
    const pictureBefore=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
    await art.locator(oak?'#textZoom':'#textSize').evaluate(e=>{e.value='150';e.dispatchEvent(new Event('input',{bubbles:true}));});
    const pictureAfter=await art.locator('.scene').evaluate(e=>e.getBoundingClientRect().width);
+   for(const selector of oak?['#treeZoom','#textZoom']:['#treeSize','#textSize']){
+    assert(await art.locator(selector).evaluate(input=>{
+     const root=input.closest('.control'), label=root.querySelector('label,span'), value=root.querySelector('output');
+     const a=label.getBoundingClientRect(),b=value.getBoundingClientRect(),r=input.getBoundingClientRect();
+     return a.left>=0&&b.right<=innerWidth+1&&r.top>=Math.min(a.bottom,b.bottom)-1&&r.width>0&&r.right<=innerWidth+1&&r.height>=28;
+    }),id+' readable complete zoom label/value and separate slider '+width+'x'+height);
+   }
+
    assert(Math.abs(pictureAfter-pictureBefore)<1,`Text zoom preserves tree width: ${id} ${width}x${height}: ${pictureBefore} -> ${pictureAfter}`);
    const fontBefore=await art.locator('body').evaluate(e=>getComputedStyle(e).fontSize);
    await art.locator(oak?'#treeZoom':'#treeSize').evaluate(e=>{e.value='180';e.dispatchEvent(new Event('input',{bubbles:true}));});
