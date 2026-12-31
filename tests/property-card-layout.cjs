@@ -58,6 +58,13 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   if(shots)await page.locator('#cards').screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-board.png'});
   await page.locator('#cards .card').first().click();
   await page.locator('#cardPreview[open]').waitFor();
+  await page.locator('#previewImage').evaluate(i=>i.decode());
+  assert(await page.locator('#cardPreview').evaluate(d=>{
+    const i=d.querySelector('#previewImage'), b=d.querySelector('#previewClose'), r=i.getBoundingClientRect(), br=b.getBoundingClientRect(), dr=d.getBoundingClientRect();
+    return d.scrollWidth<=d.clientWidth+1&&br.top>=dr.top-1&&br.bottom<=dr.bottom+1&&
+     (innerWidth<=innerHeight||innerHeight>520||r.top>=dr.top-1&&r.bottom<=dr.bottom+1);
+  }),'enlarged card: close visible, no horizontal overflow, landscape image in view');
+
   if(shots)await page.screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-card-preview.png'});
   await fonts(['#cardPreview','#previewTitle','#previewClose','#previewDescription']);
   // All original images through the production preview implementation (no substitution).

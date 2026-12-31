@@ -464,3 +464,62 @@ body#memory-consistency :is(.memory-finish-actions,.finish-actions,.collection-a
  body#memory-consistency #panel:has(.finish-actions) :is(.quiztext,h2){margin:.3em 0;line-height:1.25}
  body#memory-consistency #panel:has(.finish-actions) :is(.finish-actions,.collection-actions){margin-block:.5rem!important}
 }
+
+
+/* Sizing is a neutral system control, not a game's illustrated primary
+   action: match the disclosure rows on all four setup screens. */
+body#memory-consistency #synonym-demo button.memory-inline-sizing:not(:disabled),
+body#memory-consistency button.memory-inline-sizing {
+ position:static!important;isolation:auto!important;box-shadow:none!important;
+ border:1px solid #8da99e!important;border-radius:12px!important;
+ background:#fffdf6!important;color:#214635!important;
+ padding:8px 10px!important;min-height:44px!important;height:auto!important;
+ font:750 1rem/1.35 Andika,sans-serif!important;text-align:left!important;
+}
+body#memory-consistency #synonym-demo button.memory-inline-sizing:not(:disabled)::before,
+body#memory-consistency button.memory-inline-sizing::before {
+ content:"▸ "!important;position:static!important;display:inline!important;
+ z-index:auto!important;border:0!important;background:none!important;
+ border-image:none!important;pointer-events:none;
+}
+body#memory-consistency :is(.property-size,.size-panel)>summary {
+ text-align:left;font:750 1rem/1.35 Andika,sans-serif;min-height:44px;
+ display:list-item;padding-block:10px;box-sizing:border-box;
+}
+body#memory-consistency :is(#collectionFontDialog,#syn-settings){
+ width:min(calc(100vw - 20px),36rem);max-height:calc(100dvh - 20px);
+ padding:clamp(12px,3vw,24px);border:2px solid #416c55;border-radius:18px;
+ background:#fffdf6;color:#214635;overflow:auto;
+}
+body#memory-consistency :is(#collectionFontTitle,#syn-settings-title){text-align:center}
+body#memory-consistency #collectionFontDialog>button,
+body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled){
+ display:block!important;width:min(100%,30rem)!important;margin:12px auto 0!important;
+ min-height:48px!important;height:auto!important;padding:.65em 1em!important;
+ border:2px solid #416c55!important;border-radius:12px!important;
+ color:#214635!important;background:#f4f5e9!important;box-shadow:none!important;
+ font:700 1rem/1.3 Andika,sans-serif!important;text-align:center!important;
+}
+body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled)::before,
+body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled)::after{content:none!important}
+/* The enlarged properties card must not cut off the image or reading text.
+   Preserve the original image, keep the same close action. */
+body#memory-consistency #cardPreview :is(#previewTitle,#previewDescription){
+ max-width:100%;margin:.35em auto;overflow-wrap:anywhere;word-break:normal;hyphens:auto;
+}
+@media (orientation:landscape) and (max-height:520px){
+ body#memory-consistency #cardPreview[open]{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:auto auto 1fr;gap:8px 12px;
+  max-height:calc(100dvh - 20px);padding:10px;
+  width:min(calc(100vw - 20px),54rem);align-items:start;
+ }
+ body#memory-consistency #cardPreview #previewImage{
+  grid-column:1;grid-row:1/4;align-self:start;
+  width:min(100%,calc((100dvh - 56px) * 4 / 3));height:auto;
+  margin:0 auto;object-fit:contain;max-height:none;
+ }
+ body#memory-consistency #cardPreview #previewClose{grid-column:2;grid-row:1;margin:0 auto!important}
+ body#memory-consistency #cardPreview #previewTitle{grid-column:2;grid-row:2}
+ body#memory-consistency #cardPreview #previewDescription{grid-column:2;grid-row:3}
+}
