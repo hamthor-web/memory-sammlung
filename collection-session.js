@@ -769,7 +769,7 @@
   function render(){
    const game=body.dataset.collectionGame;
    const begleiter=body.classList.contains('begleiter-layout');
-   if(!game&&!begleiter)return;
+   if(!['properties','word','synonyms'].includes(game)&&!begleiter)return;
    body.id='memory-consistency';
    for(const button of body.querySelectorAll(selectors)){
     if(button.tagName!=='BUTTON'||button.closest('.collection-game-nav,.begleiter-navigation'))continue;
