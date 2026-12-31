@@ -217,4 +217,72 @@ public class InstalledUpgradeTest {
             bothOrientations(a,"begleiter-96-new","#board");
         }
     }
+
+    // Exercise the real packaged WebView reward component and old saved
+    // reward receipts across installation of the replacement media.
+    @Test public void prepareStars100() throws Exception {
+        try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
+            gotoPage(a,"/index.html?menu=1");
+            js(a,"localStorage.setItem('fuehlmemory-profiles-v1',JSON.stringify({activeId:'qa100',profiles:[{id:'qa100',name:'QA Sterne',level:1,count:6},{id:'qa100b',name:'QA Zweitprofil',level:1,count:6}]}))");
+            gotoPage(a,"/eigenschaften.html");
+            waitFor(a,"CollectionSession.profile()?.id==='qa100'");
+            js(a,"(()=>{const s=MemoryProgress.createStore(localStorage);for(let i=1;i<=7;i++){s.awardStar('qa100','orchester','qa100-star-'+i,a=>a[0]);}s.awardStar('qa100b','eigenschaften','qa100-other',a=>a[0]);s.saveRound('qa100','synonymmemory',{marker:'preserve-round-100'});localStorage.setItem('qa100-progress',localStorage.getItem('memory-progress-v1:qa100'));localStorage.setItem('qa100-other',localStorage.getItem('memory-progress-v1:qa100b'));localStorage.setItem('qa100-profiles',localStorage.getItem('fuehlmemory-profiles-v1'));})()");
+            waitFor(a,"CollectionSession.progress.loadStars('qa100','orchester').length===7");
+        }
+    }
+
+    private void touchStarControl(ActivityScenario<MainActivity> a, String selector) throws Exception {
+        String q=org.json.JSONObject.quote(selector);
+        waitFor(a,"(()=>{const e=document.querySelector("+q+");return !!e && !e.hidden && e.getBoundingClientRect().width>0})()");
+        String rect=js(a,"(()=>{const e=document.querySelector("+q+");e.scrollIntoView({block:'center',inline:'center'});const r=e.getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2,innerWidth]})()");
+        org.json.JSONArray values=new org.json.JSONArray(rect);
+        float[] point=new float[2];
+        a.onActivity(activity -> {
+            android.webkit.WebView v=activity.getBridge().getWebView();
+            int[] origin=new int[2];v.getLocationOnScreen(origin);
+            float scale=(float)(v.getWidth()/values.optDouble(2,1));
+            point[0]=origin[0]+(float)values.optDouble(0)*scale;
+            point[1]=origin[1]+(float)values.optDouble(1)*scale;
+        });
+        long at=SystemClock.uptimeMillis();
+        android.view.MotionEvent down=android.view.MotionEvent.obtain(at,at,android.view.MotionEvent.ACTION_DOWN,point[0],point[1],0);
+        android.view.MotionEvent up=android.view.MotionEvent.obtain(at,at+90,android.view.MotionEvent.ACTION_UP,point[0],point[1],0);
+        InstrumentationRegistry.getInstrumentation().sendPointerSync(down);
+        InstrumentationRegistry.getInstrumentation().sendPointerSync(up);
+        down.recycle();up.recycle();
+    }
+
+    @Test public void verifyStars100() throws Exception {
+        try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
+            waitFor(a,"location.pathname==='/index.html' && !!window.CollectionNative && !!window.CollectionSession && sessionStorage.getItem('memory-native-assets-verified')==='0.2.18-v76-c45a93539bc06548' && !navigator.serviceWorker.controller");
+            assertEquals("true",js(a,"localStorage.getItem('memory-progress-v1:qa100')===localStorage.getItem('qa100-progress') && localStorage.getItem('memory-progress-v1:qa100b')===localStorage.getItem('qa100-other') && localStorage.getItem('fuehlmemory-profiles-v1')===localStorage.getItem('qa100-profiles')"));
+            gotoPage(a,"/eigenschaften.html");
+            waitFor(a,"CollectionSession.profile()?.id==='qa100' && CollectionSession.progress.loadStars('qa100','orchester').length===7");
+            js(a,"(()=>{const host=document.createElement('div');host.id='qa100Reward';host.style.cssText='position:fixed;inset:8px;z-index:10000;background:white;overflow:auto';document.body.append(host);CollectionStar.show({host,world:'orchester'});})()");
+            waitFor(a,"document.querySelectorAll('#qa100Reward .star-still').length===7 && [...document.querySelectorAll('#qa100Reward .star-still img')].every(i=>i.complete&&i.naturalWidth>0)");
+            for(int i=1;i<=7;i++){
+                // A genuine touch is used for a replay and also for the
+                // explicit playback control if WebView blocks autoplay.
+                touchStarControl(a,"#qa100Reward .star-still:nth-child("+i+")");
+                waitFor(a,"!document.querySelector('#qa100Reward .star-celebration').hidden");
+                if("true".equals(js(a,"(()=>{const v=document.querySelector('#qa100Reward video');return v.paused&&v.controls})()")))touchStarControl(a,"#qa100Reward video");
+                waitFor(a,"(()=>{const v=document.querySelector('#qa100Reward video');return v.currentTime>.15&&!v.muted&&!v.paused&&v.videoWidth>0&&v.src.endsWith('stern-"+i+".mp4')})()");
+                System.out.println("Star "+i+" actual offline WebView media: "+js(a,"(()=>{const v=document.querySelector('#qa100Reward video');return {src:v.src,time:v.currentTime,muted:v.muted,width:v.videoWidth,audioDecoded:v.webkitAudioDecodedByteCount??null}})()"));
+                if(i==1||i==6)screenshot(a,"star100-"+i+"-portrait");
+                if(i==6){
+                    a.onActivity(activity -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+                    waitFor(a,"innerWidth>innerHeight");
+                    assertEquals("true",js(a,"(()=>{const b=document.querySelector('#qa100Reward .star-skip').getBoundingClientRect();return b.height>=44&&b.top>=0&&b.bottom<=innerHeight+1})()"));
+                    screenshot(a,"star100-6-landscape");
+                    a.onActivity(activity -> activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+                    waitFor(a,"innerWidth<innerHeight");
+                }
+                touchStarControl(a,"#qa100Reward .star-skip");
+                waitFor(a,"document.querySelector('#qa100Reward .star-celebration').hidden && document.querySelector('#qa100Reward video').paused");
+            }
+            assertEquals("true",js(a,"localStorage.getItem('memory-progress-v1:qa100')===localStorage.getItem('qa100-progress') && localStorage.getItem('memory-progress-v1:qa100b')===localStorage.getItem('qa100-other')"));
+            assertEquals("true",js(a,"CollectionSession.progress.loadRound('qa100','synonymmemory').marker==='preserve-round-100'"));
+            js(a,"CollectionStar.clear();document.getElementById('qa100Reward').remove()");
+        }
+    }
 }
