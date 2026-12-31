@@ -23,3 +23,8 @@
 
 #backupManagement #mergeBackup:not([hidden])~#restoreBackup{background:#fffdf0;color:#173c2a}
 #backupManagement #mergedProfiles{padding-left:24px;overflow-wrap:anywhere}
+
+/* Adult system dialogs have the same full-width close action. Keep the
+   exceptional recovery link separate from the ordinary closing action. */
+#appManagement>button{display:block;width:100%;min-height:44px;margin:12px 0;box-sizing:border-box}
+#appManagement>#updateRecovery{display:block;text-align:center;line-height:1.4;padding:8px;overflow-wrap:anywhere}

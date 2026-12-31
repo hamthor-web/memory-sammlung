@@ -8,7 +8,7 @@
  const closeButton=Array.from(host.children).find(e=>e.tagName==='BUTTON');host.insertBefore(section,closeButton||null);
  const $=id=>document.getElementById(id),status=$('backupStatus'),input=$('importBackup');let plan=null,generation=0,busy=false,restored=false,removedParts=0,downloadURL=null;
  const withImportLock=action=>navigator.locks?navigator.locks.request('memory-backup-import',action):Promise.resolve().then(action);
- function tell(message,error=false){status.textContent=message;status.setAttribute('role',error?'alert':'status');}
+ function tell(message,error=false){status.textContent=message;status.setAttribute('role',error?'alert':'status');if(error&&host.open)status.scrollIntoView({block:'nearest',inline:'nearest'});}
  function reset(clearFile=true){generation++;$('backupDownloadLink').hidden=true;if(downloadURL){const old=downloadURL;setTimeout(()=>URL.revokeObjectURL(old),60000);downloadURL=null;}plan=null;removedParts=0;$('backupCleanNotice').hidden=true;$('backupPreview').hidden=true;$('backupProfiles').replaceChildren();$('mergedProfiles').replaceChildren();$('mergedPreview').hidden=true;if(clearFile){input.value='';$('backupFileName').textContent='';}}
  function lock(on){busy=on;$('exportBackup').disabled=on;input.disabled=on;$('chooseBackup').disabled=on;$('restoreBackup').disabled=on;$('replaceBackup').disabled=on;$('mergeBackup').disabled=on;$('cancelBackup').disabled=on;if(closeButton)closeButton.disabled=on;}
  function resource(value){
