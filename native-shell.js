@@ -2,13 +2,22 @@
 (function(){
  'use strict';
  const cap=window.Capacitor;if(!cap?.isNativePlatform?.())return;
- const documents=cap.registerPlugin('MemoryDocuments'),app=cap.registerPlugin('App');
+ // The injected Android bridge exposes nativePromise/addListener, not the
+ // registerPlugin helper from the optional @capacitor/core JS bundle.
+ const plugin=(name,methods)=>{
+  if(typeof cap.registerPlugin==='function')return cap.registerPlugin(name);
+  if(cap.Plugins?.[name])return cap.Plugins[name];
+  const api=Object.fromEntries(methods.map(method=>[method,options=>cap.nativePromise(name,method,options||{})]));
+  api.addListener=(event,listener)=>cap.addListener(name,event,listener);
+  return api;
+ };
+ const documents=plugin('MemoryDocuments',['save','open','openExternal']),app=plugin('App',['getInfo','removeAllListeners','minimizeApp']);
  window.CollectionNative={saveBackup:(text,name)=>documents.save({text,name}),openBackup:()=>documents.open()};
  function flush(){window.CollectionSession?.flush();}
  async function start(){
   const viewport=document.querySelector('meta[name=viewport]');if(viewport)viewport.content=viewport.content.replace(/,?\s*viewport-fit=cover/g,'');
-  for(const id of ['install','update','installApp','updateApp','downloadMatrix','updateRecovery']){const button=document.getElementById(id);if(button){button.hidden=true;button.style.setProperty('display','none','important');}}
-  for(const node of document.querySelectorAll('footer span'))if(node.textContent.includes('Safari'))node.hidden=true;
+  for(const id of ['install','update','coverUpdate','installApp','updateApp','downloadMatrix','updateRecovery']){const button=document.getElementById(id);if(button){button.hidden=true;button.style.setProperty('display','none','important');}}
+  for(const node of document.querySelectorAll('footer span'))if(node.textContent.includes('Safari')){node.hidden=true;node.style.setProperty('display','none','important');}
   const offline=document.getElementById('offline');if(offline)offline.textContent='Alle vier Spiele sind auf diesem Gerät gespeichert.';
   const status=document.getElementById('updateStatus');if(status)status.textContent='Aktualisierungen erhältst du über eine neue App-Version. Deine gespeicherten Fortschritte bleiben bei einem regulären Update erhalten.';
   app.getInfo().then(info=>{if(status)status.textContent='Installierte Version: '+info.version+'. Aktualisierungen erhältst du über eine neue App-Version.';}).catch(()=>{});

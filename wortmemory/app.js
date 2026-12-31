@@ -183,6 +183,8 @@ function renderCompareTray() {
 }
 
 function closeCard(el,c) {
+  // The first card stays open until a different second card is evaluated.
+  if(!mismatchActive&&!el.classList.contains('matched'))return;
   el.classList.remove('flipped');
   el.setAttribute('aria-label',`Karte mit ${c.data.label} wieder aufdecken`);
 
@@ -228,7 +230,7 @@ function build(saved, repeat) {
   playerNames=repeat?.names||[document.getElementById('player1Name').value.trim()||'Spieler 1',document.getElementById('player2Name').value.trim()||'Spieler 2'];
   document.getElementById('selection').hidden=true;
   ['grid','status','game-controls'].forEach(id=>document.getElementById(id).hidden=false);
-  document.getElementById('timing').textContent='Du bestimmst das Tempo. Tippe eine offene Karte an, wenn du fertig gelesen hast.';
+  document.getElementById('timing').textContent='Decke zwei verschiedene Karten auf. Nach einem Fehlpaar kannst du beide wieder umdrehen.';
   currentPairs=saved?saved.pairIds.map(id=>PAIRS.find(p=>p.id===id)):shuffle(PAIRS).slice(0, desiredCount);
   const cards=[];
   currentPairs.forEach(p=>['a','b'].forEach(side=>cards.push({pair:p, pairId:p.id, side, data:p[side]})));
@@ -269,7 +271,7 @@ function flip(el,c) {
   if(second) return;
 
   el.classList.add('flipped');
-  el.setAttribute('aria-label',`${c.data.label}. Zum Wegdrehen noch einmal antippen.`);
+  el.setAttribute('aria-label',`${c.data.label}. Decke eine zweite Karte auf.`);
   const entry={el,c};
 
   if(!first) {
@@ -303,6 +305,7 @@ function flip(el,c) {
     showMatchConfirmation(p);
   } else {
     mismatchActive=true;
+    for(const entry of [first,second])entry.el.setAttribute('aria-label',`${entry.c.data.label}. Zum Wegdrehen antippen.`);
   }
   wordCheckpoint();
 }

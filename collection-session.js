@@ -208,6 +208,19 @@
   const nav=document.createElement('nav');nav.className='begleiter-navigation';nav.setAttribute('aria-label','Spielnavigation');
   homeLink.textContent='← Alle Memories';nav.append(homeLink);
   const back=document.getElementById('back');back.classList.remove('sign-button');back.textContent='Wie spielen?';nav.append(back);
+  // Keep the existing navigation handler, but place the same control beside
+  // repeat on the finish page. Restore it to the toolbar on other pages.
+  const finishPage=document.getElementById('finish'),finishActions=finishPage.querySelector('.actions');
+  finishActions.classList.add('memory-finish-actions');
+  const placeBack=()=>{
+   const atFinish=!finishPage.hidden;
+   back.classList.toggle('sign-button',atFinish);
+   back.classList.toggle('begleiter-action',atFinish);
+   if(atFinish&&back.parentElement!==finishActions)finishActions.append(back);
+   if(!atFinish&&back.parentElement!==nav)nav.append(back);
+  };
+  new MutationObserver(placeBack).observe(finishPage,{attributes:true,attributeFilter:['hidden']});
+  placeBack();
   const profile=document.getElementById('collectionProfile');(profile||document.body.querySelector('main')).before(nav);
   if(profile){
    profile.after(nav);

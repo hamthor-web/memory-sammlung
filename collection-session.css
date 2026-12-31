@@ -427,3 +427,7 @@ body.begleiter-layout :is(button,input,select,textarea,dialog,.collection-profil
     in the same horizontally scrollable row rather than hiding or wrapping. */
  .star-collection:has(>.star-still:nth-child(8)) .star-still{min-width:44px}
 }
+
+/* Begleiter completion: existing sign motif and same-sized vertically grouped actions. */
+.begleiter-layout #finish .memory-finish-actions{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:12px;width:min(100%,26rem);margin:18px auto;align-items:stretch}
+.begleiter-layout #finish .memory-finish-actions>button.begleiter-action.sign-button{width:100%;max-width:none;margin:0;height:auto;align-self:stretch;white-space:normal;overflow-wrap:anywhere}
