@@ -442,7 +442,7 @@ body#memory-consistency #synonym-demo.playing:has(#syn-game:not([hidden]))>#syn-
 body#memory-consistency[data-collection-game="word"]:not(.choosing-pairs) .wrap .title-row{margin-bottom:0}
 body#memory-consistency[data-collection-game="word"]:not(.choosing-pairs) .wrap .title-row .sub{display:none!important}
 body#memory-consistency #synonym-demo #syn-modal-title{
- overflow-wrap:normal;word-break:normal;hyphens:auto;text-wrap:balance;
+ overflow-wrap:anywhere;word-break:normal;hyphens:auto;text-wrap:balance;
 }
 body#memory-consistency #synonym-demo #syn-images figcaption{
  overflow-wrap:anywhere;hyphens:auto;word-break:normal;
