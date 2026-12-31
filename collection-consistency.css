@@ -245,7 +245,8 @@ body#memory-consistency :is(.tree-dialog-top,#syn-garden-top,#syn-wonder-top,.pi
  body#memory-consistency[data-collection-game="word"].choosing-pairs>.wrap,
  body#memory-consistency[data-collection-game="synonyms"]:has(#syn-setup:not([hidden]))>#synonym-demo,
  body#memory-consistency.begleiter-layout:has(#setup:not([hidden]))>main{
- margin-block:auto;flex:0 0 auto;
+ /* Einstiege beginnen auch bei viel freiem Platz auf derselben Achse. */
+ margin-block:0;flex:0 0 auto;
  }
 }
 
