@@ -61,7 +61,7 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   await page.locator('#previewImage').evaluate(i=>i.decode());
   assert(await page.locator('#cardPreview').evaluate(d=>{
     const i=d.querySelector('#previewImage'), b=d.querySelector('#previewClose'), r=i.getBoundingClientRect(), br=b.getBoundingClientRect(), dr=d.getBoundingClientRect();
-    return d.scrollWidth<=d.clientWidth+1&&br.top>=dr.top-1&&br.bottom<=dr.bottom+1&&
+    return d.scrollWidth<=d.clientWidth+1&&br.top>=dr.top-1&&br.bottom<=dr.bottom+1&&br.top>=r.top&&
      (innerWidth<=innerHeight||innerHeight>520||r.top>=dr.top-1&&r.bottom<=dr.bottom+1);
   }),'enlarged card: close visible, no horizontal overflow, landscape image in view');
 

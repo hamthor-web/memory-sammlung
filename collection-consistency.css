@@ -502,24 +502,38 @@ body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled){
 }
 body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled)::before,
 body#memory-consistency #synonym-demo #syn-settings-done:not(:disabled)::after{content:none!important}
-/* The enlarged properties card must not cut off the image or reading text.
-   Preserve the original image, keep the same close action. */
+/* Card previews keep the close action below the content, matching the
+   companion game. Long reading text can scroll without hiding the action. */
+body#memory-consistency #cardPreview[open]{
+ display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;
+ max-height:calc(100dvh - 20px);overflow:hidden;
+}
+body#memory-consistency #cardPreview .preview-card-body{
+ min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+}
 body#memory-consistency #cardPreview :is(#previewTitle,#previewDescription){
  max-width:100%;margin:.35em auto;overflow-wrap:anywhere;word-break:normal;hyphens:auto;
 }
+body#memory-consistency #cardPreview #previewClose{margin:0 auto!important}
 @media (orientation:landscape) and (max-height:520px){
  body#memory-consistency #cardPreview[open]{
-  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
-  grid-template-rows:auto auto 1fr;gap:8px 12px;
   max-height:calc(100dvh - 20px);padding:10px;
-  width:min(calc(100vw - 20px),54rem);align-items:start;
+  width:min(calc(100vw - 20px),54rem);
+ }
+ body#memory-consistency #cardPreview .preview-card-body{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  grid-template-rows:auto 1fr;gap:8px 12px;align-items:start;
  }
  body#memory-consistency #cardPreview #previewImage{
-  grid-column:1;grid-row:1/4;align-self:start;
-  width:min(100%,calc((100dvh - 56px) * 4 / 3));height:auto;
+  grid-column:1;grid-row:1/3;align-self:start;
+  width:min(100%,calc(max(100px,100dvh - 150px) * 4 / 3));height:auto;
   margin:0 auto;object-fit:contain;max-height:none;
  }
- body#memory-consistency #cardPreview #previewClose{grid-column:2;grid-row:1;margin:0 auto!important}
- body#memory-consistency #cardPreview #previewTitle{grid-column:2;grid-row:2}
- body#memory-consistency #cardPreview #previewDescription{grid-column:2;grid-row:3}
+ body#memory-consistency #cardPreview #previewTitle{grid-column:2;grid-row:1}
+ body#memory-consistency #cardPreview #previewDescription{grid-column:2;grid-row:2}
+}
+/* Keep the return path visible while the original puzzle tabletop retains
+   its vertical scroll and independent horizontal image zoom. */
+body#memory-consistency #puzzleImageDialog #puzzleImageClose{
+ position:sticky!important;bottom:0;z-index:2;margin:8px auto 0!important;
 }
