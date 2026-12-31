@@ -226,6 +226,8 @@ jobs:
           echo "CHROME_BIN=$CHROME" >> "$GITHUB_ENV"
       - name: Build exact production package
         run: node scripts/build-production.cjs
+      - name: Fetch immutable predecessor for exact historical media fixtures
+        run: git fetch --no-tags --depth=1 origin 2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4
       - name: Verify unchanged Begleiter media and exact previous releases under simulated quota
         run: |
           node tests/begleiter-media-contract.cjs

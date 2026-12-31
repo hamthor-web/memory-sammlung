@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{
   await p.waitForFunction(async()=>!(await navigator.serviceWorker.getRegistration())?.installing,{}, {timeout:30000});
   assert.equal((await readStatus()).version,old.manifest.OFFLINE_VERSION);assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);
   await c.setOffline(true);await p.goto(base+'index.html?menu=1');assert((await readStatus()).ready);assert.deepEqual(await snapshot(),saved);await c.setOffline(false);
-  await cdp.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:Math.ceil(initial.usage+8*MiB)});
+  await cdp.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:Math.ceil(initial.usage+16*MiB)});
   await p.goto(base+'aktualisierung-retten.html');await p.locator('#retry').click();
   await p.waitForURL('**/index.html?menu=1',{timeout:120000});
   await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();if(r?.waiting)r.waiting.postMessage('SKIP_WAITING');return r?.active?.scriptURL===new URL('sw.js',location.href).href&&r.active.state==='activated'&&!r.installing&&!r.waiting;},null,{timeout:60000});

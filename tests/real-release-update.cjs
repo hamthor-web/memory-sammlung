@@ -23,11 +23,15 @@ async function scenario(name,modern){
  let w=worker(modern);
  await assert.rejects(()=>w.dispatch('install'),/quota exceeded/);
  assert(messages.some(m=>m.code==='QUOTA'&&m.diagnostic?.fileBytes>0));assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
- quota=start+8*MiB;w=worker(modern);await w.dispatch('install');assert((await w.status()).ready);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
+ // The larger visual replacement needs additional quota when upgrading the
+ // substantially older v84/v85 installs. A tight budget must fail safely.
+ const successMiB=name==='before-stars'?8:16;
+ if(name!=='before-stars'){quota=start+8*MiB;w=worker(modern);await assert.rejects(()=>w.dispatch('install'),/quota exceeded/);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));}
+ quota=start+successMiB*MiB;w=worker(modern);await w.dispatch('install');assert((await w.status()).ready);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
  await w.dispatch('activate');let status=await w.status();assert(status.ready);assert.equal(data.get(foreign).get(url('sentinel')).toString(),'do not touch');
- const migrationPeak=peak-start;assert(migrationPeak<8*MiB);
+ const migrationPeak=peak-start;assert(migrationPeak<successMiB*MiB);
  active=handle(status);quota=used()+512*1024;const before=used();peak=before;downloads=[];
  const next=worker(nextFiles(modern));await next.dispatch('install');assert((await next.status()).ready);assert.deepEqual(downloads.sort(),['offline-files.js',game].sort());await next.dispatch('activate');assert((await next.status()).ready);
- console.log('PASS',name,'exact old release; 2 MiB failure safe, 8 MiB migration, 512 KiB subsequent text-only update, other cache intact',{migrationBytes:migrationPeak,futurePeakBytes:peak-before});
+ console.log('PASS',name,'exact old release; 2 MiB failure safe, '+(name==='before-stars'?'8 MiB migration':'8 MiB safe failure, 16 MiB migration')+', 512 KiB subsequent text-only update, other cache intact',{migrationBytes:migrationPeak,futurePeakBytes:peak-before});
 }
-(async()=>{const modern=targetFiles();for(const name of ['v84','v85'])await scenario(name,modern)})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const modern=targetFiles();for(const name of ['v84','v85','before-stars'])await scenario(name,modern)})().catch(e=>{console.error(e);process.exitCode=1});
