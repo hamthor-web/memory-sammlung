@@ -120,6 +120,9 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
   assert.match(await foundCard.getAttribute('aria-label'),/gefunden/);
   const props=await foundCard.locator('.front').evaluate(e=>({opacity:Number(getComputedStyle(e).opacity),filter:getComputedStyle(e).filter}));
   assert(props.opacity>=.7&&props.opacity<1&&props.filter.includes('grayscale'),JSON.stringify(props));
+  assert(await foundCard.locator('.front img').evaluate(async img=>{await img.decode();return img.naturalWidth>0&&getComputedStyle(img).objectFit==='contain';}));
+  if(shots)await page.screenshot({path:shots+'/'+w+'x'+h+'-'+zoom+'-found.png',fullPage:true});
+
   await page.locator('#reset').click();await page.locator('#start').waitFor();
   console.log('PASS offline properties: all 30 originals, 4:3 cards/back, Andika, Aa, preview, feedback, found card and saved round:',w+'x'+h,zoom+'%');
  }

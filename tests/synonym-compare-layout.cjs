@@ -144,23 +144,44 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
     // positions, also after offline reload/resume.
     const positions=fixture.deck.map((c,i)=>c.id===fixture.deck[0].id?i:-1).filter(i=>i>=0);
     const tiles=page.locator('#syn-board button');
+    const cardGeometry=()=>tiles.evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect(),board=b.parentElement.getBoundingClientRect();return [Math.round(r.x-board.x),Math.round(r.y-board.y),Math.round(r.width),Math.round(r.height)];}));
+    const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await settle();
+    const before=await cardGeometry();
+    assert.equal(await page.locator('#syn-board img').count(),0,'no image clue before matching');
     await tiles.nth(positions[0]).click();
     const openSize=await tiles.nth(positions[0]).evaluate(b=>getComputedStyle(b).fontSize);
+    assert.equal(await page.locator('#syn-board img').count(),0,'open words do not reveal pictures');
     await tiles.nth(positions[1]).click();
     await page.locator('#syn-yes').click();
     await page.locator('#syn-next').click();
     async function checkFound(){
      await page.locator('#syn-board .tile.found').first().waitFor();
-     const found=await tiles.evaluateAll(bs=>bs.flatMap((b,i)=>{
-      if(!b.classList.contains('found'))return [];
-      const c=getComputedStyle(b);
-      return [{i,word:b.textContent,disabled:b.disabled,
-       bg:c.backgroundColor,color:c.color,fill:c.webkitTextFillColor,image:c.backgroundImage,size:c.fontSize,
-       label:b.getAttribute('aria-label')}];
-     }));
+     await settle();
+     const found=await tiles.evaluateAll(async bs=>{
+      await Promise.all(bs.filter(b=>b.classList.contains('found')).map(b=>b.querySelector('img').decode()));
+      return bs.flatMap((b,i)=>{
+       if(!b.classList.contains('found'))return [];
+       const c=getComputedStyle(b),image=b.querySelector('img'),label=b.querySelector('.found-label'),is=getComputedStyle(image),r=b.getBoundingClientRect(),ir=image.getBoundingClientRect(),lr=label.getBoundingClientRect();
+       return [{i,word:label.textContent,disabled:b.disabled,bg:c.backgroundColor,color:c.color,fill:c.webkitTextFillColor,back:c.backgroundImage,size:c.fontSize,
+        label:b.getAttribute('aria-label'),image:image.getAttribute('src')===WORD_PAIRS.find(p=>p.words.includes(label.textContent)).image,
+        filter:is.filter,opacity:Number(is.opacity),fit:is.objectFit,decoded:image.naturalWidth>0,
+        unclipped:ir.height>=30&&ir.width>0&&ir.top>=r.top&&ir.bottom<=lr.top+1&&lr.bottom<=r.bottom&&label.scrollHeight<=label.clientHeight+1&&label.scrollWidth<=label.clientWidth+1}];
+      });
+     });
+     if(found.some(c=>!c.unclipped)){
+      const details=await tiles.evaluateAll(bs=>bs.filter(b=>b.classList.contains('found')).map(b=>{
+       const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,scrollH:e.scrollHeight,clientH:e.clientHeight,scrollW:e.scrollWidth,clientW:e.clientWidth}};
+       return {card:rect(b),content:rect(b.querySelector('.found-content')),image:rect(b.querySelector('img')),label:rect(b.querySelector('.found-label')),board:rect(b.parentElement)};
+      }));
+      if(process.env.SYN_LAYOUT_SCREENSHOTS)await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa'+zoom+'-failed-found.png',fullPage:true});
+      assert.fail('Found image and caption need separate visible space '+JSON.stringify({width,height,zoom,details}));
+     }
      assert.deepEqual(found,positions.map(i=>({i,word:fixture.deck[i].word,disabled:true,
-      bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',fill:'rgb(93, 100, 94)',image:'none',size:openSize,
-      label:fixture.deck[i].word+', gefunden'})));
+      bg:'rgb(229, 229, 224)',color:'rgb(93, 100, 94)',fill:'rgb(93, 100, 94)',back:'none',size:openSize,
+      label:fixture.deck[i].word+', gefunden',image:true,filter:'grayscale(1)',opacity:.72,fit:'contain',decoded:true,unclipped:true})));
+     assert.deepEqual(await cardGeometry(),before,'every card stays in place after finding a pair');
+     assert.equal(await page.locator('#syn-board img').count(),2,'pictures only on found cards');
      assert.equal(await page.locator('#syn-progress').innerText(),'1 / 6 Paare');
      assert.equal(await tiles.nth(positions[0]).evaluate(b=>{b.click();return b.disabled;}),true);
      assert.equal(await page.locator('#syn-modal').evaluate(d=>d.open),false);
@@ -174,6 +195,29 @@ const near=(a,b,message)=>assert(Math.abs(a-b)<1.1,message+': '+a+' / '+b);
 
     console.log('PASS offline landscape image comparison, Andika, square cards and equal text, all images/labels, Next + handoff: '+width+'x'+height+', Aa '+zoom+'%');
    }
+  }
+  // The maximum 24-card board, minimum field size and longest labels must
+  // still reserve visible picture space before matching and after resuming.
+  for(const [width,height] of [[320,640],[844,390]])for(const count of [6,8,10,12]){
+   await page.setViewportSize({width,height});
+   const fixture=await page.evaluate(({original,count})=>{
+    const longest=WORD_PAIRS.findIndex(p=>p.words.includes('Gummistiefel'));
+    const ids=[longest,...WORD_PAIRS.map((_,i)=>i).filter(i=>i!==longest).slice(0,count-1)];
+    return {...original,count,deck:ids.flatMap(id=>WORD_PAIRS[id].words.map(word=>({id,word}))),found:[longest],open:[],scores:[1,0],phase:'picking',font:'180',field:'80'};
+   },{original,count});
+   await page.goto(base+'index.html?menu=1');
+   await page.evaluate(f=>MemoryProgress.createStore(localStorage).saveRound('anna','synonymmemory',f),fixture);
+   await page.goto(base+'synonymmemory/index.html');
+   await page.locator('#collectionDialog').getByRole('button',{name:'Weiterspielen',exact:true}).click();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const stats=await page.locator('#syn-board .tile.found').evaluateAll(async bs=>{
+    await Promise.all(bs.map(b=>b.querySelector('img').decode()));
+    return bs.map(b=>{const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),l=b.querySelector('.found-label');return {h:i.height,bottom:l.getBoundingClientRect().bottom,cardBottom:r.bottom,scroll:l.scrollHeight,client:l.clientHeight,width:l.scrollWidth,clientWidth:l.clientWidth};});
+   });
+   assert.equal(stats.length,2);
+   assert(stats.every(x=>x.h>=30&&x.bottom<=x.cardBottom&&x.scroll<=x.client+1&&x.width<=x.clientWidth+1),JSON.stringify({width,height,count,stats}));
+   assert.equal(await page.locator('#syn-board .tile').count(),count*2);
+   if(process.env.SYN_LAYOUT_SCREENSHOTS&&count===12)await page.screenshot({path:process.env.SYN_LAYOUT_SCREENSHOTS+'/'+width+'x'+height+'-Aa180-field80-max-found.png',fullPage:true});
   }
   assert.deepEqual(errors,[]);
   await context.close();

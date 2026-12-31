@@ -103,6 +103,22 @@ const base = process.env.TEST_BASE || 'http://127.0.0.1:8765/';
     await advance();
    }
   }
+  // Compare an actual found picture + word (not the text-only verb variant)
+  // with the other three games at identical comparison viewports.
+  for(const viewport of [{width:320,height:640},{width:390,height:844},{width:844,height:390},{width:768,height:1024},{width:1024,height:768}])for(const size of [1,2]){
+   await page.setViewportSize(viewport);
+   await begin('memory','articles','word');
+   await page.evaluate(size=>{document.getElementById('game').style.setProperty('--type-size',size);},size);
+   await card(await index(true)).click();await advance();
+   const matched=page.locator('#board .card[data-state="done"]');
+   assert.equal(await matched.count(),1);
+   const appearance=await matched.evaluate(async c=>{
+    const i=c.querySelector('img'),l=c.querySelector('.card-word');await i.decode();
+    return {disabled:c.disabled,filter:getComputedStyle(c).filter,opacity:Number(getComputedStyle(c).opacity),visible:i.naturalWidth>0&&i.getBoundingClientRect().height>0,word:l.textContent};
+   });
+   assert(appearance.disabled&&appearance.filter.includes('grayscale(1)')&&appearance.opacity<1&&appearance.visible&&appearance.word,JSON.stringify(appearance));
+   await page.screenshot({path:'/tmp/begleiter-layout/'+viewport.width+'x'+viewport.height+'-Aa'+size*100+'-found.png',fullPage:true});
+  }
   await page.evaluate(()=>document.getElementById('game').style.setProperty('--type-size',1));
   // Wrong twice still reveals the solution, without awarding a self-found point.
   await begin('open','articles','partner');

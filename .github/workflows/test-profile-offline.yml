@@ -56,6 +56,8 @@ jobs:
         run: |
           python3 -m http.server 8765 --directory dist --bind 127.0.0.1 > /tmp/memory-profile-server.log 2>&1 &
           sleep 2
+      - name: Check synonym comparison cards and Andika offline on phone and tablet
+        run: SYN_LAYOUT_SCREENSHOTS=/tmp/synonym-compare node tests/synonym-compare-layout.cjs
       - name: Check square Begleiter memory cards on phone and tablet
         run: node tests/begleiter-card-shape.cjs
       - name: Check selected Begleiter picture and navigation offline
@@ -64,8 +66,6 @@ jobs:
         run: node tests/begleiter-feedback.cjs
       - name: Check all ten new orchestra recordings and enlarged descriptions offline
         run: node tests/begleiter-orchestra-feedback.cjs
-      - name: Check synonym comparison cards and Andika offline on phone and tablet
-        run: SYN_LAYOUT_SCREENSHOTS=/tmp/synonym-compare node tests/synonym-compare-layout.cjs
       - name: Check word memory cards, sentence choices and Andika offline
         run: WORD_LAYOUT_SCREENSHOTS=/tmp/word-layout node tests/word-card-layout.cjs
       - name: Check property cards, reading feedback and Andika offline
