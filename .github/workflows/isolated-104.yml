@@ -1,0 +1,92 @@
+name: Verify signed 20 to 22 offline (isolated)
+on:
+  push:
+    branches: ['qa/isolated-android-20-to-22-104']
+    paths: ['.github/workflows/isolated-104.yml', 'scripts/qa104.sh', 'android/app/src/androidTest/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install locked dependencies
+        run: npm ci
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '13114758'
+          packages: 'platform-tools'
+      - name: Prepare Android SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Check exact archived APKs, certificates and versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p android-audit-104
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          check() {
+            local dir=$1 id=$2 ziphash=$3 apkhash=$4 version=$5 name=$6
+            local apk="$dir/outputs/apk/debug/app-debug.apk"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$dir.zip"
+            echo "$ziphash  $dir.zip" | sha256sum -c
+            unzip -q "$dir.zip" outputs/apk/debug/app-debug.apk -d "$dir"
+            if [ "$apkhash" = archived ]; then sha256sum "$apk"; else echo "$apkhash  $apk" | sha256sum -c; fi
+            "$tools/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest:' | tee "android-audit-104/$dir-cert.txt"
+            grep -Fx "Signer #1 certificate SHA-256 digest: $(cat android/test-signing-certificate.sha256)" "android-audit-104/$dir-cert.txt"
+            "$tools/aapt" dump badging "$apk" | grep '^package:' | tee "android-audit-104/$dir-package.txt"
+            grep -F "name='de.heikeamthor.memoriesammlung.test' versionCode='$version' versionName='$name-test'" "android-audit-104/$dir-package.txt"
+          }
+          check legacy 18357911749 27ecdf1cbec5aeccd4094c9e06d610f6774eff5d1580a6e21d1063c3bdd246b6 88eb192b277d5197178f506ef0c99db84172a79a480014e1f8cc68bb9bcafe2f 20 0.2.18
+          check current 18400272131 c16852b6999caad9212346d37f15e28e12752eae9ef4bbfb9b4866d71f4a116c archived 22 0.2.20
+      - name: Prepare test dependencies only
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          ./node_modules/.bin/cap sync android
+      - name: Assemble instrumentation only with existing test signing configuration
+        env:
+          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          set -euo pipefail
+          test -n "$TEST_KEYSTORE"
+          umask 077
+          export MEMORY_TEST_KEYSTORE="$RUNNER_TEMP/qa104.jks"
+          trap 'rm -f "$MEMORY_TEST_KEYSTORE"' EXIT
+          printf '%s' "$TEST_KEYSTORE" | base64 --decode > "$MEMORY_TEST_KEYSTORE"
+          unset TEST_KEYSTORE
+          (cd android && ./gradlew --no-daemon :app:assembleDebugAndroidTest -x :app:packageDebug)
+          test ! -f android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk instrumentation.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs instrumentation.apk | grep -Fx "Signer #1 certificate SHA-256 digest: $(cat android/test-signing-certificate.sha256)"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/qa104.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-upgrade-104
+          path: android-audit-104/
+          retention-days: 14
