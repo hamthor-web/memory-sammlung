@@ -1,6 +1,6 @@
 > **12.11.2026 – neuer Quellstand 0.2.4 / Versionscode 6:** Die Video-Wiedergabe wurde verbessert. Dieser GitHub-Quellstand ist noch keine geprüfte neue Installationsdatei. Die nachfolgende Anleitung für die zuletzt bereitgestellte, dauerhaft signierte 0.2.3-Test-APK bleibt gültig, bis eine 0.2.4-APK mit demselben Testschlüssel vorliegt. Keine APK mit anderem Debugschlüssel als direktes Update anbieten.
 
-# Lesen mit Memories – Test-APK mit festem Schlüssel
+# Lesespiele: Paare finden – Test-APK mit festem Schlüssel
 
 Aktuelle Datei: **Lesen_mit_Memories_0.2.3_Test.apk**. Sie enthält den geprüften Stand 0.2.3 / Versionscode 5, wurde danach mit dem dauerhaft gesicherten Testschlüssel signiert und ist nicht identisch mit der automatisch signierten CI-APK.
 
@@ -9,7 +9,7 @@ Heike hat am 11.11.2026 erklärt, dass vorhandene Spielstände für diesen Wechs
 1. Die bisherige **Test-App** deinstallieren.
 2. **Lesen_mit_Memories_0.2.3_Test.apk** herunterladen und öffnen.
 3. Falls Android nachfragt, die Installation aus dieser Quelle erlauben.
-4. „Lesen mit Memories – Test“ öffnen.
+4. „Lesespiele: Paare finden – Test“ öffnen.
 
 Ab jetzt alle weiteren Test-Updates mit dem gesicherten Schlüssel signieren. Die technische Paketkennung bleibt de.heikeamthor.memoriesammlung.test. Der öffentliche Zertifikatsfingerabdruck ist in android/test-signing-certificate.sha256 dokumentiert. Die private Schlüsseldatei bleibt außerhalb des Repositories.
 

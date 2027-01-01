@@ -7,6 +7,8 @@ const key='fuehlmemory-profiles-v1';
   const c=await browser.newContext({viewport:{width:393,height:780},hasTouch:true,isMobile:true});
   const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto(base+'index.html');
+  assert.equal(await p.title(),'Lesespiele: Paare finden');
+  assert.equal(await p.locator('#landing h1').innerText(),'Lesespiele: Paare finden');
   assert(await p.locator('#landing').isVisible());assert(await p.locator('#game-menu').isHidden());
   assert(await p.locator('#login').isHidden());
   assert(await p.locator('#coverUpdate').isVisible());

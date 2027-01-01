@@ -11,3 +11,16 @@ console.log('PASS one collection identity, installation entry and shared icons f
 const androidManifest=fs.readFileSync(path.join(root,'android/app/src/main/AndroidManifest.xml'),'utf8');
 assert.match(androidManifest, /android:name="android\.permission\.INTERNET"\s+tools:node="remove"/);
 console.log('PASS explicit removal of Android INTERNET permission from merged manifest');
+
+const title='Lesespiele: Paare finden';
+assert.equal(manifest.name,title);
+assert.equal(manifest.short_name,title);
+assert.equal(require('../capacitor.config.json').appName,title);
+for(const file of ['index.html','eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){
+ const html=fs.readFileSync(path.join(root,file),'utf8');
+ assert(html.includes('name="apple-mobile-web-app-title" content="'+title+'"'),file);
+}
+for(const source of ['debug','main']){
+ const labels=fs.readFileSync(path.join(root,'android/app/src',source,'res/values/strings.xml'),'utf8');
+ for(const id of ['app_name','title_activity_main'])assert(labels.includes('<string name="'+id+'">'+title+(source==='debug'?' – Test':'')+'</string>'));
+}

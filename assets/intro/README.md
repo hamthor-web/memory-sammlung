@@ -9,5 +9,5 @@ und blenden sanft aus (9,2 Sekunden bzw. 3,0 Sekunden für das kurze Wortmemory-
 Videos bleiben unverändert. Der Ton startet mit dem Spiel-Klick und stoppt beim
 Überspringen, bei Navigation oder Videofehlern. Offline-Paket enthält beide Dateien.
 
-## Deckblatt (Lesen mit Memories)
+## Deckblatt (Lesespiele: Paare finden)
 Aus der von Heike freigegebenen HTML-Deckblatt-Vorschau vom 21.12.2026 übernommen: deckblatt.mp4, Start- und Schlussbild, Andika Regular/Bold. Der Koshi-Klang aus der Vorschau ist bytegleich mit koshi-intro.m4a; keine zweite Kopie. Die Andika-Lizenz (SIL OFL 1.1) ist aus den Font-Metadaten übernommen und offline im Info-Bereich verlinkt.

@@ -23,7 +23,7 @@ const entry = 'prototypen/begleiter-memory/index.html';
     return img?.complete&&img.naturalWidth>0&&img.src.endsWith('/assets/vorschau-'+id+'.webp')&&document.getElementById('progress-toggle').textContent===title;
    },{id,title:pictures[id]});
    assert.equal(await page.evaluate(()=>selectedPicture()),id);
-   assert.equal(await page.locator('.begleiter-navigation a').textContent(),'← Alle Memories');
+   assert.equal(await page.locator('.begleiter-navigation a').textContent(),'← Alle Spiele');
    assert(await l('begleiter-progress-preview').evaluate(img=>{const r=img.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(img).objectFit==='contain'}));
   }
   async function choose(id){
@@ -69,7 +69,7 @@ const entry = 'prototypen/begleiter-memory/index.html';
   await page.waitForURL('**/index.html?menu=1');
   for(const path of ['eigenschaften.html','wortmemory/index.html','synonymmemory/index.html']){
    await page.goto(base+path);
-   assert.equal(await l('collectionGameNav').locator('a').textContent(),'← Alle Memories');
+   assert.equal(await l('collectionGameNav').locator('a').textContent(),'← Alle Spiele');
   }
   assert.deepEqual(errors,[]);
   console.log('PASS initial and saved reward thumbnails, offline switching/reload, 4 views with Aa 100/200%, unique gallery title, sound button and navigation in all 4 games');

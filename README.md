@@ -1,4 +1,4 @@
-# Lesen mit Memories – vier Lernspiele
+# Lesespiele: Paare finden – vier Lernspiele
 
 Dieses Repository enthält den gemeinsamen Einstieg [index.html](index.html) mit gemeinsamer Namensauswahl und vier Spielen:
 
@@ -13,7 +13,7 @@ Die vier Spiele gehören zum vorgesehenen Veröffentlichungspaket. Der historisc
 
 Die aktualisierten Regeln für Profile, Wiederaufnahme, Offlinebetrieb stehen in [Kinderprofile, Spielerwechsel und Offlinebetrieb](docs/profile-progress-offline.md). Die folgenden historischen Detailbeschreibungen sind keine aktuelle Bedienungsanleitung. Maßgeblich sind die live geprüfte Vier-Spiele-Fassung und die aktuelle technische Spielakte.
 
-Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen abgeglichen. Die aktuelle Oberfläche und das Manifest nennen die Sammlung **Lesen mit Memories**. Die eigenständige Android-App verwendet `de.heikeamthor.memoriesammlung`; die Testfassung verwendet `de.heikeamthor.memoriesammlung.test`.
+Stand der älteren Detailbeschreibung: 30.10.2026, mit den vorhandenen Quellen abgeglichen. Die aktuelle Oberfläche und das Manifest nennen die Sammlung **Lesespiele: Paare finden**. Die eigenständige Android-App verwendet `de.heikeamthor.memoriesammlung`; die Testfassung verwendet `de.heikeamthor.memoriesammlung.test`.
 
 ## Namen und Pflegeorte
 
@@ -50,7 +50,7 @@ Zwei Bildbedeutungen desselben Wortes bilden ein Paar. Nach einem Treffer liest 
 
 ## Lokale Profile und Speicherung
 
-Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Memories“ führt zur gemeinsamen Spielauswahl; „Einstellungen“ (bei Begleiter „Alle Begleiterspiele“) führt zur Einrichtung des jeweiligen Spiels. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
+Auf dem Handy stehen die vier Spiele untereinander, auf Tablets in zwei Spalten. „Alle Spiele“ führt zur gemeinsamen Spielauswahl; „Einstellungen“ (bei Begleiter „Alle Begleiterspiele“) führt zur Einrichtung des jeweiligen Spiels. Schriftgröße ist über „Aa“, Installation und Aktualisierung über „App verwalten“ erreichbar.
 
 Alle vier Spiele verwenden das im Menü ausgewählte Kinderprofil. Laufende Runden und Fortschritte werden pro Profil-ID gespeichert. Nach erneutem Öffnen bietet das Spiel „Weiterspielen“ oder „Neue Runde“ an. Beim Profilwechsel bleibt die bisherige Runde erhalten.
 

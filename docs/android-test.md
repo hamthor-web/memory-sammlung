@@ -1,6 +1,6 @@
 # Android-Testversion
 
-Die Test-App heißt „Lesen mit Memories – Test“ und verwendet `de.heikeamthor.memoriesammlung.test`. Die spätere Store-Fassung hat eine eigene Kennung (`de.heikeamthor.memoriesammlung`). Beide können nebeneinander installiert werden; ihre Daten werden nicht automatisch geteilt. Fortschritte lassen sich über die Sicherungsdatei übertragen.
+Die Test-App heißt „Lesespiele: Paare finden – Test“ und verwendet `de.heikeamthor.memoriesammlung.test`. Die spätere Store-Fassung hat eine eigene Kennung (`de.heikeamthor.memoriesammlung`). Beide können nebeneinander installiert werden; ihre Daten werden nicht automatisch geteilt. Fortschritte lassen sich über die Sicherungsdatei übertragen.
 
 ## Aktueller Testbuild vom 30.12.2026
 
