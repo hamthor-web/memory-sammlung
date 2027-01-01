@@ -16,7 +16,7 @@ function olderFiles(name,modern){
  const oldTitleFiles=new Set(['aktualisieren.html','index.html','manifest.webmanifest','menu.js','update-diagnose.html','web-app-aktualisieren.html']);
  const files=new Map();
  for(const f of [...manifest.OFFLINE_FILES,'sw.js']){
-  const override=path.join(dir,pathOf(f)),common=path.join(__dirname,'fixtures/update-v84-v85-shared',pathOf(f));const bytes=f===game?Buffer.from(restored):fs.existsSync(override)?fs.readFileSync(override):fs.existsSync(common)?fs.readFileSync(common):(f.startsWith('assets/stars/') || oldTitleFiles.has(pathOf(f)))?require('node:child_process').execFileSync('git',['show','2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4:'+pathOf(f)]):modern.files.get(f);
+  const override=path.join(dir,pathOf(f)),common=path.join(__dirname,'fixtures/update-v84-v85-shared',pathOf(f));const bytes=f===game?Buffer.from(restored):fs.existsSync(override)?fs.readFileSync(override):fs.existsSync(common)?fs.readFileSync(common):(f.startsWith('assets/stars/') || oldTitleFiles.has(pathOf(f)))?require('node:child_process').execFileSync('git',['show','2b27eb4b3bba8cb7d4bd6cebbe8cd12d38916bc4:'+pathOf(f)]):/^synonymmemory\/wonder-assets\/melody-\d+\.m4a$/.test(f)?fs.readFileSync(path.join(__dirname,'..',pathOf(f))):modern.files.get(f);
   assert(bytes,'old file missing: '+f);
   if(manifest.OFFLINE_HASHES[f])assert.equal(sha(bytes),manifest.OFFLINE_HASHES[f],name+' exact old bytes: '+f);
   files.set(f,bytes);

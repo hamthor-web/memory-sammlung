@@ -12,8 +12,9 @@ function productionFiles(){
  for(const file of ['wortmemory/icon-192.png','wortmemory/icon-180.png'])add(file);
  // Every animation is selectable; paths are assembled dynamically by the games.
  for(const dir of ['assets/animations','assets/intro','assets/stars'])for(const name of fs.readdirSync(path.join(root,dir)))if(/\.(?:mp4|m4a|webp)$/.test(name))add(dir+'/'+name);
- // The clearing assembles creature filenames dynamically. Cache all ten approved sprites.
- for(const name of fs.readdirSync(path.join(root,'synonymmemory/wonder-assets')))if(/\.(?:png|webp|jpe?g|m4a)$/.test(name))add('synonymmemory/wonder-assets/'+name);
+ // The clearing assembles creature filenames dynamically. Include the approved sprites and active Koshi cues only.
+ // melody-0..9.m4a are archived source assets, no longer used by wonder-animation.js.
+ for(const name of fs.readdirSync(path.join(root,'synonymmemory/wonder-assets')))if(/\.(?:png|webp|jpe?g)$/.test(name)||/^koshi-lichtung-\d+\.m4a$/.test(name))add('synonymmemory/wonder-assets/'+name);
  // Garden cue filenames are selected dynamically by animation duration.
  for(const name of fs.readdirSync(path.join(root,'synonymmemory/verrueckter-garten/assets')))if(/^koshi-garten-\d+\.m4a$/.test(name))add('synonymmemory/verrueckter-garten/assets/'+name);
  function treeFiles(dir){for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){const file=dir+'/'+entry.name;if(entry.isDirectory())treeFiles(file);else add(file);}}
