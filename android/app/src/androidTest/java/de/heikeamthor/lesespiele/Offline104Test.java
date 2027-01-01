@@ -64,9 +64,19 @@ public class Offline104Test {
             waitFor(a,"CollectionSession.profile()?.id==='qa104'");
             js(a,"(()=>{const s=MemoryProgress.createStore(localStorage);for(let i=1;i<=7;i++){s.awardStar('qa104','orchester','qa104-star-'+i,a=>a[0]);}s.awardStar('qa104b','eigenschaften','qa104-other',a=>a[0]);s.saveRound('qa104','synonymmemory',{marker:'preserve-round-104'});localStorage.setItem('qa104-progress',localStorage.getItem('memory-progress-v1:qa104'));localStorage.setItem('qa104-other',localStorage.getItem('memory-progress-v1:qa104b'));localStorage.setItem('qa104-profiles',localStorage.getItem('fuehlmemory-profiles-v1'));})()");
             waitFor(a,"CollectionSession.progress.loadStars('qa104','orchester').length===7");
+            SystemClock.sleep(3500);
         }
     }
 
+    @Test public void persisted21() throws Exception {
+        try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
+            waitFor(a,"location.pathname==='/index.html' && document.readyState==='complete' && !!window.CollectionSession && !!window.CollectionNative");
+            assertEquals("true",js(a,"CollectionSession.profile()?.id==='qa104' && CollectionSession.progress.loadStars('qa104','orchester').length===7 && CollectionSession.progress.loadStars('qa104b','eigenschaften').length===1 && CollectionSession.progress.loadRound('qa104','synonymmemory').marker==='preserve-round-104'"));
+            assertEquals("true",js(a,"localStorage.getItem('memory-progress-v1:qa104')===localStorage.getItem('qa104-progress') && localStorage.getItem('memory-progress-v1:qa104b')===localStorage.getItem('qa104-other') && localStorage.getItem('fuehlmemory-profiles-v1')===localStorage.getItem('qa104-profiles')"));
+            assertEquals("true",js(a,"!!localStorage.getItem('qa104-other') && !!localStorage.getItem('qa104-profiles') && JSON.parse(localStorage.getItem('qa104-profiles')).profiles.length===2"));
+            evidence("Version 21 cold start before install: both persisted profile and progress snapshots match, seven plus one stars and round marker");
+        }
+    }
     @Test public void verifyStars104() throws Exception {
         try(ActivityScenario<MainActivity> a=ActivityScenario.launch(MainActivity.class)) {
             waitFor(a,"location.pathname==='/index.html' && !!window.CollectionNative && !!window.CollectionSession && sessionStorage.getItem('memory-native-assets-verified')==='0.2.20-v76-838d0df21889013f' && !navigator.serviceWorker.controller");

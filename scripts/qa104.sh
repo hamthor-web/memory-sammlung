@@ -33,6 +33,10 @@ adb install legacy/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package "$pkg" | grep -E 'versionCode=(20|21) ' | tee android-audit-104/legacy-version.txt
 adb install instrumentation.apk
 run_test prepareStars104
+sleep 4
+adb shell am force-stop "$pkg"
+run_test persisted21
+sleep 3
 adb shell am force-stop "$pkg"
 adb install -r current/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package "$pkg" | grep -E 'version(Name|Code)' | tee android-audit-104/current-version.txt

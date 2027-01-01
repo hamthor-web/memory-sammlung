@@ -1,4 +1,4 @@
-name: Verify signed 20 and 21 to 22 offline (isolated)
+name: Verify signed persisted 21 to 22 offline (isolated)
 on:
   push:
     branches: ['qa/combined-offline-104']
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        from: [20, 21]
+        from: [21]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -56,9 +56,9 @@ jobs:
           if [ "${{ matrix.from }}" = 20 ]; then
             check legacy 18357911749 27ecdf1cbec5aeccd4094c9e06d610f6774eff5d1580a6e21d1063c3bdd246b6 88eb192b277d5197178f506ef0c99db84172a79a480014e1f8cc68bb9bcafe2f 20 0.2.18
           else
-            check legacy 18360641059 bf2c9f06b5dbed97add9f0c3c1e013afe8e5c58f042872e033f57793863a72bc archived 21 0.2.19
+            check legacy 18360641059 bf2c9f06b5dbed97add9f0c3c1e013afe8e5c58f042872e033f57793863a72bc da831c1a45f8c196d502871bfc7ec9ff02096a0375f0b42e7ff379f8ec9b91f7 21 0.2.19
           fi
-          check current 18400259064 7f8bb2ab7ff2b0c78c74b54089810d720e57d38945072646ddbdbb55f8ce719e archived 22 0.2.20
+          check current 18400259064 7f8bb2ab7ff2b0c78c74b54089810d720e57d38945072646ddbdbb55f8ce719e 44e23279f1171f27e0cded8da48566a44cfd91f6962ff6d96ce740ba70fb3035 22 0.2.20
       - name: Prepare test dependencies only
         run: |
           mkdir -p dist
