@@ -16,7 +16,7 @@ try{
   for(const entry of entries){
    await p.goto(base+entry);assert.equal(await p.locator('.edition-badge').count(),1);
    const duo=p.locator('#modeTwo,[data-mode="2"]').first();assert.equal(await duo.getAttribute('aria-disabled'),'true');
-   await duo.scrollIntoViewIfNeeded();await duo.click();await p.locator('#editionNotice[open]').waitFor();await p.locator('#editionNotice button').click();
+   await duo.scrollIntoViewIfNeeded();await duo.click({force:true});await p.locator('#editionNotice[open]').waitFor();await p.locator('#editionNotice button').click();
    // Large Aa, then verify every setup action stays reachable by scrolling.
    await p.evaluate(()=>{document.documentElement.style.setProperty('--fontzoom','1.8');document.querySelector('#setup,#start,#selection,#syn-setup')?.style.setProperty('--type-size','1.8');});
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),entry+' horizontal overflow '+w);
@@ -43,7 +43,7 @@ try{
  assert.equal(await p.evaluate(()=>Object.keys(PropertyPuzzleStore.createStore(localStorage,PROPERTY_PUZZLES.map(x=>x.id)).load(CollectionSession.profile().id).pieces).length),1);
  // Reload offers exactly the saved round; prohibited imported variants do not start.
  await p.locator('#again').click();const field=await p.evaluate(()=>field.map(c=>c.id));await p.reload();await p.getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.deepEqual(await p.evaluate(()=>field.map(c=>c.id)),field);
- await p.evaluate(()=>{const s=CollectionSession.progress.loadRound(CollectionSession.profile().id,'eigenschaften');s.level=3;s.count=18;s.duo=true;CollectionSession.progress.saveRound(CollectionSession.profile().id,'eigenschaften',s);});await p.reload();assert.equal(await p.locator('#collectionDialog[open]').count(),0);await p.locator('#startGame').click();assert.equal(await p.evaluate(()=>field.length),6);
+ await p.goto(base+'index.html?menu=1');await p.evaluate(()=>{const s=CollectionSession.progress.loadRound(CollectionSession.profile().id,'eigenschaften');s.level=3;s.count=18;s.duo=true;CollectionSession.progress.saveRound(CollectionSession.profile().id,'eigenschaften',s);});await p.goto(base+'eigenschaften.html');assert.equal(await p.locator('#collectionDialog[open]').count(),0);await p.locator('#startGame').click();assert.equal(await p.evaluate(()=>field.length),6);
  console.log('PASS six actual property rounds, all six puzzle parts, constrained resume/import and no overflow into a second puzzle');
  await p.goto(base+'wortmemory/index.html');await p.locator('#startWordMemory').click();assert.equal(await p.locator('#grid .card').count(),6);
  const first=await p.locator('#grid .card').first().getAttribute('data-pair');await p.locator('#grid .card').first().click();await p.reload();await p.getByRole('button',{name:'Weiterspielen',exact:true}).click();assert.equal(await p.locator('#grid .card.flipped').count(),1);
@@ -58,17 +58,12 @@ try{
  assert.equal(await p.evaluate(()=>{const s=WordTreeStore.createStore(localStorage),id=CollectionSession.profile().id;for(let i=1;i<10;i++){const r=s.award(id,'remaining-'+i,'herbst');if(!r)return false;s.seen(id,r.run);}return s.load(id).counts.herbst===10&&!s.select(id,'mond');}),true);
  await p.evaluate(()=>{showSelection();CollectionSession.clear('wortmemory');});await p.locator('#wordTreesToggle').click();await p.locator('#treeGallery').click();await p.locator('#treeChoices button').first().click();await p.locator('#treeClose:enabled').waitFor();assert.equal(await p.frameLocator('.tree-dialog iframe').locator('.item.visible').count(),10);await p.screenshot({path:'/tmp/kennenlernen/herbst-vollstaendig.png'});await p.locator('#treeClose').click();
  console.log('PASS actual three-pair word game with sentence tasks, first-card resume, first reward reveal, ten-stage tree store and complete tree rendering');
- // Expose existing closure state only in this test, leaving the delivered JS untouched.
- await c.setOffline(false);const syn=fs.readFileSync('dist-kennenlernen/synonymmemory/app.js','utf8').replace(/\}\)\(\);\s*$/,'window.__synState=()=>({deck,phase,open,found:[...found]});})();');
- await p.route('**/synonymmemory/app.js',r=>r.fulfill({contentType:'application/javascript',body:syn}));
- // Service workers serve the tested unmodified production file. Use portable saved round state instead.
- await p.unroute('**/synonymmemory/app.js');await c.setOffline(true);
  await p.goto(base+'synonymmemory/index.html');await p.locator('#syn-start').click();
  const deck=await p.evaluate(()=>CollectionSession.progress.loadRound(CollectionSession.profile().id,'synonymmemory').deck);
  for(const id of [...new Set(deck.map(c=>c.id))]){const indexes=deck.map((c,i)=>c.id===id?i:-1).filter(i=>i>=0);await p.locator('#syn-board button').nth(indexes[0]).click();await p.locator('#syn-board button').nth(indexes[1]).click();await p.locator('#syn-yes').click();await p.locator('#syn-next').click();}
  await p.locator('#syn-end-back').click();assert.equal(await p.evaluate(()=>SynonymSuccess.store.load(CollectionSession.profile().id).clearing.count),1);
  assert.equal(await p.evaluate(()=>{const id=CollectionSession.profile().id;for(let i=1;i<10;i++)if(!SynonymSuccess.store.award(id,{world:'clearing',roundId:'clearing-'+i,complete:true}).ok)return false;return SynonymSuccess.store.load(id).clearing.count===10&&!SynonymSuccess.store.select(id,'garden').ok;}),true);
- await p.locator('#syn-success-toggle').click();await p.locator('#syn-view-clearing').click();await p.locator('#syn-wonder-dialog').waitFor({state:'visible',timeout:5000}).catch(()=>{});
+ await p.locator('#syn-success-toggle').click();await p.locator('#syn-view-clearing').click();await p.locator('#syn-clearing').waitFor({state:'visible'});
  console.log('PASS actual synonym round, clearing only, ten-stage completion and garden write lock');
  await p.goto(base+'prototypen/begleiter-memory/index.html');
  const motifs=new Set();for(let i=0;i<10;i++){
@@ -78,7 +73,7 @@ try{
   await p.waitForFunction(()=>game.phase==='finish');assert.equal(await p.evaluate(()=>progressStage('maschine')),i+1);
  }
  assert(motifs.size>1,'motifs vary between rounds');assert.equal(await p.locator('#reward-frame').getAttribute('data-stage'),'10');await p.screenshot({path:'/tmp/kennenlernen/maschine-vollstaendig.png',fullPage:true});
- await p.evaluate(()=>{show('setup');renderSetup();});await p.locator('#progress-toggle').click();await p.locator('#choose-picture').click();assert.equal(await p.locator('#picture-choices .edition-locked').count(),1);await p.locator('#picture-choices .edition-locked').click();await p.locator('#editionNotice button').click();await p.locator('#close-pictures').click();
+ await p.evaluate(()=>{show('setup');renderSetup();});await p.locator('#progress-toggle').click();await p.locator('#choose-picture').click();assert.equal(await p.locator('#picture-choices .edition-locked').count(),1);await p.locator('#picture-choices .edition-locked').click({force:true});await p.locator('#editionNotice button').click();await p.locator('#close-pictures').click();
  assert.equal(await p.evaluate(()=>selectedPicture()),'maschine');
  console.log('PASS ten actual Begleiter rounds, four covered articles, variable motifs and all ten machine elements');
  await p.goto(base+'index.html?menu=1');

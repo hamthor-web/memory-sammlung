@@ -98,6 +98,7 @@ jobs:
         if: always()
         with:
           name: kennenlernen-android-test
+          include-hidden-files: true
           path: |
             .kennenlernen-android/android/app/build/outputs/apk/debug/app-debug.apk
             .kennenlernen-android/android/app/build/reports/lint-results-debug.html

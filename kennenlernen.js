@@ -1,5 +1,7 @@
 /* Included only by the generated free edition. No query-string unlocks. */
 (()=>{'use strict';
+ // Add the confirmed store URL here once the paid app is live.
+ const FULL_VERSION_URL='';
  function lock(button){
   if(!button||button.dataset.editionLocked)return;
   button.dataset.editionLocked='true';button.setAttribute('aria-disabled','true');button.setAttribute('aria-pressed','false');
@@ -25,7 +27,8 @@
   for(const s of selectors)document.querySelectorAll(s).forEach(lock);
   // Source code may set native disabled for unrelated reasons; aria-disabled remains authoritative.
   for(const b of document.querySelectorAll('[data-edition-locked]'))b.disabled=false;
-  const adults=document.createElement('section');adults.className='edition-adults';adults.innerHTML='<h2>Informationen für Erwachsene</h2><button type="button">Weitere Lesespiele entdecken</button><dialog><h2>Informationen für Erwachsene</h2><p>Die Kennenlernversion bietet vier Spielideen mit wechselnden Kartenmotiven und je einem vollständig ausbaubaren Belohnungsbild. In der Vollversion können Sie größere Spielfelder, weitere Schwierigkeitsstufen, zusätzliche Belohnungsbilder und das Spielen zu zweit wählen.</p><p><a href="https://lesespiele.heike-amthor.de">Vollversion entdecken</a></p><button type="button">Schließen</button></dialog>';
+  const adults=document.createElement('section');adults.className='edition-adults';adults.innerHTML='<h2>Informationen für Erwachsene</h2><button type="button">Weitere Lesespiele entdecken</button><dialog><h2>Informationen für Erwachsene</h2><p>Die Kennenlernversion bietet vier Spielideen mit wechselnden Kartenmotiven und je einem vollständig ausbaubaren Belohnungsbild. In der Vollversion können Sie größere Spielfelder, weitere Schwierigkeitsstufen, zusätzliche Belohnungsbilder und das Spielen zu zweit wählen.</p><p class="edition-store-placeholder">Den Link zur Vollversion ergänzen wir, sobald sie im Play Store verfügbar ist.</p><button type="button">Schließen</button></dialog>';
+  if(FULL_VERSION_URL){const link=document.createElement('a');link.href=FULL_VERSION_URL;link.textContent='Vollversion entdecken';adults.querySelector('.edition-store-placeholder').replaceChildren(link);}
   adults.querySelector(':scope > button').onclick=()=>adults.querySelector('dialog').showModal();adults.querySelector('dialog button').onclick=()=>adults.querySelector('dialog').close();
   if(/\/index.html$|\/$/.test(location.pathname)&&!location.pathname.includes('/wortmemory/')&&!location.pathname.includes('/synonymmemory/')&&!location.pathname.includes('/prototypen/'))main.append(adults);
  }
