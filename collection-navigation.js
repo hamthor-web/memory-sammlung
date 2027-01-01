@@ -65,7 +65,7 @@
  }
  function restoreOverlay(){if(!reopen)return;const node=reopen;reopen=null;if(node.tagName==='DIALOG'){if(node.id==='treeDialog')document.body.classList.add('treeOpen');node.showModal();}else if(node.id==='modal'||node.id==='compareTray')node.classList.add('show');else node.hidden=false;sync();}
  const toolbar=document.createElement('nav');toolbar.id='collectionGameNav';toolbar.className='collection-game-nav';toolbar.setAttribute('aria-label','Spielnavigation');
- const all=document.createElement('a');all.href=home.href;all.className='collection-return';all.textContent='← Alle Memories';all.onclick=event=>{event.preventDefault();goHome();};toolbar.append(all);
+ const all=document.createElement('a');all.href=home.href;all.className='collection-return';all.textContent='← Alle Spiele';all.onclick=event=>{event.preventDefault();goHome();};toolbar.append(all);
  const settings=$('reset')||$('syn-back')||$('selectGame')||$('playBack')||document.createElement('button');
  const originalSettings=settings.onclick;settings.type='button';settings.textContent='Wie spielen?';settings.setAttribute('aria-label','Wie spielen?');settings.classList.add('collection-settings');settings.onclick=toSettings;toolbar.append(settings);
  const continueReading=document.createElement('button');continueReading.id='collectionContinueReading';continueReading.type='button';continueReading.textContent='Weiterlesen';continueReading.onclick=restoreOverlay;continueReading.hidden=true;toolbar.append(continueReading);

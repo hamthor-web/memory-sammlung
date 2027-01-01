@@ -4,7 +4,7 @@ module.exports=async function checkPlayModeLabel(page,navSelector,shots,name){
  const button=nav.getByRole('button',{name:'Wie spielen?',exact:true});
  await button.waitFor({state:'visible'});
  assert.equal(await button.innerText(),'Wie spielen?');
- assert.equal(await nav.getByRole('link',{name:'← Alle Memories',exact:true}).count(),1);
+ assert.equal(await nav.getByRole('link',{name:'← Alle Spiele',exact:true}).count(),1);
  assert(await button.evaluate(async el=>{
   await document.fonts.ready;
   const r=el.getBoundingClientRect(),range=document.createRange();

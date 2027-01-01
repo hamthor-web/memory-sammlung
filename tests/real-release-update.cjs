@@ -31,6 +31,7 @@ async function scenario(name,modern){
  assert(messages.some(m=>m.code==='QUOTA'&&m.diagnostic?.fileBytes>0));assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
  quota=start+8*MiB+starBytes(modern);w=worker(modern);await w.dispatch('install');assert((await w.status()).ready);assert([...original].every(([u,b])=>data.get(legacyCache).get(u).equals(b)));
  await w.dispatch('activate');let status=await w.status();assert(status.ready);assert.equal(data.get(foreign).get(url('sentinel')).toString(),'do not touch');
+ for(let i=0;i<10;i++){const file='synonymmemory/wonder-assets/melody-'+i+'.m4a';assert(original.has(url(file)),'old release contained archived melody');assert(!modern.files.has(file),'new release excludes archived melody');assert([...data.values()].every(cache=>!cache.has(url(file))),'unused melody removed from owned cache on activation');}
  const migrationPeak=peak-start;assert(migrationPeak<8*MiB+starBytes(modern));
  active=handle(status);quota=used()+512*1024;const before=used();peak=before;downloads=[];
  const next=worker(nextFiles(modern));await next.dispatch('install');assert((await next.status()).ready);assert.deepEqual(downloads.sort(),['offline-files.js',game].sort());await next.dispatch('activate');assert((await next.status()).ready);

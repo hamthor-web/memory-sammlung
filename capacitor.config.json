@@ -1,10 +1,10 @@
 {
   "appId": "de.heikeamthor.memoriesammlung",
-  "appName": "Lesen mit Memories",
+  "appName": "Lesespiele: Paare finden",
   "webDir": "dist",
   "server": {
     "androidScheme": "https",
-    "appStartPath": "/native-start-v20.html"
+    "appStartPath": "/native-start-v22.html"
   },
   "android": {
     "allowMixedContent": false,
