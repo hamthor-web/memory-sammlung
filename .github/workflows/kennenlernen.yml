@@ -1,0 +1,106 @@
+name: Kennenlernen Web and Android
+on:
+  pull_request:
+    paths: ['kennenlernen.*', 'scripts/*kennenlernen*', 'tests/kennenlernen*', 'tests/KennenlernenTest.java', '.github/workflows/kennenlernen.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build both editions without modifying paid runtime
+        run: |
+          node scripts/build-kennenlernen.cjs
+          git diff --exit-code -- sw.js offline-files.js collection-session.js
+          node tests/production-package.cjs
+          node tests/kennenlernen-package.cjs
+      - name: Run production-only offline games and complete rewards
+        run: |
+          CHROME=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$CHROME" ]; then
+            npx playwright install --with-deps chromium
+            CHROME=$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")
+          fi
+          export CHROME_BIN="$CHROME"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/kennenlernen-web.log 2>&1 &
+          node tests/kennenlernen-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kennenlernen-web-and-checks
+          path: |
+            dist-kennenlernen/
+            /tmp/kennenlernen/*.png
+          retention-days: 14
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '13114758'
+          packages: 'platform-tools'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Restore test signing key if available
+        env:
+          TEST_KEYSTORE: ${{ secrets.ANDROID_TEST_KEYSTORE }}
+        run: |
+          if [ -n "$TEST_KEYSTORE" ]; then
+            printf '%s' "$TEST_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/kennenlernen-test.jks"
+            chmod 600 "$RUNNER_TEMP/kennenlernen-test.jks"
+            echo "MEMORY_TEST_KEYSTORE=$RUNNER_TEMP/kennenlernen-test.jks" >> "$GITHUB_ENV"
+          fi
+      - name: Generate independent Android package
+        run: node scripts/sync-kennenlernen-android.cjs
+      - name: Build and lint Android
+        working-directory: .kennenlernen-android/android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest lintDebug
+      - name: Verify identical offline assets and package isolation
+        run: python3 tests/kennenlernen-android-package.py
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            adb install .kennenlernen-android/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install .kennenlernen-android/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am instrument -w de.heikeamthor.memoriesammlung.kennenlernen.test.test/androidx.test.runner.AndroidJUnitRunner | tee native-kennenlernen.txt
+            grep -q 'OK (1 test)' native-kennenlernen.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kennenlernen-android-test
+          include-hidden-files: true
+          path: |
+            .kennenlernen-android/android/app/build/outputs/apk/debug/app-debug.apk
+            .kennenlernen-android/android/app/build/reports/lint-results-debug.html
+            native-kennenlernen.txt
+          retention-days: 14

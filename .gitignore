@@ -5,3 +5,6 @@
 *.jks
 *.keystore
 /android/local.properties
+.kennenlernen-build/
+.kennenlernen-android/
+dist-kennenlernen/
